@@ -484,17 +484,18 @@ function makeOrder(lines, mix, onChange) {
       h('button', { 'aria-label': `위로: ${text.trim()}`, onclick: e => { li.previousSibling && ol.insertBefore(li, li.previousSibling); Sound.tap(); refresh(); e.currentTarget.focus(); } }, svg('up')),
       h('button', { 'aria-label': `아래로: ${text.trim()}`, onclick: e => { li.nextSibling && ol.insertBefore(li.nextSibling, li); Sound.tap(); refresh(); e.currentTarget.focus(); } }, svg('down')));
     li.dataset.text = text;
+    /* 끌고 있는 줄은 문서에서 떼지 않고 옆의 줄을 옮긴다. 떼었다 붙이면 브라우저가 손가락을 놓쳐서 줄이 밖으로 나간 채 멈춘다 */
     const down = e => {
-      e.preventDefault(); let y0 = e.clientY; li.classList.add('drag'); const grab = e.currentTarget; grab.setPointerCapture(e.pointerId);
+      if (e.button || ol.querySelector('.drag')) return; e.preventDefault(); let y0 = e.clientY; const id = e.pointerId, grab = e.currentTarget, GAP = 6; li.classList.add('drag'); try { grab.setPointerCapture(id); } catch { /* 이미 놓은 손가락 */ }
       const move = m => {
-        let dy = m.clientY - y0;
-        const up = li.previousElementSibling, dn = li.nextElementSibling;
-        if (dn && dy > dn.offsetHeight * 0.6) { const s = dn.offsetHeight + 6; ol.insertBefore(dn, li); y0 += s; dy -= s; Sound.step(); }
-        else if (up && dy < -up.offsetHeight * 0.6) { const s = up.offsetHeight + 6; ol.insertBefore(li, up); y0 -= s; dy += s; Sound.step(); }
-        li.style.transform = `translateY(${dy}px)`;
+        if (m.pointerId !== id) return; let dy = m.clientY - y0;
+        for (let up; (up = li.previousElementSibling) && dy < -up.offsetHeight * 0.6;) { const s = up.offsetHeight + GAP; li.after(up); y0 -= s; dy += s; Sound.step(); }
+        for (let dn; (dn = li.nextElementSibling) && dy > dn.offsetHeight * 0.6;) { const s = dn.offsetHeight + GAP; li.before(dn); y0 += s; dy -= s; Sound.step(); }
+        /* 맨 위와 맨 아래에서는 목록 밖으로 나가지 않는다 */
+        if (!li.previousElementSibling) dy = Math.max(dy, -GAP); if (!li.nextElementSibling) dy = Math.min(dy, GAP); li.style.transform = `translateY(${dy}px)`;
       };
-      const end = () => { li.classList.remove('drag'); li.style.transform = ''; grab.removeEventListener('pointermove', move); grab.removeEventListener('pointerup', end); grab.removeEventListener('pointercancel', end); refresh(); };
-      grab.addEventListener('pointermove', move); grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
+      const end = m => { if (m.pointerId !== undefined && m.pointerId !== id) return; li.classList.remove('drag'); li.style.transform = ''; for (const k of ['pointermove', 'pointerup', 'pointercancel', 'blur']) removeEventListener(k, k === 'pointermove' ? move : end, true); grab.removeEventListener('lostpointercapture', end); refresh(); };
+      addEventListener('pointermove', move, true); for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, end, true); grab.addEventListener('lostpointercapture', end);
     };
     li.children[0].addEventListener('pointerdown', down); li.children[1].addEventListener('pointerdown', down);
     ol.append(li);
