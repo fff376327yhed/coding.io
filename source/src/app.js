@@ -75,11 +75,14 @@ const Store = (() => {
     for (const [id, t] of Object.entries(b.badges || {})) r.badges[id] = Math.min(r.badges[id] || Infinity, t);
     for (const [k, v] of Object.entries(b.stats || {})) r.stats[k] = Math.max(r.stats[k] || 0, v || 0);
     r.days = [...new Set([...r.days, ...(b.days || [])])].sort().slice(-120);
-    if (!r.me && b.me) r.me = b.me; if (b.hide) r.hide = { ...b.hide, ...r.hide };
+    if (!r.me && b.me) r.me = b.me; if (!r.vault && b.vault) r.vault = b.vault; if (b.hide) r.hide = { ...b.hide, ...r.hide };
     return r;
   }
-  function local() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* 저장이 막힌 곳에서는 이번 방문 동안만 기억한다 */ } }
-  function save() { local(); Town.later(); dirty = true; clearTimeout(timer); timer = setTimeout(push, 1500); }
+  /* 저장이 막힌 곳에서는 이번 방문 동안만 기억한다. 자리가 모자라면 백업을 줄이고 다시 한다 */
+  let held = false;
+  function put(k, v) { if (held) return; for (;;) try { localStorage.setItem(k, v); return; } catch (e) { if (!/quota/i.test(e.name + e.message) || !Backup.shrink()) return; } }
+  function local() { put(KEY, JSON.stringify(d)); }
+  function save() { local(); Town.later(); Vault.later(); dirty = true; clearTimeout(timer); timer = setTimeout(push, 1500); }
   async function push() {
     if (!cloud || !ready || busy || !dirty) return;
     busy = true; dirty = false;
@@ -103,14 +106,14 @@ const Store = (() => {
     } catch { /* 계정 저장을 쓸 수 없는 곳 */ }
   }
   return {
-    get d() { return d; }, drafts, blank, save,
+    get d() { return d; }, drafts, blank, save, put, keep: local, hold() { held = true; }, join(o) { d = merge(d, o); save(); },
     load(extra) {
       try { d = merge(d, JSON.parse(localStorage.getItem(KEY) || 'null')); const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.set) d.set = { ...d.set, music: s.set.sound !== false, ...s.set }; Object.assign(drafts, JSON.parse(localStorage.getItem(KEY + '.draft') || '{}')); } catch { /* 첫 방문 */ }
       if (extra && extra.d) { d = merge(d, extra.d); d.set = { ...d.set, ...extra.d.set }; Object.assign(drafts, extra.drafts || {}); }
       connect();
     },
     onChange: f => watchers.add(f),
-    draft(k, v) { if (v === undefined) return drafts[k]; if (v === null) delete drafts[k]; else drafts[k] = v; try { localStorage.setItem(KEY + '.draft', JSON.stringify(drafts)); } catch { /* 무시 */ } },
+    draft(k, v) { if (v === undefined) return drafts[k]; if (v === null) delete drafts[k]; else drafts[k] = v; put(KEY + '.draft', JSON.stringify(drafts)); },
     floor: id => d.floors[id],
     /* 의뢰: 0 안 함, 1 정답 봄, 2 힌트 봄, 3 혼자 해결 */
     asks: id => (d.asks || {})[id] || {},
@@ -132,9 +135,9 @@ const Store = (() => {
       save();
     },
     review(id, ok) { const f = d.floors[id]; f.box = ok ? Math.min((f.box || 0) + 1, GAPS.length - 1) : Math.max((f.box || 0) - 1, 0); f.due = Date.now() + GAPS[ok ? f.box : 0] * DAY; if (ok) d.stats.repaired++; save(); },
-    reset() { const e = d.epoch + 1, { set, me, hide } = d; d = blank(); d.epoch = e; if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
+    reset() { Backup.make('before'); const e = d.epoch + 1, { set, me, hide } = d; d = blank(); d.epoch = e; if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
     out: () => 'CHAGOK1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))),
-    put(text) { const t = text.trim().replace(/\s+/g, ''); if (!t.startsWith('CHAGOK1.')) return false; try { d = merge(d, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(8)), c => c.charCodeAt(0))))); save(); return true; } catch { return false; } }
+    paste(text) { const t = text.trim().replace(/\s+/g, ''); if (!t.startsWith('CHAGOK1.')) return false; try { Backup.make('before'); d = merge(d, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(8)), c => c.charCodeAt(0))))); save(); return true; } catch { return false; } }
   };
 })();
 
@@ -682,7 +685,7 @@ function towerView() {
   /* 안내판 위에서 굴린 휠도 탑을 움직인다 */
   side.addEventListener('wheel', e => { if (side.scrollHeight <= side.clientHeight + 2) scene.scrollTop += e.deltaY; }, { passive: true });
   let gone = false; Town.myBed(list => { if (!gone) T.plant(list); }, () => { if (!gone) T.cheer(); });
-  return { el: h('div', { class: 'home' }, T.view, side), enter: T.toSite, leave() { gone = true; T.stop(); } };
+  return { el: h('div', { class: 'home' }, T.view, side), enter() { T.toSite(); vaultCard(side); }, leave() { gone = true; T.stop(); } };
 }
 
 const josaOf = name => name + World.josa(name, '이', '가');
@@ -1020,7 +1023,7 @@ function recordView() {
   const d = Store.d, s = d.stats, on = new Set(d.days), days = Array.from({ length: 28 }, (_, i) => Date.now() - (27 - i) * 864e5);
   const box = h('textarea', { id: 'moving', 'aria-label': '진도 코드', placeholder: '여기에 진도 코드를 붙여 넣으세요' }), msg = h('p', { role: 'status' });
   const open = h('input', { type: 'checkbox', id: 'open', onchange: e => { d.set.open = e.target.checked; Store.save(); } }); open.checked = d.set.open;
-  const wipe = h('button', { class: 'btn plain small px', onclick: () => { const g = dialog(h('h2', {}, '처음부터 다시 할까요?'), h('p', {}, '쌓은 층, 카드, 업적이 모두 사라지고 되돌릴 수 없어요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', onclick: () => g.close() }, '그대로 두기'), h('button', { class: 'btn plain px', onclick: () => { Store.reset(); g.close(); go(''); } }, '모두 지우기'))); } }, '처음부터 다시');
+  const wipe = h('button', { class: 'btn plain small px', onclick: () => { const g = dialog(h('h2', {}, '처음부터 다시 할까요?'), h('p', {}, '쌓은 층, 카드, 업적이 모두 사라져요. 지금 기록은 아래 ‘기록 백업’에 복사해 둘게요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', onclick: () => g.close() }, '그대로 두기'), h('button', { class: 'btn plain px', onclick: () => { Store.reset(); g.close(); go(''); } }, '모두 지우기'))); } }, '처음부터 다시');
   return {
     el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `직급: ${Store.rank()}`), h('p', { class: 'lead' }, '구역을 하나 끝낼 때마다 직급이 올라가요.'),
       h('dl', { class: 'nums big' }, [['쌓은 층', `${Store.count()}층`], ['내 손으로 쓴 코드', `${s.lines}줄`], ['실행한 횟수', `${s.runs}번`], ['고친 에러', `${s.fixed}번`], ['연속 출근', `${Store.streak()}일`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
@@ -1033,7 +1036,7 @@ function recordView() {
       h('h2', {}, '설정'),
       h('div', { class: 'opts' }, h('p', { class: 'label' }, '설명을 얼마나 쉽게 할까요?'), Guide.picker(() => {}, { say: true }), h('label', { class: 'check' }, open, '모든 층 열기. 이미 아는 내용은 건너뛰고 원하는 층부터 할 수 있어요.'),
         h('p', { style: 'margin-top:10px' }, '진도를 다른 기기로 옮기려면 코드를 복사해서 그쪽 칸에 붙여 넣으세요. 마을에 있는 내 탑의 열쇠도 들어 있으니 다른 사람에게는 주지 마세요.'), box,
-        h('div', { class: 'go' }, h('button', { class: 'btn plain small px', onclick: async () => { box.value = Store.out(); box.select(); try { await navigator.clipboard.writeText(box.value); msg.textContent = '복사했어요.'; } catch { msg.textContent = '위 칸의 코드를 직접 복사해 주세요.'; } } }, '진도 복사'), h('button', { class: 'btn plain small px', onclick: () => { msg.textContent = Store.put(box.value) ? '진도를 합쳤어요.' : '알아볼 수 없는 코드예요. 처음부터 끝까지 복사했는지 확인해 주세요.'; } }, '붙여 넣은 진도 합치기'), wipe), msg)))
+        h('div', { class: 'go' }, h('button', { class: 'btn plain small px', onclick: async () => { box.value = Store.out(); box.select(); try { await navigator.clipboard.writeText(box.value); msg.textContent = '복사했어요.'; } catch { msg.textContent = '위 칸의 코드를 직접 복사해 주세요.'; } } }, '진도 복사'), h('button', { class: 'btn plain small px', onclick: () => { msg.textContent = Store.paste(box.value) ? '진도를 합쳤어요.' : '알아볼 수 없는 코드예요. 처음부터 끝까지 복사했는지 확인해 주세요.'; } }, '붙여 넣은 진도 합치기'), wipe), msg), backupBox()))
   };
 }
 
@@ -1134,11 +1137,12 @@ function render() {
   $('#app').replaceChildren(view.el); if (view.enter) view.enter();
 }
 function start(saved) {
+  Backup.first(); // 무엇보다 먼저
   Store.load(saved || {}); Shelf.load();
   Store.onChange(() => { if (view && !view.bar && !document.querySelector('dialog[open], .fin')) render(); });
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  render();
+  render(); Vault.later();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ d: Store.d, drafts: Store.drafts }));

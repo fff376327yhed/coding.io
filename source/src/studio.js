@@ -231,14 +231,14 @@ function webView(no, ask, pickOne) {
 /* ── 내 프로젝트 보관함: 이 브라우저 + (가능하면) 계정 ── */
 const Shelf = (() => {
   const KEY = 'chagok.projects'; let all = {}, col = null, loaded = false; const timers = {}, watch = new Set();
-  const local = () => { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* 저장이 막힌 곳 */ } };
+  const local = () => { Store.put(KEY, JSON.stringify(all)); Vault.later(); };
   const send = id => { clearTimeout(timers[id]); timers[id] = setTimeout(() => { if (col) col(id).set(clone(all[id])).catch(() => {}); }, 1200); };
   async function load() {
     if (loaded) return; loaded = true; try { all = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { all = {}; }
     try { const c = window.claude; if (!c || !c.use) return; const [db, user] = await Promise.all([c.use('db'), c.use('user')]), me = db && user && await user.id(); if (!me) return; const base = `data/users/${me}/lists/projects`; col = id => db.doc(`${base}/${id}`);
       db.collection(base).onSnapshot(s => { if (s.metadata && s.metadata.fromCache) return; const there = {}; let new2 = false; for (const d of s.docs) { const p = clone(d.data()); if (!p || !p.id) continue; there[p.id] = p; if (!all[p.id] || p.t > all[p.id].t) { all[p.id] = p; new2 = true; } } for (const p of Object.values(all)) if (!there[p.id] || there[p.id].t < p.t) send(p.id); if (new2) { local(); watch.forEach(f => f()); } }, () => { col = null; }); } catch { /* 계정 저장을 쓸 수 없는 곳 */ }
   }
-  return { load, onChange: f => { watch.add(f); return () => watch.delete(f); }, list: () => Object.values(all).filter(p => !p.gone).sort((a, b) => b.t - a.t), get: id => all[id] && !all[id].gone ? all[id] : null,
+  return { load, join(o) { for (const p of Object.values(o || {})) if (p && p.id && (!all[p.id] || p.t > all[p.id].t)) all[p.id] = p; local(); }, onChange: f => { watch.add(f); return () => watch.delete(f); }, list: () => Object.values(all).filter(p => !p.gone).sort((a, b) => b.t - a.t), get: id => all[id] && !all[id].gone ? all[id] : null,
     put(p) { p.t = Date.now(); all[p.id] = p; local(); send(p.id); return p; }, drop(id) { all[id] = { id, t: Date.now(), gone: true }; local(); send(id); }, make(name, files, brief) { return Shelf.put({ id: 'p' + Date.now().toString(36) + dice.int(10, 99), name, files, brief: brief || '', done: [] }); } };
 })();
 /* 주문서: 무엇을 만들지만 정해 주고 코드는 주지 않는다 */

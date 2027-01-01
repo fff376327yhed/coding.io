@@ -2,19 +2,40 @@
   "rules": {
     "towers": {
       ".read": true,
-      ".indexOn": ["t", "f"],
+      ".indexOn": [
+        "t",
+        "f"
+      ],
       "$id": {
         ".write": "newData.parent().parent().child('keys').child($id).child('t').val() === now",
         ".validate": "newData.hasChildren(['n', 'a', 'f', 'q', 't'])",
-        "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 10" },
-        "a": { ".validate": "newData.isString() && newData.val().length <= 10" },
-        "f": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99" },
-        "q": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999" },
-        "g": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99" },
-        "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999" },
-        "p": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999" },
-        "t": { ".validate": "newData.val() === now" },
-        "$other": { ".validate": false }
+        "n": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 10"
+        },
+        "a": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "f": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+        },
+        "q": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+        },
+        "g": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+        },
+        "d": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+        },
+        "p": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "rooms": {
@@ -37,9 +58,22 @@
       "$id": {
         ".write": "$id.matches(/^[a-z0-9]{16}$/) && newData.exists() && (!data.exists() || (data.child('s').val() === newData.child('s').val() && data.child('t').val() < now - 1000))",
         ".validate": "newData.hasChildren(['s', 't'])",
-        "s": { ".validate": "newData.isString() && newData.val().length === 32" },
-        "t": { ".validate": "newData.val() === now" },
-        "$other": { ".validate": false }
+        "s": {
+          ".validate": "newData.isString() && newData.val().length === 32"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "saves": {
+      "$key": {
+        ".read": "$key.length === 40",
+        ".write": "$key.matches(/^[a-z0-9]{40}$/)",
+        ".validate": "newData.isString() && newData.val().length <= 300000"
       }
     }
   }

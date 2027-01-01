@@ -66,7 +66,7 @@ const Town = (() => {
   addEventListener('visibilitychange', () => { if (document.hidden && timer) push(); });
 
   return {
-    on, ANIMALS, me, soft, pack, cached: () => list,
+    on, ANIMALS, me, soft, pack, call, code, print, cached: () => list,
     later() { if (!on || !me() || busy) return; clearTimeout(timer); timer = setTimeout(push, 5000); },
     async list(force) {
       if (!force && Date.now() - listAt < 20000) return list;

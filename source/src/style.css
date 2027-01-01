@@ -151,6 +151,20 @@ progress::-moz-progress-bar { background: var(--brick); }
 .zoo button[aria-pressed="true"] { background: light-dark(#fff3b8, #6a5f2a); box-shadow: inset 0 0 0 3px var(--ink); }
 .dlg input[type=text] { height: 48px; padding: 0 16px; background: var(--inset); border: 2px solid var(--line); font-size: 17px; width: 100%; }
 
+/* 기록 백업 */
+.backup { display: grid; gap: 12px; max-width: 760px; }
+.backup h2 { margin-bottom: 0; }
+.saves { display: grid; gap: 6px; }
+.saves li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 10px 12px 10px 16px; background: var(--inset); }
+.saves b { display: block; }
+.saves span { font-size: 15px; color: var(--soft); }
+.backup .go, .crack .go { justify-content: start; }
+.backup .go .btn, .crack .go .btn { flex: none; }
+.cloud { display: grid; gap: 8px; justify-items: start; }
+.cloud:empty { display: none; }
+.vault-code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.vault-code code { font-size: 15px; padding: 8px 12px; user-select: all; }
+
 /* 이웃의 탑 */
 .going { display: grid; place-items: center; grid-column: 1 / -1; background: var(--sky); font-weight: 600; }
 .going > div { display: grid; gap: 16px; justify-items: center; padding: 20px; }

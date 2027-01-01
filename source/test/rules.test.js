@@ -22,4 +22,7 @@ up(full, { ['flowers/' + id + '/' + bad]: 3 }, false, '열쇠 없이 꽃 놓기'
 up(full, { ['keys/' + id]: { s: key, t: SV }, ['flowers/' + id + '/' + id]: 3 }, false, '내 탑에 꽃 놓기 막기');
 up(full, { ['keys/' + bad]: { s: key, t: SV }, ['flowers/' + id + '/' + bad]: '글자' }, false, '꽃 대신 글자 넣기 막기');
 rd('/flowers/' + id, true, '꽃 읽기');
+const vault = 'v'.repeat(40), kept = T.database(rules, { saves: { [vault]: '{}' } }, now), rk = (p, want, name) => { const r = kept.read(p); if (r.allowed !== want) fails++; console.log(r.allowed === want ? '통과' : '✗ 실패', name); };
+up(empty, { ['saves/' + vault]: '{"t":1}' }, true, '되찾기 코드로 보관'); up(kept, { ['saves/' + vault]: null }, true, '보관한 기록 지우기'); up(empty, { 'saves/short': '{}' }, false, '짧은 코드 막기'); up(empty, { ['saves/' + vault]: 'x'.repeat(300001) }, false, '너무 큰 기록 막기');
+rk('/saves/' + vault, true, '코드를 알면 읽기'); rk('/saves', false, '보관한 기록 통째로 읽기 막기');
 console.log('마을 규칙 문제', fails); if (fails) process.exit(1);

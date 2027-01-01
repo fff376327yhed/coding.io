@@ -1,7 +1,7 @@
 /* src의 파일들을 하나로 묶는다.
    node build.js             → ../index.html   사이트 전체가 든 파일 하나 (라이브러리와 데이터 포함)
    node build.js --artifact  → artifact/       파일을 나눠 둔 판 (claude.ai 아티팩트용) */
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
 process.chdir(__dirname);
 const read = f => fs.readFileSync(f, 'utf8');
 const swap = (s, a, b) => { if (!a || s.split(a).length !== 2) throw new Error('바꿀 자리를 못 찾음: ' + String(a).slice(0, 60)); return s.replace(a, () => b); };
@@ -9,11 +9,14 @@ const swap = (s, a, b) => { if (!a || s.split(a).length !== 2) throw new Error('
 const inScript = s => s.replace(/<!--/g, '<\\!--').trimEnd();
 
 let page = read('src/index.template.html');
-for (const f of ['style.css', 'engine.js', 'world.js', 'web.js', 'lessons.js', 'web-lessons.js', 'requests.js', 'web-requests.js', 'easy.js', 'reader.js', 'scenes.js', 'life.js', 'guide.js', 'town.js', 'studio.js', 'app.js']) {
+for (const f of ['style.css', 'engine.js', 'world.js', 'web.js', 'lessons.js', 'web-lessons.js', 'requests.js', 'web-requests.js', 'easy.js', 'reader.js', 'scenes.js', 'life.js', 'guide.js', 'town.js', 'backup.js', 'studio.js', 'app.js']) {
   const body = read('src/' + f).replace(/^if \(typeof module !== 'undefined'\).*\n?/gm, '');
   if (/<\/script/i.test(body)) throw new Error(f + ' 안에 </script>가 있음');
   page = page.replace(`/*{{${f}}}*/`, () => inScript(body));
 }
+
+/* 사이트가 바뀌었는지 알아보는 도장: 내용이 같으면 도장도 같다 */
+page = page.replace('__BUILD__', crypto.createHash('sha1').update(page).digest('hex').slice(0, 10));
 
 if (process.argv.includes('--artifact')) {
   fs.mkdirSync('artifact/data', { recursive: true });

@@ -1,6 +1,6 @@
 // 마을: 구경하기, 못된 값 막기, 탑 세우고 고치고 빼기. node test/town.js
 const { open, saved } = require('./pw.js'), { make, neighbor } = require('./fake-town.js');
-const ids = 'abcdefgh'.split('').map(c => c.repeat(16)), people = [['구름빵', 'rabbit', 22, 5], ['망치왕', 'bear', 30, 90, 15], ['콩', 'chick', 3, 2000]], seed = { towers: {}, rooms: {}, flowers: {}, keys: {} };
+const ids = 'abcdefgh'.split('').map(c => c.repeat(16)), people = [['구름빵', 'rabbit', 22, 5], ['망치왕', 'bear', 30, 90, 15], ['콩', 'chick', 3, 2000]], seed = { towers: {}, rooms: {}, flowers: {}, keys: {}, saves: {} };
 people.forEach((p, i) => { const [t, r] = neighbor(...p); seed.towers[ids[i]] = t; seed.rooms[ids[i]] = r; seed.keys[ids[i]] = { s: 'k'.repeat(32), t: Date.now() - 1e6 }; });
 /* 못된 이웃: 욕, 엄청 큰 수, 엉뚱한 형식, 태그 */
 const evil = { s: { f01: { lines: ['씨발 놈아', '<img src=x onerror=alert(1)>'] }, f02: { n: 1e12 }, f03: 'x', f04: { h: 1e9, pot: { a: 1 } }, f05: { text: 'ㅋ'.repeat(9000) }, f06: { menu: 3, count: 1e9, total: NaN }, f07: { on: 'no' }, f09: { mode: 5 }, f12: { n: 1e9 }, f13: { hs: [1e9, -5, 'x'] }, f15: { water: 1e10 }, f16: { cs: { a: 1 } }, f17: { rows: 'abc' }, f18: { did: 7, total: 1e9 }, f19: { fish: [1, 2, {}] }, f21: { hits: [1e9] }, f22: { notes: [5] }, f23: { items: 'zzz' }, f25: { name: {}, color: 5 }, f26: { a: 1, b: 2 }, f27: { prize: 77, rare: 1 }, f31: { shot: { bg: 'x', items: Array.from({ length: 5000 }, () => ['t', 0, 0, 1e9, 1e9, 'red']) } }, f32: { shot: 5 } }, q: 'x', g: { a: 1 } };

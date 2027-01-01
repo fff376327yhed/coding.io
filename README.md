@@ -28,6 +28,7 @@
 | `source/src/engine.js`, `web.js` | 코드를 실행하고 채점하는 부분 |
 | `source/src/app.js`, `studio.js`, `guide.js` | 화면과 작업실 |
 | `source/src/town.js` | 마을 (이웃의 탑 구경하기) |
+| `source/src/backup.js` | 기록 백업 |
 | `source/src/scenes.js`, `life.js`, `style.css` | 픽셀 그림과 움직임, 모양 |
 | `source/data` | 데이터 받아 오기 연습용 파일 |
 | `source/test` | 모든 미션을 자동으로 풀어 보는 시험 |
@@ -39,6 +40,16 @@
 
 올라가는 것은 이름, 동물, 진행도, 꾸민 방과 그 안에 적힌 글자입니다. 쓴 코드는 올라가지 않습니다.
 곤란한 탑이 있으면 Firebase 콘솔의 데이터 탭에서 `towers`와 `rooms` 아래의 그 줄을 지우면 됩니다.
+
+## 기록 백업
+
+놀던 기록은 각자 브라우저의 로컬스토리지에 저장됩니다. 저장 자리 이름(`chagok.v1`, `chagok.projects`)은 처음 올린 판부터 그대로입니다.
+사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사해 둡니다(`source/src/backup.js`). 기록 탭에서 되돌리거나 파일로 내려받을 수 있습니다.
+
+원하는 사람은 서버에도 보관할 수 있습니다. 규칙의 `saves`가 이 일을 맡고, Firebase에 `saves` 규칙이 없으면 이 단추는 나오지 않습니다.
+보관한 기록은 40글자 되찾기 코드를 알아야 읽을 수 있습니다.
+
+처음 올린 판은 `before-update` 태그로 남겨 두었습니다.
 
 ## 쓴 것들
 
