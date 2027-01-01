@@ -75,7 +75,10 @@ const Vault = (() => {
     forget() { const v = mine(); clearTimeout(timer); timer = 0; if (v && v.t) Town.call('.json?print=silent', { ['saves/' + v.k]: null }).catch(() => {}); },
     async start() { Store.d.set.novault = false; if (!Store.d.vault) Store.d.vault = { k: Town.code(40), on: true }; await push(true); Store.save(); },
     async stop() { const v = mine(); clearTimeout(timer); timer = 0; if (v) await Town.call('.json?print=silent', { ['saves/' + v.k]: null }); delete Store.d.vault; Store.d.set.novault = true; Store.save(); tell(); },
-    async fetch(key) { checked = true; const k = plainKey(key); if (k.length !== 40) return false; const o = JSON.parse(await Town.call(`saves/${k}.json`) || 'null'); const fresh = !worth(); if (!o || !o.data || !Backup.join(o.data)) return false; /* 새 기기라면 설명 단계와 복습 설정도 이어받는다 */ if (fresh) try { const set = JSON.parse(o.data['chagok.v1']).set || {}; for (const x of ['talk', 'rev', 'slow', 'open', 'mute']) if (x in set) Store.d.set[x] = set[x]; } catch { /* 설정 없음 */ } Store.d.set.novault = false; Store.d.vault = { k, on: true, t: o.t, shared: true }; Store.save(); return true; }
+    /* 지금 기록을 기다리지 않고 바로 올린다 */
+    async flush() { const v = mine(); if (!v) return; await push(true); },
+    /* me가 참이면 그 기록의 이름과 번호를 내 것으로 쓴다 (로그인) */
+    async fetch(key, me) { checked = true; const k = plainKey(key); if (k.length !== 40) return false; const o = JSON.parse(await Town.call(`saves/${k}.json`) || 'null'); const fresh = !worth(); if (!o || !o.data || !Backup.join(o.data)) return false; if (me) try { const was = JSON.parse(o.data['chagok.v1']).me; if (was && was.id && was.key) Store.d.me = was; } catch { /* 이름 없는 기록 */ } /* 새 기기라면 설명 단계와 복습 설정도 이어받는다 */ if (fresh) try { const set = JSON.parse(o.data['chagok.v1']).set || {}; for (const x of ['talk', 'rev', 'slow', 'open', 'mute']) if (x in set) Store.d.set[x] = set[x]; } catch { /* 설정 없음 */ } Store.d.set.novault = false; Store.d.vault = { k, on: true, t: o.t, shared: true }; Store.save(); return true; }
   };
 })();
 

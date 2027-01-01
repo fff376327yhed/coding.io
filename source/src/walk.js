@@ -26,35 +26,80 @@ const Folk = (() => {
     for (let j = -1; j < 14; j++) for (let i = -1; i < 13; i++) { const v = at(i, j); if (v) { g.fillStyle = ink[v] || ink.b; g.fillRect(i + 2, j + 2, 1, 1); } else if (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) { g.fillStyle = 'rgba(43,42,61,0.72)'; g.fillRect(i + 2, j + 2, 1, 1); } }
     if (tint) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.5; g.fillStyle = tint; g.fillRect(0, 0, 16, 17); } cache.set(key, c); return c;
   }
-  function draw(g, kind, x, y, { dir = 0, step = 0, up = 0, tint = '', shadow = true, alpha = 1 } = {}) { const X = Math.round(x) - 8, Y = Math.round(y) - 15 - Math.round(up); if (shadow) { g.fillStyle = 'rgba(20,22,46,0.24)'; g.fillRect(X + 4, Math.round(y) - 1, 8, 2); g.fillRect(X + 3, Math.round(y), 10, 1); } const o = g.globalAlpha; g.globalAlpha = o * alpha; g.drawImage(sprite(kind, dir, step, tint), X, Y); g.globalAlpha = o; }
+  /* 차림새까지 입은 그림. 24×32칸이고 발끝 가운데가 (12, 29) */
+  const BARE = ['............', '..bb....bb..', '.bbbbbbbbbb.', '.bbbbbbbbbb.'];
+  function full(kind, dir = 0, step = 0, tint = '', look = null) {
+    const key = [kind, dir, step, tint, Look.key(look)].join('|'); if (cache.has(key)) return cache.get(key); if (cache.size > 900) cache.clear();
+    const [front, ink0] = body(kind), base = look && (look.hat || look.art) && kind === 'beaver' ? [...BARE, ...front.slice(4)] : front, ink = Look.furInk(ink0, look && look.fur), at = dir === LEFT ? RIGHT : dir, rows = legs(at === UP ? back(base, kind) : at === DOWN ? base : side(base, kind), step);
+    const grid = Array.from({ length: 32 }, () => Array(24).fill('')); rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') grid[j + 16][i + 6] = ink[ch] || ink.b; })); if (look) Look.dress(grid, kind, at, look); if (dir === LEFT) grid.forEach(r => r.reverse());
+    const c = document.createElement('canvas'), g = c.getContext('2d'), on = (i, j) => grid[j] && grid[j][i]; c.width = 24; c.height = 32;
+    for (let j = 0; j < 32; j++) for (let i = 0; i < 24; i++) { const v = grid[j][i]; if (v) { g.fillStyle = v; g.fillRect(i, j, 1, 1); } else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) { g.fillStyle = 'rgba(43,42,61,0.72)'; g.fillRect(i, j, 1, 1); } }
+    if (tint) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.5; g.fillStyle = tint; g.fillRect(0, 0, 24, 32); } cache.set(key, c); return c;
+  }
+  /* q: 도트 하나를 몇으로 쪼개어 놓을 수 있는지 (화면이 촘촘할수록 부드럽게 움직인다). b는 이미 만들어 둔 붓 */
+  function draw(g, kind, x, y, { dir = 0, step = 0, up = 0, tint = '', shadow = true, alpha = 1, look = null, q = 1, t = 0, b = null } = {}) {
+    const o = g.globalAlpha, U = Math.round(up); g.save(); g.translate(Math.round(x * q) / q, Math.round(y * q) / q);
+    if (shadow) { g.fillStyle = 'rgba(20,22,46,0.24)'; g.fillRect(-4, -1, 8, 2); g.fillRect(-5, 0, 10, 1); } g.globalAlpha = o * alpha;
+    if (!look) g.drawImage(sprite(kind, dir, step, tint), -8, -15 - U); else { const w = look.hand || look.hat === '프로펠러모자' ? b || Art.brush(g, t) : null; if (w && dir === UP) Look.held(w, look, 0, 0, dir, t, U); g.drawImage(full(kind, dir, step, tint, look), -12, -29 - U); if (w && dir !== UP) Look.held(w, look, 0, 0, dir, t, U); if (w) Look.prop(w, look, kind, 0, 0, dir, t, U); }
+    g.restore(); g.globalAlpha = o;
+  }
+  /* 목록에 쓰는 그림: 모자까지 보이게 위를 넉넉히 둔다 */
+  function bust(kind, look, dir = 0) { if (!look) return still(kind, dir); const c = canvas(24, 27, { class: 'folk bust' }), g = c.getContext('2d'); g.translate(12, 25); draw(g, kind, 0, 0, { dir, look, shadow: false, t: 8 }); return c; }
   /* 창이나 카드에 쓰는 한 장짜리 그림 */
   const still = (kind, dir = 0, tint) => { const c = canvas(16, 17, { class: 'folk' }); c.getContext('2d').drawImage(sprite(kind, dir, 0, tint), 0, 0); return c; };
-  return { DOWN, UP, LEFT, RIGHT, sprite, draw, still, face: (dx, dy, was = 0) => !dx && !dy ? was : Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx < 0 ? LEFT : RIGHT) : dy < 0 ? UP : DOWN };
+  return { DOWN, UP, LEFT, RIGHT, sprite, full, draw, still, bust, face: (dx, dy, was = 0) => !dx && !dy ? was : Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx < 0 ? LEFT : RIGHT) : dy < 0 ? UP : DOWN };
 })();
 
-/* ── 조작: 키보드와 둥근 막대 ── */
-function makePad({ onAct = () => {}, onKey = () => {}, label = '하기' } = {}) {
-  const keys = new Set(), CODE = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }; let sx = 0, sy = 0, grab = null;
+/* ── 조작: 키보드, 손가락, 마우스, 게임패드 ── */
+/* 손가락으로 쓰는 기기인지. 처음에 몰랐어도 화면을 한 번 만지면 막대가 나온다 */
+const Touch = (() => {
+  const root = document.documentElement, show = () => { const k = (Store.d.set || {}).stick; root.classList.toggle('touch', k === 'on' || (k !== 'off' && seen)); }; let seen = matchMedia('(any-pointer: coarse)').matches;
+  addEventListener('pointerdown', e => { if (!seen && e.pointerType !== 'mouse') { seen = true; show(); } }, true);
+  return { show, get on() { return root.classList.contains('touch'); }, buzz(ms = 8) { if (Store.d.set.buzz !== false && navigator.vibrate) try { navigator.vibrate(ms); } catch { /* 못 떠는 기기 */ } } };
+})();
+/* zone: 이 안을 끌면 그 자리에 막대가 생기고, 톡 누르면 onTap, 마우스로 누르고 있으면 그쪽으로 걷는다. from(): 내 자리가 화면의 어디인지 */
+function makePad({ onAct = () => {}, onKey = () => {}, onTap = null, zone = null, from = null, label = '하기', more = [] } = {}) {
+  const set = Store.d.set, keys = new Set(), CODE = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }; let sx = 0, sy = 0, hard = false, shift = false, grab = null, base = null, tap = null, mouse = null, gp = null, was = [];
   const busy = () => { const a = document.activeElement; return (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) || !!document.querySelector('dialog[open], .drawer'); };
   const down = e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || busy()) return; const k = CODE[e.code];
+    shift = e.shiftKey; if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || busy()) return; const k = CODE[e.code];
     if (k) { e.preventDefault(); keys.add(k); onKey('move'); return; }
-    if (/^(Space|Enter|NumpadEnter|KeyE)$/.test(e.code)) { if (e.code !== 'KeyE' && e.target.closest && e.target.closest('button, a, summary, [role=button]')) return; e.preventDefault(); if (!e.repeat) onAct(); return; }
+    if (/^(Space|Enter|NumpadEnter|KeyE)$/.test(e.code)) { if (e.code !== 'KeyE' && e.target.closest && e.target.closest('button, a, summary, [role=button]')) return; e.preventDefault(); if (!e.repeat) onAct(e.code); return; }
     onKey(e.code, e);
-  }, up = e => { const k = CODE[e.code]; if (k) keys.delete(k); }, drop = () => { keys.clear(); sx = sy = 0; };
+  }, up = e => { shift = e.shiftKey; const k = CODE[e.code]; if (k) keys.delete(k); }, drop = () => { keys.clear(); sx = sy = 0; hard = shift = false; mouse = null; };
   addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', drop);
-  const knob = h('i', {}), stick = h('div', { class: 'stick', 'aria-hidden': 'true' }, knob), act = h('button', { class: 'act px', type: 'button', onclick: () => onAct() }, label);
-  const aim = e => { const r = stick.getBoundingClientRect(), R = r.width / 2, dx = (e.clientX - r.left - R) / R, dy = (e.clientY - r.top - R) / R, m = Math.hypot(dx, dy), k = m > 1 ? 1 / m : 1; sx = dx * k; sy = dy * k; knob.style.transform = `translate(${sx * R * 0.62}px, ${sy * R * 0.62}px)`; if (m < 0.22) sx = sy = 0; };
-  const let0 = e => { if (e.pointerId !== grab) return; grab = null; sx = sy = 0; knob.style.transform = ''; stick.classList.remove('on'); };
-  stick.addEventListener('pointerdown', e => { e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); grab = e.pointerId; stick.setPointerCapture(e.pointerId); stick.classList.add('on'); aim(e); onKey('move'); });
-  stick.addEventListener('pointermove', e => { if (e.pointerId === grab) aim(e); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(k, let0);
+  const knob = h('i', {}), stick = h('div', { class: 'stick' + (set.stickSize ? ' ' + set.stickSize : '') + (set.lefty ? ' lefty' : ''), 'aria-hidden': 'true' }, knob), press = f => e => { e.preventDefault(); Touch.buzz(); f(e); };
+  /* 단추는 손가락이 닿는 순간 눌린다. 키보드와 읽어 주는 기계를 위해 click도 받는다 */
+  const key = (at, f, ...kids) => { let hot = 0; return h('button', { type: 'button', ...at, onpointerdown: e => { if (e.pointerType === 'mouse') return; hot = Date.now(); press(f)(e); }, onclick: e => { if (Date.now() - hot < 700) return; f(e); } }, ...kids); };
+  const act = key({ class: 'act px' }, () => onAct('button'), label), extra = h('div', { class: 'pad-more' + (set.lefty ? ' lefty' : '') }, more.map(([name, pic, f]) => key({ class: 'px', 'aria-label': name, title: name }, f, pic))); if (set.lefty) act.classList.add('lefty');
+  const R = () => stick.offsetWidth / 2 || 58, rest = () => { grab = null; base = null; sx = sy = 0; hard = false; knob.style.transform = ''; stick.style.cssText = ''; stick.classList.remove('on', 'float'); };
+  const aim = (x, y) => {
+    const r = R(); let dx = x - base[0], dy = y - base[1], m = Math.hypot(dx, dy); /* 손가락이 멀어지면 막대가 따라온다 */ if (m > r * 1.3 && stick.classList.contains('float')) { const k = (m - r * 1.3) / m; base = [base[0] + dx * k, base[1] + dy * k]; place(); dx = x - base[0]; dy = y - base[1]; m = Math.hypot(dx, dy); }
+    const k = Math.min(1, m / r), a = m ? dx / m : 0, b = m ? dy / m : 0, v = k < 0.16 ? 0 : 0.35 + 0.65 * Math.min(1, (k - 0.16) / 0.6); sx = a * v; sy = b * v; hard = m > r * 0.97; stick.classList.toggle('hard', hard); knob.style.transform = `translate(${a * k * r * 0.62}px, ${b * k * r * 0.62}px)`;
+  };
+  function place() { const p = stick.offsetParent, q = p ? p.getBoundingClientRect() : { left: 0, top: 0 }, r = R(); stick.style.cssText = `left:${base[0] - q.left - r}px;top:${base[1] - q.top - r}px;right:auto;bottom:auto`; }
+  const take = (e, at, float) => { const a = document.activeElement; if (a && a !== document.body && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); grab = e.pointerId; base = at; stick.classList.add('on'); stick.classList.toggle('float', !!float); if (float) place(); Touch.buzz(6); aim(e.clientX, e.clientY); onKey('move'); };
+  const moved = e => { if (e.pointerId === grab) { aim(e.clientX, e.clientY); return; } if (tap && e.pointerId === tap.id) { if (grab === null && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) { const at = [tap.x, tap.y]; tap = null; take(e, at, true); } return; } if (mouse && e.pointerId === mouse.id) { mouse.x = e.clientX; mouse.y = e.clientY; } };
+  const ended = e => { if (e.pointerId === grab) { rest(); return; } if (tap && e.pointerId === tap.id) { const t = tap; tap = null; if (e.type === 'pointerup' && Date.now() - t.at < 450 && onTap) onTap(e); } if (mouse && e.pointerId === mouse.id) mouse = null; };
+  const watch = el => { el.addEventListener('pointermove', moved); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(k, ended); }, hold = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch { /* 시험에서 만든 손가락 */ } };
+  stick.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); hold(stick, e); const r = stick.getBoundingClientRect(); take(e, [r.left + r.width / 2, r.top + r.height / 2]); }); watch(stick);
+  if (zone) { zone.addEventListener('pointerdown', e => { if (e.button) return; hold(zone, e); if (e.pointerType === 'mouse') { if (onTap) onTap(e); if (from) mouse = { id: e.pointerId, x: e.clientX, y: e.clientY, at: Date.now(), X: e.clientX, Y: e.clientY }; return; } e.preventDefault(); if (!tap) tap = { id: e.pointerId, x: e.clientX, y: e.clientY, at: Date.now() }; }); watch(zone); }
   return {
-    stick, act, drop,
+    stick, act, more: extra, drop,
+    /* 한 장면마다 한 번 부른다: 게임패드의 단추를 읽는다 */
+    poll() { const g = navigator.getGamepads && document.hasFocus() ? [...navigator.getGamepads()].find(x => x && x.connected) : null; gp = null; if (!g || busy()) { was = []; return; } const b = i => !!(g.buttons[i] && g.buttons[i].pressed), ax = i => Math.abs(g.axes[i] || 0) > 0.2 ? g.axes[i] : 0; gp = [ax(0) || (b(15) ? 1 : 0) - (b(14) ? 1 : 0), ax(1) || (b(13) ? 1 : 0) - (b(12) ? 1 : 0), b(5) || b(7)]; if (b(0) && !was[0]) onAct('button'); [[1, 'jump'], [2, 'KeyF'], [3, 'KeyQ']].forEach(([i, k]) => { if (b(i) && !was[i]) onKey(k, { preventDefault() {} }); }); was = [0, 1, 2, 3].map(b); },
     /* 지금 가려는 쪽. 길이는 1을 넘지 않는다 */
-    get dir() { if (sx || sy) return [sx, sy]; const x = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), y = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0); return x && y ? [x * 0.72, y * 0.72] : [x, y]; },
+    get dir() {
+      if (sx || sy) return [sx, sy]; if (gp && (gp[0] || gp[1])) { const m = Math.hypot(gp[0], gp[1]), k = m > 1 ? 1 / m : 1; return [gp[0] * k, gp[1] * k]; }
+      if (mouse && from && Date.now() - mouse.at > 240 && (Math.hypot(mouse.x - mouse.X, mouse.y - mouse.Y) > 6 || mouse.go)) { mouse.go = true; const r = zone.getBoundingClientRect(), [x, y] = from(), dx = mouse.x - r.left - x, dy = mouse.y - r.top - y, m = Math.hypot(dx, dy); return m < 14 ? [0, 0] : [dx / m, dy / m]; }
+      const x = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), y = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0); return x && y ? [x * 0.72, y * 0.72] : [x, y];
+    },
+    get run() { return shift || hard || !!(gp && gp[2]); }, get held() { return !!(mouse && mouse.go) || grab !== null; },
     stop() { removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', drop); }
   };
 }
+/* 걸음에 살짝 탄력을 준다: 금방 빨라지고 부드럽게 멈춘다 */
+const makeGlide = () => { let vx = 0, vy = 0; return { stop() { vx = vy = 0; }, get v() { return [vx, vy]; }, to(dx, dy, speed, dt) { const on = dx || dy, k = 1 - Math.exp(-dt / (on ? 48 : 62)); vx += (dx * speed - vx) * k; vy += (dy * speed - vy) * k; if (!on && Math.hypot(vx, vy) < 7) vx = vy = 0; return [vx * dt / 1000, vy * dt / 1000]; } }; };
 
 /* ── 땅: solids는 [x, y, 너비, 높이] 또는 { e: [가운데 x, y, 반지름 x, y] } ── */
 function makeGround(W, H, solids, edge = 8) {
@@ -83,15 +128,24 @@ function makeGround(W, H, solids, edge = 8) {
   };
 }
 
-/* ── 주민을 따라가는 화면. 도트 하나가 화면의 몇 칸인지는 화면 크기에 맞춘다 ── */
-function makeStage(W, H, { near = [330, 205], most = 5 } = {}) {
-  const c = canvas(10, 10, { class: 'world' }), box = h('div', { class: 'world-box' }, c); let z = 3, vw = 10, vh = 10, cx = 0, cy = 0, set = false;
-  const fit = () => { const w = box.clientWidth, hh = box.clientHeight; if (!w || !hh) return; z = clamp(Math.round(Math.min(w / near[0], hh / near[1]) * 2) / 2, 2, most); vw = Math.ceil(w / z); vh = Math.ceil(hh / z); c.width = vw; c.height = vh; c.style.width = vw * z + 'px'; c.style.height = vh * z + 'px'; set = false; };
+/* ── 주민을 따라가는 화면 ──
+   도트 하나는 언제나 기기의 점 s개로 딱 떨어지고(z는 CSS 픽셀로 잰 크기), 그 도트를 q로 쪼갠 만큼씩 부드럽게 움직인다 */
+function makeStage(W, H, { near = [330, 205], most = 5, least = 2, zoom = false } = {}) {
+  const c = canvas(10, 10, { class: 'world' }), box = h('div', { class: 'world-box' }, c); let z = 3, q = 3, vw = 10, vh = 10, cx = 0, cy = 0, set = false, mag = zoom ? clamp(Number(Store.d.set.zoom) || 1, 0.7, 1.9) : 1;
+  const fit = () => {
+    const w = box.clientWidth, hh = box.clientHeight, D = window.devicePixelRatio || 1; if (!w || !hh) return; const want = clamp(Math.min(w / near[0], hh / near[1]), least, most) * mag * D;
+    const list = [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 20].sort((a, b) => Math.abs(a - want) - Math.abs(b - want)); let s = 4; q = 0;
+    for (const k of list) { const area = (w * D / k) * (hh * D / k); const d = [5, 4, 3, 2].find(x => k % x === 0 && area * x * x < 2.6e6); if (d) { s = k; q = d; break; } } if (!q) { s = list[0]; q = 1; }
+    z = s / D; vw = Math.ceil(w / z) + 1; vh = Math.ceil(hh / z) + 1; c.width = vw * q; c.height = vh * q; c.style.width = vw * z + 'px'; c.style.height = vh * z + 'px'; set = false;
+  };
   const ro = new ResizeObserver(fit); ro.observe(box);
-  const want = (v, size, full) => full <= size ? (full - size) / 2 : clamp(v - size / 2, 0, full - size);
+  const want = (v, size, full) => full <= size ? (full - size) / 2 : clamp(v - size / 2, 0, full - size), snap = v => Math.round(v * q) / q;
   return {
-    box, c, fit, get z() { return z; }, get x() { return Math.round(cx); }, get y() { return Math.round(cy); }, get w() { return vw; }, get h() { return vh; },
-    look(x, y, dt = 16) { const tx = want(x, vw, W), ty = want(y, vh, H), k = set ? 1 - Math.exp(-dt / 90) : 1; cx += (tx - cx) * k; cy += (ty - cy) * k; if (Math.abs(tx - cx) < 0.4) cx = tx; if (Math.abs(ty - cy) < 0.4) cy = ty; set = true; },
+    box, c, fit, get z() { return z; }, get q() { return q; }, get x() { return snap(cx); }, get y() { return snap(cy); }, get w() { return vw; }, get h() { return vh; }, get mag() { return mag; },
+    /* 화면을 비우고 카메라 자리에 맞춘다. 그다음부터는 땅의 자리 그대로 그리면 된다 */
+    begin(color, dx = 0, dy = 0) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = color; g.fillRect(0, 0, c.width, c.height); g.setTransform(q, 0, 0, q, -Math.round(cx * q) + dx * q, -Math.round(cy * q) + dy * q); return g; },
+    look(x, y, dt = 16, lag = 110) { const vis = box.clientWidth / z, vih = box.clientHeight / z, tx = want(x, vis, W), ty = want(y, vih, H), k = set ? 1 - Math.exp(-dt / lag) : 1; cx += (tx - cx) * k; cy += (ty - cy) * k; if (Math.abs(tx - cx) < 0.06) cx = tx; if (Math.abs(ty - cy) < 0.06) cy = ty; set = true; },
+    zoomBy(k) { if (!zoom) return; mag = clamp(mag * k, 0.7, 1.9); Store.d.set.zoom = Math.round(mag * 100) / 100; Store.keep(); fit(); }, jump() { set = false; },
     sees: (x, y, pad = 40) => x > cx - pad && x < cx + vw + pad && y > cy - pad && y < cy + vh + pad,
     toWorld(e) { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / z + this.x, (e.clientY - r.top) / z + this.y]; }, toBox(x, y) { return [(x - this.x) * z, (y - this.y) * z]; },
     stop() { ro.disconnect(); }

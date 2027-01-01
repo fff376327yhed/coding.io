@@ -82,7 +82,13 @@ const Store = (() => {
     for (const [id, t] of Object.entries(b.badges || {})) r.badges[id] = Math.min(r.badges[id] || Infinity, t);
     for (const [k, v] of Object.entries(b.stats || {})) r.stats[k] = Math.max(r.stats[k] || 0, v || 0);
     r.days = [...new Set([...r.days, ...(b.days || [])])].sort().slice(-120);
-    if (!r.me && b.me) r.me = b.me; if (!r.vault && b.vault) r.vault = b.vault; if (b.hide) r.hide = { ...b.hide, ...r.hide };
+    /* 차림새, 내 명령, 정원처럼 통째로 바뀌는 것은 나중 것. 친구는 한 사람씩 나중 것 */
+    for (const k of ['look', 'outfits', 'spell', 'bag', 'garden', 'find', 'favor']) if (b[k] && (!r[k] || (b[k].t || 0) > (r[k].t || 0))) r[k] = b[k];
+    for (const [id, v] of Object.entries(b.pals || {})) { const m = (r.pals ||= {})[id]; if (v && (!m || (v.t || 0) > (m.t || 0))) r.pals[id] = v; }
+    for (const [id, v] of Object.entries(b.know || {})) { const m = (r.know ||= {})[id]; if (v && (!m || (v.t || 0) > (m.t || 0))) r.know[id] = v; }
+    if (b.mailbox) { const has = new Map((r.mailbox || []).map(x => [x.id, x])); for (const x of b.mailbox) if (x && x.id) has.set(x.id, { ...x, ...(has.get(x.id) || {}), read: !!(x.read || (has.get(x.id) || {}).read) }); r.mailbox = [...has.values()].sort((x, y) => y.t - x.t).slice(0, 60); }
+    if (!r.notes && b.notes) r.notes = b.notes; if (b.linked) r.linked = Math.max(r.linked || 0, b.linked);
+    if (b.me && (!r.me || (!r.me.name && b.me.name))) r.me = b.me; if (!r.vault && b.vault) r.vault = b.vault; if (b.hide) r.hide = { ...b.hide, ...r.hide };
     return r;
   }
   /* 저장이 막힌 곳에서는 이번 방문 동안만 기억한다. 자리가 모자라면 백업을 줄이고 다시 한다 */
@@ -331,6 +337,8 @@ const BADGES = [
   ['pal', '단짝', '주민 한 명과 하트 다섯 개를 채웠어요', '사과'],
   ['bricks', '보물 사냥꾼', '광장에 숨은 금벽돌 일곱 개를 모두 찾았어요', '별'],
   ['fish', '강태공', '낚시 도감을 모두 채웠어요', '물고기'],
+  ['friend', '첫 친구', '다른 사람과 친구가 됐어요', '사과'],
+  ['login', '내 자리', '구글 계정으로 로그인했어요', '열쇠'],
   ['rewind', '시간 여행자', '되감기 막대를 30번 움직였어요', '물고기', s => [s.stats.rewind, 30]],
   ['shop', '작업실 단골', '작업실에서 코드를 10번 실행했어요', '선물', s => [s.stats.shop, 10]],
   ['loop', '무한 반복', '끝나지 않는 반복을 만들어 봤어요', '공', null, true],
@@ -608,9 +616,9 @@ function soundButton() {
 }
 function drawBar(route, lesson) {
   const bar = $('#bar');
-  if (lesson) { bar.replaceChildren(h('a', { class: 'icon', href: '#', 'aria-label': '탑으로 돌아가기', title: '탑으로' }, svg('back')), h('div', { class: 'where' }, h('b', {}, `${lesson.no}층 ${lesson.F.name}`), h('span', {}, lesson.topic || lesson.F.topic)), lesson.bricks, SaveMark.el(), soundButton()); return; }
+  if (lesson) { bar.replaceChildren(h('a', { class: 'icon', href: '#', 'aria-label': '탑으로 돌아가기', title: '탑으로' }, svg('back')), h('div', { class: 'where' }, h('b', {}, `${lesson.no}층 ${lesson.F.name}`), h('span', {}, lesson.topic || lesson.F.topic)), lesson.bricks, SaveMark.el(), Town.on ? People.button() : '', soundButton()); return; }
   bar.replaceChildren(h('a', { class: 'brand', href: '#', 'aria-label': '차곡차곡 자바스크립트 첫 화면' }, svg('brand'), h('span', {}, '차곡차곡')),
-    h('nav', { 'aria-label': '화면 고르기' }, TABS.filter(([k]) => k !== 'town' || Town.on).map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), SaveMark.el(), soundButton(), h('claude-share', {}));
+    h('nav', { 'aria-label': '화면 고르기' }, TABS.filter(([k]) => k !== 'town' || Town.on).map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), SaveMark.el(), Town.on ? People.button() : '', soundButton(), h('claude-share', {}));
   const on = bar.querySelector('nav [aria-current]'), nav = on && on.parentNode; if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2;
 }
 
@@ -1047,13 +1055,13 @@ function cardsView() {
 
 /* ── 기록 ── */
 function recordView() {
-  checkBadges();
+  checkBadges(); Login.warm();
   const d = Store.d, s = d.stats, on = new Set(d.days), days = Array.from({ length: 28 }, (_, i) => Date.now() - (27 - i) * 864e5);
   const box = h('textarea', { id: 'moving', 'aria-label': '진도 코드', placeholder: '여기에 진도 코드를 붙여 넣으세요' }), msg = h('p', { role: 'status' });
   const open = h('input', { type: 'checkbox', id: 'open', onchange: e => { d.set.open = e.target.checked; Store.save(); } }); open.checked = d.set.open;
   const wipe = h('button', { class: 'btn plain small px', onclick: () => { const g = dialog(h('h2', {}, '처음부터 다시 할까요?'), h('p', {}, '쌓은 층, 카드, 업적이 모두 사라져요. 지금 기록은 아래 ‘기록 백업’에 복사해 둘게요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', onclick: () => g.close() }, '그대로 두기'), h('button', { class: 'btn plain px', onclick: () => { Store.reset(); g.close(); go(''); } }, '모두 지우기'))); } }, '처음부터 다시');
   return {
-    el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `직급: ${Store.rank()}`), h('p', { class: 'lead' }, '구역을 하나 끝낼 때마다 직급이 올라가요.'),
+    el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `직급: ${Store.rank()}`), h('p', { class: 'lead' }, '구역을 하나 끝낼 때마다 직급이 올라가요.'), Login.box(),
       h('dl', { class: 'nums big' }, [['쌓은 층', `${Store.count()}층`], ['내 손으로 쓴 코드', `${s.lines}줄`], ['실행한 횟수', `${s.runs}번`], ['고친 에러', `${s.fixed}번`], ['연속 출근', `${Store.streak()}일`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
       h('h2', {}, '최근 4주 출근부'), h('ol', { class: 'cal' }, days.map(t => { const k = dayKey(t), x = new Date(t); return h('li', { class: 'stamp' + (on.has(k) ? ' on' : ''), title: `${x.getMonth() + 1}월 ${x.getDate()}일${on.has(k) ? ' 출근' : ''}` }, on.has(k) ? '출' : String(x.getDate())); })),
       h('h2', {}, `업적 ${Object.keys(d.badges).length} / ${BADGES.length}`),
@@ -1120,6 +1128,7 @@ function render() {
   document.querySelectorAll('dialog').forEach(d => d.close()); Guide.shut();
   if (view && view.leave) view.leave();
   const back = /^#back-([a-z0-9]{40})$/.exec(location.hash); if (back) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => backDialog(back[1]), 300); }
+  const pal = /^#friend-([a-z0-9]{16})$/.exec(location.hash); if (pal) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => People.link(pal[1]), 400); }
   const key = location.hash.slice(1), m = /^floor-(\d+)$/.exec(key), no = m ? +m[1] : 0;
   const a = /^ask-(\d+)(?:-(\d+))?$/.exec(key), askNo = a ? +a[1] : 0, AF = FLOORS[askNo - 1];
   const proj = /^studio-(\w+)$/.exec(key), rm = /^room-(\d+)(-deco)?$/.exec(key);
@@ -1128,6 +1137,7 @@ function render() {
   else if (rm && Store.floor((FLOORS[rm[1] - 1] || {}).id)) view = roomView(+rm[1], rm[2] ? 'deco' : 'code');
   else if (key === 'yard') view = yardView();
   else if (key === 'asks') view = asksView();
+  else if (key === 'closet') view = closetView();
   else if (key === 'plaza') view = plazaView();
   else if (/^duel(-\w+)?$/.test(key)) view = duelView(key.slice(5));
   else if (/^maze(-\d+)?$/.test(key)) view = mazeView(+key.slice(5) || 0);
@@ -1143,12 +1153,12 @@ function render() {
   else if (/^review(-\d+)?$/.test(key)) view = Review.view({ only: +key.slice(7) || 0 });
   else if (key === 'game' && Store.floor('f30')) view = gameView();
   else { view = towerView(); if (no) toast(h('b', {}, '아직 공사 전이에요'), h('span', {}, '아래층부터 차례로 올려 주세요.')); }
-  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : /^(duel|maze|arcade)/.test(key) ? 'plaza' : ['asks', 'plaza', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'game' ? null : '', view.bar);
+  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : /^(duel|maze|arcade|closet|garden|play)/.test(key) ? 'plaza' : ['asks', 'plaza', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'game' ? null : '', view.bar);
   const song = view.bar ? view.bar.F.zone : FLOORS[Math.min(Store.next(), FLOORS.length) - 1].zone;
   if (view.bar && view.bar.F.music) Music.scene(song, 'off'); // 음악실에서는 학습자의 곡만 들리게
   else if (view.el.classList.contains('arcade') || /^(duel|arcade)/.test(key)) Music.scene(SONGS.length - 1, 'arcade');
   else Music.scene(song, view.bar || /^(workshop|check|review.*|studio-\w+)$/.test(key) ? 'calm' : 'full');
-  $('#app').replaceChildren(view.el); if (view.enter) view.enter();
+  $('#app').replaceChildren(view.el); if (view.enter) view.enter(); Live.where(/^(floor|ask|room|maze)-\d+/.test(key) ? key.split('-').slice(0, 2).join('-') : key.replace(/-.*/, ''));
 }
 function start(saved) {
   Backup.first(); // 무엇보다 먼저
@@ -1156,7 +1166,7 @@ function start(saved) {
   Store.onChange(() => { if (view && !view.bar && !document.querySelector('dialog[open], .fin')) render(); });
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  render(); Vault.later(1500); Vault.sync(); if (Store.count()) Backup.stay();
+  render(); Touch.show(); Vault.later(1500); Vault.sync(); if (Town.on) setTimeout(Live.start, 1200); if (Store.count()) Backup.stay();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ d: Store.d, drafts: Store.drafts }));

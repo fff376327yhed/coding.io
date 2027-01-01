@@ -8,12 +8,15 @@ const chrome = async ({ w = 1366, h = 768, dark = false, save = null, hash = '',
   await c.route(/cdn\.jsdelivr\.net\/npm\/(acorn|galmuri)@[^/]+\/(.+)/, r => { const m = /npm\/(acorn|galmuri)@[^/]+\/(.+)/.exec(r.request().url()); r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: m[1] === 'acorn' ? 'text/javascript' : 'font/woff2', body: fs.readFileSync(path.join(root, 'node_modules', m[1], m[2])) }); });
   /* 시험이 진짜 데이터베이스를 건드리지 못하게 막는다. 가짜 마을(fake-town.js)을 쓰는 시험은 before에서 다시 연다 */
   await c.route('https://coding-577c0-default-rtdb.firebaseio.com/**', r => r.fulfill({ status: 401, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: '{"error":"Permission denied"}' }));
+  /* 실시간 연결에 쓰는 SDK도 기본으로는 막는다. 가짜 마을을 쓰는 시험만 연다 */
+  await c.route('https://www.gstatic.com/firebasejs/**', r => r.abort('failed'));
+  await c.routeWebSocket(/firebaseio/, ws => ws.close());
   if (before) await before(c);
   const p = await c.newPage(); p.errors = [];
   /* CHAGOK_SLOW=6 처럼 주면 CPU가 그만큼 느린 기기에서 여는 것처럼 시험한다 */
   const slow = +process.env.CHAGOK_SLOW || 1; if (slow > 1) { const cdp = await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: slow }); p.setDefaultTimeout(30000 * slow); }
   p.on('pageerror', e => { p.errors.push(e.message); console.log('pageerror', e.message, (e.stack || '').split('\n')[1] || ''); });
-  p.on('console', m => { if (/error|warning/.test(m.type()) && !/favicon|404|status of 401/.test(m.text())) { p.errors.push(m.text()); console.log(m.type(), m.text()); } });
+  p.on('console', m => { if (/error|warning/.test(m.type()) && !/favicon|404|status of 401|net::ERR_FAILED|FIREBASE WARNING/.test(m.text())) { p.errors.push(m.text()); console.log(m.type(), m.text()); } });
   if (save) await p.addInitScript(s => { try { if (!localStorage.getItem('chagok.v1')) localStorage.setItem('chagok.v1', s); } catch { /* 갇힌 iframe */ } }, JSON.stringify(save));
   await p.goto((process.env.CHAGOK_URL || 'http://127.0.0.1:8123/index.html') + (hash ? '#' + hash : ''));
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
