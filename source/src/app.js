@@ -343,6 +343,9 @@ const BADGES = [
   ['water', '꽃 도우미', '다른 사람이 심은 꽃에 물을 다섯 번 줬어요', '화분', () => [Plaza.best('water'), 5]],
   ['fest', '깜짝 손님', '광장의 깜짝 행사에 함께했어요', '별'],
   ['friend', '첫 친구', '다른 사람과 친구가 됐어요', '사과'],
+  ['party', '신나는 한 판', '같이 놀기에서 한 판을 마쳤어요', '공'],
+  ['together', '여럿이서', '다른 사람과 같은 방에서 놀았어요', '사과'],
+  ['partywin', '오늘의 1등', '다른 사람과 놀아서 1등을 했어요', '별'],
   ['login', '내 자리', '구글 계정으로 로그인했어요', '열쇠'],
   ['rewind', '시간 여행자', '되감기 막대를 30번 움직였어요', '물고기', s => [s.stats.rewind, 30]],
   ['shop', '작업실 단골', '작업실에서 코드를 10번 실행했어요', '선물', s => [s.stats.shop, 10]],
@@ -1148,6 +1151,7 @@ function render() {
   else if (/^duel(-\w+)?$/.test(key)) view = duelView(key.slice(5));
   else if (/^maze(-\d+)?$/.test(key)) view = mazeView(+key.slice(5) || 0);
   else if (/^arcade(-\w+)?$/.test(key)) view = arcadeView(key.slice(7));
+  else if (/^play(-t[a-z0-9]{5}|-solo)?$/.test(key)) view = playView(key.slice(5));
   else if (key === 'town' && Town.on) view = townView();
   else if (/^visit-[a-z0-9]{16}$/.test(key) && Town.on) view = visitView(key.slice(6));
   else if (key === 'cards') view = cardsView();
@@ -1162,14 +1166,14 @@ function render() {
   drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : /^(duel|maze|arcade|closet|garden|play)/.test(key) ? 'plaza' : ['asks', 'plaza', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'game' ? null : '', view.bar);
   const song = view.bar ? view.bar.F.zone : FLOORS[Math.min(Store.next(), FLOORS.length) - 1].zone;
   if (view.bar && view.bar.F.music) Music.scene(song, 'off'); // 음악실에서는 학습자의 곡만 들리게
-  else if (view.el.classList.contains('arcade') || /^(duel|arcade)/.test(key)) Music.scene(SONGS.length - 1, 'arcade');
+  else if (view.el.classList.contains('arcade') || /^(duel|arcade|play-)/.test(key)) Music.scene(SONGS.length - 1, 'arcade');
   else Music.scene(song, view.bar || /^(workshop|check|review.*|studio-\w+)$/.test(key) ? 'calm' : 'full');
   $('#app').replaceChildren(view.el); if (view.enter) view.enter(); Live.where(/^(floor|ask|room|maze)-\d+/.test(key) ? key.split('-').slice(0, 2).join('-') : key.replace(/-.*/, ''));
 }
 function start(saved) {
   Backup.first(); // 무엇보다 먼저
   Store.load(saved || {}); Shelf.load();
-  Store.onChange(() => { if (view && !view.bar && !document.querySelector('dialog[open], .fin')) render(); });
+  Store.onChange(() => { if (view && !view.bar && !view.keep && !document.querySelector('dialog[open], .fin')) render(); });
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   render(); Touch.show(); Vault.later(1500); Vault.sync(); if (Town.on) setTimeout(Live.start, 1200); if (Store.count()) Backup.stay();

@@ -2,7 +2,7 @@
    5-12. 실시간 연결
    Firebase 웹 SDK를 구글 주소에서 받아서 웹소켓 하나로 모든 것을 주고받는다
      online/{번호}       지금 사이트에 있는 사람 { n 이름, a 동물, f 층, w 어디, r 들어간 방, l 차림새, s 한마디, t }
-     live/{방}/m/{번호}  같은 방에 있는 사람 { …, p "x,y,방향,뛰기", s 말, e 몸짓, k 몇 번째, g 게임 상태, j 들어온 때, t }
+     live/{방}/m/{번호}  같은 방에 있는 사람 { …, p "x,y,방향,뛰기,몇 판째", s 말, e "번호|몸짓;번호|몸짓", k 마지막 번호, g 게임 상태, j 들어온 때, t }
      live/{방}/o/{이름}  같이 쓰는 물건 { v 값, by 마지막으로 만진 사람, t }   방: p1~p6 광장, g번호 정원, t다섯 글자 놀이방
      mail/{받는 이}/{보낸 이}  친구 신청, 초대, 인사, 선물
    쓸 때마다 keys/{번호}에 내 열쇠를 함께 보내서 나라는 것을 보인다. 데이터베이스 규칙이 옛것이면 조용히 물러나고 광장은 net.js로 잇는다
@@ -94,19 +94,20 @@ const Live = (() => {
     if (room) room.leave(); const base = `live/${code}`, id = me().id, seat = `${base}/m/${id}`, offs = [], my = { p: '', s: '', e: '', k: 0, g: '', j: Math.round(time()) }; let sent = 0, again = 0, tries = 0, open = true; const sit = ms => { if (again || !open || !up || other || tries > 5) return; tries++; again = setTimeout(() => { again = 0; R.enter(); }, ms * tries); }, gone = new Map(), pulse = setInterval(() => R.sweep(), Math.min(2500, pace / 3));
     const many = () => [...R.m.values()].filter(v => fresh(v, old)).length, save = o => { sent = Date.now(); send(Object.fromEntries([...Object.entries(o).map(([k, v]) => [`${seat}/${k}`, v]), [seat + '/t', NOW]]), 'seat').then(ok => { if (!ok) sit(700); else tries = 0; }); };
     const R = room = {
-      code, my, m: new Map(), o: new Map(), get open() { return open; }, get size() { return many() + 1; },
+      code, my, zone: 0, said: 0, trash: [], m: new Map(), o: new Map(), get open() { return open; }, get size() { return many() + 1; },
       enter() { if (!open || other) return; sent = Date.now(); send({ [seat]: { ...card(), ...my, t: NOW } }, 'seat'); },
       /* 사람이 많으면 조금 천천히 알린다 */
-      move(x, y, d = 0, run = 0) { const p = [Math.round(x * 2) / 2, Math.round(y * 2) / 2, d, run].join(); if (p === my.p) return; const gap = many() > 8 ? 300 : many() > 3 ? 190 : 120; if (Date.now() - sent < gap) { R.late ||= setTimeout(() => { R.late = 0; if (open && R.next) { const n = R.next; R.next = null; R.move(...n); } }, gap); R.next = [x, y, d, run]; return; } R.next = null; my.p = p; save({ p }); },
-      act({ s = '', e = '' }) { my.s = String(s).slice(0, 60); my.e = String(e).slice(0, 200); my.k++; save({ s: my.s, e: my.e, k: my.k }); },
+      move(x, y, d = 0, run = 0) { const p = [Math.round(x * 2) / 2, Math.round(y * 2) / 2, d, run, R.zone].join(); if (p === my.p) return; const gap = many() > 8 ? 300 : many() > 3 ? 190 : 120; if (Date.now() - sent < gap) { R.late ||= setTimeout(() => { R.late = 0; if (open && R.next) { const n = R.next; R.next = null; R.move(...n); } }, gap); R.next = [x, y, d, run]; return; } R.next = null; my.p = p; save({ p }); },
+      /* 말과 몸짓. 잇달아 하면 한데 묶어 보내므로 번호를 붙여 둔다 (s는 말을 했다는 표시) */
+      act({ s = '', e = '' }) { my.k++; const soon = Date.now() - R.said < 170 && my.e; R.said = Date.now(); if (s) my.s = String(s).slice(0, 60); const one = `${my.k}|${s ? 's' : String(e).slice(0, 180)}`, both = soon ? my.e + ';' + one : one; my.e = both.length > 200 ? one : both; save({ s: my.s, e: my.e, k: my.k }); },
       game(v) { const g = typeof v === 'string' ? v : JSON.stringify(v); if (g === my.g || g.length > 2000) return; my.g = g; save({ g }); },
       dress() { save(card()); },
       put: (key, v) => send({ [`${base}/o/${key}`]: { v: typeof v === 'string' ? v : JSON.stringify(v), by: id, t: NOW } }, 'o.' + key), drop: key => send({ [`${base}/o/${key}`]: null }),
       /* 살아 있다고 알리고, 소식이 끊긴 사람을 내보낸다 */
       sweep() { if (up && Date.now() - sent > pace) save({}); for (const [k, v] of R.m) if (!fresh(v, old)) { R.m.delete(k); gone.set(k, v); on.gone && on.gone(k); } for (const [k, v] of gone) if (time() - v.t > 95000) { gone.delete(k); if (up && Math.random() < 0.5) send({ [`${base}/m/${k}`]: null }); } },
-      leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); }
+      leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); if (!many()) for (const k of R.trash) send({ [k]: null }); }
     };
-    const seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id || hidden(s.key)) return; if (!fresh(v, old)) { if (Number(v.t)) gone.set(s.key, v); return; } gone.delete(s.key); const was = R.m.get(s.key), [x, y, d, run] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; R.m.set(s.key, o); on.come && on.come(o, !was); };
+    const seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id || hidden(s.key)) return; if (!fresh(v, old)) { if (Number(v.t)) gone.set(s.key, v); return; } gone.delete(s.key); const was = R.m.get(s.key), [x, y, d, run, z] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, z: num(z, 0, 1e9), has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; R.m.set(s.key, o); on.come && on.come(o, !was); };
     const lost = () => { if (open) { open = false; clearInterval(pulse); offs.forEach(f => f()); if (room === R) room = null; on.lost && on.lost(); } }, M = S.ref(db, base + '/m'), O = S.ref(db, base + '/o'), thing = s => { const v = s.val(); if (!v || typeof v !== 'object') return; const o = { v: String(v.v ?? ''), by: String(v.by || ''), t: Number(v.t) || 0 }; R.o.set(s.key, o); on.thing && on.thing(s.key, o.v, o.by, o.t); };
     offs.push(S.onChildAdded(M, seatOf, lost), S.onChildChanged(M, seatOf, () => {}), S.onChildRemoved(M, s => { if (s.key === id) { /* 다른 창이 내 자리를 치웠으면 다시 앉는다 */ sit(500); return; } gone.delete(s.key); if (R.m.delete(s.key)) on.gone && on.gone(s.key); }, () => {}), S.onChildAdded(O, thing, () => {}), S.onChildChanged(O, thing, () => {}), S.onChildRemoved(O, s => { R.o.delete(s.key); on.thing && on.thing(s.key, '', '', 0); }, () => {}));
     spot.r = code; change(); if (up) R.enter(); return R;

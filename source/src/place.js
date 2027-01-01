@@ -103,7 +103,7 @@ function makePlace(o) {
   function doLanes(dt, hands) { let legs = false; for (const l of [...lanes]) { const a = l[0]; if (!a) continue; if (WALKS.test(a.do)) { if (hands || legs) continue; legs = true; } doNext(l, dt); } lanes = lanes.filter(l => l.length); }
   function doNext(l, dt) {
     const a = l[0]; if (!a.on) { a.on = now; const f = JOB[a.do] || (w.jobs && w.jobs[a.do]); a.for = f ? f(a, ...a.args) ?? 0 : 0; if (l[0] !== a || !lanes.includes(l)) return; }
-    if (a.for === -1) { const s = Math.min(a.left, SPEED * (me.fast > now ? 1.6 : 1) * dt / 1000), went = moveBy(me, a.args[0] * s, a.args[1] * s, dt); a.left -= s; if (went < s * 0.2) a.stuck = (a.stuck || 0) + dt; if (a.left <= 0.01 || a.stuck > 260) l.shift(); } else if (a.for === -2) { if (!me.path.length) l.shift(); } else if (now - a.on >= a.for) l.shift();
+    if (a.for === -1) { const s = Math.min(a.left, SPEED * (me.fast > now && !o.noRun ? 1.6 : 1) * (w.pace || 1) * dt / 1000), went = moveBy(me, a.args[0] * s, a.args[1] * s, dt); a.left -= s; if (went < s * 0.2) a.stuck = (a.stuck || 0) + dt; if (a.left <= 0.01 || a.stuck > 260) l.shift(); } else if (a.for === -2) { if (!me.path.length) l.shift(); } else if (now - a.on >= a.for) l.shift();
   }
   const jump = () => { if (now < me.until && me.act === 'jump') return; stand(); gesture(me, 'jump', 460); Sound.tap(); share({ e: 'jump' }); tell('점프하면'); o.onAct && o.onAct('jump'); };
   /* when으로 적어 둔 일 부르기 */
@@ -124,16 +124,23 @@ function makePlace(o) {
 
   /* ── 함께 있는 사람 ── 새 연결(Live)이 안 되면 예전 방식(Net)으로 잇는다 */
   const share = v => { if (room) { if (v) room.act(v); else room.move(me.x, me.y, me.dir, runNow ? 1 : 0); } else if (Net.live) { if (v) Net.act({ s: v.s ? Plaza.clean(v.s) : '', e: /^(jump|dance|spin|wave|sit)$/.test(v.e) || Say.EMOTES.includes(v.e) ? v.e : '' }); else Net.move(me.x, me.y, me.dir); } };
-  function hear(p, v) {
-    if (v.s) { if (!Store.d.set.mute) { speak(p, v.s); note(p, v.s); if (S.sees(p.x, p.y, 0)) Sound.tap(); } if (Math.hypot(p.x - me.x, p.y - me.y) < 190) tell('말하면', p.name, v.s); return; } const e = v.e; if (!e) return;
+  /* 묶여 온 것 가운데 아직 못 본 번호만 차례로 한다 */
+  function hear(p, v, was) {
+    const E = v.e || '', list = /^\d+\|/.test(E) ? E.split(';').map(x => { const i = x.indexOf('|'); return [+x.slice(0, i), x.slice(i + 1)]; }).filter(([n]) => n > was) : [[v.k, v.s ? 's' : E]];
+    for (const [, e] of list) react(p, e === 's' ? { s: v.s } : { e });
+  }
+  function react(p, v) {
+    if (v.s) { if (!Store.d.set.mute) { speak(p, v.s); note(p, v.s); if (S.sees(p.x, p.y, 0)) Sound.tap(); } if (Math.hypot(p.x - me.x, p.y - me.y) < 190) tell('말하면', p.name, v.s); w.onSay && w.onSay(p, v.s); return; } const e = v.e; if (!e) return;
     if (Say.EMOTES.includes(e)) mood(p, e); else if (e.startsWith('art:')) { const a = Look.artOf(e.slice(4)); if (a) mood(p, 'art:' + a); } else if (e === 'stand') { p.until = 0; p.act = ''; } else if (e.startsWith('note:')) { mood(p, '음표'); if (S.sees(p.x, p.y, 0)) Sound.note(e.slice(5)); } else if (LONG[e]) { gesture(p, e, LONG[e]); if (e === 'dance') mood(p, '음표'); if (e === 'wave' && Math.hypot(p.x - me.x, p.y - me.y) < 120) tell('인사하면', p.name); } else if (w.onShare) w.onShare(p, e);
   }
+  /* 새 자리를 받아 두었다가 trace가 매끄럽게 잇는다 */
+  const feed = (p, v) => { const last1 = p.buf[p.buf.length - 1] || { x: p.x, y: p.y, d: p.dir, t: now - 400 }; if (last1.x !== v.x || last1.y !== v.y || last1.d !== v.d) { if (Math.hypot(v.x - last1.x, v.y - last1.y) > 220) { p.buf = [{ x: v.x, y: v.y, d: v.d, t: now }]; p.x = v.x; p.y = v.y; } else { /* 한참 서 있다가 움직였으면 방금 떠난 것으로 친다 */ if (now - last1.t > 380) p.buf = [{ ...last1, t: now - 150 }]; p.buf.push({ x: v.x, y: v.y, d: v.d, run: v.run, t: Math.max(now, (p.buf[p.buf.length - 1] || { t: 0 }).t + 40) }); if (p.buf.length > 12) p.buf.shift(); if (/sit|swing|fish/.test(p.act) && Math.hypot(v.x - last1.x, v.y - last1.y) > 2) p.until = 0; } } };
   function arrive(v, first) {
     if (left || !v) return; let p = people.find(q => q.id === v.id); if (p && p.type === 'ghost') { remove(p); p = null; }
     if (!p) { p = person({ type: 'live', id: v.id, kind: v.a, name: v.n, f: v.f, x: v.x, y: v.y, dir: v.d, k: Live.time() - v.t < 6000 && v.k ? v.k - 1 : v.k, look: v.l, pal: People.isPal(v.id) }); if (p.pal) p.tag.classList.add('pal'); if (!first) gesture(p, 'jump', 460); o.onCome && o.onCome(p, first); crowd(); }
     if (p.name !== v.n) rename(p, v.n); p.kind = v.a; p.f = v.f; p.look = v.l; p.g = v.g;
-    if (v.has !== false) { const last1 = p.buf[p.buf.length - 1] || { x: p.x, y: p.y, d: p.dir, t: now - 400 }; if (last1.x !== v.x || last1.y !== v.y || last1.d !== v.d) { if (Math.hypot(v.x - last1.x, v.y - last1.y) > 220) { p.buf = [{ x: v.x, y: v.y, d: v.d, t: now }]; p.x = v.x; p.y = v.y; } else { /* 한참 서 있다가 움직였으면 방금 떠난 것으로 친다 */ if (now - last1.t > 380) p.buf = [{ ...last1, t: now - 150 }]; p.buf.push({ x: v.x, y: v.y, d: v.d, run: v.run, t: Math.max(now, (p.buf[p.buf.length - 1] || { t: 0 }).t + 40) }); if (p.buf.length > 12) p.buf.shift(); if (/sit|swing|fish/.test(p.act) && Math.hypot(v.x - last1.x, v.y - last1.y) > 2) p.until = 0; } } }
-    if (v.k !== p.k) { p.k = v.k; hear(p, v); }
+    if (v.has !== false && (o.zone === undefined || v.z === o.zone())) feed(p, v);
+    if (v.k !== p.k) { const was = v.k > p.k ? p.k : v.k - 1; p.k = v.k; hear(p, v, was); }
   }
   const gone = id2 => { const p = people.find(q => q.id === id2 && q.type === 'live'); if (!p) return; if (w.onGone) w.onGone(p); remove(p); crowd(); };
   const meet = list => { const seen = new Set(list.map(v => v.id)), first = !meet.done; people.filter(p => p.type === 'live' && !seen.has(p.id)).forEach(p => gone(p.id)); list.forEach(v => arrive(v, first)); meet.done = true; };
@@ -192,7 +199,7 @@ function makePlace(o) {
   const EYE = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M9 9v2M15 9v2M8 15h8"/></svg>', pic = s => { const q = document.createElement('template'); q.innerHTML = s; return q.content.firstChild; };
   const pad = makePad({
     zone: S.c, from: () => S.toBox(me.x, me.y - 6), onAct: act, more: [...(o.more || []), ['표정과 몸짓', pic(EYE), () => trayOpen()]],
-    onKey: (k, e) => { if (k === 'move') { tray.hidden = true; return; } if (k === 'jump') { jump(); return; } const c = /^(?:Key|Digit)(\w)$/.exec(k), own = c && script && script.keys[c[1].toLowerCase()]; if (own) { e.preventDefault(); hand(script, own); return; } if ((k === 'KeyT' || k === 'Slash') && !o.nobar) { e.preventDefault(); bar.input.focus(); } else if (k === 'KeyQ') trayOpen(); else if (/^Digit[1-8]$/.test(k)) feel(Say.EMOTES[+k.slice(5) - 1]); else if (k === 'Escape') tray.hidden = true; else if (o.onKey) o.onKey && o.onKey(k, e); },
+    onKey: (k, e) => { if (k === 'move') { tray.hidden = true; return; } if (k === 'jump') { jump(); return; } const c = /^(?:Key|Digit)(\w)$/.exec(k), own = c && script && script.keys[c[1].toLowerCase()]; if (own) { e.preventDefault(); hand(script, own); return; } if (o.onKeyFirst && o.onKeyFirst(k, e)) return; if ((k === 'KeyT' || k === 'Slash') && !o.nobar) { e.preventDefault(); bar.input.focus(); } else if (k === 'KeyQ') trayOpen(); else if (/^Digit[1-8]$/.test(k)) feel(Say.EMOTES[+k.slice(5) - 1]); else if (k === 'Escape') tray.hidden = true; else if (o.onKey) o.onKey && o.onKey(k, e); },
     /* 땅을 누르면 걸어가고, 사람이나 물건을 누르면 가서 말을 건다 */
     onTap: e => {
       if (document.activeElement === bar.input) bar.input.blur(); S.box.focus({ preventScroll: true }); tray.hidden = true; if (busy) { w.onBusy && w.onBusy('tap'); return; } const [x, y] = S.toWorld(e); if (o.onTap && o.onTap(x, y, e)) return; const p = people.filter(q => q !== me).find(q => Math.abs(q.x - x) < 10 && y < q.y + 4 && y > q.y - 20); calmLegs();
@@ -216,9 +223,9 @@ function makePlace(o) {
     t = 8 + Math.floor(now / 125); pad.poll(); const [dx, dy] = free() ? pad.dir : [0, 0], hands = !!(dx || dy);
     if (hands) { stand(); me.path = []; me.then = null; calmLegs(); if (!going) { going = true; tell('걸으면'); } stillAt = now; } else if (going && now - stillAt > 900) { going = false; tell('멈추면'); }
     runNow = hands && !o.noRun && (pad.run || me.fast > now); const speed = SPEED * (runNow ? 1.62 : 1) * (w.pace || 1), [mx, my] = glide.to(dx, dy, speed, dt); if (mx || my) { const went = moveBy(me, mx, my, dt, hands ? [dx, dy] : null); if (went < Math.hypot(mx, my) * 0.1) glide.stop(); if (runNow && went > 0.4 && now - (me.dust || 0) > 130) { me.dust = now; puff('dust', me.x - Math.sign(dx) * 5, me.y, { ms: 420 }); } }
-    if (lanes.length && free()) doLanes(dt, hands); if (me.path.length && free() && !hands) { follow(me, SPEED * (me.fast > now ? 1.6 : 1.12), dt); if (!me.path.length && me.then) { const f = me.then; me.then = null; f(); } }
+    if (lanes.length && free()) doLanes(dt, hands); if (me.path.length && free() && !hands) { follow(me, SPEED * (me.fast > now && !o.noRun ? 1.6 : 1.12) * (w.pace || 1), dt); if (!me.path.length && me.then) { const f = me.then; me.then = null; f(); } }
     for (const p of people) {
-      if (p === me) continue; if (p.type === 'live') { trace(p, dt); continue; } if (w.talking === p || now < p.until) continue; if (p.path.length) { follow(p, p.pace || 34, dt); continue; } if (o.roam && o.roam(p, dt)) continue;
+      if (p === me) continue; if (p.type === 'live' || p.net) { trace(p, dt); continue; } if (w.talking === p || now < p.until) continue; if (p.path.length) { follow(p, p.pace || 34, dt); continue; } if (o.roam && o.roam(p, dt)) continue;
       p.wait -= dt; if (p.wait > 0 || !p.roam) { if (!p.roam && Math.random() < dt / 5000) p.dir = DOWN; continue; } p.wait = 1500 + Math.random() * 6000; const a = Math.random() * 6.28, r = Math.random() * p.roam, to = [p.hx + Math.cos(a) * r, p.hy + Math.sin(a) * r * 0.7]; if (land.free(...to) && Math.hypot(to[0] - p.x, to[1] - p.y) < 90) p.path = [to];
     }
     /* 따라다니는 친구와 발자국 */
@@ -243,7 +250,7 @@ function makePlace(o) {
     for (const p of people) { if (!show(p.x, p.y, 60)) continue; list.push([p.y, () => { folk(g, b, p); o.onFolk && o.onFolk(g, b, p); }]); if (p.look && p.look.pet && p.petAt) list.push([p.petAt.y, () => { g.save(); g.translate(Math.round(p.petAt.x * S.q) / S.q, Math.round(p.petAt.y * S.q) / S.q); Look.pet(g, p.look, 0, 0, t + Math.round(p.hx || 0), p.petAt.flip, p.petAt.on); g.restore(); }]); }
     o.list && o.list(list, g, b); list.sort((a, c) => a[0] - c[0]).forEach(x => x[1]()); for (const p of parts) if (p.k === 'bit') PUFF.bit(b, p, (now - p.at) / p.ms); o.over && o.over(g, b);
     /* 시간에 맞춰 어둡게 덮고 불빛 자리만 밝힌다 */
-    const sky = Sky.at(); if (sky.color !== '#ffffff') { g.globalCompositeOperation = 'multiply'; g.fillStyle = sky.color; g.fillRect(X - 2, Y - 2, S.w + 4, S.h + 4); g.globalCompositeOperation = 'source-over'; }
+    const sky = o.inside ? { color: '#ffffff', dark: 0 } : Sky.at(); if (sky.color !== '#ffffff') { g.globalCompositeOperation = 'multiply'; g.fillStyle = sky.color; g.fillRect(X - 2, Y - 2, S.w + 4, S.h + 4); g.globalCompositeOperation = 'source-over'; }
     if (sky.dark > 0.3) { g.globalCompositeOperation = 'lighter'; const a = clamp((sky.dark - 0.3) / 0.5, 0, 1); for (const [x, y, r, c] of o.lights ? o.lights() : []) if (show(x, y, r)) Sky.light(g, x, y, r, c, a); for (const p of people) { const c = Look.light(p.look); if (c && show(p.x, p.y, 60)) Sky.light(g, p.x + [0, 0, -16, 16][p.dir], p.y - 8 + [12, -12, 0, 0][p.dir], 58, '#a8853c', a); } Sky.light(g, me.x, me.y - 8, 36, '#6a5630', a); g.globalCompositeOperation = 'source-over'; } o.shine && o.shine(g, b, sky.dark);
     g.setTransform(1, 0, 0, 1, 0, 0); const d = D(), px = v => Math.round(v * d) / d, hatUp = { 마법사모자: 9, 고깔모자: 6, 요리사모자: 6, 토끼귀: 5, 우주헬멧: 4 };
     for (const p of people) { const see = show(p.x, p.y, 30) && !p.hush; p.tag.hidden = !see; if (!see) continue; const v = pose(p), tall = p.look ? (p.look.hat ? 5 + (hatUp[p.look.hat] || 0) : 0) + (p.look.hand && Look.HANDS[p.look.hand].over ? 5 : 0) + (p.look.art ? p.look.art.split('/').length - 2 : 0) : 0, [x, y] = S.toBox(p.x, p.y - 17 - tall - (v.up || 0)); p.tag.style.transform = `translate(${px(x)}px, ${px(y)}px) translate(-50%, -100%)`; p.tag.style.zIndex = Math.round(p.y); const q = p.tag.querySelector('.talk'); if (q && now > p.sayUntil) q.remove(); }
@@ -254,7 +261,7 @@ function makePlace(o) {
 
   S.box.tabIndex = 0; S.box.setAttribute('role', 'application'); S.box.setAttribute('aria-label', o.label); S.box.append(tags, prompt);
   const w = {
-    o, S, me, people, spots, land, parts, log, pad, bar, tray, hop, JOB, person, remove, rename, speak, gesture, mood, at, walkTo, moveBy, stand, jump, talk, act, hud, share, puff, spray, closest, byName, arrive, gone, tell, halt, feel, join, folk, pose, room: null, talking: null, busyLabel: '', word: '', sat: false,
+    o, S, me, people, spots, land, parts, log, pad, glide, bar, tray, hop, JOB, person, feed, remove, rename, speak, gesture, mood, at, walkTo, moveBy, stand, jump, talk, act, hud, share, puff, spray, closest, byName, arrive, gone, tell, halt, feel, join, folk, pose, room: null, talking: null, busyLabel: '', word: '', sat: false,
     get now() { return now; }, get t() { return t; }, get left() { return left; }, get near() { return near; }, get queue() { return lanes.flat(); }, set queue(v) { lanes = []; lane(v); }, lane, calmLegs, get busy() { return busy; }, set busy(v) { busy = v; hud(); }, get script() { return script; }, run: bar.run, shake(ms = 300) { shake = now + ms; }, get running() { return runNow; },
     enter() { Touch.show(); S.fit(); S.box.focus({ preventScroll: true }); raf = requestAnimationFrame(loop); hud(); join(); if (!o.nobar) bar.auto(); },
     leave() { left = true; if (room && !o.link) room.leave(); room = w.room = null; Net.close(); document.removeEventListener('visibilitychange', away); removeEventListener('pagehide', bye); cancelAnimationFrame(raf); leaveMark(); pad.stop(); S.stop(); Bubble.shut(); }
