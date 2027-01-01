@@ -37,6 +37,8 @@ const SVG = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>',
   grip: '<svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true"><path fill="currentColor" d="M1 1h3v3H1zM8 1h3v3H8zM1 7h3v3H1zM8 7h3v3H8zM1 13h3v3H1zM8 13h3v3H8z"/></svg>',
   again: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5"/></svg>',
+  left: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  right: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   up: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>',
   down: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>'
 };
@@ -342,7 +344,7 @@ function makeEditor({ value = '', min = 5, label = '코드 편집기', onRun, on
   const hl = h('div', { class: 'ed-hl', 'aria-hidden': 'true' });
   const ta = h('textarea', { id: 'code', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-label': label, readonly: readOnly });
   const el = h('div', { class: 'ed px' }, h('div', { class: 'ed-scroll' }, h('div', { class: 'ed-in' }, hl, ta)));
-  const paint = () => hl.replaceChildren(...paintLines(ta.value, min));
+  const rows = () => ta.value.split('\n').length, paint = () => hl.replaceChildren(...paintLines(ta.value, readOnly ? min : Math.max(min, rows() + 1)));
   const write = (text, back = 0) => {
     ta.focus();
     if (!document.execCommand('insertText', false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); changed(); }
@@ -356,8 +358,19 @@ function makeEditor({ value = '', min = 5, label = '코드 편집기', onRun, on
     if (v !== ta.value) { const p = ta.selectionStart; ta.value = v; ta.setSelectionRange(p, p); }
     paint(); onInput && onInput(ta.value);
   };
+  /* 번호가 보이는 빈 줄은 눌러서 바로 쓸 수 있다. 아직 없는 줄이면 줄바꿈을 채워 만든다 */
+  const toRow = row => { const n = rows(); if (row < n) return false; ta.setSelectionRange(ta.value.length, ta.value.length); write('\n'.repeat(row - n + 1)); return true; };
+  ta.addEventListener('click', e => { if (readOnly || !e.clientY || ta.selectionStart !== ta.selectionEnd) return; toRow(Math.min(hl.children.length - 1, Math.floor((e.clientY - ta.getBoundingClientRect().top - 12) / 28))); });
+  const move = d => {
+    ta.focus(); const v = ta.value, p = ta.selectionStart, from = v.lastIndexOf('\n', p - 1) + 1, col = p - from, end = v.indexOf('\n', p); let to = p;
+    if (d === 'left') to = Math.max(0, p - 1); if (d === 'right') to = Math.min(v.length, p + 1);
+    if (d === 'up') to = from ? Math.min(v.lastIndexOf('\n', from - 2) + 1 + col, from - 1) : 0;
+    if (d === 'down') { if (end < 0) { if (rows() < hl.children.length && toRow(rows())) return; to = v.length; } else { const next = v.indexOf('\n', end + 1); to = Math.min(end + 1 + col, next < 0 ? v.length : next); } }
+    ta.setSelectionRange(to, to);
+  };
   const PAIR = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`' };
   ta.addEventListener('input', changed);
+  if (!readOnly) { ta.addEventListener('focus', () => TouchBar.show({ move, insert: s => api.insert(s), run: onRun && (() => { ta.blur(); onRun(); }) })); ta.addEventListener('blur', () => TouchBar.hide()); }
   ta.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); onRun && onRun(); return; }
     if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || readOnly) return;
@@ -365,7 +378,8 @@ function makeEditor({ value = '', min = 5, label = '코드 편집기', onRun, on
     if (e.key === 'Tab' && !el.dataset.esc) {
       e.preventDefault();
       if (e.shiftKey) { const s = a - line.length, n = Math.min(2, pad.length); if (n) { ta.setSelectionRange(s, s + n); write(''); ta.setSelectionRange(Math.max(s, a - n), Math.max(s, a - n)); } } else write('  ');
-    } else if (e.key === 'Escape') { el.dataset.esc = 1; setTimeout(() => delete el.dataset.esc, 1500); }
+    } else if (e.key === 'ArrowDown' && !e.shiftKey && a === b && !v.includes('\n', a) && rows() < min) { e.preventDefault(); toRow(rows()); }
+    else if (e.key === 'Escape') { el.dataset.esc = 1; setTimeout(() => delete el.dataset.esc, 1500); }
     else if (e.key === 'Enter') {
       e.preventDefault();
       const open = /[{([]\s*$/.test(line), close = /^[})\]]/.test(v.slice(b));
@@ -379,7 +393,7 @@ function makeEditor({ value = '', min = 5, label = '코드 편집기', onRun, on
     } else if (e.key === 'Backspace' && a === b && PAIR[v[a - 1]] && PAIR[v[a - 1]] === v[a]) { e.preventDefault(); ta.setSelectionRange(a - 1, a + 1); write(''); }
   });
   ta.value = value; paint();
-  return {
+  const api = {
     el, ta, paint,
     get value() { return ta.value; },
     set value(v) { ta.value = v; paint(); },
@@ -396,6 +410,7 @@ function makeEditor({ value = '', min = 5, label = '코드 편집기', onRun, on
       if (i < 0 || lone) write(s); else write(s.slice(0, i) + v.slice(a, b) + s.slice(i + 1), s.length - i - 1);
     }
   };
+  return api;
 }
 const chipName = c => {
   if (c === '||') return c;
@@ -406,6 +421,23 @@ const chipName = c => {
 };
 /* 터치 화면에서는 기호 치기가 번거로우니 기호만 단추로 준다. 문법은 스스로 떠올려야 한다 */
 const coarse = matchMedia('(pointer: coarse)'), KEYS = ['"|"', '`|`', '${|}', '(|)', '{\n  |\n}', '[|]', ';', '=', '+', '-', '*', '/', '%', '<', '>', '!', '&&', '||'];
+/* 휴대폰에서 글을 쓰는 동안 키보드 바로 위에 뜨는 줄: 커서 옮기기, 기호, 실행 */
+const TouchBar = (() => {
+  let bar = null, timer = 0;
+  const place = () => { const v = window.visualViewport; if (bar && v) bar.style.bottom = Math.max(0, innerHeight - v.height - v.offsetTop) + 'px'; };
+  const key = (label, name, f) => h('button', { type: 'button', 'aria-label': name, onpointerdown: e => e.preventDefault(), onclick: () => { Sound.tap(); f(); } }, label);
+  function drop() { if (!bar) return; bar.remove(); bar = null; document.body.classList.remove('typing'); }
+  return {
+    show(to, keys = KEYS) {
+      clearTimeout(timer); if (!coarse.matches) return; drop();
+      bar = h('div', { class: 'touchbar', role: 'toolbar', 'aria-label': '커서와 기호' }, h('div', {}, [['left', '왼쪽'], ['right', '오른쪽'], ['up', '윗줄'], ['down', '아랫줄']].map(([d, n]) => key(svg(d), `커서를 ${n}으로`.replace('줄으로', '줄로'), () => to.move(d))), keys.map(c => key(chipName(c), chipName(c), () => to.insert(c)))),
+        to.run ? h('button', { class: 'btn small', type: 'button', onpointerdown: e => e.preventDefault(), onclick: () => to.run() }, svg('play'), '실행') : '');
+      document.body.append(bar); document.body.classList.add('typing'); place();
+    },
+    hide() { clearTimeout(timer); timer = setTimeout(drop, 120); },
+    start() { const v = window.visualViewport; if (v) { v.addEventListener('resize', place); v.addEventListener('scroll', place); } }
+  };
+})();
 const chipRow = (list, ed) => h('div', { class: 'chips', role: 'group', 'aria-label': '코드 조각 넣기' }, list.map(c => h('button', { type: 'button', onpointerdown: e => e.preventDefault(), onclick: () => { Sound.tap(); ed.insert(c); } }, chipName(c))));
 
 /* 줄 순서 맞추기 */
@@ -702,7 +734,7 @@ function lessonView(no, ask, pickOne) {
     const old = state; board = makeBoard({ ed, timeline: !early, boxes: no > 2, types: no > 1, onFrame: frame, onDone: judge, onScrub: () => no > 3 && checkBadges() });
     state = old;
     const slow = h('input', { type: 'checkbox', id: 'slow', onchange: e => { Store.d.set.slow = e.target.checked; Store.save(); } }); slow.checked = Store.d.set.slow;
-    bench.replaceChildren(ed.el, ask ? (coarse.matches ? chipRow(KEYS, ed) : '') : edit && s.kind !== 'run' && F.chips ? chipRow(F.chips, ed) : '',
+    bench.replaceChildren(ed.el, ask ? '' : edit && s.kind !== 'run' && F.chips ? chipRow(F.chips, ed) : '',
       s.kind === 'predict' ? picks(s) : h('div', { class: 'runbar' }, runBtn, early ? '' : h('label', { class: 'check' }, slow, '천천히 보기'), edit && s.kind !== 'run' ? h('button', { class: 'link', type: 'button', onclick: () => { Store.draft(key, null); ed.value = step.start; board.reset(); note.replaceChildren(); } }, ask && !s.code ? '다 지우기' : '처음 코드로') : ''), note);
     result.replaceChildren(...board.el); drawScreen(null);
     el.scrollTop = 0;
@@ -734,6 +766,8 @@ function lessonView(no, ask, pickOne) {
     step.passed = false;
     const R = board.run(step, src, { set: opt.set, quick: opt.quick, drill: !!opt.set || opt.drill, onDom: e => paintNode(e) });
     if (step.dom) drawScreen(R);
+    /* 휴대폰에서는 실행하면 출력이 보이는 데까지 내려 준다 */
+    if (!opt.set && innerWidth <= 860) requestAnimationFrame(() => result.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }));
     if (R.error) { if (R.error.kind === 'loop') award('loop'); if (!broken) { Store.d.stats.errors++; award('error'); } broken = true; } else if (broken) { broken = false; Store.d.stats.fixed++; }
     if (R.outs.length >= 50 && !R.error) award('chat');
     checkBadges(); Store.save(); return R;
@@ -1045,7 +1079,7 @@ function render() {
 function start(saved) {
   Store.load(saved || {}); Shelf.load();
   Store.onChange(() => { if (view && !view.bar && !document.querySelector('dialog[open], .fin')) render(); });
-  addEventListener('hashchange', render);
+  addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   render();
 }

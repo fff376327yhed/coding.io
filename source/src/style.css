@@ -397,6 +397,17 @@ canvas.small { background: light-dark(#cdeafa, #0c313b); }
 .bulb { width: 22px; height: 24px; border: 3px solid var(--line); border-radius: 50% 50% 42% 42%; }
 .done .bulb { border: 0; background: radial-gradient(circle at 38% 34%, #fff 0 14%, #ffe27a 16% 62%, #e0a51e 64%); box-shadow: 0 0 10px 2px rgb(255 220 90 / 0.55); }
 
+/* ── 휴대폰에서 글 쓰는 동안 ── */
+.touchbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; align-items: center; gap: 8px; padding-right: 8px; background: var(--panel); box-shadow: 0 -2px 0 var(--line); }
+.touchbar > div { flex: 1; display: flex; overflow-x: auto; scrollbar-width: none; }
+.touchbar > div button { flex: none; min-width: 42px; height: 50px; padding: 0 9px; display: grid; place-items: center; font: 600 17px/1 var(--mono); }
+.touchbar > div button:nth-child(-n+4) { background: var(--inset); min-width: 40px; }
+.touchbar > div button:active { background: var(--yellow); color: var(--on-yellow); }
+.touchbar .btn { flex: none; min-height: 42px; padding-inline: 14px; }
+.touchbar .btn svg { width: 12px; height: 14px; }
+.typing .lesson, .typing .shop { padding-bottom: 60px; }
+.typing .stage { position: static; }
+
 /* ── 웹 작업대 ── */
 .web .desk { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); }
 .web .bench { align-content: start; }
@@ -413,7 +424,6 @@ canvas.small { background: light-dark(#cdeafa, #0c313b); }
 .tools { display: flex; flex-wrap: wrap; overflow-x: auto; background: var(--blue-d); scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.3) transparent; }
 .tools button { flex: none; min-height: 40px; padding: 0 11px; font-size: 14px; color: #d8e5ff; white-space: nowrap; }
 .tools button:hover { color: #ffdf5c; }
-.tools .sym { min-width: 40px; font: 600 17px/1 var(--mono); color: #fff; }
 .browser { background: light-dark(#dcd5c6, #0a2a33); box-shadow: inset 0 0 0 2px light-dark(#c9bfa9, #2c5f6b); padding: 2px; display: grid; grid-template-rows: auto auto; }
 .browser-bar { display: flex; align-items: center; gap: 4px; min-height: 44px; padding-left: 8px; overflow-x: auto; scrollbar-width: none; }
 .browser-tab { align-self: end; min-width: 84px; max-width: 200px; flex: 0 1 auto; padding: 7px 14px 8px; background: #fff; color: #2b2a3d; font-size: 14px; }
@@ -523,7 +533,7 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .stage > canvas { width: 480px; height: 180px; }
   .mission { padding: 18px 18px 8px; }
   .bench { padding: 14px 18px 8px; }
-  .result { padding: 8px 18px 64px; }
+  .result { padding: 8px 18px 64px; scroll-margin: 130px 0 8px; }
   .fin { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(190px, 38vh) minmax(0, 1fr); }
   .fin-side { justify-content: flex-start; padding: 22px 20px 32px; }
   .shop > div { grid-template-columns: minmax(0, 1fr); gap: 18px; }
