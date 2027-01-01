@@ -27,6 +27,17 @@ if (location.hash === '#leave') {
   for (const n of Object.keys(HOW)) { const id = code(16), key = code(32); ids[n] = [id, key]; await won(D.update(D.ref(db), { [`keys/${id}`]: { s: key, t: NOW }, [`online/${id}`]: { n, a: 'cat', f: 1, t: NOW } }), n + ' 들어가기'); }
   addEventListener('pagehide', () => { for (const n of Object.keys(HOW)) HOW[n](...ids[n]); }); log('\n준비 끝. 이제 다른 주소로 가면 돼요'); throw new Error('여기까지');
 }
+/* #guest-<번호> 로 열면: 임시 손님이 그 사람의 정원에 1분 반 동안 놀러 간다. 걷고, 말하고, 물건을 누르고, 친구 신청을 보내고, 무엇이 보이는지 적는다. 끝나면 모두 지운다 */
+const visit = /^#guest-([a-z0-9]{16})$/.exec(location.hash);
+if (visit) {
+  const db = open(), root = D.ref(db), to = visit[1], id = code(16), key = code(32), room = 'g' + to, seat = `live/${room}/m/${id}`, put = o => D.update(root, { [`keys/${id}`]: { s: key, t: NOW }, ...o }), say = (o, t) => won(put(o), t), K = {}; let k = 0, done = false;
+  const act = (e, s) => { k++; return { [seat + '/e']: `${k}|${e}`, [seat + '/k']: k, ...(s ? { [seat + '/s']: s } : {}), [seat + '/t']: NOW }; }, me = { n: '시험손님', a: 'fox', f: 3, l: '비니' };
+  const bye = async () => { if (done) return; done = true; for (const o of [{ [seat]: null }, { [`online/${id}`]: null }, { [`mail/${to}/${id}`]: null }]) await put(o).catch(() => {}); log('   치움: 자리 ' + await peek(seat) + ', 접속 ' + await peek('online/' + id)); }; addEventListener('pagehide', bye);
+  await say({ [`online/${id}`]: { ...me, w: '', r: room, t: NOW } }, '접속자 목록에 올리기'); await say({ [seat]: { ...me, p: '320,300,0,0,0', s: '', e: '', k: 0, g: '', j: Date.now(), t: NOW } }, '정원에 들어가기'); await say({ [`mail/${to}/${id}`]: { m: 'ask', n: me.n, a: me.a, v: '', t: NOW } }, '친구 신청');
+  D.onValue(D.ref(db, `live/${room}/m/${to}`), s => { const v = s.val(), t = v ? `${v.n} ${v.p} ${v.e} ${v.s}` : '없음'; if (K.seat !== t) { K.seat = t; log('   주인: ' + t); } }); D.onValue(D.ref(db, 'mail/' + id), s => { if (s.val()) log('   우체통: ' + JSON.stringify(s.val()).slice(0, 200)); }); const G = JSON.parse(JSON.parse(await peek('gardens/' + to)) || '{"i":[]}'), bear = G.i.findIndex(v => v[4] === '문지기'), mark = v => [...(v[0] + '/' + (v[4] || ''))].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7); log(`   정원 물건 ${G.i.length}개, 문지기는 ${bear}번째`);
+  for (let i = 0; i < 30 && !done; i++) { const x = 300 + Math.round(40 * Math.cos(i / 2)), y = 300 + Math.round(20 * Math.sin(i / 2)); await put({ [seat + '/p']: `${x},${y},${i % 4},0,0`, [seat + '/t']: NOW }).catch(e => log('   걷기 막힘 ' + e.message)); if (i === 3) await say(act('wave'), '손 흔들기'); if (i === 6) await say(act('s', '정원 예뻐요!'), '말하기'); if (i === 9 && bear >= 0) await say(act(`pk:${bear},${mark(G.i[bear])}`), '문지기 누르기'); await nap(3000); }
+  await bye(); log('\n끝'); throw new Error('여기까지');
+}
 try {
   await one('1. 맨 위에서 한 번에 (지금 방식)', ({ db, id, K }) => bye(db, '/').update({ ...K, [`online/${id}`]: null }));
   await one('2. 열쇠 쓰기, 지우기를 따로', async ({ db, id, key }) => { await bye(db, `keys/${id}`).set({ s: key, t: NOW }); await bye(db, `online/${id}`).remove(); });

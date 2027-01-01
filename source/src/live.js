@@ -67,7 +67,9 @@ const Live = (() => {
   /* 창이 닫힐 때: 웹소켓으로 보낸 것은 버려지므로 따로 한 통 보낸다 */
   function farewell() {
     if (!S || state !== 'on') return; const m = me(), text = JSON.stringify({ ['keys/' + m.id]: { s: m.key, t: NOW }, ['online/' + m.id]: null, ...(room ? { [`live/${room.code}/m/${m.id}`]: null } : {}) }), url = `${LIVE_URL}/.json?x-http-method-override=PATCH&print=silent`, mail = t => { try { if (navigator.sendBeacon(url, new Blob([t], { type: 'text/plain' }))) return; } catch { /* 아래로 */ } fetch(url, { method: 'POST', body: t, keepalive: true }).catch(() => {}); };
-    mail(text); /* 마지막으로 나가는 사람이 방을 치운다. 거절돼도 위의 것은 남도록 따로 보낸다 */ if (room && room.size <= 1 && room.trash.length) mail(JSON.stringify({ ['keys/' + m.id]: { s: m.key, t: NOW }, ...Object.fromEntries(room.trash.map(k => [k, null])) }));
+    mail(text);
+    /* 마지막으로 나가는 사람이 방을 치운다. 하나가 거절돼도 나머지는 지워지도록 내가 둔 것만 하나씩 보낸다 */
+    if (room && room.size <= 1) for (const k of room.trash) { const o = /\/o\/(\w+)$/.exec(k); if (!o || (room.o.get(o[1]) || {}).by === m.id) mail(JSON.stringify({ ['keys/' + m.id]: { s: m.key, t: NOW }, [k]: null })); }
   }
 
   async function start() {

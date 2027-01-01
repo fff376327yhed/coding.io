@@ -6,9 +6,10 @@ exports.make = store => {
   const all = new Set();
   /* 바뀐 자리를 듣고 있는 모두에게 알린다 */
   const tell = paths => { for (const s of all) for (const w of paths.map(clean)) for (const l of s.listens) { if (under(w, l)) s.data(w); else if (under(l, w)) s.data(l); } };
-  function open(send) {
+  /* host: 다시 이을 때 찾아올 주소. 진짜 서버도 첫인사에서 알려 준다 */
+  function open(send, host = 'coding-577c0-default-rtdb.firebaseio.com') {
     const s = { listens: new Set(), uid: null, alive: true, data(p) { s.send({ t: 'd', d: { a: 'd', b: { p: p.slice(1), d: store.at(p) } } }); }, send(o) { if (!s.alive) return; const t = JSON.stringify(o); if (t.length < 15000) { send(t); return; } const n = Math.ceil(t.length / 15000); send(String(n)); for (let i = 0; i < n; i++) send(t.slice(i * 15000, (i + 1) * 15000)); } }; let parts = 0, buf = '';
-    all.add(s); s.send({ t: 'c', d: { t: 'h', d: { ts: Date.now(), v: '5', h: 'coding-577c0-default-rtdb.firebaseio.com', s: 'S' + Math.random().toString(36).slice(2) } } });
+    all.add(s); s.send({ t: 'c', d: { t: 'h', d: { ts: Date.now(), v: '5', h: host, s: 'S' + Math.random().toString(36).slice(2) } } });
     const ok = (r, v = '') => s.send({ t: 'd', d: { r, b: { s: 'ok', d: v } } }), no = r => s.send({ t: 'd', d: { r, b: { s: 'permission_denied', d: 'Permission denied' } } });
     const write = (p, v, merge) => { const P = clean(p), body = merge ? v : null, paths = merge ? Object.keys(v).map(k => clean(P + '/' + k)) : [P], done = merge ? store.update(P, body, s.uid) : P === '/' ? false : store.update('/', { [P.slice(1)]: v }, s.uid); if (done) tell(paths); return done; };
     s.hear = text => {
