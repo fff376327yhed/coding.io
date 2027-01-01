@@ -1142,7 +1142,7 @@ function start(saved) {
   Store.onChange(() => { if (view && !view.bar && !document.querySelector('dialog[open], .fin')) render(); });
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  render(); Vault.later();
+  render(); Vault.later(); if (Store.count()) Backup.stay();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ d: Store.d, drafts: Store.drafts }));

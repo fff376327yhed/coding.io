@@ -1,5 +1,5 @@
 // 기록 백업: 처음 올린 판에서 놀던 기록이 새 판에서 그대로인지, 되돌리기와 파일, 서버 보관까지. node test/backup.js
-const { execSync } = require('child_process'), fs = require('fs'), path = require('path'), { open } = require('./pw.js'), { make } = require('./fake-town.js');
+const { execSync } = require('child_process'), fs = require('fs'), path = require('path'), { open, saved } = require('./pw.js'), { make } = require('./fake-town.js');
 const OLD = process.env.CHAGOK_OLD || '15054df', old = execSync(`git show ${OLD}:index.html`, { cwd: path.join(__dirname, '..'), maxBuffer: 1e8 }).toString();
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log(c ? '통과' : '✗ 실패', m); }, KEYS = ['chagok.v1', 'chagok.v1.draft', 'chagok.projects'];
 const raw = p => p.evaluate(K => Object.fromEntries(K.map(k => [k, localStorage.getItem(k)])), KEYS);
@@ -32,5 +32,7 @@ const raw = p => p.evaluate(K => Object.fromEntries(K.map(k => [k, localStorage.
   const c = await open({ h: 800, hash: 'record', before: x => db.on(x) }); await c.waitForSelector('.cloud .btn'); await c.click('text=되찾기 코드 넣기'); await c.fill('#vault-key', 'abc'); await c.click('dialog .btn >> nth=0'); await c.waitForFunction(() => /없어요/.test(document.querySelector('dialog [role=status]').textContent)); ok(true, '틀린 코드 안내'); await c.fill('#vault-key', key.toUpperCase().match(/.{1,5}/g).join(' ')); await c.click('dialog .btn >> nth=0'); await c.waitForFunction(() => Store.count() === 1); ok((await c.evaluate(() => Store.draft('f02.2'))) === 'console.log(4 * ', '코드로 되찾기'); await c.waitForSelector('.cloud .link'); await c.click('.cloud .link'); await c.waitForFunction(() => /지웠어요/.test(document.querySelector('.backup .gave').textContent)); ok(!(db.raw().saves || {})[key], '그만두면 서버에서 지워짐'); await c.done();
   /* 규칙에 saves가 아직 없으면 서버 보관은 아예 안 보인다 */
   const db2 = make({ towers: {}, rooms: {}, flowers: {}, keys: {} }, r => { delete r.rules.saves; return r; }), d = await open({ h: 800, hash: 'record', before: x => db2.on(x) }); await d.waitForTimeout(1200); ok((await d.$$('.cloud > *')).length === 0, '규칙이 없으면 서버 보관은 숨김'); await d.done();
+  /* 사파리는 오래 안 들어오면 저장 공간을 비우기도 해서 까닭을 함께 알려 준다 */
+  const e = await open({ w: 390, h: 760, mobile: true, save: saved(2), ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1', before: x => db.on(x) }); await e.waitForSelector('.crack.tall'); ok(/사파리는/.test(await e.innerText('.crack.tall')), '사파리에서는 까닭을 알려 줌'); await e.evaluate(() => { location.hash = 'record'; }); await e.waitForSelector('.backup'); ok(/사파리는/.test(await e.innerText('.backup')), '기록 화면에도 사파리 안내'); await e.done();
   console.log('문제', bad); if (bad) process.exit(1);
 })().catch(e => { console.error(e); process.exit(1); });

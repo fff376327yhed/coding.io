@@ -3,7 +3,9 @@
    Backup  이 브라우저 안의 복사본. 사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사한다
    Vault   원하는 사람만 서버에도 보관한다. saves/{되찾기 코드}에 들어가고, 코드를 모르면 찾을 수도 읽을 수도 없다
    ═══════════════════════════════════════════════════════════ */
-const BUILD = '__BUILD__';
+const BUILD = '__BUILD__', UA = navigator.userAgent;
+/* 사파리는 한동안 안 들어온 사이트의 저장 공간을 통째로 비우기도 한다. 홈 화면에 추가해서 쓰면 괜찮다 */
+const WIPES = /Version\/[\d.]+.*Safari\//.test(UA) && !/Android|Chrom/.test(UA) && !navigator.standalone;
 const Backup = (() => {
   const KEY = 'chagok.backup', MAIN = 'chagok.v1', FROM = [MAIN, 'chagok.v1.draft', 'chagok.projects'], KEEP = { update: 2, day: 3, before: 2 };
   const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(b => b && b.data && b.data[MAIN]) : []; } catch { return []; } };
@@ -17,6 +19,8 @@ const Backup = (() => {
     KEEP, list: read, floors, make, raw,
     /* 기록을 읽거나 고치기 전에 맨 먼저 부른다 */
     first() { try { const list = read(), was = localStorage.getItem('chagok.build'); if (was !== BUILD) make('update'); else if (!list.some(b => dayKey(b.t) === dayKey())) make('day'); localStorage.setItem('chagok.build', BUILD); } catch { /* 저장이 막힌 곳 */ } },
+    /* 기기에 자리가 모자라도 이 기록은 지우지 말아 달라고 브라우저에 부탁한다. 파이어폭스는 창을 띄워 물어보니까 뺀다 */
+    stay() { try { if (navigator.storage && navigator.storage.persist && !/Firefox/.test(UA)) navigator.storage.persist().catch(() => {}); } catch { /* 없는 브라우저 */ } },
     /* 저장할 자리가 모자라면 백업부터 줄인다. 지금 기록이 더 중요하다 */
     shrink() { const list = read(); if (!list.length) return false; try { if (list.length > 1) localStorage.setItem(KEY, JSON.stringify(list.slice(0, -1))); else localStorage.removeItem(KEY); return true; } catch { localStorage.removeItem(KEY); return true; } },
     restore(b) {
@@ -74,7 +78,7 @@ function backupBox() {
       : [h('p', {}, '지금은 이 브라우저에만 있어요. 서버에도 올려 두면 기기를 바꿔도 되찾을 수 있어요.'), h('div', { class: 'go' }, h('button', { class: 'btn small px', type: 'button', onclick: () => vaultDialog(drawCloud) }, '서버에 보관하기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => findDialog(render) }, '되찾기 코드 넣기'))]));
   }
   draw(); drawCloud();
-  return h('section', { class: 'backup' }, h('h2', {}, '기록 백업'), h('p', {}, '기록은 이 브라우저 안에 저장돼요. 날마다, 그리고 사이트가 바뀔 때마다 저절로 복사해 두니까 문제가 생기면 되돌릴 수 있어요.'), list, h('div', { class: 'go' }, h('button', { class: 'btn plain small px', type: 'button', onclick: save }, '파일로 내려받기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => file.click() }, '파일에서 불러오기'), file), msg, cloud);
+  return h('section', { class: 'backup' }, h('h2', {}, '기록 백업'), h('p', {}, '기록은 이 브라우저 안에 저장돼요. 날마다, 그리고 사이트가 바뀔 때마다 저절로 복사해 두니까 문제가 생기면 되돌릴 수 있어요.'), WIPES ? h('p', {}, '사파리는 일주일쯤 안 들어오면 이 안의 기록을 통째로 지우기도 해요. 서버에도 보관하거나 파일로 받아 두면 안전해요.') : '', list, h('div', { class: 'go' }, h('button', { class: 'btn plain small px', type: 'button', onclick: save }, '파일로 내려받기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => file.click() }, '파일에서 불러오기'), file), msg, cloud);
 }
 const codeRow = k => h('div', { class: 'vault-code' }, h('code', {}, Vault.show(k)), h('button', { class: 'btn plain small px', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(Vault.show(k)); b.textContent = '복사했어요'; } catch { b.textContent = '직접 적어 주세요'; } } }, '코드 복사'));
 function vaultDialog(done = () => {}) {
@@ -88,6 +92,6 @@ function findDialog(done) {
 /* 이미 놀던 사람에게 한 번만 물어본다 */
 async function vaultCard(side) {
   const set = Store.d.set; if (set.vaultAsked || Vault.mine() || Store.count() < 1 || !await Vault.ready() || !side.isConnected) return;
-  const done = () => { set.vaultAsked = true; Store.save(); card.remove(); }, card = h('div', { class: 'crack lots px' }, h('div', {}, h('p', { class: 'label' }, '내 기록을 서버에도 보관할까요?'), h('p', { class: 'more' }, '지금은 이 브라우저에만 있어서 방문 기록을 지우면 사라질 수 있어요.')), h('div', { class: 'go' }, h('button', { class: 'btn small px', type: 'button', onclick: () => vaultDialog(done) }, '보관하기'), h('button', { class: 'btn plain small px', type: 'button', onclick: done }, '괜찮아요')));
+  const done = () => { set.vaultAsked = true; Store.save(); card.remove(); }, card = h('div', { class: 'crack lots px' + (WIPES ? ' tall' : '') }, h('div', {}, h('p', { class: 'label' }, '내 기록을 서버에도 보관할까요?'), WIPES ? h('p', {}, '사파리는 일주일쯤 안 들어오면 기록을 지우기도 해요.') : h('p', { class: 'more' }, '지금은 이 브라우저에만 있어서 방문 기록을 지우면 사라질 수 있어요.')), h('div', { class: 'go' }, h('button', { class: 'btn small px', type: 'button', onclick: () => vaultDialog(done) }, '보관하기'), h('button', { class: 'btn plain small px', type: 'button', onclick: done }, '괜찮아요')));
   const at = side.querySelector('.next'); if (at) at.after(card); else side.append(card);
 }

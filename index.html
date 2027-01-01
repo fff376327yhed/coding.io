@@ -201,7 +201,7 @@ progress::-moz-progress-bar { background: var(--brick); }
 /* 층 눈금 */
 .rail { position: absolute; z-index: 6; top: 14px; bottom: 26px; right: 8px; width: 44px; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 24px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .rail.drag { cursor: grabbing; }
-.rail-sum { font: 700 12px/1 var(--pixel); padding: 7px 8px; background: #2b2a3d; color: #ffdf5c; white-space: nowrap; }
+.rail-sum { justify-self: end; font: 700 12px/1 var(--pixel); padding: 7px 8px; background: #2b2a3d; color: #ffdf5c; white-space: nowrap; }
 .rail-in { position: relative; width: 14px; height: 100%; }
 .rail-track { height: 100%; display: flex; flex-direction: column; gap: 1px; padding: 2px; background: rgb(43 42 61 / 0.72); }
 .rail-track i { flex: 1; background: rgb(255 255 255 / 0.26); }
@@ -736,6 +736,7 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .next.solo .btn { align-self: stretch; }
   .next.solo { position: sticky; bottom: -18px; margin: 0 -18px -18px; padding: 8px 18px 18px; background: var(--panel); }
   .crack { grid-template-columns: 1fr auto; align-items: center; padding: 8px 14px; }
+  .crack.tall { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; gap: 8px; }
   .lesson { display: flex; flex-direction: column; background: var(--panel); }
   .work, .desk { display: contents; }
   .code-host, .code-host .cm-editor { max-height: 46vh; }
@@ -8247,6 +8248,9 @@ const Web = (() => {
     W.addEventListener('load', async () => {
       up({ t: 'ready', title: D.title, errors: errors.length });
       if (!cfg.check) return;
+      /* 느린 기기에서는 이 화면의 크기가 늦게 정해진다. 자리가 잡힌 다음에 재야 맞는 답을 틀렸다고 하지 않는다 */
+      const from = performance.now(), laid = () => Math.abs(W.innerWidth - cfg.width) <= 1 && D.documentElement.getBoundingClientRect().width > 0;
+      while (!laid() && performance.now() - from < 5000) await wait(20);
       await wait(cfg.check === 'shot' ? 450 : 30); if (errors.length && !cfg.calm) { up({ t: 'result', ok: false, error: errors[0] }); return; }
       try { const v = cfg.check === 'shot' ? shot() : await CHECK(q); up({ t: 'result', ok: v === true, why: typeof v === 'string' ? v : '', shot: cfg.check === 'shot' ? v : null, error: errors[0] && !cfg.calm ? errors[0] : null }); }
       catch (x) { up({ t: 'result', ok: false, why: '', broke: String(x && x.message || x) }); }
@@ -8308,7 +8312,7 @@ const Web = (() => {
     try { const r = await read(path); send({ status: net.status || r.status, body: r.body, type: r.type }); } catch { send({ error: true }); }
   }
   function open(files, opt, on, check) {
-    const id = 'f' + ++serial, el = document.createElement('iframe'), { doc, notes, bad } = build(files, { id, store: opt.store || {}, calm: opt.calm }, check);
+    const id = 'f' + ++serial, el = document.createElement('iframe'), { doc, notes, bad } = build(files, { id, store: opt.store || {}, calm: opt.calm, width: opt.width }, check);
     el.setAttribute('sandbox', 'allow-scripts allow-forms'); el.title = opt.title || '미리보기'; el.srcdoc = doc;
     live.set(id, { el, on, files, net: opt.net }); queueMicrotask(() => { notes.forEach(text => on({ t: 'log', kind: 'err', text })); if (bad) on({ t: 'error', ...bad }); });
     return { el, bad, send: m => el.contentWindow && el.contentWindow.postMessage(m, '*'), close() { live.delete(id); el.remove(); } };
@@ -8316,9 +8320,10 @@ const Web = (() => {
   /* 목표 하나를 채점한다. 화면 크기는 800×440 */
   function check(files, goal, opt = {}) {
     return new Promise(done => {
-      const f = open(files, { calm: goal.calm, store: goal.store, net: goal.net, title: '채점용' }, m => { if (m.t === 'result') end(m); }, goal.ok || 'shot');
-      const end = r => { clearTimeout(timer); f.close(); done(r); }, timer = setTimeout(() => end({ ok: false, why: '확인하는 데 너무 오래 걸려서 멈췄어요. 끝나지 않는 코드가 있는지 살펴보세요.' }), 9000);
-      f.el.setAttribute('aria-hidden', 'true'); f.el.tabIndex = -1; f.el.className = 'grader'; f.el.style.width = (goal.width || 800) + 'px'; f.el.style.height = '440px';
+      let timer = 0; const width = goal.width || 800, limit = () => { clearTimeout(timer); timer = setTimeout(() => end({ ok: false, why: '확인하는 데 너무 오래 걸려서 멈췄어요. 끝나지 않는 코드가 있는지 살펴보세요.' }), 12000); };
+      const f = open(files, { calm: goal.calm, store: goal.store, net: goal.net, width, title: '채점용' }, m => { if (m.t === 'ready') limit(); if (m.t === 'result') end(m); }, goal.ok || 'shot');
+      const end = r => { clearTimeout(timer); f.close(); done(r); }; limit();
+      f.el.setAttribute('aria-hidden', 'true'); f.el.tabIndex = -1; f.el.className = 'grader'; f.el.style.width = width + 'px'; f.el.style.height = '440px';
       if (f.bad && !goal.calm) { end({ ok: false, error: f.bad }); return; } document.body.append(f.el);
     });
   }
@@ -13133,7 +13138,9 @@ function roomDialog(no, r, info) {
    Backup  이 브라우저 안의 복사본. 사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사한다
    Vault   원하는 사람만 서버에도 보관한다. saves/{되찾기 코드}에 들어가고, 코드를 모르면 찾을 수도 읽을 수도 없다
    ═══════════════════════════════════════════════════════════ */
-const BUILD = '2f66194779';
+const BUILD = '12774ec61c', UA = navigator.userAgent;
+/* 사파리는 한동안 안 들어온 사이트의 저장 공간을 통째로 비우기도 한다. 홈 화면에 추가해서 쓰면 괜찮다 */
+const WIPES = /Version\/[\d.]+.*Safari\//.test(UA) && !/Android|Chrom/.test(UA) && !navigator.standalone;
 const Backup = (() => {
   const KEY = 'chagok.backup', MAIN = 'chagok.v1', FROM = [MAIN, 'chagok.v1.draft', 'chagok.projects'], KEEP = { update: 2, day: 3, before: 2 };
   const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(b => b && b.data && b.data[MAIN]) : []; } catch { return []; } };
@@ -13147,6 +13154,8 @@ const Backup = (() => {
     KEEP, list: read, floors, make, raw,
     /* 기록을 읽거나 고치기 전에 맨 먼저 부른다 */
     first() { try { const list = read(), was = localStorage.getItem('chagok.build'); if (was !== BUILD) make('update'); else if (!list.some(b => dayKey(b.t) === dayKey())) make('day'); localStorage.setItem('chagok.build', BUILD); } catch { /* 저장이 막힌 곳 */ } },
+    /* 기기에 자리가 모자라도 이 기록은 지우지 말아 달라고 브라우저에 부탁한다. 파이어폭스는 창을 띄워 물어보니까 뺀다 */
+    stay() { try { if (navigator.storage && navigator.storage.persist && !/Firefox/.test(UA)) navigator.storage.persist().catch(() => {}); } catch { /* 없는 브라우저 */ } },
     /* 저장할 자리가 모자라면 백업부터 줄인다. 지금 기록이 더 중요하다 */
     shrink() { const list = read(); if (!list.length) return false; try { if (list.length > 1) localStorage.setItem(KEY, JSON.stringify(list.slice(0, -1))); else localStorage.removeItem(KEY); return true; } catch { localStorage.removeItem(KEY); return true; } },
     restore(b) {
@@ -13204,7 +13213,7 @@ function backupBox() {
       : [h('p', {}, '지금은 이 브라우저에만 있어요. 서버에도 올려 두면 기기를 바꿔도 되찾을 수 있어요.'), h('div', { class: 'go' }, h('button', { class: 'btn small px', type: 'button', onclick: () => vaultDialog(drawCloud) }, '서버에 보관하기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => findDialog(render) }, '되찾기 코드 넣기'))]));
   }
   draw(); drawCloud();
-  return h('section', { class: 'backup' }, h('h2', {}, '기록 백업'), h('p', {}, '기록은 이 브라우저 안에 저장돼요. 날마다, 그리고 사이트가 바뀔 때마다 저절로 복사해 두니까 문제가 생기면 되돌릴 수 있어요.'), list, h('div', { class: 'go' }, h('button', { class: 'btn plain small px', type: 'button', onclick: save }, '파일로 내려받기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => file.click() }, '파일에서 불러오기'), file), msg, cloud);
+  return h('section', { class: 'backup' }, h('h2', {}, '기록 백업'), h('p', {}, '기록은 이 브라우저 안에 저장돼요. 날마다, 그리고 사이트가 바뀔 때마다 저절로 복사해 두니까 문제가 생기면 되돌릴 수 있어요.'), WIPES ? h('p', {}, '사파리는 일주일쯤 안 들어오면 이 안의 기록을 통째로 지우기도 해요. 서버에도 보관하거나 파일로 받아 두면 안전해요.') : '', list, h('div', { class: 'go' }, h('button', { class: 'btn plain small px', type: 'button', onclick: save }, '파일로 내려받기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => file.click() }, '파일에서 불러오기'), file), msg, cloud);
 }
 const codeRow = k => h('div', { class: 'vault-code' }, h('code', {}, Vault.show(k)), h('button', { class: 'btn plain small px', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(Vault.show(k)); b.textContent = '복사했어요'; } catch { b.textContent = '직접 적어 주세요'; } } }, '코드 복사'));
 function vaultDialog(done = () => {}) {
@@ -13218,7 +13227,7 @@ function findDialog(done) {
 /* 이미 놀던 사람에게 한 번만 물어본다 */
 async function vaultCard(side) {
   const set = Store.d.set; if (set.vaultAsked || Vault.mine() || Store.count() < 1 || !await Vault.ready() || !side.isConnected) return;
-  const done = () => { set.vaultAsked = true; Store.save(); card.remove(); }, card = h('div', { class: 'crack lots px' }, h('div', {}, h('p', { class: 'label' }, '내 기록을 서버에도 보관할까요?'), h('p', { class: 'more' }, '지금은 이 브라우저에만 있어서 방문 기록을 지우면 사라질 수 있어요.')), h('div', { class: 'go' }, h('button', { class: 'btn small px', type: 'button', onclick: () => vaultDialog(done) }, '보관하기'), h('button', { class: 'btn plain small px', type: 'button', onclick: done }, '괜찮아요')));
+  const done = () => { set.vaultAsked = true; Store.save(); card.remove(); }, card = h('div', { class: 'crack lots px' + (WIPES ? ' tall' : '') }, h('div', {}, h('p', { class: 'label' }, '내 기록을 서버에도 보관할까요?'), WIPES ? h('p', {}, '사파리는 일주일쯤 안 들어오면 기록을 지우기도 해요.') : h('p', { class: 'more' }, '지금은 이 브라우저에만 있어서 방문 기록을 지우면 사라질 수 있어요.')), h('div', { class: 'go' }, h('button', { class: 'btn small px', type: 'button', onclick: () => vaultDialog(done) }, '보관하기'), h('button', { class: 'btn plain small px', type: 'button', onclick: done }, '괜찮아요')));
   const at = side.querySelector('.next'); if (at) at.after(card); else side.append(card);
 }
 </script>
@@ -14641,7 +14650,7 @@ function start(saved) {
   Store.onChange(() => { if (view && !view.bar && !document.querySelector('dialog[open], .fin')) render(); });
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  render(); Vault.later();
+  render(); Vault.later(); if (Store.count()) Backup.stay();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ d: Store.d, drafts: Store.drafts }));

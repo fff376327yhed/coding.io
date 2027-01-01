@@ -140,6 +140,9 @@ const Web = (() => {
     W.addEventListener('load', async () => {
       up({ t: 'ready', title: D.title, errors: errors.length });
       if (!cfg.check) return;
+      /* 느린 기기에서는 이 화면의 크기가 늦게 정해진다. 자리가 잡힌 다음에 재야 맞는 답을 틀렸다고 하지 않는다 */
+      const from = performance.now(), laid = () => Math.abs(W.innerWidth - cfg.width) <= 1 && D.documentElement.getBoundingClientRect().width > 0;
+      while (!laid() && performance.now() - from < 5000) await wait(20);
       await wait(cfg.check === 'shot' ? 450 : 30); if (errors.length && !cfg.calm) { up({ t: 'result', ok: false, error: errors[0] }); return; }
       try { const v = cfg.check === 'shot' ? shot() : await CHECK(q); up({ t: 'result', ok: v === true, why: typeof v === 'string' ? v : '', shot: cfg.check === 'shot' ? v : null, error: errors[0] && !cfg.calm ? errors[0] : null }); }
       catch (x) { up({ t: 'result', ok: false, why: '', broke: String(x && x.message || x) }); }
@@ -201,7 +204,7 @@ const Web = (() => {
     try { const r = await read(path); send({ status: net.status || r.status, body: r.body, type: r.type }); } catch { send({ error: true }); }
   }
   function open(files, opt, on, check) {
-    const id = 'f' + ++serial, el = document.createElement('iframe'), { doc, notes, bad } = build(files, { id, store: opt.store || {}, calm: opt.calm }, check);
+    const id = 'f' + ++serial, el = document.createElement('iframe'), { doc, notes, bad } = build(files, { id, store: opt.store || {}, calm: opt.calm, width: opt.width }, check);
     el.setAttribute('sandbox', 'allow-scripts allow-forms'); el.title = opt.title || '미리보기'; el.srcdoc = doc;
     live.set(id, { el, on, files, net: opt.net }); queueMicrotask(() => { notes.forEach(text => on({ t: 'log', kind: 'err', text })); if (bad) on({ t: 'error', ...bad }); });
     return { el, bad, send: m => el.contentWindow && el.contentWindow.postMessage(m, '*'), close() { live.delete(id); el.remove(); } };
@@ -209,9 +212,10 @@ const Web = (() => {
   /* 목표 하나를 채점한다. 화면 크기는 800×440 */
   function check(files, goal, opt = {}) {
     return new Promise(done => {
-      const f = open(files, { calm: goal.calm, store: goal.store, net: goal.net, title: '채점용' }, m => { if (m.t === 'result') end(m); }, goal.ok || 'shot');
-      const end = r => { clearTimeout(timer); f.close(); done(r); }, timer = setTimeout(() => end({ ok: false, why: '확인하는 데 너무 오래 걸려서 멈췄어요. 끝나지 않는 코드가 있는지 살펴보세요.' }), 9000);
-      f.el.setAttribute('aria-hidden', 'true'); f.el.tabIndex = -1; f.el.className = 'grader'; f.el.style.width = (goal.width || 800) + 'px'; f.el.style.height = '440px';
+      let timer = 0; const width = goal.width || 800, limit = () => { clearTimeout(timer); timer = setTimeout(() => end({ ok: false, why: '확인하는 데 너무 오래 걸려서 멈췄어요. 끝나지 않는 코드가 있는지 살펴보세요.' }), 12000); };
+      const f = open(files, { calm: goal.calm, store: goal.store, net: goal.net, width, title: '채점용' }, m => { if (m.t === 'ready') limit(); if (m.t === 'result') end(m); }, goal.ok || 'shot');
+      const end = r => { clearTimeout(timer); f.close(); done(r); }; limit();
+      f.el.setAttribute('aria-hidden', 'true'); f.el.tabIndex = -1; f.el.className = 'grader'; f.el.style.width = width + 'px'; f.el.style.height = '440px';
       if (f.bad && !goal.calm) { end({ ok: false, error: f.bad }); return; } document.body.append(f.el);
     });
   }

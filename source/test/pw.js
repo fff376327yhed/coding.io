@@ -1,13 +1,15 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const css = () => ['ibm-plex-sans-kr/400', 'ibm-plex-sans-kr/600', 'ibm-plex-sans-kr/700', 'ibm-plex-mono/400', 'ibm-plex-mono/600'].map(f => { const d = f.split('/')[0]; return fs.readFileSync(path.join(root, 'node_modules/@fontsource', f + '.css'), 'utf8').replace(/url\(\.\/files/g, `url(http://127.0.0.1:8123/source/node_modules/@fontsource/${d}/files`); }).join('\n');
-exports.open = async ({ w = 1366, h = 768, dark = false, save = null, hash = '', mobile = false, calm = false, dpr = 1, before = null } = {}) => {
+const chrome = async ({ w = 1366, h = 768, dark = false, save = null, hash = '', mobile = false, calm = false, dpr = 1, ua = undefined, before = null } = {}) => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-  const c = await b.newContext({ viewport: { width: w, height: h }, colorScheme: dark ? 'dark' : 'light', hasTouch: mobile, isMobile: mobile, deviceScaleFactor: dpr, reducedMotion: calm ? 'reduce' : 'no-preference', locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+  const c = await b.newContext({ viewport: { width: w, height: h }, colorScheme: dark ? 'dark' : 'light', hasTouch: mobile, isMobile: mobile, deviceScaleFactor: dpr, reducedMotion: calm ? 'reduce' : 'no-preference', locale: 'ko-KR', timezoneId: 'Asia/Seoul', userAgent: ua });
   await c.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', headers: { 'access-control-allow-origin': '*' }, body: css() }));
   await c.route(/cdn\.jsdelivr\.net\/npm\/(acorn|galmuri)@[^/]+\/(.+)/, r => { const m = /npm\/(acorn|galmuri)@[^/]+\/(.+)/.exec(r.request().url()); r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: m[1] === 'acorn' ? 'text/javascript' : 'font/woff2', body: fs.readFileSync(path.join(root, 'node_modules', m[1], m[2])) }); });
   if (before) await before(c);
   const p = await c.newPage(); p.errors = [];
+  /* CHAGOK_SLOW=6 처럼 주면 CPU가 그만큼 느린 기기에서 여는 것처럼 시험한다 */
+  const slow = +process.env.CHAGOK_SLOW || 1; if (slow > 1) { const cdp = await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: slow }); p.setDefaultTimeout(30000 * slow); }
   p.on('pageerror', e => { p.errors.push(e.message); console.log('pageerror', e.message, (e.stack || '').split('\n')[1] || ''); });
   p.on('console', m => { if (/error|warning/.test(m.type()) && !/favicon|404/.test(m.text())) { p.errors.push(m.text()); console.log(m.type(), m.text()); } });
   if (save) await p.addInitScript(s => { try { if (!localStorage.getItem('chagok.v1')) localStorage.setItem('chagok.v1', s); } catch { /* 갇힌 iframe */ } }, JSON.stringify(save));
@@ -15,6 +17,8 @@ exports.open = async ({ w = 1366, h = 768, dark = false, save = null, hash = '',
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
   p.done = () => b.close(); return p;
 };
+/* CHAGOK_WEBKIT=1 이면 사파리와 같은 엔진에서 연다 */
+exports.open = o => process.env.CHAGOK_WEBKIT ? require('./wk.js').open({ css, ...o }) : chrome(o);
 /* n층까지 지은 저장 기록 */
 exports.saved = (n, over = {}) => {
   globalThis.acorn = require('acorn'); globalThis.Engine = require('../src/engine.js'); globalThis.World = require('../src/world.js');

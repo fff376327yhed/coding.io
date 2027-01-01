@@ -31,7 +31,7 @@
 | `source/src/backup.js` | 기록 백업 |
 | `source/src/scenes.js`, `life.js`, `style.css` | 픽셀 그림과 움직임, 모양 |
 | `source/data` | 데이터 받아 오기 연습용 파일 |
-| `source/test` | 모든 미션을 자동으로 풀어 보는 시험 |
+| `source/test` | 모든 미션을 자동으로 풀어 보는 시험. `CHAGOK_SLOW=6`을 붙이면 느린 기기처럼, `CHAGOK_WEBKIT=1`을 붙이면 사파리와 같은 엔진에서 돌아가요 |
 
 ## 마을
 

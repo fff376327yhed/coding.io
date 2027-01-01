@@ -186,7 +186,7 @@ progress::-moz-progress-bar { background: var(--brick); }
 /* 층 눈금 */
 .rail { position: absolute; z-index: 6; top: 14px; bottom: 26px; right: 8px; width: 44px; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 24px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .rail.drag { cursor: grabbing; }
-.rail-sum { font: 700 12px/1 var(--pixel); padding: 7px 8px; background: #2b2a3d; color: #ffdf5c; white-space: nowrap; }
+.rail-sum { justify-self: end; font: 700 12px/1 var(--pixel); padding: 7px 8px; background: #2b2a3d; color: #ffdf5c; white-space: nowrap; }
 .rail-in { position: relative; width: 14px; height: 100%; }
 .rail-track { height: 100%; display: flex; flex-direction: column; gap: 1px; padding: 2px; background: rgb(43 42 61 / 0.72); }
 .rail-track i { flex: 1; background: rgb(255 255 255 / 0.26); }
@@ -721,6 +721,7 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .next.solo .btn { align-self: stretch; }
   .next.solo { position: sticky; bottom: -18px; margin: 0 -18px -18px; padding: 8px 18px 18px; background: var(--panel); }
   .crack { grid-template-columns: 1fr auto; align-items: center; padding: 8px 14px; }
+  .crack.tall { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; gap: 8px; }
   .lesson { display: flex; flex-direction: column; background: var(--panel); }
   .work, .desk { display: contents; }
   .code-host, .code-host .cm-editor { max-height: 46vh; }
