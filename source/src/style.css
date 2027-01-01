@@ -94,7 +94,8 @@ claude-share { --claude-color: var(--ink); --claude-height: 36px; }
 
 /* ── 탑 화면 ── */
 .home { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 392px; }
-.scene { overflow: hidden auto; position: relative; background: light-dark(#a7dcf6, #1f6b74); overscroll-behavior: contain; }
+.scene-box { position: relative; min-height: 0; }
+.scene { height: 100%; overflow: hidden auto; position: relative; scrollbar-width: none !important; background: light-dark(#a7dcf6, #1f6b74); overscroll-behavior: contain; }
 .heaven { position: relative; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; overflow: hidden;
   background: linear-gradient(to bottom, light-dark(#1f2c6a, #0a1e33) 0, light-dark(#2f5cb0, #0d3047) min(22%, 900px), light-dark(#4f9fe2, #104757) 52%, light-dark(#86cbf3, #1b6470) calc(100% - 420px), light-dark(#c8ecfa, #2f8a87) 100%); }
 /* 낮에는 탑이 아주 높이 올라가야 별이 보인다 */
@@ -104,9 +105,58 @@ claude-share { --claude-color: var(--ink); --claude-height: 36px; }
 .air { position: absolute; }
 .air.drift { animation: drift 90s linear infinite alternate; }
 @keyframes drift { to { translate: 90px 0; } }
+.air.fly { animation: fly 46s var(--w, 0s) linear infinite; }
+@keyframes fly { from { translate: -8vw 30px; } 50% { translate: 46vw -24px; } to { translate: 104vw 16px; } }
+.weather { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 .tower { --s: 3; position: relative; width: calc(160px * var(--s)); z-index: 1; }
 .tower canvas { width: 100%; }
-.land { position: relative; z-index: 0; margin-top: calc(-47px * var(--g, 3)); width: calc(440px * var(--g, 3)); flex: none; }
+.earth { position: relative; margin-top: calc(-47px * var(--g, 3)); width: calc(440px * var(--g, 3)); flex: none; }
+.land { width: 100%; }
+.walk { position: absolute; left: 0; width: 100%; top: calc(35px * var(--g, 3)); z-index: 3; cursor: pointer; }
+.fin-sky > .land { position: relative; margin-top: calc(-47px * var(--g, 3)); width: calc(440px * var(--g, 3)); flex: none; }
+
+/* 층 눈금 */
+.rail { position: absolute; z-index: 6; top: 14px; bottom: 26px; right: 8px; width: 44px; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 24px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rail.drag { cursor: grabbing; }
+.rail-sum { font: 700 12px/1 var(--pixel); padding: 7px 8px; background: #2b2a3d; color: #ffdf5c; white-space: nowrap; }
+.rail-in { position: relative; width: 14px; height: 100%; }
+.rail-track { height: 100%; display: flex; flex-direction: column; gap: 1px; padding: 2px; background: rgb(43 42 61 / 0.72); }
+.rail-track i { flex: 1; background: rgb(255 255 255 / 0.26); }
+.rail-track .built { background: var(--band); box-shadow: inset 2px 0 0 rgb(255 255 255 / 0.35); }
+.rail-track .site { background: #ffd400; animation: blink 1.2s steps(2) infinite; }
+.rail-track .edge { margin-top: 3px; }
+@keyframes blink { 50% { opacity: 0.35; } }
+.rail-car { position: absolute; left: 50%; top: var(--y, 100%); width: 40px; height: 44px; translate: -50% -50%; filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.3)); }
+.rail-tip { position: absolute; right: 36px; top: var(--y, 100%); translate: 0 -50%; display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: #2b2a3d; color: #fffdf6; white-space: nowrap; font-size: 15px; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.rail.open .rail-tip, .rail:hover .rail-tip, .rail:focus-visible .rail-tip, .rail.drag .rail-tip { opacity: 1; }
+.rail-tip b { color: #ffdf5c; }
+.rail-tip small { font-size: 13px; color: #b9b6cf; margin-left: 4px; }
+.rail-tip.built small { color: #8fd384; }
+.rail-tip.site small { color: #ffdf5c; }
+.ride { position: absolute; z-index: 6; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: rgb(43 42 61 / 0.82); color: #fffdf6; font-weight: 600; font-size: 15px; }
+.ride:hover { background: #2b2a3d; }
+.ride svg { width: 11px; height: 13px; color: #ffdf5c; }
+
+/* 반짝이와 날아가는 벽돌 */
+.fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.fx i { position: absolute; width: 9px; height: 9px; }
+.fx i.big { width: 27px; height: 27px; background-size: 100%; image-rendering: pixelated; }
+.fx b { position: absolute; width: 34px; height: 18px; background: linear-gradient(to top, var(--brick-d) 3px, var(--brick) 3px 15px, #ea7a5a 15px); }
+.fx b.lamp { width: 22px; height: 26px; border-radius: 50% 50% 42% 42%; background: radial-gradient(circle at 38% 34%, #fff 0 14%, #ffe27a 16% 62%, #e0a51e 64%); box-shadow: 0 0 14px 5px rgb(255 220 90 / 0.6); }
+.bricks .coming::before { opacity: 0; }
+.brand:hover path { animation: hop 0.5s; }
+.brand:hover path:nth-child(3) { animation-delay: 0.08s; }
+.brand:hover path:nth-child(4) { animation-delay: 0.16s; }
+@keyframes hop { 40% { transform: translateY(-5px); } }
+#toast canvas { animation: bob 0.5s 3; }
+@keyframes bob { 50% { translate: 0 -6px; } }
+.page > div, .mission, .desk, .side > * { animation: come 0.28s both; }
+.side > :nth-child(2) { animation-delay: 0.05s; }
+.side > :nth-child(3) { animation-delay: 0.1s; }
+.side > :nth-child(n+4) { animation-delay: 0.15s; }
+@keyframes come { from { opacity: 0; transform: translateY(12px); } }
+.gain .card { animation: flip 0.5s var(--c, 1.9s) both; }
+@keyframes flip { from { transform: perspective(600px) rotateY(100deg) scale(0.9); opacity: 0; } 60% { transform: perspective(600px) rotateY(-14deg) scale(1.03); opacity: 1; } }
 .soil { align-self: stretch; z-index: 2; background: light-dark(#a8744e, #5a4338); color: light-dark(#fff4e2, #ead9c6); font-size: 14px; text-align: center; padding: 14px 16px 22px; }
 .soil a { color: inherit; }
 .floor { display: block; width: 100%; text-align: start; position: relative; }
@@ -301,6 +351,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 18px; border-radius
 
 /* ── 완공 연출 ── */
 .fin { position: fixed; inset: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); background: linear-gradient(to bottom, light-dark(#4f9fe2, #0d3047), light-dark(#bfe7f9, #2b7f80)); overflow: hidden; }
+.boom { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .fin-sky { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; overflow: hidden; }
 .fin .tower { --s: 3; }
 .drop { position: relative; animation: drop 1.5s cubic-bezier(0.55, 0.05, 0.85, 0.5) both; }
@@ -537,11 +588,16 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .fin { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(190px, 38vh) minmax(0, 1fr); }
   .fin-side { justify-content: flex-start; padding: 22px 20px 32px; }
   .shop > div { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ride { left: auto; right: 8px; bottom: 10px; width: 44px; padding: 0; justify-content: center; }
+  .ride span { display: none; }
+  .rail { right: 4px; bottom: 82px; gap: 22px; }
   #toast { left: 8px; bottom: auto; top: 4px; width: min(430px, calc(100vw - 16px)); }
 }
 @media (max-width: 560px) {
   .tower, .fin .tower { --s: 2; }
-  .land { --g: 2; }
+  .earth, .land { --g: 2; }
+  .scene .heaven { padding-right: 24px; }
+  .scene .soil { margin-right: -24px; padding-right: 40px; }
   #bar { padding-inline: 8px; }
   #bar nav a { padding: 0 9px; font-size: 15px; }
   .brand span { display: none; }

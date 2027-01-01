@@ -46,6 +46,17 @@ const Art = (() => {
     전구: ['...yyy...', '..ywyyy..', '..wyyyy..', '..yyyyy..', '..yyyyY..', '...yyY...', '...sss...', '...SSS...', '....S....'],
     반짝: ['..w..', '..w..', 'wwwww', '..w..', '..w..']
   };
+  /* 7×7 표정 그림 */
+  const EMO = {
+    하트: ['.......', '.rr.rr.', 'rwrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'],
+    별: ['...y...', '...y...', 'yyyyyyy', '.yywyy.', '..yyy..', '.yy.yy.', '.Y...Y.'],
+    음표: ['..bbbbb', '..b...b', '..b...b', '..b...b', 'bbb.bbb', 'bbb.bbb', '.......'],
+    꽃: ['..pp...', '.pppp..', 'pp.y.pp', 'ppyyypp', '.p.y.p.', '..pgp..', '...g...'],
+    느낌표: ['..ooo..', '..ooo..', '..ooo..', '...o...', '.......', '..ooo..', '..ooo..'],
+    점점점: ['.......', '.......', '.......', 'kk.kk.k', 'kk.kk.k', '.......', '.......'],
+    졸음: ['bbbbb..', '...b...', '..b....', '.b.....', 'bbbbb..', '.......', '.......'],
+    물방울: ['...c...', '...c...', '..ccc..', '.cwccc.', '.ccccc.', '..ccc..', '.......']
+  };
   const FISHBREAD = ['....tttt......', '..tttttttt..tt', '.tktTttttttttt', 'ttttTtnttntttn', 'ttttttnttntttn', '.nttttttttnttn', '..nnttttnn..nn', '....nnnn......'];
 
   /* 주민: b 몸, d 그늘, l 배, e 귀 안쪽, k 눈, p 볼, o 부리 */
@@ -72,7 +83,8 @@ const Art = (() => {
   const D35 = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'], 3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'], 6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '001', '010', '010'], 8: ['111', '101', '111', '101', '111'], 9: ['111', '101', '111', '001', '111'], '-': ['000', '000', '111', '000', '000'], '.': ['000', '000', '000', '000', '010'] };
 
   /* ── 붓 ── */
-  function brush(c, t = 0) {
+  function brush(c, t = 0, fx = {}) {
+    const spots = [];
     const r = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
     const a = (v, f) => { const o = c.globalAlpha; c.globalAlpha = o * v; f(); c.globalAlpha = o; };
     const box = (x, y, w, h, [m, d, l]) => { r(x, y, w, h, m); r(x, y, w, 1, l); r(x, y, 1, h, l); r(x, y + h - 1, w, 1, d); r(x + w - 1, y, 1, h, d); };
@@ -84,7 +96,8 @@ const Art = (() => {
     /* 주민. hop이면 살짝 뛴다 */
     const who = (kind, x, y, { flip, hop, col, still } = {}) => {
       const [rows, pal] = BODY[kind] || BODY.cat, p = col ? [col[0], col[1], pal[2], pal[3]] : pal;
-      const up = hop ? [0, 1, 2, 1][t % 4] : still ? 0 : (t + x) % 24 < 2 ? 1 : 0, blink = !still && (t + x * 3) % 37 === 0;
+      spots.push([x, y]); if (fx.party) hop = true;
+      const up = hop ? [0, 1, 2, 1][(t + x) % 4] : still ? 0 : (t + x) % 24 < 2 ? 1 : 0, blink = !still && (t + x * 3) % 37 === 0;
       shade(x + 1, y + 12, 10);
       map(rows, x, y - up, { b: p[0], d: p[1], l: p[2], e: p[3], p: '#f48fa5', k: blink ? p[1] : K, o: '#f58a2c', w: '#fff' }, flip);
     };
@@ -113,7 +126,9 @@ const Art = (() => {
       txt(s, x + 4, y + 2, K, { w: w - 8 });
     };
     const glow = (x, y, rad, col, v = 0.25) => { a(v, () => disc(x, y, rad, col)); a(v * 0.9, () => disc(x, y, Math.round(rad * 0.6), col)); };
-    return { c, t, r, a, box, disc, line, map, icon, shade, who, txt, width, num, say, glow };
+    /* 말풍선 속 작은 그림 */
+    const emo = (name, x, y) => map(EMO[name] || EMO.하트, x, y, INK);
+    return { c, t, spots, emo, r, a, box, disc, line, map, icon, shade, who, txt, width, num, say, glow };
   }
 
   /* 방의 뼈대 */
@@ -477,15 +492,28 @@ const Art = (() => {
     }
   };
 
-  function room(canvas, id, zone, state, t = 0) {
+  function room(canvas, id, zone, state, t = 0, fx = {}) {
     const c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
     c.globalAlpha = 1; c.clearRect(0, 0, W, H);
-    const g = brush(c, t);
+    const g = brush(c, t, fx);
     shell(g, zone);
     try { (ROOM[id] || (() => {}))(g, state || {}); } catch (e) { if (typeof console !== 'undefined') console.warn('room', id, e); }
     frame(g, zone);
+    feelings(g, t, fx);
   }
+  /* 주민들의 기분: 가끔 말풍선이 뜨고, 잔치일 때는 하트가 솟는다 */
+  const FEEL = ['하트', '음표', '별', '꽃', '느낌표', '점점점', '음표', '하트'];
+  function feelings(g, t, { seed = 0, party }) {
+    const { r, a, emo } = g;
+    g.spots.slice(0, 8).forEach(([x, y], i) => {
+      if (party) { for (let k = 0; k < 2; k++) { const up = (t * 2 + k * 8 + i * 5) % 18, yy = y - 3 - up; if (yy > 1) a(1 - up / 22, () => emo(k ? '별' : '하트', x + (k ? 9 : -2) + (up % 4 < 2 ? 0 : 1), yy)); } return; }
+      const round = t + seed * 41 + i * 57, n = round % 190; if (n > 17 || y < 14) return;
+      const bx = clampX(x + 5), by = Math.max(3, y - 12); if (n < 2 || n > 15) { r(bx + 4, by + 5, 3, 3, WHITE); return; }
+      r(bx + 1, by, 9, 9, WHITE); r(bx, by + 1, 11, 7, WHITE); r(bx + 3, by + 9, 3, 1, WHITE); r(bx + 3, by + 10, 1, 1, WHITE); emo(FEEL[(Math.floor(round / 190) + i * 3 + seed) % FEEL.length], bx + 2, by + 1);
+    });
+  }
+  const clampX = x => Math.max(5, Math.min(W - 16, x));
 
   /* 복습할 때가 된 층에 가는 금 */
   function crack(canvas, seed = 1) {
@@ -519,9 +547,11 @@ const Art = (() => {
 
   /* 비버 반장: idle, work, happy, hmm */
   function beaver(g, x, y, t, mood = 'idle') {
-    const jump = mood === 'happy' ? [0, 2, 4, 2][t % 4] : 0, blink = t % 30 === 0;
+    const jump = mood === 'happy' ? [0, 2, 4, 2][t % 4] : mood === 'type' ? t % 2 : 0, sleep = mood === 'sleep', blink = sleep || t % 30 === 0;
     g.map(BEAVER, x, y - jump, { ...BEAVER_INK, k: blink ? '#7a4a2a' : K });
     if (mood === 'happy') { g.r(x, y + 9 - jump, 2, 6, '#a4683d'); g.r(x - 1, y + 6 - jump, 3, 4, '#a4683d'); g.r(x + 15, y + 9 - jump, 2, 6, '#a4683d'); g.r(x + 15, y + 6 - jump, 3, 4, '#a4683d'); g.r(x + 8, y + 11 - jump, 3, 1, '#8a3b32'); }
+    if (mood === 'type') { const up = t % 2; g.r(x - 1, y + 13 - up * 2, 4, 3, '#a4683d'); g.r(x + 14, y + 11 + up * 2, 4, 3, '#a4683d'); }
+    if (sleep) { const k = (t >> 2) % 3; g.a(0.9 - k * 0.2, () => g.map(EMO.졸음, x + 14 + k, y - 1 - k * 2, { b: '#5c7fb8' })); }
     if (mood === 'work') { const d = t % 6 < 3; if (d) { g.r(x - 5, y + 8, 7, 3, '#8c9bb4'); g.r(x - 1, y + 10, 2, 7, '#a9693f'); } else { g.r(x - 7, y + 13, 3, 7, '#8c9bb4'); g.r(x - 5, y + 15, 7, 2, '#a9693f'); } }
     if (mood === 'hmm') { g.r(x + 14, y - 1, 1, 2, '#84c9f2'); g.r(x + 13, y + 1, 3, 2, '#84c9f2'); g.r(x + 1, y + 12, 3, 4, '#a4683d'); g.r(x + 3, y + 11, 3, 3, '#a4683d'); }
   }
@@ -529,8 +559,9 @@ const Art = (() => {
 
   /* 의뢰를 맡긴 주민 (14×16) */
   function resident(canvas, kind, t, mood) {
-    const c = canvas.getContext('2d'); c.clearRect(0, 0, 14, 16); const g = brush(c, t), [rows, p] = BODY[kind] || BODY.cat, up = mood === 'happy' ? [0, 2, 3, 2][t % 4] : t % 24 < 2 ? 1 : 0;
-    g.map(rows, 1, 3 - up, { b: p[0], d: p[1], l: p[2], e: p[3], p: '#f48fa5', k: t % 37 === 0 ? p[1] : K, o: '#f58a2c', w: '#fff' });
+    const c = canvas.getContext('2d'); c.clearRect(0, 0, 14, 16); const g = brush(c, t), [rows, p] = BODY[kind] || BODY.cat, up = mood === 'happy' ? [0, 2, 3, 2][t % 4] : mood === 'type' ? t % 2 : t % 24 < 2 ? 1 : 0;
+    g.map(rows, 1, 3 - up, { b: p[0], d: p[1], l: p[2], e: p[3], p: '#f48fa5', k: mood === 'sleep' || t % 37 === 0 ? p[1] : K, o: '#f58a2c', w: '#fff' });
+    if (mood === 'sleep' && (t >> 2) % 3) g.map(['bbb', '..b', '.b.', 'bbb'], 11, 1, { b: '#5c7fb8' });
     if (mood === 'hmm') { g.r(12, 1, 1, 1, '#84c9f2'); g.r(11, 2, 2, 2, '#84c9f2'); }
   }
   /* 웹페이지에 쓸 그림 파일: images/cat.png 처럼 부른다 */
@@ -561,16 +592,28 @@ const Art = (() => {
     line(42 + s, 44, 34 + s, 50, '#6c7896'); line(42 + s, 44, 50 + s, 50, '#6c7896'); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { r(33 + s + i * 9 + (j ? 2 : 0), 50 + j * 4, 8, 3, '#d2553a'); r(33 + s + i * 9 + (j ? 2 : 0), 50 + j * 4, 8, 1, '#ea7a5a'); }
   }
 
-  /* 땅: 나무, 가로등, 현장 팻말 */
-  function ground(canvas, t = 0, night = false) {
-    const w = canvas.width, c = canvas.getContext('2d'); c.clearRect(0, 0, w, 64);
+  /* 땅: 나무, 가로등. 캔버스가 64보다 높으면 그만큼 앞마당이 넓어진다 */
+  function ground(canvas, t = 0, night = false, season = '') {
+    const w = canvas.width, yard = canvas.height - 64, c = canvas.getContext('2d'); c.clearRect(0, 0, w, canvas.height);
     const g = brush(c, t), { r, disc } = g, leaf = night ? ['#2c6a55', '#1f4f43', '#3d8568'] : ['#4fa85a', '#35803f', '#7cc46a'];
     const tree = (x, s) => { r(x - 1, 44 - s, 4, s + 2, '#7a4629'); disc(x, 30 - s, 9, leaf[1]); disc(x - 5, 34 - s, 7, leaf[0]); disc(x + 6, 35 - s, 7, leaf[1]); disc(x, 28 - s, 7, leaf[0]); disc(x - 3, 26 - s, 3, leaf[2]); };
     const mid = w / 2;
     tree(mid - 150, 4); tree(mid - 122, 0); tree(mid + 126, 2); tree(mid + 158, 6); tree(mid - 196, 2); tree(mid + 196, 0);
-    r(0, 46, w, 2, leaf[2]); r(0, 48, w, 4, leaf[0]); for (let x = 0; x < w; x += 9) r(x, 45, 1, 1, leaf[2]), r(x + 4, 52, 3, 1, leaf[1]);
-    r(0, 52, w, 12, night ? '#5a4338' : '#a8744e'); for (let x = 3; x < w; x += 17) { r(x, 55, 4, 2, night ? '#4a362d' : '#8d5c3b'); r(x + 9, 60, 3, 2, night ? '#6b5144' : '#c08a61'); }
-    for (const x of [mid - 98, mid + 96]) { r(x, 20, 2, 28, '#4b4a66'); r(x - 3, 17, 8, 3, '#35344b'); r(x - 2, 20, 6, 3, night ? '#fff2a8' : '#f6efd2'); if (night) g.glow(x + 1, 22, 11, '#ffe9a0', 0.22); }
+    r(0, 46, w, 2, leaf[2]); r(0, 48, w, 4 + yard, leaf[0]); for (let x = 0; x < w; x += 9) r(x, 45, 1, 1, leaf[2]), r(x + 4, 52 + yard, 3, 1, leaf[1]);
+    r(0, 52 + yard, w, 12, night ? '#5a4338' : '#a8744e'); for (let x = 3; x < w; x += 17) { r(x, 55 + yard, 4, 2, night ? '#4a362d' : '#8d5c3b'); r(x + 9, 60 + yard, 3, 2, night ? '#6b5144' : '#c08a61'); }
+    const snow = night ? '#c9d8ea' : '#ffffff', pile = night ? '#a9bcd4' : '#dfeaf5';
+    if (yard) {
+      const stone = night ? ['#7d86a0', '#656d88'] : ['#e9dcc0', '#cdbb97'];
+      for (let x = 2; x < w; x += 23) { r(x, 50 + (x * 7) % yard, 2, 1, leaf[1]); r(x + 1, 49 + (x * 7) % yard, 1, 1, leaf[2]); }
+      for (let x = mid - 94; x < mid + 90; x += 13) { const y = 48 + yard * 0.55 + (x % 2); r(x, y, 9, 3, stone[0]); r(x, y + 3, 9, 1, stone[1]); }
+      if (season === '겨울') for (let x = 5; x < w; x += 19) { const y = 51 + (x * 5) % Math.max(1, yard - 2), k = 5 + x % 6; r(x, y, k, 2, snow); r(x + 1, y + 2, k - 2, 1, pile); }
+      if (season === '봄') for (let x = 9; x < w; x += 21) { const y = 50 + (x * 11) % yard; r(x, y, 2, 2, ['#f6a6bb', '#fff3c4', '#ffffff'][x % 3]); }
+      if (season === '가을') for (let x = 6; x < w; x += 15) r(x, 50 + (x * 11) % yard, 2, 1, ['#f79448', '#d57128', '#e5533f'][x % 3]);
+    }
+    if (season === '겨울') { r(0, 45, w, 3, snow); for (let x = 0; x < w; x += 7) r(x, 48, 4, 1 + (x % 3), snow); r(0, 48, w, 1, pile); for (const [x, s] of [[mid - 150, 4], [mid - 122, 0], [mid + 126, 2], [mid + 158, 6], [mid - 196, 2], [mid + 196, 0]]) { r(x - 5, 20 - s, 10, 2, snow); r(x - 7, 22 - s, 5, 2, snow); r(x + 3, 22 - s, 5, 2, snow); r(x - 11, 28 - s, 6, 2, snow); r(x + 7, 29 - s, 6, 2, snow); } }
+    if (season === '봄') for (let i = 0; i < 26; i++) { const x = (i * 61 + 9) % w; r(x, 45, 2, 2, ['#f6a6bb', '#fff3c4', '#ffffff'][i % 3]); r(x, 47, 1, 1, '#35803f'); }
+    if (season === '가을') for (let i = 0; i < 30; i++) r((i * 53 + 4) % w, 46 + i % 4, 2, 1, ['#f79448', '#d57128', '#e5533f'][i % 3]);
+    for (const x of [mid - 98, mid + 96]) { r(x, 20, 2, 28, '#4b4a66'); if (season === '겨울') r(x - 3, 15, 8, 2, snow); r(x - 3, 17, 8, 3, '#35344b'); r(x - 2, 20, 6, 3, night ? '#fff2a8' : '#f6efd2'); if (night) g.glow(x + 1, 22, 11, '#ffe9a0', 0.22); }
   }
 
   /* 하늘에 떠 있는 것들 */
@@ -583,9 +626,43 @@ const Art = (() => {
     star: [['..w..', '..w..', 'wwwww', '..w..', '..w..'], { w: '#fff6c9' }],
     moon: [['....mmmm....', '..mmmmmmmm..', '.mmmmmMMmmm.', '.mmMMmMMmmm.', 'mmmMMmmmmmmm', 'mmmmmmmmMmmm', 'mmmmmmmmmmmm', 'mmMmmmmMMmmm', '.mmmmmmMMmm.', '.mmmMmmmmmm.', '..mmmmmmmm..', '....mmmm....'], { m: '#fff3c4', M: '#e6d39a' }]
   };
+  /* 날갯짓하는 새 */
+  function bird(canvas, t) { const c = canvas.getContext('2d'); c.clearRect(0, 0, 9, 6); brush(c, t).map(t % 4 < 2 ? ['k.......k', '.kk...kk.', '...kkk...', '....k....'] : ['.........', '...kkk...', '.kk.k.kk.', 'k.......k'], 0, 1, { k: '#3c5a72' }); }
+  /* 탑 앞을 산책하는 주민들. pals: [{ kind, a, b, joy }] joy까지는 하트를 띄우며 뛴다 */
+  function stroll(canvas, t, pals) {
+    const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); const g = brush(c, t);
+    pals.forEach((p, i) => {
+      const L = Math.max(1, p.b - p.a), rest = (t + i * 31) % 120 < 26, u = ((t - (rest ? (t + i * 31) % 120 : 0)) * 0.6 + i * 47) % (2 * L), x = Math.round(p.a + (u < L ? u : 2 * L - u)), joy = t < (p.joy || 0); p.x = x;
+      if (p.kind === 'beaver') { g.shade(x + 2, 31, 16); beaver(g, x, 11, t, joy ? 'happy' : 'idle'); } else g.who(p.kind, x, 18, { flip: u >= L, hop: joy || !rest });
+      if (joy) { const up = (t * 2) % 12; g.a(1 - up / 14, () => g.emo('하트', x + 3, 9 - up)); }
+    });
+  }
+  /* 계절마다 다른 것이 흩날린다 */
+  function weather(canvas, t, season, night, hole = 0) {
+    const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height; c.clearRect(0, 0, w, h); const g = brush(c, t), { r, a } = g, n = Math.min(70, Math.round(w * h / 420)), mod = (v, m) => ((v % m) + m) % m;
+    for (let i = 0; i < n; i++) {
+      const s = 0.6 + (i % 4) * 0.28, sway = Math.sin((t + i * 13) / (9 + i % 5)) * (3 + i % 3), x = mod(i * 71.7 + sway + t * 0.15, w), y = mod(i * 37.3 + t * s, h + 8) - 4; if (Math.abs(x - w / 2) < hole / 2 && i % 7) continue;
+      if (season === '겨울') r(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, '#ffffff');
+      else if (season === '봄') { if (i % 2) continue; r(x, y, 2, 1, i % 4 ? '#f9bccb' : '#ffffff'); if ((t + i) % 6 < 3) r(x, y + 1, 1, 1, '#f6a6bb'); }
+      else if (season === '가을') { if (i % 3) continue; const col = ['#f79448', '#e5533f', '#ffd44d'][i % 9 / 3 | 0]; r(x, y, 2, (t + i) % 6 < 3 ? 2 : 1, col); }
+      else if (night) { if (i % 3) continue; const on = Math.sin((t + i * 17) / 7); if (on > 0) a(on, () => { r(x, h - mod(i * 29 + t * 0.2, h * 0.7), 1, 1, '#f4ff9a'); }); }
+      else { if (i % 4) continue; a(0.85, () => { r(x, h - y, 1, 1, '#ffffff'); r(x + 1, h - y - 1, 1, 1, '#ffffff'); }); }
+    }
+  }
+  /* 엘리베이터: 눈금을 따라 오르내리는 비버 */
+  function lift(canvas, t, moving) {
+    const c = canvas.getContext('2d'); c.clearRect(0, 0, 20, 22); const g = brush(c, t), { r } = g; r(0, 0, 20, 22, '#4b4a66'); r(1, 1, 18, 20, '#bfe9fb'); r(1, 1, 18, 2, '#e5f6fd');
+    c.save(); c.beginPath(); c.rect(1, 1, 18, 19); c.clip(); beaver(g, 1, moving && t % 2 ? 4 : 5, t, 'idle'); c.restore(); r(0, 19, 20, 3, '#ffc400'); r(0, 21, 20, 1, '#c98f00'); r(9, 1, 1, 2, '#4b4a66');
+  }
+  /* 불꽃놀이 */
+  function firework(canvas, t, from) {
+    const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height; c.clearRect(0, 0, w, h); const g = brush(c, t), age = t - from, cols = ['#ffd400', '#f58474', '#84c9f2', '#8fd384', '#f6a6bb', '#bfa6ec'];
+    for (let k = 0; k < 9; k++) { const q = age - k * 5; if (q < 0 || q > 20) continue; const x = w * (0.14 + ((k * 37) % 73) / 100), y = h * (0.14 + ((k * 23) % 31) / 100); if (q < 5) { g.r(x, h * 0.9 - (h * 0.9 - y) * q / 5, 1, 3, '#fff6c9'); continue; } const d = (q - 4) * 2.1; g.a(Math.max(0, 1 - (q - 5) / 15), () => { for (let i = 0; i < 14; i++) { const an = i / 14 * Math.PI * 2; g.r(x + Math.cos(an) * d, y + Math.sin(an) * d + (q - 5) * 0.3, 2, 2, cols[(k + i % 2) % 6]); g.r(x + Math.cos(an + 0.2) * d * 0.55, y + Math.sin(an + 0.2) * d * 0.55, 1, 1, '#ffffff'); } }); }
+  }
+  function emote(canvas, name) { const c = canvas.getContext('2d'); c.clearRect(0, 0, 9, 9); brush(c).emo(name, 1, 1); }
   function floating(canvas, name) { const [rows, ink] = SKY[name]; canvas.width = rows[0].length; canvas.height = rows.length; brush(canvas.getContext('2d')).map(rows, 0, 0, ink); }
 
   void DIGIT;
-  return { W, H, ZONE, room, resident, lamps, pictures, site, crack, face, beaver, brush, crane, ground, floating, ICON, BODY, KIND };
+  return { W, H, ZONE, room, resident, lamps, pictures, site, crack, face, beaver, brush, crane, ground, bird, stroll, weather, lift, firework, emote, floating, ICON, BODY, KIND };
 })();
 if (typeof module !== 'undefined') module.exports = Art;

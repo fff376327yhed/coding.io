@@ -138,7 +138,9 @@ function webView(no, ask, pickOne) {
   const face = ask && kind !== 'beaver' ? canvas(14, 16, { class: 'small' }) : canvas(24, 26), mission = h('section', { class: 'mission', 'aria-label': '미션' }), bench = h('section', { class: 'bench', 'aria-label': '코드' }), result = h('section', { class: 'result', 'aria-label': '실행 결과' }), note = h('div', { 'aria-live': 'polite' });
   const el = h('div', { class: 'lesson web' }, mission, h('div', { class: 'work' }, h('div', { class: 'desk' }, bench, result)));
   let code = null, tab = null;
-  off = Ticker.add(t => { if (face.width < 20) Art.resident(face, kind, t, mood); else Art.face(face, t, mood); });
+  const pal = petMood(el, () => mood, m => { mood = m; });
+  off = Ticker.add(t => { const m = pal(); if (face.width < 20) Art.resident(face, kind, t, m); else Art.face(face, t, m); });
+  const cheer = (i, first) => { const from = bench.querySelector('.runbar .btn, .pick .right') || face; Fx.burst(from, 20); if (first) Fx.brick(from, bricks.children[i], ask); };
   const saved = i => { const c = (Store.d.code[home] || {})[i]; return c && typeof c === 'object' ? c : null; }, hasJS = f => Object.keys(f).some(n => n.endsWith('.js'));
   const drawBricks = laid => [...bricks.children].forEach((b, i) => { b.className = ((ask ? lit(i) : i < at) ? 'done' : '') + (i === k ? ' now' : '') + (i === laid ? ' laid' : ''); b.disabled = i > at; b.setAttribute('aria-current', i === k ? 'step' : 'false'); });
   function did(what) {
@@ -190,7 +192,7 @@ function webView(no, ask, pickOne) {
     if (files) { if (first) Store.d.stats.lines += countLines(files); (Store.d.code[home] ||= {})[k] = Object.fromEntries(Object.entries(files).filter(([n, v]) => v !== start[n])); Store.d.mod[home] = Date.now(); Store.draft(`${home}.${k}`, null); }
     if (!ask && s.keep && files) Web.shot(files, s.shotStore).then(shot => { if (!shot) return; Store.d.keep[F.id] = { shot }; if (Store.floor(F.id)) Store.floor(F.id).s = { shot }; Store.save(); });
     if (ask) { const m = Store.d.asks[F.id] ||= {}; m[k] = Math.max(m[k] || 0, 3 - help); } else if (first) { at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); }
-    Store.attend(); if (new Date().getHours() < 5) award('owl'); award('web'); checkBadges(); Store.save(); drawBricks(first || ask ? mine : -1);
+    Store.attend(); if (new Date().getHours() < 5) award('owl'); award('web'); checkBadges(); Store.save(); drawBricks(-1); cheer(mine, first);
     const n = ask ? steps.findIndex((x, i) => !lit(i)) : -1, to = Store.next();
     const btn = ask ? h('button', { class: 'btn px', type: 'button', onclick: () => n >= 0 ? mount(n) : Store.floor(F.id) && to <= FLOORS.length ? go('floor-' + to) : go('asks') }, n >= 0 ? '다음 의뢰' : Store.floor(F.id) && to <= FLOORS.length ? `다음은 ${to}층 ${FLOORS[to - 1].name}` : '다른 의뢰 보기') : h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? (redo ? '새 단장 마치기' : `${no}층 완공하기`) : '다음 미션');
     note.replaceChildren(h('div', { class: 'note pass px' }, h('h2', {}, ask ? (n >= 0 ? '의뢰 해결! 전구 하나가 켜졌어요.' : `${no}층 전구가 모두 켜졌어요.`) : s.kind === 'run' ? '잘 열렸어요.' : first ? '통과! 벽돌 한 장을 쌓았어요.' : '통과!'), ask ? h('p', {}, `${name}: ${dice.pick(['고마워요. 바로 쓸게요.', '딱 이거예요.', '맡기길 잘했어요.'])}`) : s.after ? h('p', {}, rich(s.after)) : '', btn));
@@ -201,7 +203,7 @@ function webView(no, ask, pickOne) {
       const b = e.currentTarget, ok = i === q.pick; [...box.children].forEach(x => { x.disabled = true; }); b.classList.add('mine'); mood = 'work'; Sound.tap(); Store.d.stats.runs++;
       await tab.load(q.files); await new Promise(r => setTimeout(r, calm.matches ? 60 : 700)); if (left || s !== q) return;
       const first = k >= at, st = Store.d.stats, last = k === total - 1; [...box.children].forEach((x, j) => { if (mix[j][1] === q.pick) { x.classList.add('right'); x.append(h('em', {}, ok ? '맞았어요' : '이렇게 돼요')); } else if (x === b) { x.classList.add('wrong'); x.append(h('em', {}, '내가 고른 답')); } });
-      if (first) { st.guess = ok ? st.guess + 1 : 0; st.guessBest = Math.max(st.guessBest, st.guess); at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); } mood = ok ? 'happy' : 'idle'; if (ok) Sound.brick(); else Sound.oops(); Store.attend(); checkBadges(); Store.save(); drawBricks(first ? k : -1);
+      if (first) { st.guess = ok ? st.guess + 1 : 0; st.guessBest = Math.max(st.guessBest, st.guess); at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); } mood = ok ? 'happy' : 'idle'; if (ok) Sound.brick(); else Sound.oops(); Store.attend(); checkBadges(); Store.save(); drawBricks(-1); if (ok) cheer(k, first); else if (first) Fx.brick(b, bricks.children[k]);
       const btn = h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? `${no}층 완공하기` : '다음 미션'); note.replaceChildren(h('div', { class: 'note px' + (ok ? ' pass' : '') }, h('h2', {}, ok ? '맞았어요.' : '아쉬워요. 그래도 벽돌은 쌓였어요.'), h('p', {}, rich(q.why)), btn)); reveal(btn);
     } }, t))); return box;
   }

@@ -109,7 +109,8 @@ claude-share { --claude-color: var(--ink); --claude-height: 36px; }
 
 /* ── 탑 화면 ── */
 .home { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 392px; }
-.scene { overflow: hidden auto; position: relative; background: light-dark(#a7dcf6, #1f6b74); overscroll-behavior: contain; }
+.scene-box { position: relative; min-height: 0; }
+.scene { height: 100%; overflow: hidden auto; position: relative; scrollbar-width: none !important; background: light-dark(#a7dcf6, #1f6b74); overscroll-behavior: contain; }
 .heaven { position: relative; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; overflow: hidden;
   background: linear-gradient(to bottom, light-dark(#1f2c6a, #0a1e33) 0, light-dark(#2f5cb0, #0d3047) min(22%, 900px), light-dark(#4f9fe2, #104757) 52%, light-dark(#86cbf3, #1b6470) calc(100% - 420px), light-dark(#c8ecfa, #2f8a87) 100%); }
 /* 낮에는 탑이 아주 높이 올라가야 별이 보인다 */
@@ -119,9 +120,58 @@ claude-share { --claude-color: var(--ink); --claude-height: 36px; }
 .air { position: absolute; }
 .air.drift { animation: drift 90s linear infinite alternate; }
 @keyframes drift { to { translate: 90px 0; } }
+.air.fly { animation: fly 46s var(--w, 0s) linear infinite; }
+@keyframes fly { from { translate: -8vw 30px; } 50% { translate: 46vw -24px; } to { translate: 104vw 16px; } }
+.weather { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 .tower { --s: 3; position: relative; width: calc(160px * var(--s)); z-index: 1; }
 .tower canvas { width: 100%; }
-.land { position: relative; z-index: 0; margin-top: calc(-47px * var(--g, 3)); width: calc(440px * var(--g, 3)); flex: none; }
+.earth { position: relative; margin-top: calc(-47px * var(--g, 3)); width: calc(440px * var(--g, 3)); flex: none; }
+.land { width: 100%; }
+.walk { position: absolute; left: 0; width: 100%; top: calc(35px * var(--g, 3)); z-index: 3; cursor: pointer; }
+.fin-sky > .land { position: relative; margin-top: calc(-47px * var(--g, 3)); width: calc(440px * var(--g, 3)); flex: none; }
+
+/* 층 눈금 */
+.rail { position: absolute; z-index: 6; top: 14px; bottom: 26px; right: 8px; width: 44px; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 24px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rail.drag { cursor: grabbing; }
+.rail-sum { font: 700 12px/1 var(--pixel); padding: 7px 8px; background: #2b2a3d; color: #ffdf5c; white-space: nowrap; }
+.rail-in { position: relative; width: 14px; height: 100%; }
+.rail-track { height: 100%; display: flex; flex-direction: column; gap: 1px; padding: 2px; background: rgb(43 42 61 / 0.72); }
+.rail-track i { flex: 1; background: rgb(255 255 255 / 0.26); }
+.rail-track .built { background: var(--band); box-shadow: inset 2px 0 0 rgb(255 255 255 / 0.35); }
+.rail-track .site { background: #ffd400; animation: blink 1.2s steps(2) infinite; }
+.rail-track .edge { margin-top: 3px; }
+@keyframes blink { 50% { opacity: 0.35; } }
+.rail-car { position: absolute; left: 50%; top: var(--y, 100%); width: 40px; height: 44px; translate: -50% -50%; filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.3)); }
+.rail-tip { position: absolute; right: 36px; top: var(--y, 100%); translate: 0 -50%; display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: #2b2a3d; color: #fffdf6; white-space: nowrap; font-size: 15px; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.rail.open .rail-tip, .rail:hover .rail-tip, .rail:focus-visible .rail-tip, .rail.drag .rail-tip { opacity: 1; }
+.rail-tip b { color: #ffdf5c; }
+.rail-tip small { font-size: 13px; color: #b9b6cf; margin-left: 4px; }
+.rail-tip.built small { color: #8fd384; }
+.rail-tip.site small { color: #ffdf5c; }
+.ride { position: absolute; z-index: 6; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: rgb(43 42 61 / 0.82); color: #fffdf6; font-weight: 600; font-size: 15px; }
+.ride:hover { background: #2b2a3d; }
+.ride svg { width: 11px; height: 13px; color: #ffdf5c; }
+
+/* 반짝이와 날아가는 벽돌 */
+.fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.fx i { position: absolute; width: 9px; height: 9px; }
+.fx i.big { width: 27px; height: 27px; background-size: 100%; image-rendering: pixelated; }
+.fx b { position: absolute; width: 34px; height: 18px; background: linear-gradient(to top, var(--brick-d) 3px, var(--brick) 3px 15px, #ea7a5a 15px); }
+.fx b.lamp { width: 22px; height: 26px; border-radius: 50% 50% 42% 42%; background: radial-gradient(circle at 38% 34%, #fff 0 14%, #ffe27a 16% 62%, #e0a51e 64%); box-shadow: 0 0 14px 5px rgb(255 220 90 / 0.6); }
+.bricks .coming::before { opacity: 0; }
+.brand:hover path { animation: hop 0.5s; }
+.brand:hover path:nth-child(3) { animation-delay: 0.08s; }
+.brand:hover path:nth-child(4) { animation-delay: 0.16s; }
+@keyframes hop { 40% { transform: translateY(-5px); } }
+#toast canvas { animation: bob 0.5s 3; }
+@keyframes bob { 50% { translate: 0 -6px; } }
+.page > div, .mission, .desk, .side > * { animation: come 0.28s both; }
+.side > :nth-child(2) { animation-delay: 0.05s; }
+.side > :nth-child(3) { animation-delay: 0.1s; }
+.side > :nth-child(n+4) { animation-delay: 0.15s; }
+@keyframes come { from { opacity: 0; transform: translateY(12px); } }
+.gain .card { animation: flip 0.5s var(--c, 1.9s) both; }
+@keyframes flip { from { transform: perspective(600px) rotateY(100deg) scale(0.9); opacity: 0; } 60% { transform: perspective(600px) rotateY(-14deg) scale(1.03); opacity: 1; } }
 .soil { align-self: stretch; z-index: 2; background: light-dark(#a8744e, #5a4338); color: light-dark(#fff4e2, #ead9c6); font-size: 14px; text-align: center; padding: 14px 16px 22px; }
 .soil a { color: inherit; }
 .floor { display: block; width: 100%; text-align: start; position: relative; }
@@ -316,6 +366,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 18px; border-radius
 
 /* ── 완공 연출 ── */
 .fin { position: fixed; inset: 0; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); background: linear-gradient(to bottom, light-dark(#4f9fe2, #0d3047), light-dark(#bfe7f9, #2b7f80)); overflow: hidden; }
+.boom { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .fin-sky { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; overflow: hidden; }
 .fin .tower { --s: 3; }
 .drop { position: relative; animation: drop 1.5s cubic-bezier(0.55, 0.05, 0.85, 0.5) both; }
@@ -552,11 +603,16 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .fin { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(190px, 38vh) minmax(0, 1fr); }
   .fin-side { justify-content: flex-start; padding: 22px 20px 32px; }
   .shop > div { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ride { left: auto; right: 8px; bottom: 10px; width: 44px; padding: 0; justify-content: center; }
+  .ride span { display: none; }
+  .rail { right: 4px; bottom: 82px; gap: 22px; }
   #toast { left: 8px; bottom: auto; top: 4px; width: min(430px, calc(100vw - 16px)); }
 }
 @media (max-width: 560px) {
   .tower, .fin .tower { --s: 2; }
-  .land { --g: 2; }
+  .earth, .land { --g: 2; }
+  .scene .heaven { padding-right: 24px; }
+  .scene .soil { margin-right: -24px; padding-right: 40px; }
   #bar { padding-inline: 8px; }
   #bar nav a { padding: 0 9px; font-size: 15px; }
   .brand span { display: none; }
@@ -11203,6 +11259,17 @@ const Art = (() => {
     전구: ['...yyy...', '..ywyyy..', '..wyyyy..', '..yyyyy..', '..yyyyY..', '...yyY...', '...sss...', '...SSS...', '....S....'],
     반짝: ['..w..', '..w..', 'wwwww', '..w..', '..w..']
   };
+  /* 7×7 표정 그림 */
+  const EMO = {
+    하트: ['.......', '.rr.rr.', 'rwrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'],
+    별: ['...y...', '...y...', 'yyyyyyy', '.yywyy.', '..yyy..', '.yy.yy.', '.Y...Y.'],
+    음표: ['..bbbbb', '..b...b', '..b...b', '..b...b', 'bbb.bbb', 'bbb.bbb', '.......'],
+    꽃: ['..pp...', '.pppp..', 'pp.y.pp', 'ppyyypp', '.p.y.p.', '..pgp..', '...g...'],
+    느낌표: ['..ooo..', '..ooo..', '..ooo..', '...o...', '.......', '..ooo..', '..ooo..'],
+    점점점: ['.......', '.......', '.......', 'kk.kk.k', 'kk.kk.k', '.......', '.......'],
+    졸음: ['bbbbb..', '...b...', '..b....', '.b.....', 'bbbbb..', '.......', '.......'],
+    물방울: ['...c...', '...c...', '..ccc..', '.cwccc.', '.ccccc.', '..ccc..', '.......']
+  };
   const FISHBREAD = ['....tttt......', '..tttttttt..tt', '.tktTttttttttt', 'ttttTtnttntttn', 'ttttttnttntttn', '.nttttttttnttn', '..nnttttnn..nn', '....nnnn......'];
 
   /* 주민: b 몸, d 그늘, l 배, e 귀 안쪽, k 눈, p 볼, o 부리 */
@@ -11229,7 +11296,8 @@ const Art = (() => {
   const D35 = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'], 3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'], 6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '001', '010', '010'], 8: ['111', '101', '111', '101', '111'], 9: ['111', '101', '111', '001', '111'], '-': ['000', '000', '111', '000', '000'], '.': ['000', '000', '000', '000', '010'] };
 
   /* ── 붓 ── */
-  function brush(c, t = 0) {
+  function brush(c, t = 0, fx = {}) {
+    const spots = [];
     const r = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
     const a = (v, f) => { const o = c.globalAlpha; c.globalAlpha = o * v; f(); c.globalAlpha = o; };
     const box = (x, y, w, h, [m, d, l]) => { r(x, y, w, h, m); r(x, y, w, 1, l); r(x, y, 1, h, l); r(x, y + h - 1, w, 1, d); r(x + w - 1, y, 1, h, d); };
@@ -11241,7 +11309,8 @@ const Art = (() => {
     /* 주민. hop이면 살짝 뛴다 */
     const who = (kind, x, y, { flip, hop, col, still } = {}) => {
       const [rows, pal] = BODY[kind] || BODY.cat, p = col ? [col[0], col[1], pal[2], pal[3]] : pal;
-      const up = hop ? [0, 1, 2, 1][t % 4] : still ? 0 : (t + x) % 24 < 2 ? 1 : 0, blink = !still && (t + x * 3) % 37 === 0;
+      spots.push([x, y]); if (fx.party) hop = true;
+      const up = hop ? [0, 1, 2, 1][(t + x) % 4] : still ? 0 : (t + x) % 24 < 2 ? 1 : 0, blink = !still && (t + x * 3) % 37 === 0;
       shade(x + 1, y + 12, 10);
       map(rows, x, y - up, { b: p[0], d: p[1], l: p[2], e: p[3], p: '#f48fa5', k: blink ? p[1] : K, o: '#f58a2c', w: '#fff' }, flip);
     };
@@ -11270,7 +11339,9 @@ const Art = (() => {
       txt(s, x + 4, y + 2, K, { w: w - 8 });
     };
     const glow = (x, y, rad, col, v = 0.25) => { a(v, () => disc(x, y, rad, col)); a(v * 0.9, () => disc(x, y, Math.round(rad * 0.6), col)); };
-    return { c, t, r, a, box, disc, line, map, icon, shade, who, txt, width, num, say, glow };
+    /* 말풍선 속 작은 그림 */
+    const emo = (name, x, y) => map(EMO[name] || EMO.하트, x, y, INK);
+    return { c, t, spots, emo, r, a, box, disc, line, map, icon, shade, who, txt, width, num, say, glow };
   }
 
   /* 방의 뼈대 */
@@ -11634,15 +11705,28 @@ const Art = (() => {
     }
   };
 
-  function room(canvas, id, zone, state, t = 0) {
+  function room(canvas, id, zone, state, t = 0, fx = {}) {
     const c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
     c.globalAlpha = 1; c.clearRect(0, 0, W, H);
-    const g = brush(c, t);
+    const g = brush(c, t, fx);
     shell(g, zone);
     try { (ROOM[id] || (() => {}))(g, state || {}); } catch (e) { if (typeof console !== 'undefined') console.warn('room', id, e); }
     frame(g, zone);
+    feelings(g, t, fx);
   }
+  /* 주민들의 기분: 가끔 말풍선이 뜨고, 잔치일 때는 하트가 솟는다 */
+  const FEEL = ['하트', '음표', '별', '꽃', '느낌표', '점점점', '음표', '하트'];
+  function feelings(g, t, { seed = 0, party }) {
+    const { r, a, emo } = g;
+    g.spots.slice(0, 8).forEach(([x, y], i) => {
+      if (party) { for (let k = 0; k < 2; k++) { const up = (t * 2 + k * 8 + i * 5) % 18, yy = y - 3 - up; if (yy > 1) a(1 - up / 22, () => emo(k ? '별' : '하트', x + (k ? 9 : -2) + (up % 4 < 2 ? 0 : 1), yy)); } return; }
+      const round = t + seed * 41 + i * 57, n = round % 190; if (n > 17 || y < 14) return;
+      const bx = clampX(x + 5), by = Math.max(3, y - 12); if (n < 2 || n > 15) { r(bx + 4, by + 5, 3, 3, WHITE); return; }
+      r(bx + 1, by, 9, 9, WHITE); r(bx, by + 1, 11, 7, WHITE); r(bx + 3, by + 9, 3, 1, WHITE); r(bx + 3, by + 10, 1, 1, WHITE); emo(FEEL[(Math.floor(round / 190) + i * 3 + seed) % FEEL.length], bx + 2, by + 1);
+    });
+  }
+  const clampX = x => Math.max(5, Math.min(W - 16, x));
 
   /* 복습할 때가 된 층에 가는 금 */
   function crack(canvas, seed = 1) {
@@ -11676,9 +11760,11 @@ const Art = (() => {
 
   /* 비버 반장: idle, work, happy, hmm */
   function beaver(g, x, y, t, mood = 'idle') {
-    const jump = mood === 'happy' ? [0, 2, 4, 2][t % 4] : 0, blink = t % 30 === 0;
+    const jump = mood === 'happy' ? [0, 2, 4, 2][t % 4] : mood === 'type' ? t % 2 : 0, sleep = mood === 'sleep', blink = sleep || t % 30 === 0;
     g.map(BEAVER, x, y - jump, { ...BEAVER_INK, k: blink ? '#7a4a2a' : K });
     if (mood === 'happy') { g.r(x, y + 9 - jump, 2, 6, '#a4683d'); g.r(x - 1, y + 6 - jump, 3, 4, '#a4683d'); g.r(x + 15, y + 9 - jump, 2, 6, '#a4683d'); g.r(x + 15, y + 6 - jump, 3, 4, '#a4683d'); g.r(x + 8, y + 11 - jump, 3, 1, '#8a3b32'); }
+    if (mood === 'type') { const up = t % 2; g.r(x - 1, y + 13 - up * 2, 4, 3, '#a4683d'); g.r(x + 14, y + 11 + up * 2, 4, 3, '#a4683d'); }
+    if (sleep) { const k = (t >> 2) % 3; g.a(0.9 - k * 0.2, () => g.map(EMO.졸음, x + 14 + k, y - 1 - k * 2, { b: '#5c7fb8' })); }
     if (mood === 'work') { const d = t % 6 < 3; if (d) { g.r(x - 5, y + 8, 7, 3, '#8c9bb4'); g.r(x - 1, y + 10, 2, 7, '#a9693f'); } else { g.r(x - 7, y + 13, 3, 7, '#8c9bb4'); g.r(x - 5, y + 15, 7, 2, '#a9693f'); } }
     if (mood === 'hmm') { g.r(x + 14, y - 1, 1, 2, '#84c9f2'); g.r(x + 13, y + 1, 3, 2, '#84c9f2'); g.r(x + 1, y + 12, 3, 4, '#a4683d'); g.r(x + 3, y + 11, 3, 3, '#a4683d'); }
   }
@@ -11686,8 +11772,9 @@ const Art = (() => {
 
   /* 의뢰를 맡긴 주민 (14×16) */
   function resident(canvas, kind, t, mood) {
-    const c = canvas.getContext('2d'); c.clearRect(0, 0, 14, 16); const g = brush(c, t), [rows, p] = BODY[kind] || BODY.cat, up = mood === 'happy' ? [0, 2, 3, 2][t % 4] : t % 24 < 2 ? 1 : 0;
-    g.map(rows, 1, 3 - up, { b: p[0], d: p[1], l: p[2], e: p[3], p: '#f48fa5', k: t % 37 === 0 ? p[1] : K, o: '#f58a2c', w: '#fff' });
+    const c = canvas.getContext('2d'); c.clearRect(0, 0, 14, 16); const g = brush(c, t), [rows, p] = BODY[kind] || BODY.cat, up = mood === 'happy' ? [0, 2, 3, 2][t % 4] : mood === 'type' ? t % 2 : t % 24 < 2 ? 1 : 0;
+    g.map(rows, 1, 3 - up, { b: p[0], d: p[1], l: p[2], e: p[3], p: '#f48fa5', k: mood === 'sleep' || t % 37 === 0 ? p[1] : K, o: '#f58a2c', w: '#fff' });
+    if (mood === 'sleep' && (t >> 2) % 3) g.map(['bbb', '..b', '.b.', 'bbb'], 11, 1, { b: '#5c7fb8' });
     if (mood === 'hmm') { g.r(12, 1, 1, 1, '#84c9f2'); g.r(11, 2, 2, 2, '#84c9f2'); }
   }
   /* 웹페이지에 쓸 그림 파일: images/cat.png 처럼 부른다 */
@@ -11718,16 +11805,28 @@ const Art = (() => {
     line(42 + s, 44, 34 + s, 50, '#6c7896'); line(42 + s, 44, 50 + s, 50, '#6c7896'); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { r(33 + s + i * 9 + (j ? 2 : 0), 50 + j * 4, 8, 3, '#d2553a'); r(33 + s + i * 9 + (j ? 2 : 0), 50 + j * 4, 8, 1, '#ea7a5a'); }
   }
 
-  /* 땅: 나무, 가로등, 현장 팻말 */
-  function ground(canvas, t = 0, night = false) {
-    const w = canvas.width, c = canvas.getContext('2d'); c.clearRect(0, 0, w, 64);
+  /* 땅: 나무, 가로등. 캔버스가 64보다 높으면 그만큼 앞마당이 넓어진다 */
+  function ground(canvas, t = 0, night = false, season = '') {
+    const w = canvas.width, yard = canvas.height - 64, c = canvas.getContext('2d'); c.clearRect(0, 0, w, canvas.height);
     const g = brush(c, t), { r, disc } = g, leaf = night ? ['#2c6a55', '#1f4f43', '#3d8568'] : ['#4fa85a', '#35803f', '#7cc46a'];
     const tree = (x, s) => { r(x - 1, 44 - s, 4, s + 2, '#7a4629'); disc(x, 30 - s, 9, leaf[1]); disc(x - 5, 34 - s, 7, leaf[0]); disc(x + 6, 35 - s, 7, leaf[1]); disc(x, 28 - s, 7, leaf[0]); disc(x - 3, 26 - s, 3, leaf[2]); };
     const mid = w / 2;
     tree(mid - 150, 4); tree(mid - 122, 0); tree(mid + 126, 2); tree(mid + 158, 6); tree(mid - 196, 2); tree(mid + 196, 0);
-    r(0, 46, w, 2, leaf[2]); r(0, 48, w, 4, leaf[0]); for (let x = 0; x < w; x += 9) r(x, 45, 1, 1, leaf[2]), r(x + 4, 52, 3, 1, leaf[1]);
-    r(0, 52, w, 12, night ? '#5a4338' : '#a8744e'); for (let x = 3; x < w; x += 17) { r(x, 55, 4, 2, night ? '#4a362d' : '#8d5c3b'); r(x + 9, 60, 3, 2, night ? '#6b5144' : '#c08a61'); }
-    for (const x of [mid - 98, mid + 96]) { r(x, 20, 2, 28, '#4b4a66'); r(x - 3, 17, 8, 3, '#35344b'); r(x - 2, 20, 6, 3, night ? '#fff2a8' : '#f6efd2'); if (night) g.glow(x + 1, 22, 11, '#ffe9a0', 0.22); }
+    r(0, 46, w, 2, leaf[2]); r(0, 48, w, 4 + yard, leaf[0]); for (let x = 0; x < w; x += 9) r(x, 45, 1, 1, leaf[2]), r(x + 4, 52 + yard, 3, 1, leaf[1]);
+    r(0, 52 + yard, w, 12, night ? '#5a4338' : '#a8744e'); for (let x = 3; x < w; x += 17) { r(x, 55 + yard, 4, 2, night ? '#4a362d' : '#8d5c3b'); r(x + 9, 60 + yard, 3, 2, night ? '#6b5144' : '#c08a61'); }
+    const snow = night ? '#c9d8ea' : '#ffffff', pile = night ? '#a9bcd4' : '#dfeaf5';
+    if (yard) {
+      const stone = night ? ['#7d86a0', '#656d88'] : ['#e9dcc0', '#cdbb97'];
+      for (let x = 2; x < w; x += 23) { r(x, 50 + (x * 7) % yard, 2, 1, leaf[1]); r(x + 1, 49 + (x * 7) % yard, 1, 1, leaf[2]); }
+      for (let x = mid - 94; x < mid + 90; x += 13) { const y = 48 + yard * 0.55 + (x % 2); r(x, y, 9, 3, stone[0]); r(x, y + 3, 9, 1, stone[1]); }
+      if (season === '겨울') for (let x = 5; x < w; x += 19) { const y = 51 + (x * 5) % Math.max(1, yard - 2), k = 5 + x % 6; r(x, y, k, 2, snow); r(x + 1, y + 2, k - 2, 1, pile); }
+      if (season === '봄') for (let x = 9; x < w; x += 21) { const y = 50 + (x * 11) % yard; r(x, y, 2, 2, ['#f6a6bb', '#fff3c4', '#ffffff'][x % 3]); }
+      if (season === '가을') for (let x = 6; x < w; x += 15) r(x, 50 + (x * 11) % yard, 2, 1, ['#f79448', '#d57128', '#e5533f'][x % 3]);
+    }
+    if (season === '겨울') { r(0, 45, w, 3, snow); for (let x = 0; x < w; x += 7) r(x, 48, 4, 1 + (x % 3), snow); r(0, 48, w, 1, pile); for (const [x, s] of [[mid - 150, 4], [mid - 122, 0], [mid + 126, 2], [mid + 158, 6], [mid - 196, 2], [mid + 196, 0]]) { r(x - 5, 20 - s, 10, 2, snow); r(x - 7, 22 - s, 5, 2, snow); r(x + 3, 22 - s, 5, 2, snow); r(x - 11, 28 - s, 6, 2, snow); r(x + 7, 29 - s, 6, 2, snow); } }
+    if (season === '봄') for (let i = 0; i < 26; i++) { const x = (i * 61 + 9) % w; r(x, 45, 2, 2, ['#f6a6bb', '#fff3c4', '#ffffff'][i % 3]); r(x, 47, 1, 1, '#35803f'); }
+    if (season === '가을') for (let i = 0; i < 30; i++) r((i * 53 + 4) % w, 46 + i % 4, 2, 1, ['#f79448', '#d57128', '#e5533f'][i % 3]);
+    for (const x of [mid - 98, mid + 96]) { r(x, 20, 2, 28, '#4b4a66'); if (season === '겨울') r(x - 3, 15, 8, 2, snow); r(x - 3, 17, 8, 3, '#35344b'); r(x - 2, 20, 6, 3, night ? '#fff2a8' : '#f6efd2'); if (night) g.glow(x + 1, 22, 11, '#ffe9a0', 0.22); }
   }
 
   /* 하늘에 떠 있는 것들 */
@@ -11740,11 +11839,128 @@ const Art = (() => {
     star: [['..w..', '..w..', 'wwwww', '..w..', '..w..'], { w: '#fff6c9' }],
     moon: [['....mmmm....', '..mmmmmmmm..', '.mmmmmMMmmm.', '.mmMMmMMmmm.', 'mmmMMmmmmmmm', 'mmmmmmmmMmmm', 'mmmmmmmmmmmm', 'mmMmmmmMMmmm', '.mmmmmmMMmm.', '.mmmMmmmmmm.', '..mmmmmmmm..', '....mmmm....'], { m: '#fff3c4', M: '#e6d39a' }]
   };
+  /* 날갯짓하는 새 */
+  function bird(canvas, t) { const c = canvas.getContext('2d'); c.clearRect(0, 0, 9, 6); brush(c, t).map(t % 4 < 2 ? ['k.......k', '.kk...kk.', '...kkk...', '....k....'] : ['.........', '...kkk...', '.kk.k.kk.', 'k.......k'], 0, 1, { k: '#3c5a72' }); }
+  /* 탑 앞을 산책하는 주민들. pals: [{ kind, a, b, joy }] joy까지는 하트를 띄우며 뛴다 */
+  function stroll(canvas, t, pals) {
+    const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); const g = brush(c, t);
+    pals.forEach((p, i) => {
+      const L = Math.max(1, p.b - p.a), rest = (t + i * 31) % 120 < 26, u = ((t - (rest ? (t + i * 31) % 120 : 0)) * 0.6 + i * 47) % (2 * L), x = Math.round(p.a + (u < L ? u : 2 * L - u)), joy = t < (p.joy || 0); p.x = x;
+      if (p.kind === 'beaver') { g.shade(x + 2, 31, 16); beaver(g, x, 11, t, joy ? 'happy' : 'idle'); } else g.who(p.kind, x, 18, { flip: u >= L, hop: joy || !rest });
+      if (joy) { const up = (t * 2) % 12; g.a(1 - up / 14, () => g.emo('하트', x + 3, 9 - up)); }
+    });
+  }
+  /* 계절마다 다른 것이 흩날린다 */
+  function weather(canvas, t, season, night, hole = 0) {
+    const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height; c.clearRect(0, 0, w, h); const g = brush(c, t), { r, a } = g, n = Math.min(70, Math.round(w * h / 420)), mod = (v, m) => ((v % m) + m) % m;
+    for (let i = 0; i < n; i++) {
+      const s = 0.6 + (i % 4) * 0.28, sway = Math.sin((t + i * 13) / (9 + i % 5)) * (3 + i % 3), x = mod(i * 71.7 + sway + t * 0.15, w), y = mod(i * 37.3 + t * s, h + 8) - 4; if (Math.abs(x - w / 2) < hole / 2 && i % 7) continue;
+      if (season === '겨울') r(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, '#ffffff');
+      else if (season === '봄') { if (i % 2) continue; r(x, y, 2, 1, i % 4 ? '#f9bccb' : '#ffffff'); if ((t + i) % 6 < 3) r(x, y + 1, 1, 1, '#f6a6bb'); }
+      else if (season === '가을') { if (i % 3) continue; const col = ['#f79448', '#e5533f', '#ffd44d'][i % 9 / 3 | 0]; r(x, y, 2, (t + i) % 6 < 3 ? 2 : 1, col); }
+      else if (night) { if (i % 3) continue; const on = Math.sin((t + i * 17) / 7); if (on > 0) a(on, () => { r(x, h - mod(i * 29 + t * 0.2, h * 0.7), 1, 1, '#f4ff9a'); }); }
+      else { if (i % 4) continue; a(0.85, () => { r(x, h - y, 1, 1, '#ffffff'); r(x + 1, h - y - 1, 1, 1, '#ffffff'); }); }
+    }
+  }
+  /* 엘리베이터: 눈금을 따라 오르내리는 비버 */
+  function lift(canvas, t, moving) {
+    const c = canvas.getContext('2d'); c.clearRect(0, 0, 20, 22); const g = brush(c, t), { r } = g; r(0, 0, 20, 22, '#4b4a66'); r(1, 1, 18, 20, '#bfe9fb'); r(1, 1, 18, 2, '#e5f6fd');
+    c.save(); c.beginPath(); c.rect(1, 1, 18, 19); c.clip(); beaver(g, 1, moving && t % 2 ? 4 : 5, t, 'idle'); c.restore(); r(0, 19, 20, 3, '#ffc400'); r(0, 21, 20, 1, '#c98f00'); r(9, 1, 1, 2, '#4b4a66');
+  }
+  /* 불꽃놀이 */
+  function firework(canvas, t, from) {
+    const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height; c.clearRect(0, 0, w, h); const g = brush(c, t), age = t - from, cols = ['#ffd400', '#f58474', '#84c9f2', '#8fd384', '#f6a6bb', '#bfa6ec'];
+    for (let k = 0; k < 9; k++) { const q = age - k * 5; if (q < 0 || q > 20) continue; const x = w * (0.14 + ((k * 37) % 73) / 100), y = h * (0.14 + ((k * 23) % 31) / 100); if (q < 5) { g.r(x, h * 0.9 - (h * 0.9 - y) * q / 5, 1, 3, '#fff6c9'); continue; } const d = (q - 4) * 2.1; g.a(Math.max(0, 1 - (q - 5) / 15), () => { for (let i = 0; i < 14; i++) { const an = i / 14 * Math.PI * 2; g.r(x + Math.cos(an) * d, y + Math.sin(an) * d + (q - 5) * 0.3, 2, 2, cols[(k + i % 2) % 6]); g.r(x + Math.cos(an + 0.2) * d * 0.55, y + Math.sin(an + 0.2) * d * 0.55, 1, 1, '#ffffff'); } }); }
+  }
+  function emote(canvas, name) { const c = canvas.getContext('2d'); c.clearRect(0, 0, 9, 9); brush(c).emo(name, 1, 1); }
   function floating(canvas, name) { const [rows, ink] = SKY[name]; canvas.width = rows[0].length; canvas.height = rows.length; brush(canvas.getContext('2d')).map(rows, 0, 0, ink); }
 
   void DIGIT;
-  return { W, H, ZONE, room, resident, lamps, pictures, site, crack, face, beaver, brush, crane, ground, floating, ICON, BODY, KIND };
+  return { W, H, ZONE, room, resident, lamps, pictures, site, crack, face, beaver, brush, crane, ground, bird, stroll, weather, lift, firework, emote, floating, ICON, BODY, KIND };
 })();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   5-2. 아기자기한 움직임과 층 눈금
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 별과 하트 뿌리기, 벽돌 날리기 ── */
+const Fx = (() => {
+  let layer = null; const pics = {};
+  const stage = () => { if (!layer) layer = h('div', { class: 'fx', 'aria-hidden': 'true' }); if (!layer.isConnected) document.body.append(layer); return layer; };
+  const pic = name => pics[name] ||= (() => { const c = canvas(9, 9); Art.emote(c, name); return `url(${c.toDataURL()})`; })();
+  const center = el => { const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+  const COLORS = ['#ffd400', '#f58474', '#84c9f2', '#8fd384', '#f6a6bb', '#bfa6ec'];
+  /* el(또는 [x, y])에서 퐁 하고 터진다 */
+  function burst(el, n = 18, names = ['하트', '별', '꽃']) {
+    if (calm.matches || !el) return;
+    const [x, y] = Array.isArray(el) ? el : center(el), box = stage();
+    for (let i = 0; i < n; i++) {
+      const big = i % 3 === 0, a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, d = 60 + Math.random() * 110, dx = Math.cos(a) * d, dy = Math.sin(a) * d, turn = (Math.random() - 0.5) * 360;
+      const b = h('i', { class: big ? 'big' : '', style: `left:${x}px;top:${y}px;${big ? `background-image:${pic(names[(i / 3) % names.length | 0])}` : `background:${COLORS[i % COLORS.length]}`}` });
+      box.append(b);
+      b.animate([{ transform: 'translate(-50%,-50%) scale(0.3)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${turn * 0.6}deg) scale(1)`, opacity: 1, offset: 0.45, easing: 'ease-in' }, { transform: `translate(calc(-50% + ${dx * 1.15}px), calc(-50% + ${dy + 110}px)) rotate(${turn}deg) scale(0.9)`, opacity: 0 }], { duration: 850 + Math.random() * 450, easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)' }).onfinish = () => b.remove();
+    }
+  }
+  /* 벽돌(또는 전구) 한 장이 포물선을 그리며 윗줄의 제자리로 날아간다 */
+  function brick(from, to, lamp) {
+    if (calm.matches || !from || !to) return;
+    const [x0, y0] = center(from), [x1, y1] = center(to), b = h('b', { class: lamp ? 'lamp' : '', style: `left:${x0}px;top:${y0}px` }), dx = x1 - x0, dy = y1 - y0, top = Math.min(0, dy) - 70;
+    to.classList.add('coming'); stage().append(b);
+    b.animate([{ transform: 'translate(-50%,-50%) scale(0.4) rotate(-20deg)' }, { transform: `translate(calc(-50% + ${dx * 0.35}px), calc(-50% + ${top}px)) scale(1.7) rotate(120deg)`, offset: 0.45, easing: 'ease-in' }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(360deg)` }], { duration: 760, easing: 'ease-out' }).onfinish = () => { b.remove(); to.classList.remove('coming'); to.classList.add('laid'); burst(to, 6, ['별']); Sound.tap(); };
+  }
+  return { burst, brick, pic };
+})();
+
+/* ── 계절: 겨울 눈, 봄 꽃잎, 여름 반딧불, 가을 낙엽 ── */
+const SEASON = (['겨울', '겨울', '봄', '봄', '봄', '여름', '여름', '여름', '가을', '가을', '가을', '겨울'])[new Date().getMonth()];
+/* hole: 탑이 선 자리의 폭. 그 앞에는 조금만 흩날려서 방이 잘 보인다 */
+function weatherOn(box, hole = () => 0) {
+  const c = canvas(10, 10, { class: 'weather' }); box.append(c);
+  const fit = () => { c.width = Math.max(20, Math.ceil(box.clientWidth / 4)); c.height = Math.max(20, Math.ceil(box.clientHeight / 4)); }, ro = new ResizeObserver(fit); ro.observe(box); fit();
+  const off = Ticker.add(t => Art.weather(c, t, SEASON, night(), hole() / 4));
+  return () => { off(); ro.disconnect(); };
+}
+
+/* ── 층 눈금: 끌거나 눌러서 탑을 훑어보는 엘리베이터 ──
+   spots[층] = 그 층을 나타내는 요소, built[층] = 다 지었는지, next = 공사 중인 층(없으면 0) */
+function makeRail(scene, { spots, built, next = 0, titles }) {
+  const N = spots.length - 1, car = canvas(20, 22, { class: 'rail-car' }), tip = h('div', { class: 'rail-tip' }), track = h('div', { class: 'rail-track' }), count = built.filter(Boolean).length;
+  for (let no = N; no >= 1; no--) track.append(h('i', { class: (built[no] ? 'built' : no === next ? 'site' : '') + (no < N && FLOORS[no].zone !== FLOORS[no - 1].zone ? ' edge' : ''), style: `--band:${BAND[FLOORS[no - 1].zone]}` }));
+  const el = h('div', { class: 'rail', role: 'slider', tabindex: '0', 'aria-orientation': 'vertical', 'aria-label': '층 눈금. 끌어서 원하는 층으로', 'aria-valuemin': 1, 'aria-valuemax': N }, h('b', { class: 'rail-sum' }, `${count}/${N}`), h('div', { class: 'rail-in' }, track, car, tip));
+  let centers = null, at = 1, hide = 0, moving = 0, tour = 0, queued = false;
+  /* 화면의 42% 높이에 걸린 층을 ‘지금 층’으로 본다. 맨 위와 맨 아래에서는 기준점이 끝까지 옮겨 가서 끝 층에도 닿는다 */
+  const size = () => { const H = scene.clientHeight, M = Math.max(1, scene.scrollHeight - H); return { H, M, a: 0.42 * Math.min(H, M), b: 0.58 * Math.min(H, M) }; };
+  const toY = s => { const { H, M, a, b } = size(); return s < a ? s * (1 + 0.42 * H / a) : s > M - b ? s + 0.42 * H + (s - M + b) * 0.58 * H / b : s + 0.42 * H; };
+  const toScroll = y => { const { H, M, a, b } = size(); return y < a + 0.42 * H ? y / (1 + 0.42 * H / a) : y > M - b + 0.42 * H ? M - b + (y - M + b - 0.42 * H) / (1 + 0.58 * H / b) : y - 0.42 * H; };
+  const measure = () => { const y0 = scene.getBoundingClientRect().top - scene.scrollTop; centers = spots.map(s => { if (!s) return 0; const r = s.getBoundingClientRect(); return r.top - y0 + r.height / 2; }); };
+  const floorAt = y => { if (y <= centers[N]) return N + 0.5 * (1 - y / Math.max(1, centers[N])); for (let no = N; no > 1; no--) { const a = centers[no], b = centers[no - 1]; if (y <= b) return no - (y - a) / Math.max(1, b - a); } return 1 - 0.5 * (y - centers[1]) / Math.max(1, scene.scrollHeight - centers[1]); };
+  const scrollOf = f => { const a = Math.floor(f); return toScroll(f >= N ? centers[N] * (N + 0.5 - f) * 2 : f < 1 ? centers[1] + (scene.scrollHeight - centers[1]) * (1 - f) * 2 : centers[a] + (centers[a + 1] - centers[a]) * (f - a)); };
+  function show(f) {
+    at = clamp(f, 0.5, N + 0.49); f = at; const no = clamp(Math.round(f), 1, N), state = built[no] ? '완공' : no === next ? '공사 중' : '설계도';
+    el.style.setProperty('--y', `${(1 - (f - 0.5) / N) * 100}%`); tip.replaceChildren(h('b', {}, `${no}층`), ` ${titles[no]}`, h('small', {}, state)); tip.className = 'rail-tip ' + (built[no] ? 'built' : no === next ? 'site' : '');
+    el.setAttribute('aria-valuenow', no); el.setAttribute('aria-valuetext', `${no}층 ${titles[no]}, ${state}`);
+  }
+  const peek = ms => { el.classList.add('open'); clearTimeout(hide); hide = setTimeout(() => el.classList.remove('open'), ms); };
+  const onScroll = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; if (!centers) measure(); show(floorAt(toY(scene.scrollTop))); moving = performance.now(); peek(1300); }); };
+  const goTo = (f, smooth) => { if (!centers) measure(); scene.scrollTo({ top: scrollOf(clamp(f, 0.5, N + 0.5)), behavior: smooth && !calm.matches ? 'smooth' : 'auto' }); };
+  const stop = () => { cancelAnimationFrame(tour); tour = 0; };
+  const drag = e => { const r = track.getBoundingClientRect(); goTo((1 - (e.clientY - r.top) / r.height) * N + 0.5); };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); stop(); el.setPointerCapture(e.pointerId); el.classList.add('drag'); measure(); drag(e); const end = () => { el.classList.remove('drag'); el.removeEventListener('pointermove', drag); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end); }; el.addEventListener('pointermove', drag); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); });
+  el.addEventListener('keydown', e => { const no = Math.round(at), to = { ArrowUp: no + 1, ArrowDown: no - 1, PageUp: no + 5, PageDown: no - 5, Home: N, End: 1 }[e.key]; if (to === undefined) return; e.preventDefault(); stop(); goTo(to, true); });
+  scene.addEventListener('scroll', onScroll, { passive: true });
+  for (const k of ['wheel', 'pointerdown', 'touchstart']) scene.addEventListener(k, stop, { passive: true });
+  const ro = new ResizeObserver(() => { centers = null; }); ro.observe(scene); ro.observe(scene.firstElementChild);
+  const off = Ticker.add(t => Art.lift(car, t, performance.now() - moving < 300));
+  /* 1층부터 공사장까지 천천히 올라가며 보여 준다 */
+  function ride(to) {
+    stop(); measure(); const a = scrollOf(0.5), b = scrollOf(clamp(to, 1, N)), ms = clamp(to * 420, 1600, 15000), t0 = performance.now();
+    if (calm.matches) { goTo(to); return; }
+    const step = now => { const p = clamp((now - t0) / ms, 0, 1), q = p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2; scene.scrollTop = a + (b - a) * q; if (p < 1) tour = requestAnimationFrame(step); };
+    tour = requestAnimationFrame(step);
+  }
+  return { el, goTo, ride, start() { measure(); show(floorAt(toY(scene.scrollTop))); peek(3200); }, stop() { stop(); off(); ro.disconnect(); clearTimeout(hide); } };
+}
 </script>
 <script>
 /* ═══════════════════════════════════════════════════════════
@@ -11887,7 +12103,9 @@ function webView(no, ask, pickOne) {
   const face = ask && kind !== 'beaver' ? canvas(14, 16, { class: 'small' }) : canvas(24, 26), mission = h('section', { class: 'mission', 'aria-label': '미션' }), bench = h('section', { class: 'bench', 'aria-label': '코드' }), result = h('section', { class: 'result', 'aria-label': '실행 결과' }), note = h('div', { 'aria-live': 'polite' });
   const el = h('div', { class: 'lesson web' }, mission, h('div', { class: 'work' }, h('div', { class: 'desk' }, bench, result)));
   let code = null, tab = null;
-  off = Ticker.add(t => { if (face.width < 20) Art.resident(face, kind, t, mood); else Art.face(face, t, mood); });
+  const pal = petMood(el, () => mood, m => { mood = m; });
+  off = Ticker.add(t => { const m = pal(); if (face.width < 20) Art.resident(face, kind, t, m); else Art.face(face, t, m); });
+  const cheer = (i, first) => { const from = bench.querySelector('.runbar .btn, .pick .right') || face; Fx.burst(from, 20); if (first) Fx.brick(from, bricks.children[i], ask); };
   const saved = i => { const c = (Store.d.code[home] || {})[i]; return c && typeof c === 'object' ? c : null; }, hasJS = f => Object.keys(f).some(n => n.endsWith('.js'));
   const drawBricks = laid => [...bricks.children].forEach((b, i) => { b.className = ((ask ? lit(i) : i < at) ? 'done' : '') + (i === k ? ' now' : '') + (i === laid ? ' laid' : ''); b.disabled = i > at; b.setAttribute('aria-current', i === k ? 'step' : 'false'); });
   function did(what) {
@@ -11939,7 +12157,7 @@ function webView(no, ask, pickOne) {
     if (files) { if (first) Store.d.stats.lines += countLines(files); (Store.d.code[home] ||= {})[k] = Object.fromEntries(Object.entries(files).filter(([n, v]) => v !== start[n])); Store.d.mod[home] = Date.now(); Store.draft(`${home}.${k}`, null); }
     if (!ask && s.keep && files) Web.shot(files, s.shotStore).then(shot => { if (!shot) return; Store.d.keep[F.id] = { shot }; if (Store.floor(F.id)) Store.floor(F.id).s = { shot }; Store.save(); });
     if (ask) { const m = Store.d.asks[F.id] ||= {}; m[k] = Math.max(m[k] || 0, 3 - help); } else if (first) { at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); }
-    Store.attend(); if (new Date().getHours() < 5) award('owl'); award('web'); checkBadges(); Store.save(); drawBricks(first || ask ? mine : -1);
+    Store.attend(); if (new Date().getHours() < 5) award('owl'); award('web'); checkBadges(); Store.save(); drawBricks(-1); cheer(mine, first);
     const n = ask ? steps.findIndex((x, i) => !lit(i)) : -1, to = Store.next();
     const btn = ask ? h('button', { class: 'btn px', type: 'button', onclick: () => n >= 0 ? mount(n) : Store.floor(F.id) && to <= FLOORS.length ? go('floor-' + to) : go('asks') }, n >= 0 ? '다음 의뢰' : Store.floor(F.id) && to <= FLOORS.length ? `다음은 ${to}층 ${FLOORS[to - 1].name}` : '다른 의뢰 보기') : h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? (redo ? '새 단장 마치기' : `${no}층 완공하기`) : '다음 미션');
     note.replaceChildren(h('div', { class: 'note pass px' }, h('h2', {}, ask ? (n >= 0 ? '의뢰 해결! 전구 하나가 켜졌어요.' : `${no}층 전구가 모두 켜졌어요.`) : s.kind === 'run' ? '잘 열렸어요.' : first ? '통과! 벽돌 한 장을 쌓았어요.' : '통과!'), ask ? h('p', {}, `${name}: ${dice.pick(['고마워요. 바로 쓸게요.', '딱 이거예요.', '맡기길 잘했어요.'])}`) : s.after ? h('p', {}, rich(s.after)) : '', btn));
@@ -11950,7 +12168,7 @@ function webView(no, ask, pickOne) {
       const b = e.currentTarget, ok = i === q.pick; [...box.children].forEach(x => { x.disabled = true; }); b.classList.add('mine'); mood = 'work'; Sound.tap(); Store.d.stats.runs++;
       await tab.load(q.files); await new Promise(r => setTimeout(r, calm.matches ? 60 : 700)); if (left || s !== q) return;
       const first = k >= at, st = Store.d.stats, last = k === total - 1; [...box.children].forEach((x, j) => { if (mix[j][1] === q.pick) { x.classList.add('right'); x.append(h('em', {}, ok ? '맞았어요' : '이렇게 돼요')); } else if (x === b) { x.classList.add('wrong'); x.append(h('em', {}, '내가 고른 답')); } });
-      if (first) { st.guess = ok ? st.guess + 1 : 0; st.guessBest = Math.max(st.guessBest, st.guess); at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); } mood = ok ? 'happy' : 'idle'; if (ok) Sound.brick(); else Sound.oops(); Store.attend(); checkBadges(); Store.save(); drawBricks(first ? k : -1);
+      if (first) { st.guess = ok ? st.guess + 1 : 0; st.guessBest = Math.max(st.guessBest, st.guess); at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); } mood = ok ? 'happy' : 'idle'; if (ok) Sound.brick(); else Sound.oops(); Store.attend(); checkBadges(); Store.save(); drawBricks(-1); if (ok) cheer(k, first); else if (first) Fx.brick(b, bricks.children[k]);
       const btn = h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? `${no}층 완공하기` : '다음 미션'); note.replaceChildren(h('div', { class: 'note px' + (ok ? ' pass' : '') }, h('h2', {}, ok ? '맞았어요.' : '아쉬워요. 그래도 벽돌은 쌓였어요.'), h('p', {}, rich(q.why)), btn)); reveal(btn);
     } }, t))); return box;
   }
@@ -12606,42 +12824,50 @@ function drawBar(route, lesson) {
 
 /* ── 첫 화면: 탑 ── */
 const go = k => { if (location.hash.slice(1) === k) render(); else location.hash = k; };
-function roomCanvas(F, state, at) { const c = canvas(Art.W, Art.H, at); return { c, draw: t => { Art.room(c, F.room, F.zone, F.web ? { ...state, deco: F.deco, who: whoOf(F)[0] } : state, t); Art.lamps(c, lampsOf(F), t); } }; }
+function roomCanvas(F, state, at) { const c = canvas(Art.W, Art.H, at); return { c, draw: (t, party) => { Art.room(c, F.room, F.zone, F.web ? { ...state, deco: F.deco, who: whoOf(F)[0] } : state, t, { seed: floorNo(F), party }); Art.lamps(c, lampsOf(F), t); } }; }
 const lampsOf = F => (REQUESTS[F.id] || []).map((q, i) => !!Store.asks(F.id)[i]);
 const whoOf = F => F.who || ['beaver', '비버 반장'];
 function towerView() {
   const next = Store.next(), done = Store.count(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, draws = [], open = Store.d.set.open;
-  const tower = h('div', { class: 'tower' });
+  const tower = h('div', { class: 'tower' }), spots = Array(N + 1).fill(null);
   /* 아직 짓지 않은 층은 청사진으로 */
   const later = FLOORS.filter((F, i) => !Store.floor(F.id) && i + 1 !== next);
   if (later.length) {
     const plan = h('div', { class: 'plan px' }, h('h2', {}, '설계도'), h('p', {}, `남은 층 ${later.length}개`)); let z = -1;
     [...later].reverse().forEach(F => {
       if (F.zone !== z) { z = F.zone; plan.append(h('h3', {}, `${z + 1}구역 ${ZONES[z].name}: ${ZONES[z].topic}`)); }
-      plan.append(h(open ? 'button' : 'div', { class: 'ghost', onclick: open ? () => go('floor-' + floorNo(F)) : null }, h('b', {}, `${floorNo(F)}층`), F.name, h('span', {}, F.topic)));
+      plan.append(spots[floorNo(F)] = h(open ? 'button' : 'div', { class: 'ghost', onclick: open ? () => go('floor-' + floorNo(F)) : null }, h('b', {}, `${floorNo(F)}층`), F.name, h('span', {}, F.topic)));
     });
     tower.append(plan);
   }
   let site = null;
-  const watch = new Map(), io = new IntersectionObserver(es => es.forEach(e => { const w = watch.get(e.target); w.on = e.isIntersecting; if (w.on) w.draw(w.t); }), { rootMargin: '200px' });
+  const watch = new Map(), io = new IntersectionObserver(es => es.forEach(e => { const w = watch.get(e.target); if (e.isIntersecting && !w.on) w.joy = w.t + 14; w.on = e.isIntersecting; if (w.on) w.draw(w.t); }), { rootMargin: '60px' });
   for (let no = N; no >= 1; no--) {
     const F = FLOORS[no - 1], rec = Store.floor(F.id);
     if (no === next) {
       const cr = canvas(Art.W, 60), st = canvas(Art.W, Art.H), part = Store.d.at[F.id];
-      tower.append(cr, site = h('button', { class: 'floor site', onclick: () => go('floor-' + no), 'aria-label': `${no}층 ${F.name} ${part ? '이어서 짓기' : '공사 시작'}` }, st, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, h('span', {}, part ? '이어서 짓기' : '공사 시작'))));
+      tower.append(cr, spots[no] = site = h('button', { class: 'floor site', onclick: () => go('floor-' + no), 'aria-label': `${no}층 ${F.name} ${part ? '이어서 짓기' : '공사 시작'}` }, st, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, h('span', {}, part ? '이어서 짓기' : '공사 시작'))));
       draws.push(t => { Art.crane(cr, t); Art.site(st, F.zone, t); });
     } else if (rec) {
       const { c, draw } = roomCanvas(F, rec.s), bad = due.has(F.id);
       const b = h('button', { class: 'floor', style: `--band:${BAND[F.zone]}`, onclick: () => floorDialog(no), 'aria-label': `${no}층 ${F.name} 자세히 보기${bad ? ', 금이 감' : ''}` }, c, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, rec.gold ? h('i', { class: 'gold', title: '정답을 보지 않고 완공' }) : null, h('span', {}, bad ? '금이 갔어요' : F.topic)));
-      const w = { on: false, t: 8, draw: t => { w.t = t; draw(t); if (bad) Art.crack(c, no); } };
+      const w = { on: false, t: 8, joy: 0, draw: t => { w.t = t; draw(t, t < w.joy); if (bad) Art.crack(c, no); } };
+      b.addEventListener('pointerenter', () => { w.joy = w.t + 12; }); spots[no] = b;
       watch.set(b, w); io.observe(b); draws.push(t => { w.t = t; if (w.on) w.draw(t); }); tower.append(b);
     }
   }
-  const land = canvas(440, 64, { class: 'land' }); draws.push(t => (t % 8 === 0 || !land.dataset.ok) && (land.dataset.ok = 1, Art.ground(land, t, night())));
-  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, land, h('footer', { class: 'soil' }, `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`));
-  const bits = [['cloud', 12, '7%', 1], ['cloud', 30, '70%', 1], ['bird', 24, '20%'], ['bird', 26, '78%'], ['cloud', 48, '12%', 1], ['balloon', 58, '80%'], ['cloud', 66, '64%', 1], ['plane', 74, '8%', 1], ['star', 86, '14%'], ['star', 91, '82%'], ['satellite', 94, '74%'], ['star', 97, '30%'], ['moon', 98, '9%']];
-  bits.forEach(([name, up, x, drift]) => { const c = canvas(1, 1, { class: 'air' + (drift ? ' drift' : '') }); Art.floating(c, name); c.style.cssText = `left:${x};bottom:${up}%;width:${c.width * (name === 'moon' ? 6 : 4)}px`; sky.insertBefore(c, tower); });
+  const land = canvas(440, 86, { class: 'land' }); draws.push(t => (t % 8 === 0 || !land.dataset.ok) && (land.dataset.ok = 1, Art.ground(land, t, night(), SEASON)));
+  /* 탑 앞을 산책하는 주민들. 누르면 좋아한다 */
+  const kinds = [...new Set(['beaver', ...FLOORS.filter(F => Store.floor(F.id)).reverse().map(F => whoOf(F)[0])])].slice(0, 7), walk = canvas(440, 32, { class: 'walk' });
+  const small = innerWidth <= 560, pals = kinds.slice(0, small ? 4 : 7).map((kind, i, all) => { const a = small ? 132 : 70, w = (small ? 172 : 286) / all.length; return { kind, a: Math.round(a + i * w * 0.72), b: Math.round(a + (i + 1) * w * 1.05) }; }); let walkT = 0;
+  walk.addEventListener('click', e => { const r = walk.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 440, p = pals.find(p => Math.abs(p.x + 7 - x) < 13); if (p) { p.joy = walkT + 12; Sound.met(dice.int(0, 4)); Fx.burst([e.clientX, e.clientY - 20], 6, ['하트']); } });
+  draws.push(t => { walkT = t; Art.stroll(walk, t, pals); });
+  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, walk), h('footer', { class: 'soil' }, `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`));
+  const bits = [['cloud', 12, '7%', 1], ['cloud', 30, '70%', 1], ['bird', 9, '0', 2], ['bird', 24, '0', 2], ['bird', 41, '0', 2], ['cloud', 48, '12%', 1], ['balloon', 58, '80%'], ['cloud', 66, '64%', 1], ['plane', 74, '8%', 1], ['star', 86, '14%'], ['star', 91, '82%'], ['satellite', 94, '74%'], ['star', 97, '30%'], ['moon', 98, '9%']];
+  bits.forEach(([name, up, x, drift], i) => { const c = name === 'bird' ? canvas(9, 6, { class: 'air fly' }) : canvas(1, 1, { class: 'air' + (drift ? ' drift' : '') }); if (name === 'bird') { draws.push(t => Art.bird(c, t + i * 2)); c.style.setProperty('--w', `${-i * 7}s`); } else Art.floating(c, name); c.style.cssText += `;left:${x};bottom:${up}%;width:${c.width * (name === 'moon' ? 6 : 4)}px`; sky.insertBefore(c, tower); });
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'region', 'aria-label': '내가 쌓은 탑' }, sky);
+  const rail = makeRail(scene, { spots, built: [false, ...FLOORS.map(F => !!Store.floor(F.id))], next: next <= N ? next : 0, titles: ['', ...FLOORS.map(F => F.name)] });
+  const view = h('div', { class: 'scene-box' }, scene, rail.el, done > 2 ? h('button', { class: 'ride', type: 'button', 'aria-label': '1층부터 올라가며 보기', title: '1층부터 올라가며 보기', onclick: () => { Sound.met(2); rail.ride(Math.min(next, N)); } }, svg('play'), h('span', {}, '1층부터 올라가며 보기')) : ''), calmDown = weatherOn(view, () => tower.offsetWidth);
 
   /* 옆 안내판 */
   const F = FLOORS[next - 1], start = !done && !(Store.d.at.f01 > 0), at = F ? Store.d.at[F.id] || 0 : 0;
@@ -12658,11 +12884,13 @@ function towerView() {
     side.append(h('div', { class: 'more' }, h('p', { class: 'label' }, Store.streak() > 1 ? `이번 주 출근부, 연속 ${Store.streak()}일` : '이번 주 출근부'), h('ol', { class: 'week' }, [...'월화수목금토일'].map((w, i) => { const k = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - mon + i).getTime()); return h('li', {}, w, h('span', { class: 'stamp' + (on.has(k) ? ' on' : '') }, on.has(k) ? '출' : '')); }))),
       h('dl', { class: 'nums more' }, [['내 손으로 쓴 코드', `${s.lines}줄`], ['모은 카드', `${Store.cards().length}장`], ['고친 에러', `${s.fixed}번`], ['받은 업적', `${Object.keys(Store.d.badges).length}개`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))));
   }
+  /* 안내판 위에서 굴린 휠도 탑을 움직인다 */
+  side.addEventListener('wheel', e => { if (side.scrollHeight <= side.clientHeight + 2) scene.scrollTop += e.deltaY; }, { passive: true });
   const off = Ticker.add(t => draws.forEach(f => f(t)));
   return {
-    el: h('div', { class: 'home' }, scene, side),
-    enter() { const s = site || tower.querySelector('.floor'); if (next <= 2) scene.scrollTop = scene.scrollHeight; else if (s) { const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.42; } },
-    leave() { off(); io.disconnect(); }
+    el: h('div', { class: 'home' }, view, side),
+    enter() { const s = site || tower.querySelector('.floor'); if (next <= 2) scene.scrollTop = scene.scrollHeight; else if (s) { const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.42; } rail.start(); },
+    leave() { off(); io.disconnect(); rail.stop(); calmDown(); }
   };
 }
 
@@ -12702,7 +12930,8 @@ function lessonView(no, ask, pickOne) {
   const note = h('div', { 'aria-live': 'polite' });
   let ed = null, board = null, goalEls = [], nodes = {};
   const el = h('div', { class: 'lesson' }, mission, h('div', { class: 'work' }, h('section', { class: 'stage' + (ask ? ' low' : ''), 'aria-label': `${F.name} 방` }, room, screen), h('div', { class: 'desk' }, bench, result)));
-  const off = Ticker.add(t => { if (face.width < 20) Art.resident(face, kind, t, mood); else Art.face(face, t, mood); Art.room(room, F.room, F.zone, state, t); if (ask) Art.lamps(room, lampsOf(F), t); });
+  const pal = petMood(el, () => mood, m => { mood = m; }); let now = 0, party = 0;
+  const off = Ticker.add(t => { now = t; const m = pal(); if (face.width < 20) Art.resident(face, kind, t, m); else Art.face(face, t, m); Art.room(room, F.room, F.zone, state, t, { seed: no, party: t < party }); if (ask) Art.lamps(room, lampsOf(F), t); });
   const codeAt = i => (Store.d.code[home] || {})[i];
   const starter = (s, i) => s.prev ? codeAt(i - 1) || steps[i - 1].answer : typeof s.code === 'function' ? s.code({ code: codeAt }) : s.code || '';
 
@@ -12814,6 +13043,8 @@ function lessonView(no, ask, pickOne) {
   }
   const peekNote = () => { const n = note.firstChild; if (n && n.getBoundingClientRect().bottom > innerHeight - 8) n.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); };
   const nudge = () => { const b = mission.querySelector('.help'); b && b.nudge && b.nudge(); };
+  /* 통과: 주민들이 뛰고, 벽돌(전구)이 윗줄 제자리로 날아간다 */
+  const cheer = (i, first) => { party = now + 26; const from = bench.querySelector('.runbar .btn, .pick .right') || face; Fx.burst(from, 20); if (first) Fx.brick(from, bricks.children[i], ask); };
   const countLines = src => { const had = new Set((step.start || '').split('\n').map(x => x.trim())); return src.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//') && !/^[{}()\];,]+$/.test(x) && !had.has(x)).length; };
   const THANKS = ['고마워요. 바로 쓸게요.', '딱 이거예요.', '맡기길 잘했어요.', '역시 믿을 만해요.'];
   function passAsk(src) {
@@ -12821,7 +13052,7 @@ function lessonView(no, ask, pickOne) {
     mood = 'happy'; Sound.brick(); if (first) Store.d.stats.lines += countLines(src);
     (Store.d.code[home] ||= {})[k] = src; Store.d.mod[home] = Date.now(); Store.draft(`${home}.${k}`, null);
     mine[k] = Math.max(mine[k] || 0, 3 - help);
-    Store.attend(); if (new Date().getHours() < 5) award('owl'); checkBadges(); Store.save(); drawBricks(k);
+    Store.attend(); if (new Date().getHours() < 5) award('owl'); checkBadges(); Store.save(); drawBricks(-1); cheer(k, first);
     const n = next(), btn = h('button', { class: 'btn px', type: 'button', onclick: () => n >= 0 ? mount(n) : Store.floor(F.id) && to <= FLOORS.length && Store.canOpen(to) ? go('floor-' + to) : go('') }, n >= 0 ? '다음 의뢰' : Store.floor(F.id) && to <= FLOORS.length ? `다음은 ${to}층 ${FLOORS[to - 1].name}` : '탑으로');
     note.replaceChildren(h('div', { class: 'note pass px' }, h('h2', {}, n >= 0 ? (first ? '의뢰 해결! 전구 하나가 켜졌어요.' : '의뢰 해결!') : `${no}층 전구가 모두 켜졌어요.`), h('p', {}, `${name}: ${dice.pick(THANKS)}`), h('div', { class: 'go' }, btn, n < 0 ? h('button', { class: 'btn plain px', type: 'button', onclick: () => go('asks') }, '다른 의뢰 보기') : '')));
     reveal(btn);
@@ -12839,7 +13070,7 @@ function lessonView(no, ask, pickOne) {
       Store.d.keep[F.id] = clone(typeof step.keep === 'function' ? step.keep(S, R) : F.see(S)); if (redo) Store.floor(F.id).s = Store.d.keep[F.id];
     }
     if (first) { at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); }
-    Store.attend(); if (new Date().getHours() < 5) award('owl'); checkBadges(); Store.save(); drawBricks(first ? k : -1);
+    Store.attend(); if (new Date().getHours() < 5) award('owl'); checkBadges(); Store.save(); drawBricks(-1); cheer(k, first);
     if (step.live) goalEls[0].classList.add('met');
     const btn = h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? (redo ? '새 단장 마치기' : `${no}층 완공하기`) : '다음 미션');
     const drive = step.drive ? driveBox(step.drive) : '';
@@ -12875,7 +13106,7 @@ function lessonView(no, ask, pickOne) {
         [...box.children].forEach((x, j) => { if (mix[j][1] === s.pick) { x.classList.add('right'); x.append(h('em', {}, ok ? '맞았어요' : '이게 나와요')); } else if (x === b) { x.classList.add('wrong'); x.append(h('em', {}, '내가 고른 답')); } });
         if (first) { st.guess = ok ? st.guess + 1 : 0; st.guessBest = Math.max(st.guessBest, st.guess); at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); }
         mood = ok ? 'happy' : 'idle'; if (ok) Sound.brick(); else Sound.oops();
-        Store.attend(); checkBadges(); Store.save(); drawBricks(first ? k : -1);
+        Store.attend(); checkBadges(); Store.save(); drawBricks(-1); if (ok) cheer(k, first); else if (first) Fx.brick(b, bricks.children[k]);
         const btn = h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? `${no}층 완공하기` : '다음 미션');
         note.replaceChildren(h('div', { class: 'note px' + (ok ? ' pass' : '') }, h('h2', {}, ok ? '맞았어요.' : '아쉬워요. 그래도 벽돌은 쌓였어요.'), h('p', {}, rich(s.why)), btn));
         reveal(btn);
@@ -12898,16 +13129,25 @@ function lessonView(no, ask, pickOne) {
   return { el, bar: { no, F, bricks, topic: ask ? '주민 의뢰' : F.topic }, leave() { left = true; off(); board && board.stop(); } };
 }
 
+/* 화면 속 비버(주민)의 기분: 글을 쓰면 같이 두드리고, 오래 가만히 있으면 존다 */
+function petMood(el, get, set) {
+  let typed = 0, seen = Date.now();
+  const wake = () => { seen = Date.now(); };
+  el.addEventListener('pointermove', wake, { passive: true }); el.addEventListener('pointerdown', wake, { passive: true }); el.addEventListener('scroll', wake, { passive: true }); el.addEventListener('keydown', wake);
+  el.addEventListener('input', () => { wake(); typed = seen; if (/hmm|happy/.test(get())) set('idle'); });
+  return () => get() !== 'idle' ? get() : Date.now() - typed < 700 ? 'type' : Date.now() - seen > 40000 ? 'sleep' : 'idle';
+}
+
 /* 가만히 서 있는 주민 */
 function residentCanvas(F) { const [kind] = whoOf(F); if (kind === 'beaver') { const c = canvas(24, 26); Art.face(c, 9, 'idle'); return c; } const c = canvas(14, 16, { class: 'small' }); Art.resident(c, kind, 9, 'idle'); return c; }
 
 /* ── 한 층 완공 ── */
 function finale(no, { redo, up, lines }) {
-  const F = FLOORS[no - 1], rec = Store.floor(F.id), draws = [], all = Store.count() === FLOORS.length, next = Store.next();
+  let joy = 0; const F = FLOORS[no - 1], rec = Store.floor(F.id), draws = [], all = Store.count() === FLOORS.length, next = Store.next();
   const layer = (X, r) => { const { c, draw } = roomCanvas(X, r.s); draws.push(draw); return h('div', { class: 'floor', style: `--band:${BAND[X.zone]}` }, c, h('div', { class: 'band' }, h('b', {}, `${floorNo(X)}층`), X.name)); };
   const below = FLOORS.slice(0, no - 1).filter(X => Store.floor(X.id)).slice(-2).reverse();
   const drop = h('div', { class: 'drop' }, layer(F, rec), ...Array.from({ length: 12 }, (_, i) => h('i', { class: 'dust', style: `left:${4 + i * 8}%;--x:${(i - 6) * 14}px;--y:${-20 - (i * 37) % 50}px` })));
-  const land = no < 3 ? canvas(440, 64, { class: 'land' }) : null; if (land) draws.push(t => t % 8 === 0 || !land.dataset.ok ? (land.dataset.ok = 1, Art.ground(land, t, night())) : 0);
+  const land = no < 3 ? canvas(440, 64, { class: 'land' }) : null; if (land) draws.push(t => t % 8 === 0 || !land.dataset.ok ? (land.dataset.ok = 1, Art.ground(land, t, night(), SEASON)) : 0);
   const cards = redo ? [] : F.cards, N = FLOORS[next - 1];
   const close = () => { off(); el.remove(); };
   const toNext = plainBtn => h('button', { class: 'btn px' + (plainBtn ? ' plain' : ''), onclick: () => { close(); all ? go('') : go('floor-' + next); } }, all ? '완성한 탑 보기' : `다음은 ${next}층 ${N ? N.name : ''}`);
@@ -12923,8 +13163,12 @@ function finale(no, { redo, up, lines }) {
       orders ? h('div', { class: 'order-in' }, residentCanvas(F), h('div', {}, h('p', { class: 'label' }, `${josaOf(whoOf(F)[1])} 의뢰를 들고 왔어요`), h('p', {}, '방금 배운 것만으로 풀 수 있어요. 이번에는 빈 화면에서 처음부터 직접 써요.'))) : '',
       h('div', { class: 'go' }, main, orders ? toNext(true) : all ? '' : h('button', { class: 'btn plain px', onclick: () => { close(); go(''); } }, '탑 보기'))));
   [...el.querySelector('.fin-side').children].forEach((c, i) => c.style.setProperty('--w', `${1.65 + i * 0.16}s`));
-  const off = Ticker.add(t => draws.forEach(f => f(t)));
+  /* 구역을 끝내면 불꽃놀이, 보통 층은 색종이 */
+  if (up && !calm.matches) { const sky = canvas(160, 110, { class: 'boom' }); let t0 = 0; el.firstChild.prepend(sky); draws.push(t => { t0 ||= t + 15; if (t >= t0) Art.firework(sky, t, t0 + Math.floor((t - t0) / 60) * 60); }); }
+  el.querySelectorAll('.gain .card').forEach((c, i) => c.style.setProperty('--c', `${2.1 + i * 0.16}s`));
+  const off = Ticker.add(t => draws.forEach(f => f(t, t < joy))); joy = Infinity;
   document.body.append(el);
+  setTimeout(() => { if (el.isConnected) { const r = el.firstChild.getBoundingClientRect(); [0.25, 0.5, 0.75].forEach((x, i) => setTimeout(() => el.isConnected && Fx.burst([r.x + r.width * x, r.y + r.height * 0.45], 14), i * 180)); } }, 1560);
   if (!calm.matches) setTimeout(Sound.thud, 1480); setTimeout(Sound.fanfare, calm.matches ? 0 : 1800);
   setTimeout(() => el.isConnected && main.focus({ preventScroll: true }), calm.matches ? 0 : 1900);
   finale.close = close;

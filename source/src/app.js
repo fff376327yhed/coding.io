@@ -588,42 +588,50 @@ function drawBar(route, lesson) {
 
 /* ── 첫 화면: 탑 ── */
 const go = k => { if (location.hash.slice(1) === k) render(); else location.hash = k; };
-function roomCanvas(F, state, at) { const c = canvas(Art.W, Art.H, at); return { c, draw: t => { Art.room(c, F.room, F.zone, F.web ? { ...state, deco: F.deco, who: whoOf(F)[0] } : state, t); Art.lamps(c, lampsOf(F), t); } }; }
+function roomCanvas(F, state, at) { const c = canvas(Art.W, Art.H, at); return { c, draw: (t, party) => { Art.room(c, F.room, F.zone, F.web ? { ...state, deco: F.deco, who: whoOf(F)[0] } : state, t, { seed: floorNo(F), party }); Art.lamps(c, lampsOf(F), t); } }; }
 const lampsOf = F => (REQUESTS[F.id] || []).map((q, i) => !!Store.asks(F.id)[i]);
 const whoOf = F => F.who || ['beaver', '비버 반장'];
 function towerView() {
   const next = Store.next(), done = Store.count(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, draws = [], open = Store.d.set.open;
-  const tower = h('div', { class: 'tower' });
+  const tower = h('div', { class: 'tower' }), spots = Array(N + 1).fill(null);
   /* 아직 짓지 않은 층은 청사진으로 */
   const later = FLOORS.filter((F, i) => !Store.floor(F.id) && i + 1 !== next);
   if (later.length) {
     const plan = h('div', { class: 'plan px' }, h('h2', {}, '설계도'), h('p', {}, `남은 층 ${later.length}개`)); let z = -1;
     [...later].reverse().forEach(F => {
       if (F.zone !== z) { z = F.zone; plan.append(h('h3', {}, `${z + 1}구역 ${ZONES[z].name}: ${ZONES[z].topic}`)); }
-      plan.append(h(open ? 'button' : 'div', { class: 'ghost', onclick: open ? () => go('floor-' + floorNo(F)) : null }, h('b', {}, `${floorNo(F)}층`), F.name, h('span', {}, F.topic)));
+      plan.append(spots[floorNo(F)] = h(open ? 'button' : 'div', { class: 'ghost', onclick: open ? () => go('floor-' + floorNo(F)) : null }, h('b', {}, `${floorNo(F)}층`), F.name, h('span', {}, F.topic)));
     });
     tower.append(plan);
   }
   let site = null;
-  const watch = new Map(), io = new IntersectionObserver(es => es.forEach(e => { const w = watch.get(e.target); w.on = e.isIntersecting; if (w.on) w.draw(w.t); }), { rootMargin: '200px' });
+  const watch = new Map(), io = new IntersectionObserver(es => es.forEach(e => { const w = watch.get(e.target); if (e.isIntersecting && !w.on) w.joy = w.t + 14; w.on = e.isIntersecting; if (w.on) w.draw(w.t); }), { rootMargin: '60px' });
   for (let no = N; no >= 1; no--) {
     const F = FLOORS[no - 1], rec = Store.floor(F.id);
     if (no === next) {
       const cr = canvas(Art.W, 60), st = canvas(Art.W, Art.H), part = Store.d.at[F.id];
-      tower.append(cr, site = h('button', { class: 'floor site', onclick: () => go('floor-' + no), 'aria-label': `${no}층 ${F.name} ${part ? '이어서 짓기' : '공사 시작'}` }, st, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, h('span', {}, part ? '이어서 짓기' : '공사 시작'))));
+      tower.append(cr, spots[no] = site = h('button', { class: 'floor site', onclick: () => go('floor-' + no), 'aria-label': `${no}층 ${F.name} ${part ? '이어서 짓기' : '공사 시작'}` }, st, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, h('span', {}, part ? '이어서 짓기' : '공사 시작'))));
       draws.push(t => { Art.crane(cr, t); Art.site(st, F.zone, t); });
     } else if (rec) {
       const { c, draw } = roomCanvas(F, rec.s), bad = due.has(F.id);
       const b = h('button', { class: 'floor', style: `--band:${BAND[F.zone]}`, onclick: () => floorDialog(no), 'aria-label': `${no}층 ${F.name} 자세히 보기${bad ? ', 금이 감' : ''}` }, c, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, rec.gold ? h('i', { class: 'gold', title: '정답을 보지 않고 완공' }) : null, h('span', {}, bad ? '금이 갔어요' : F.topic)));
-      const w = { on: false, t: 8, draw: t => { w.t = t; draw(t); if (bad) Art.crack(c, no); } };
+      const w = { on: false, t: 8, joy: 0, draw: t => { w.t = t; draw(t, t < w.joy); if (bad) Art.crack(c, no); } };
+      b.addEventListener('pointerenter', () => { w.joy = w.t + 12; }); spots[no] = b;
       watch.set(b, w); io.observe(b); draws.push(t => { w.t = t; if (w.on) w.draw(t); }); tower.append(b);
     }
   }
-  const land = canvas(440, 64, { class: 'land' }); draws.push(t => (t % 8 === 0 || !land.dataset.ok) && (land.dataset.ok = 1, Art.ground(land, t, night())));
-  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, land, h('footer', { class: 'soil' }, `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`));
-  const bits = [['cloud', 12, '7%', 1], ['cloud', 30, '70%', 1], ['bird', 24, '20%'], ['bird', 26, '78%'], ['cloud', 48, '12%', 1], ['balloon', 58, '80%'], ['cloud', 66, '64%', 1], ['plane', 74, '8%', 1], ['star', 86, '14%'], ['star', 91, '82%'], ['satellite', 94, '74%'], ['star', 97, '30%'], ['moon', 98, '9%']];
-  bits.forEach(([name, up, x, drift]) => { const c = canvas(1, 1, { class: 'air' + (drift ? ' drift' : '') }); Art.floating(c, name); c.style.cssText = `left:${x};bottom:${up}%;width:${c.width * (name === 'moon' ? 6 : 4)}px`; sky.insertBefore(c, tower); });
+  const land = canvas(440, 86, { class: 'land' }); draws.push(t => (t % 8 === 0 || !land.dataset.ok) && (land.dataset.ok = 1, Art.ground(land, t, night(), SEASON)));
+  /* 탑 앞을 산책하는 주민들. 누르면 좋아한다 */
+  const kinds = [...new Set(['beaver', ...FLOORS.filter(F => Store.floor(F.id)).reverse().map(F => whoOf(F)[0])])].slice(0, 7), walk = canvas(440, 32, { class: 'walk' });
+  const small = innerWidth <= 560, pals = kinds.slice(0, small ? 4 : 7).map((kind, i, all) => { const a = small ? 132 : 70, w = (small ? 172 : 286) / all.length; return { kind, a: Math.round(a + i * w * 0.72), b: Math.round(a + (i + 1) * w * 1.05) }; }); let walkT = 0;
+  walk.addEventListener('click', e => { const r = walk.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 440, p = pals.find(p => Math.abs(p.x + 7 - x) < 13); if (p) { p.joy = walkT + 12; Sound.met(dice.int(0, 4)); Fx.burst([e.clientX, e.clientY - 20], 6, ['하트']); } });
+  draws.push(t => { walkT = t; Art.stroll(walk, t, pals); });
+  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, walk), h('footer', { class: 'soil' }, `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`));
+  const bits = [['cloud', 12, '7%', 1], ['cloud', 30, '70%', 1], ['bird', 9, '0', 2], ['bird', 24, '0', 2], ['bird', 41, '0', 2], ['cloud', 48, '12%', 1], ['balloon', 58, '80%'], ['cloud', 66, '64%', 1], ['plane', 74, '8%', 1], ['star', 86, '14%'], ['star', 91, '82%'], ['satellite', 94, '74%'], ['star', 97, '30%'], ['moon', 98, '9%']];
+  bits.forEach(([name, up, x, drift], i) => { const c = name === 'bird' ? canvas(9, 6, { class: 'air fly' }) : canvas(1, 1, { class: 'air' + (drift ? ' drift' : '') }); if (name === 'bird') { draws.push(t => Art.bird(c, t + i * 2)); c.style.setProperty('--w', `${-i * 7}s`); } else Art.floating(c, name); c.style.cssText += `;left:${x};bottom:${up}%;width:${c.width * (name === 'moon' ? 6 : 4)}px`; sky.insertBefore(c, tower); });
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'region', 'aria-label': '내가 쌓은 탑' }, sky);
+  const rail = makeRail(scene, { spots, built: [false, ...FLOORS.map(F => !!Store.floor(F.id))], next: next <= N ? next : 0, titles: ['', ...FLOORS.map(F => F.name)] });
+  const view = h('div', { class: 'scene-box' }, scene, rail.el, done > 2 ? h('button', { class: 'ride', type: 'button', 'aria-label': '1층부터 올라가며 보기', title: '1층부터 올라가며 보기', onclick: () => { Sound.met(2); rail.ride(Math.min(next, N)); } }, svg('play'), h('span', {}, '1층부터 올라가며 보기')) : ''), calmDown = weatherOn(view, () => tower.offsetWidth);
 
   /* 옆 안내판 */
   const F = FLOORS[next - 1], start = !done && !(Store.d.at.f01 > 0), at = F ? Store.d.at[F.id] || 0 : 0;
@@ -640,11 +648,13 @@ function towerView() {
     side.append(h('div', { class: 'more' }, h('p', { class: 'label' }, Store.streak() > 1 ? `이번 주 출근부, 연속 ${Store.streak()}일` : '이번 주 출근부'), h('ol', { class: 'week' }, [...'월화수목금토일'].map((w, i) => { const k = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - mon + i).getTime()); return h('li', {}, w, h('span', { class: 'stamp' + (on.has(k) ? ' on' : '') }, on.has(k) ? '출' : '')); }))),
       h('dl', { class: 'nums more' }, [['내 손으로 쓴 코드', `${s.lines}줄`], ['모은 카드', `${Store.cards().length}장`], ['고친 에러', `${s.fixed}번`], ['받은 업적', `${Object.keys(Store.d.badges).length}개`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))));
   }
+  /* 안내판 위에서 굴린 휠도 탑을 움직인다 */
+  side.addEventListener('wheel', e => { if (side.scrollHeight <= side.clientHeight + 2) scene.scrollTop += e.deltaY; }, { passive: true });
   const off = Ticker.add(t => draws.forEach(f => f(t)));
   return {
-    el: h('div', { class: 'home' }, scene, side),
-    enter() { const s = site || tower.querySelector('.floor'); if (next <= 2) scene.scrollTop = scene.scrollHeight; else if (s) { const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.42; } },
-    leave() { off(); io.disconnect(); }
+    el: h('div', { class: 'home' }, view, side),
+    enter() { const s = site || tower.querySelector('.floor'); if (next <= 2) scene.scrollTop = scene.scrollHeight; else if (s) { const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.42; } rail.start(); },
+    leave() { off(); io.disconnect(); rail.stop(); calmDown(); }
   };
 }
 
@@ -684,7 +694,8 @@ function lessonView(no, ask, pickOne) {
   const note = h('div', { 'aria-live': 'polite' });
   let ed = null, board = null, goalEls = [], nodes = {};
   const el = h('div', { class: 'lesson' }, mission, h('div', { class: 'work' }, h('section', { class: 'stage' + (ask ? ' low' : ''), 'aria-label': `${F.name} 방` }, room, screen), h('div', { class: 'desk' }, bench, result)));
-  const off = Ticker.add(t => { if (face.width < 20) Art.resident(face, kind, t, mood); else Art.face(face, t, mood); Art.room(room, F.room, F.zone, state, t); if (ask) Art.lamps(room, lampsOf(F), t); });
+  const pal = petMood(el, () => mood, m => { mood = m; }); let now = 0, party = 0;
+  const off = Ticker.add(t => { now = t; const m = pal(); if (face.width < 20) Art.resident(face, kind, t, m); else Art.face(face, t, m); Art.room(room, F.room, F.zone, state, t, { seed: no, party: t < party }); if (ask) Art.lamps(room, lampsOf(F), t); });
   const codeAt = i => (Store.d.code[home] || {})[i];
   const starter = (s, i) => s.prev ? codeAt(i - 1) || steps[i - 1].answer : typeof s.code === 'function' ? s.code({ code: codeAt }) : s.code || '';
 
@@ -796,6 +807,8 @@ function lessonView(no, ask, pickOne) {
   }
   const peekNote = () => { const n = note.firstChild; if (n && n.getBoundingClientRect().bottom > innerHeight - 8) n.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); };
   const nudge = () => { const b = mission.querySelector('.help'); b && b.nudge && b.nudge(); };
+  /* 통과: 주민들이 뛰고, 벽돌(전구)이 윗줄 제자리로 날아간다 */
+  const cheer = (i, first) => { party = now + 26; const from = bench.querySelector('.runbar .btn, .pick .right') || face; Fx.burst(from, 20); if (first) Fx.brick(from, bricks.children[i], ask); };
   const countLines = src => { const had = new Set((step.start || '').split('\n').map(x => x.trim())); return src.split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('//') && !/^[{}()\];,]+$/.test(x) && !had.has(x)).length; };
   const THANKS = ['고마워요. 바로 쓸게요.', '딱 이거예요.', '맡기길 잘했어요.', '역시 믿을 만해요.'];
   function passAsk(src) {
@@ -803,7 +816,7 @@ function lessonView(no, ask, pickOne) {
     mood = 'happy'; Sound.brick(); if (first) Store.d.stats.lines += countLines(src);
     (Store.d.code[home] ||= {})[k] = src; Store.d.mod[home] = Date.now(); Store.draft(`${home}.${k}`, null);
     mine[k] = Math.max(mine[k] || 0, 3 - help);
-    Store.attend(); if (new Date().getHours() < 5) award('owl'); checkBadges(); Store.save(); drawBricks(k);
+    Store.attend(); if (new Date().getHours() < 5) award('owl'); checkBadges(); Store.save(); drawBricks(-1); cheer(k, first);
     const n = next(), btn = h('button', { class: 'btn px', type: 'button', onclick: () => n >= 0 ? mount(n) : Store.floor(F.id) && to <= FLOORS.length && Store.canOpen(to) ? go('floor-' + to) : go('') }, n >= 0 ? '다음 의뢰' : Store.floor(F.id) && to <= FLOORS.length ? `다음은 ${to}층 ${FLOORS[to - 1].name}` : '탑으로');
     note.replaceChildren(h('div', { class: 'note pass px' }, h('h2', {}, n >= 0 ? (first ? '의뢰 해결! 전구 하나가 켜졌어요.' : '의뢰 해결!') : `${no}층 전구가 모두 켜졌어요.`), h('p', {}, `${name}: ${dice.pick(THANKS)}`), h('div', { class: 'go' }, btn, n < 0 ? h('button', { class: 'btn plain px', type: 'button', onclick: () => go('asks') }, '다른 의뢰 보기') : '')));
     reveal(btn);
@@ -821,7 +834,7 @@ function lessonView(no, ask, pickOne) {
       Store.d.keep[F.id] = clone(typeof step.keep === 'function' ? step.keep(S, R) : F.see(S)); if (redo) Store.floor(F.id).s = Store.d.keep[F.id];
     }
     if (first) { at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); }
-    Store.attend(); if (new Date().getHours() < 5) award('owl'); checkBadges(); Store.save(); drawBricks(first ? k : -1);
+    Store.attend(); if (new Date().getHours() < 5) award('owl'); checkBadges(); Store.save(); drawBricks(-1); cheer(k, first);
     if (step.live) goalEls[0].classList.add('met');
     const btn = h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? (redo ? '새 단장 마치기' : `${no}층 완공하기`) : '다음 미션');
     const drive = step.drive ? driveBox(step.drive) : '';
@@ -857,7 +870,7 @@ function lessonView(no, ask, pickOne) {
         [...box.children].forEach((x, j) => { if (mix[j][1] === s.pick) { x.classList.add('right'); x.append(h('em', {}, ok ? '맞았어요' : '이게 나와요')); } else if (x === b) { x.classList.add('wrong'); x.append(h('em', {}, '내가 고른 답')); } });
         if (first) { st.guess = ok ? st.guess + 1 : 0; st.guessBest = Math.max(st.guessBest, st.guess); at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); }
         mood = ok ? 'happy' : 'idle'; if (ok) Sound.brick(); else Sound.oops();
-        Store.attend(); checkBadges(); Store.save(); drawBricks(first ? k : -1);
+        Store.attend(); checkBadges(); Store.save(); drawBricks(-1); if (ok) cheer(k, first); else if (first) Fx.brick(b, bricks.children[k]);
         const btn = h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? `${no}층 완공하기` : '다음 미션');
         note.replaceChildren(h('div', { class: 'note px' + (ok ? ' pass' : '') }, h('h2', {}, ok ? '맞았어요.' : '아쉬워요. 그래도 벽돌은 쌓였어요.'), h('p', {}, rich(s.why)), btn));
         reveal(btn);
@@ -880,16 +893,25 @@ function lessonView(no, ask, pickOne) {
   return { el, bar: { no, F, bricks, topic: ask ? '주민 의뢰' : F.topic }, leave() { left = true; off(); board && board.stop(); } };
 }
 
+/* 화면 속 비버(주민)의 기분: 글을 쓰면 같이 두드리고, 오래 가만히 있으면 존다 */
+function petMood(el, get, set) {
+  let typed = 0, seen = Date.now();
+  const wake = () => { seen = Date.now(); };
+  el.addEventListener('pointermove', wake, { passive: true }); el.addEventListener('pointerdown', wake, { passive: true }); el.addEventListener('scroll', wake, { passive: true }); el.addEventListener('keydown', wake);
+  el.addEventListener('input', () => { wake(); typed = seen; if (/hmm|happy/.test(get())) set('idle'); });
+  return () => get() !== 'idle' ? get() : Date.now() - typed < 700 ? 'type' : Date.now() - seen > 40000 ? 'sleep' : 'idle';
+}
+
 /* 가만히 서 있는 주민 */
 function residentCanvas(F) { const [kind] = whoOf(F); if (kind === 'beaver') { const c = canvas(24, 26); Art.face(c, 9, 'idle'); return c; } const c = canvas(14, 16, { class: 'small' }); Art.resident(c, kind, 9, 'idle'); return c; }
 
 /* ── 한 층 완공 ── */
 function finale(no, { redo, up, lines }) {
-  const F = FLOORS[no - 1], rec = Store.floor(F.id), draws = [], all = Store.count() === FLOORS.length, next = Store.next();
+  let joy = 0; const F = FLOORS[no - 1], rec = Store.floor(F.id), draws = [], all = Store.count() === FLOORS.length, next = Store.next();
   const layer = (X, r) => { const { c, draw } = roomCanvas(X, r.s); draws.push(draw); return h('div', { class: 'floor', style: `--band:${BAND[X.zone]}` }, c, h('div', { class: 'band' }, h('b', {}, `${floorNo(X)}층`), X.name)); };
   const below = FLOORS.slice(0, no - 1).filter(X => Store.floor(X.id)).slice(-2).reverse();
   const drop = h('div', { class: 'drop' }, layer(F, rec), ...Array.from({ length: 12 }, (_, i) => h('i', { class: 'dust', style: `left:${4 + i * 8}%;--x:${(i - 6) * 14}px;--y:${-20 - (i * 37) % 50}px` })));
-  const land = no < 3 ? canvas(440, 64, { class: 'land' }) : null; if (land) draws.push(t => t % 8 === 0 || !land.dataset.ok ? (land.dataset.ok = 1, Art.ground(land, t, night())) : 0);
+  const land = no < 3 ? canvas(440, 64, { class: 'land' }) : null; if (land) draws.push(t => t % 8 === 0 || !land.dataset.ok ? (land.dataset.ok = 1, Art.ground(land, t, night(), SEASON)) : 0);
   const cards = redo ? [] : F.cards, N = FLOORS[next - 1];
   const close = () => { off(); el.remove(); };
   const toNext = plainBtn => h('button', { class: 'btn px' + (plainBtn ? ' plain' : ''), onclick: () => { close(); all ? go('') : go('floor-' + next); } }, all ? '완성한 탑 보기' : `다음은 ${next}층 ${N ? N.name : ''}`);
@@ -905,8 +927,12 @@ function finale(no, { redo, up, lines }) {
       orders ? h('div', { class: 'order-in' }, residentCanvas(F), h('div', {}, h('p', { class: 'label' }, `${josaOf(whoOf(F)[1])} 의뢰를 들고 왔어요`), h('p', {}, '방금 배운 것만으로 풀 수 있어요. 이번에는 빈 화면에서 처음부터 직접 써요.'))) : '',
       h('div', { class: 'go' }, main, orders ? toNext(true) : all ? '' : h('button', { class: 'btn plain px', onclick: () => { close(); go(''); } }, '탑 보기'))));
   [...el.querySelector('.fin-side').children].forEach((c, i) => c.style.setProperty('--w', `${1.65 + i * 0.16}s`));
-  const off = Ticker.add(t => draws.forEach(f => f(t)));
+  /* 구역을 끝내면 불꽃놀이, 보통 층은 색종이 */
+  if (up && !calm.matches) { const sky = canvas(160, 110, { class: 'boom' }); let t0 = 0; el.firstChild.prepend(sky); draws.push(t => { t0 ||= t + 15; if (t >= t0) Art.firework(sky, t, t0 + Math.floor((t - t0) / 60) * 60); }); }
+  el.querySelectorAll('.gain .card').forEach((c, i) => c.style.setProperty('--c', `${2.1 + i * 0.16}s`));
+  const off = Ticker.add(t => draws.forEach(f => f(t, t < joy))); joy = Infinity;
   document.body.append(el);
+  setTimeout(() => { if (el.isConnected) { const r = el.firstChild.getBoundingClientRect(); [0.25, 0.5, 0.75].forEach((x, i) => setTimeout(() => el.isConnected && Fx.burst([r.x + r.width * x, r.y + r.height * 0.45], 14), i * 180)); } }, 1560);
   if (!calm.matches) setTimeout(Sound.thud, 1480); setTimeout(Sound.fanfare, calm.matches ? 0 : 1800);
   setTimeout(() => el.isConnected && main.focus({ preventScroll: true }), calm.matches ? 0 : 1900);
   finale.close = close;
