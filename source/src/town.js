@@ -158,10 +158,11 @@ function visitView(id) {
     const { info, rec, flowers } = v, m = Town.me(), self = !!m && m.id === id, done = rec.filter(Boolean).length, i = rec.findIndex(r => !r), next = i < 0 ? FLOORS.length + 1 : i + 1, N = FLOORS.length;
     T = towerScene({ rec, next, label: `${info.n}의 탑`, host: info.a, tap: no => roomDialog(no, rec[no - 1], info), foot: `${info.n}의 마당이에요. 이웃이 놓고 간 꽃 ${Object.keys(flowers).length}송이가 피어 있어요.`, rideText: '1층부터 올라가며 구경하기' });
     const foot = T.view.querySelector('.soil'), bed = () => { const l = Object.values(flowers); T.plant(l); foot.textContent = l.length ? `${info.n}의 마당에 이웃이 놓고 간 꽃 ${l.length}송이가 피어 있어요.` : `${info.n}의 마당이에요. 아직 꽃이 없어요.`; };
-    const say = h('p', { 'aria-live': 'polite', class: 'gave' }, m && flowers[m.id] ? '내가 놓은 꽃이 피어 있어요. 다른 꽃으로 바꿀 수도 있어요.' : ''); let busy = false;
+    const say = h('p', { 'aria-live': 'polite', class: 'gave' }, m && flowers[m.id] ? '내가 놓은 꽃이 피어 있어요. 다른 꽃을 누르면 바뀌고, 같은 꽃을 누르면 거둬요.' : ''); let busy = false;
     const pots = h('div', { class: 'pots', role: 'group', 'aria-label': '꽃 고르기' }, FLOWER_NAME.map((t, k) => { const c = canvas(9, 11); Art.flower(c, k + 1); return h('button', { type: 'button', 'aria-label': t, title: t, 'aria-pressed': String(!!m && flowers[m.id] === k + 1), onclick: e => give(k + 1, e.currentTarget) }, c); }));
     async function give(k, b) {
-      const now = Town.me(); if (!now) { joinDialog(() => render()); return; } if (busy || flowers[now.id] === k) return; busy = true; say.textContent = '꽃을 심는 중이에요…';
+      const now = Town.me(); if (!now) { joinDialog(() => render()); return; } if (busy) return; busy = true; const back = flowers[now.id] === k; say.textContent = back ? '꽃을 거두는 중이에요…' : '꽃을 심는 중이에요…';
+      if (back) { try { await Town.give(id, null); delete flowers[now.id]; b.setAttribute('aria-pressed', 'false'); say.textContent = '꽃을 거뒀어요.'; if (!gone) bed(); } catch { say.textContent = '꽃을 거두지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } busy = false; return; }
       try { await Town.give(id, k); flowers[now.id] = k; [...pots.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (gone) return; bed(); T.toGround(); T.cheer(); Sound.fanfare(); Fx.burst(b, 18, ['꽃', '하트']); say.textContent = `${World.josa(FLOWER_NAME[k - 1], FLOWER_NAME[k - 1] + '을', FLOWER_NAME[k - 1] + '를')} 놓았어요. ${info.n}의 마당에 피었어요.`; award('flower'); }
       catch { say.textContent = '꽃을 놓지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } busy = false;
     }

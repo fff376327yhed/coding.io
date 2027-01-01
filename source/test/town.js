@@ -18,6 +18,9 @@ seed.towers[ids[6]] = { n: '깨진방', a: 'cat', f: 2, q: 0, t: Date.now() - 50
   db.fail = false; await p.click('dialog .btn >> nth=0'); await p.waitForSelector('dialog', { state: 'detached' }); await p.waitForSelector('.lot.mine'); const me = await p.evaluate(() => Store.d.me); ok(db.raw().towers[me.id].n === '초록이' && db.raw().towers[me.id].f === 5, '마을에 세워짐 ' + JSON.stringify(db.raw().towers[me.id]));
   /* 이름 바꾸기 */
   await p.click('.my-lot .btn.plain >> nth=1'); await p.fill('#nick', '파랑이'); await p.click('.zoo button >> nth=7'); await p.click('dialog .btn >> nth=0'); await p.waitForSelector('dialog', { state: 'detached' }); ok(db.raw().towers[me.id].n === '파랑이' && db.raw().towers[me.id].a === 'frog', '이름과 동물 바꾸기');
+  /* 꽃 놓기, 바꾸기, 거두기 */
+  await p.evaluate(() => { location.hash = 'visit-' + 'a'.repeat(16); }); await p.waitForSelector('.pots button'); await p.waitForTimeout(1500); const fl = () => (db.raw().flowers || {})['a'.repeat(16)] || {}, tap = async n => { await p.click(`.pots button >> nth=${n}`); await p.waitForFunction(() => /놓았어요|거뒀어요/.test(document.querySelector('.gave').textContent)); await p.waitForTimeout(100); };
+  await tap(1); ok(fl()[me.id] === 2, '꽃 놓기'); await p.waitForTimeout(1500); await p.evaluate(() => { document.querySelector('.gave').textContent = ''; }); await tap(3); ok(fl()[me.id] === 4, '꽃 바꾸기'); await p.waitForTimeout(1500); await p.evaluate(() => { document.querySelector('.gave').textContent = ''; }); await tap(3); ok(!fl()[me.id], '꽃 거두기');
   /* 층을 완공하면 저절로 올라감 */
   await p.evaluate(() => { location.hash = 'floor-6'; }); await p.waitForSelector('.runbar .btn'); await p.waitForTimeout(300); await p.click('.runbar .btn'); await p.waitForSelector('.note.pass'); await p.click('.note.pass .btn'); await p.waitForSelector('.fin'); await p.waitForTimeout(7500); ok(db.raw().towers[me.id].f === 6, '완공하면 마을에도 6층'); ok(JSON.parse(db.raw().rooms[me.id]).s.f06, '새 방도 올라감');
   /* 처음부터 다시 해도 같은 탑 */
