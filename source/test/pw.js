@@ -27,7 +27,7 @@ exports.open = o => process.env.CHAGOK_WEBKIT ? require('./wk.js').open({ css, .
 /* n층까지 지은 저장 기록 */
 exports.saved = (n, over = {}) => {
   globalThis.acorn = require('acorn'); globalThis.Engine = require('../src/engine.js'); globalThis.World = require('../src/world.js');
-  const { FLOORS } = require('../src/lessons.js'), d = { v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, seen: {}, badges: { first: 1, error: 1 }, days: [], stats: { runs: 64, errors: 11, fixed: 9, lines: 143, guess: 2, guessBest: 4, repaired: 1, shop: 3, rewind: 8 }, set: { sound: false, slow: false, open: false } };
+  const { FLOORS } = require('../src/lessons.js'), d = { v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, seen: {}, badges: { first: 1, error: 1 }, days: [], stats: { runs: 64, errors: 11, fixed: 9, lines: 143, guess: 2, guessBest: 4, repaired: 1, shop: 3, rewind: 8 }, set: { sound: false, slow: false, open: false, nofest: true } };
   const day = t => { const x = new Date(t); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
   [0, 1, 2, 4, 5, 8].forEach(k => d.days.push(day(Date.now() - k * 864e5)));
   FLOORS.slice(0, n).forEach((F, i) => {

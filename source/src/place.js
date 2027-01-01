@@ -52,7 +52,7 @@ const Say = (() => {
     if (spell && R.error && R.error.line <= off) { const was = Spell.src; Store.d.spell.c = ''; const Q = program(src, { places, extra, w }); Store.d.spell.c = was; Q.spell = R.error; return Q; }
     /* 줄 번호는 내가 지금 쓴 코드만 센다 */
     if (R.error && off) { const less = x => String(x || '').replace(/(\d+)번째 줄/g, (m, n) => n > off ? `${n - off}번째 줄` : m); R.error.line -= off; R.error.ko = less(R.error.ko); R.error.tip = less(R.error.tip); }
-    R.take = () => R.events.splice(0).slice(0, 80).map(e => ({ do: e.name, args: e.args, line: Math.max(1, e.line - off) })); R.on = on; R.every = every; R.keys = keys; R.buttons = buttons; R.live = !!(Object.keys(on).length || every.length || Object.keys(keys).length || buttons.length); R.acts = R.take(); R.said = (R.outs || []).map(o => o.text); return R;
+    R.take = () => { const out = []; for (const e of R.events.splice(0)) { const was = out[out.length - 1]; if (e.name === 'paint' && was && was.do === 'paint' && was.args[0].length < 1200) { was.args[0].push(...e.args[0]); continue; } if (out.length >= 80) break; out.push({ do: e.name, args: e.name === 'paint' ? [[...e.args[0]]] : e.args, line: Math.max(1, e.line - off) }); } return out; }; R.on = on; R.every = every; R.keys = keys; R.buttons = buttons; R.live = !!(Object.keys(on).length || every.length || Object.keys(keys).length || buttons.length); R.acts = R.take(); R.said = (R.outs || []).map(o => o.text); return R;
   }
   const HELP = [
     ['움직이기', [['right(3);', '오른쪽으로 세 걸음. left, up, down도 있어요'], ['go("분수");', '그곳까지 걸어가기. 사람 이름을 적으면 그 사람에게 가요'], ['run(5);', '5초 동안 빨리 걷기'], ['jump();', '폴짝'], ['dance();', '춤추기'], ['spin();', '빙글 돌기'], ['sit();', '앉기'], ['wait(1);', '1초 기다리기'], ['for (let i = 0; i < 4; i++) {\n  right(2);\n  jump();\n}', '되풀이해서 움직이기']]],
@@ -93,8 +93,8 @@ function makePlace(o) {
 
   /* ── 코드에서 나온 일을 하나씩 한다 ── */
   const JOB = {
-    say: (a, x) => { if (!x) return 60; speak(me, x); note(me, x); Sound.met(dice.int(0, 4)); share({ s: x }); tell('나', x); return 700; }, walk: (a, x, y, n) => { a.left = n * TILE; stand(); return -1; }, jump: () => { jump(); return 500; }, spin: () => { gesture(me, 'spin', 700); share({ e: 'spin' }); return 720; }, wait: (a, s) => s * 1000, fast: (a, s) => { me.fast = now + s * 1000; return 30; }, stop: () => { halt(); return 10; },
-    dance: () => { gesture(me, 'dance', 2200); mood(me, '음표'); share({ e: 'dance' }); [0, 2, 4, 2, 5, 4].forEach((k, i) => setTimeout(() => !left && Sound.pluck(k), i * 190)); return 2200; }, sit: () => { gesture(me, 'sit', 6e5); share({ e: 'sit' }); return 300; }, emote: (a, x) => { mood(me, x); share({ e: x }); Sound.met(1); return 900; }, note: (a, k) => { if (k !== '쉼') { Sound.note(k); mood(me, '음표'); share({ e: 'note:' + k }); } return 260; },
+    say: (a, x) => { if (!x) return 60; speak(me, x); note(me, x); Sound.met(dice.int(0, 4)); share({ s: x }); tell('나', x); return 700; }, walk: (a, x, y, n) => { a.left = n * TILE; stand(); return -1; }, jump: () => { jump(); return 500; }, spin: () => { gesture(me, 'spin', 700); share({ e: 'spin' }); return 720; }, wait: (a, s) => s * 1000, fast: (a, s) => { me.fast = now + s * 1000; return 30; }, stop: a => { const rest = lanes.find(l => l[0] === a); halt(); if (rest) lanes = [rest]; return 10; },
+    dance: () => { gesture(me, 'dance', 2200); mood(me, '음표'); share({ e: 'dance' }); o.onAct && o.onAct('dance'); [0, 2, 4, 2, 5, 4].forEach((k, i) => setTimeout(() => !left && Sound.pluck(k), i * 190)); return 2200; }, sit: () => { gesture(me, 'sit', 6e5); share({ e: 'sit' }); return 300; }, emote: (a, x) => { mood(me, x); share({ e: x }); Sound.met(1); return 900; }, note: (a, k) => { if (k !== '쉼') { Sound.note(k); mood(me, '음표'); share({ e: 'note:' + k }); } return 260; },
     wave: () => { gesture(me, 'wave', 1200); share({ e: 'wave' }); people.forEach(p => { if (p.type === 'npc' && Math.hypot(p.x - me.x, p.y - me.y) < 70) { gesture(p, 'wave', 1200); mood(p, '하트'); } }); return 900; }, go: (a, k) => { walkTo(...o.places[k]); return -2; }, goto: (a, x, y) => { walkTo(clamp(x, 8, o.W - 8), clamp(y, 8, o.H - 8)); return -2; }, look: (a, v) => { const L = { ...(Look.mine() || {}), ...v }; Look.wear(L); me.look = Look.mine(); return 40; },
     talk: () => { const p = closest(90); if (!p) speak(me, '가까이에 아무도 없어요.', 1800); else talk(p); return 0; }, fight: () => { const p = closest(90); if (o.noFight || !p) { speak(me, '가까이에 아무도 없어요.', 1800); return 0; } leaveMark(); go(p.type === 'npc' ? 'duel' : 'duel-' + p.id); return 0; }
   };
@@ -105,7 +105,7 @@ function makePlace(o) {
     const a = l[0]; if (!a.on) { a.on = now; const f = JOB[a.do] || (w.jobs && w.jobs[a.do]); a.for = f ? f(a, ...a.args) ?? 0 : 0; if (l[0] !== a || !lanes.includes(l)) return; }
     if (a.for === -1) { const s = Math.min(a.left, SPEED * (me.fast > now ? 1.6 : 1) * dt / 1000), went = moveBy(me, a.args[0] * s, a.args[1] * s, dt); a.left -= s; if (went < s * 0.2) a.stuck = (a.stuck || 0) + dt; if (a.left <= 0.01 || a.stuck > 260) l.shift(); } else if (a.for === -2) { if (!me.path.length) l.shift(); } else if (now - a.on >= a.for) l.shift();
   }
-  const jump = () => { if (now < me.until && me.act === 'jump') return; stand(); gesture(me, 'jump', 460); Sound.tap(); share({ e: 'jump' }); tell('점프하면'); };
+  const jump = () => { if (now < me.until && me.act === 'jump') return; stand(); gesture(me, 'jump', 460); Sound.tap(); share({ e: 'jump' }); tell('점프하면'); o.onAct && o.onAct('jump'); };
   /* when으로 적어 둔 일 부르기 */
   function tell(k, ...args) { if (k === '나' || !script || !script.on[k]) return; script.on[k].forEach(f => hand(script, f, args)); }
   /* 먼저 시킨 일이 아직 안 끝났으면 같은 일은 건너뛴다 */
@@ -156,9 +156,11 @@ function makePlace(o) {
       src = String(src).trim(); err.replaceChildren(); if (!src) return true; if (!window.acorn) return false;
       /* 코드가 아니라 그냥 말을 적었으면 say로 바꿔 준다 */
       if (!/[()=;{}]/.test(src)) { src = `say(${JSON.stringify(src.replace(/^["'`]|["'`]$/g, ''))});`; err.replaceChildren(h('p', {}, '이렇게 바꿔서 말했어요. ', h('code', {}, src))); }
-      const R = make(src); R.src = src; if (R.error) { Sound.oops(); err.replaceChildren(why(R)); return false; } if (R.spell) err.replaceChildren(h('p', { class: 'bad' }, `내 명령의 ${R.spell.line}번째 줄이 잘못돼서 빼고 실행했어요.`));
+      const R = make(src); R.src = src; if (R.error) { Sound.oops(); err.replaceChildren(why(R)); o.onError && o.onError(R); return false; } if (R.spell) err.replaceChildren(h('p', { class: 'bad' }, `내 명령의 ${R.spell.line}번째 줄이 잘못돼서 빼고 실행했어요.`));
       if (past[0] !== src) { past.unshift(src); past.length = Math.min(past.length, 20); Store.draft(K + '.past', JSON.stringify(past)); } back = -1; start(R); for (const s of R.said.slice(0, 1)) speak(me, `(혼잣말) ${Say.clean(s)}`); return true;
     }
+    /* 알림은 읽을 만큼만 두었다가 치운다 */
+    let wipe = 0; new MutationObserver(() => { clearTimeout(wipe); if (err.firstChild) wipe = setTimeout(() => err.replaceChildren(), 12000); }).observe(err, { childList: true });
     const enter = () => { if (run(input.value)) input.value = ''; }, type = s => { Sound.tap(); const i = s.indexOf('|'); input.value = s.replace('|', ''); input.focus(); if (i >= 0) input.setSelectionRange(i, i); };
     input.addEventListener('keydown', e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); const had = !!input.value.trim(); enter(); if (!had) { input.blur(); S.box.focus({ preventScroll: true }); } } else if (e.key === 'Escape') { input.blur(); S.box.focus({ preventScroll: true }); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const k = clamp(back + (e.key === 'ArrowUp' ? 1 : -1), -1, past.length - 1); if (k !== back) { e.preventDefault(); back = k; input.value = k < 0 ? '' : past[k].replace(/\n\s*/g, ' '); } } else if (e.key === '"' && input.selectionStart === input.selectionEnd) { const a = input.selectionStart, v = input.value; if (v[a] === '"') { e.preventDefault(); input.setSelectionRange(a + 1, a + 1); } else if (!v[a] || /[\s)]/.test(v[a])) { e.preventDefault(); input.setRangeText('""', a, a, 'start'); input.setSelectionRange(a + 1, a + 1); } } });
     /* 여러 줄로 길게 쓰기 */
@@ -245,9 +247,9 @@ function makePlace(o) {
     if (sky.dark > 0.3) { g.globalCompositeOperation = 'lighter'; const a = clamp((sky.dark - 0.3) / 0.5, 0, 1); for (const [x, y, r, c] of o.lights ? o.lights() : []) if (show(x, y, r)) Sky.light(g, x, y, r, c, a); for (const p of people) { const c = Look.light(p.look); if (c && show(p.x, p.y, 60)) Sky.light(g, p.x + [0, 0, -16, 16][p.dir], p.y - 8 + [12, -12, 0, 0][p.dir], 58, '#a8853c', a); } Sky.light(g, me.x, me.y - 8, 36, '#6a5630', a); g.globalCompositeOperation = 'source-over'; } o.shine && o.shine(g, b, sky.dark);
     g.setTransform(1, 0, 0, 1, 0, 0); const d = D(), px = v => Math.round(v * d) / d, hatUp = { 마법사모자: 9, 고깔모자: 6, 요리사모자: 6, 토끼귀: 5, 우주헬멧: 4 };
     for (const p of people) { const see = show(p.x, p.y, 30) && !p.hush; p.tag.hidden = !see; if (!see) continue; const v = pose(p), tall = p.look ? (p.look.hat ? 5 + (hatUp[p.look.hat] || 0) : 0) + (p.look.hand && Look.HANDS[p.look.hand].over ? 5 : 0) + (p.look.art ? p.look.art.split('/').length - 2 : 0) : 0, [x, y] = S.toBox(p.x, p.y - 17 - tall - (v.up || 0)); p.tag.style.transform = `translate(${px(x)}px, ${px(y)}px) translate(-50%, -100%)`; p.tag.style.zIndex = Math.round(p.y); const q = p.tag.querySelector('.talk'); if (q && now > p.sayUntil) q.remove(); }
-    if (near && !prompt.hidden) { const [x, y] = S.toBox(near.x, near.y + 8); prompt.style.transform = `translate(${Math.round(clamp(x, 70, S.box.clientWidth - 70))}px, ${Math.round(Math.min(y, S.box.clientHeight - 150))}px) translate(-50%, 0)`; }
+    if (near && !prompt.hidden) { const [x, y] = S.toBox(near.x, near.y + 8); prompt.style.transform = `translate(${Math.round(clamp(x, 70, S.bw - 70))}px, ${Math.round(Math.min(y, S.bh - 150))}px) translate(-50%, 0)`; }
   }
-  function loop(ms) { if (left) return; raf = requestAnimationFrame(loop); const dt = Math.min(60, ms - last || 16); last = ms; now += dt; step(dt); draw(dt); }
+  function loop(ms) { if (left) return; raf = requestAnimationFrame(loop); if (last) Ease.feel(ms - last, S); const dt = Math.min(60, ms - last || 16); last = ms; now += dt; step(dt); draw(dt); }
   const leaveMark = () => { o.onLeave && o.onLeave([me.x, me.y]); };
 
   S.box.tabIndex = 0; S.box.setAttribute('role', 'application'); S.box.setAttribute('aria-label', o.label); S.box.append(tags, prompt);

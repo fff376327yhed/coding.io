@@ -148,7 +148,7 @@ const Store = (() => {
       if ((d.mine || {})[F.id]) d.mine[F.id] = { c: null, t: Date.now() }; /* 미션을 다시 깨면 그 코드로 새로 짓는다 */ save();
     },
     review(id, ok) { const f = d.floors[id]; f.box = ok ? Math.min((f.box || 0) + 1, GAPS.length - 1) : Math.max((f.box || 0) - 1, 0); f.due = Date.now() + GAPS[ok ? f.box : 0] * DAY; if (ok) d.stats.repaired++; save(); },
-    reset() { Backup.make('before'); Vault.forget(); const e = d.epoch + 1, { set, me, hide } = d; d = blank(); d.epoch = e; if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
+    reset() { Backup.make('before'); Vault.forget(); const e = d.epoch + 1, { set, me, hide } = d, mine = Object.fromEntries(['pals', 'look', 'outfits', 'spell', 'linked'].filter(k => d[k]).map(k => [k, d[k]])); d = blank(); d.epoch = e; Object.assign(d, mine); if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
     out: () => 'CHAGOK1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))),
     paste(text) { const t = text.trim().replace(/\s+/g, ''); if (!t.startsWith('CHAGOK1.')) return false; try { Backup.make('before'); d = merge(d, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(8)), c => c.charCodeAt(0))))); save(); return true; } catch { return false; } }
   };
@@ -337,6 +337,11 @@ const BADGES = [
   ['pal', '단짝', '주민 한 명과 하트 다섯 개를 채웠어요', '사과'],
   ['bricks', '보물 사냥꾼', '광장에 숨은 금벽돌 일곱 개를 모두 찾았어요', '별'],
   ['fish', '강태공', '낚시 도감을 모두 채웠어요', '물고기'],
+  ['pal10', '둘도 없는 친구', '주민 한 명과 하트 열 개를 모두 채웠어요', '사과'],
+  ['favor', '좋은 이웃', '주민의 작은 부탁을 들어줬어요', '선물'],
+  ['favor10', '마을 해결사', '주민의 작은 부탁을 열 번 들어줬어요', '선물', () => [Plaza.best('favor'), 10]],
+  ['water', '꽃 도우미', '다른 사람이 심은 꽃에 물을 다섯 번 줬어요', '화분', () => [Plaza.best('water'), 5]],
+  ['fest', '깜짝 손님', '광장의 깜짝 행사에 함께했어요', '별'],
   ['friend', '첫 친구', '다른 사람과 친구가 됐어요', '사과'],
   ['login', '내 자리', '구글 계정으로 로그인했어요', '열쇠'],
   ['rewind', '시간 여행자', '되감기 막대를 30번 움직였어요', '물고기', s => [s.stats.rewind, 30]],

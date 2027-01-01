@@ -128,23 +128,25 @@ function makeGround(W, H, solids, edge = 8) {
   };
 }
 
+/* 느린 기기에서는 도트를 덜 쪼갠다. 한번 느리다고 알면 다음 화면에서도 그대로 간다 */
+const Ease = { cap: 5, late: 0, avg: 16, at: 0, feel(dt, S) { if (document.hidden || dt > 400) return; this.avg += (Math.min(dt, 120) - this.avg) * 0.06; this.at += dt; if (this.at > 900 && this.avg > 23 && this.cap > 1) { this.cap = S.q > 3 ? 3 : S.q > 2 ? 2 : 1; this.at = 0; this.avg = 16; S.fit(); } } };
 /* ── 주민을 따라가는 화면 ──
    도트 하나는 언제나 기기의 점 s개로 딱 떨어지고(z는 CSS 픽셀로 잰 크기), 그 도트를 q로 쪼갠 만큼씩 부드럽게 움직인다 */
 function makeStage(W, H, { near = [330, 205], most = 5, least = 2, zoom = false } = {}) {
-  const c = canvas(10, 10, { class: 'world' }), box = h('div', { class: 'world-box' }, c); let z = 3, q = 3, vw = 10, vh = 10, cx = 0, cy = 0, set = false, mag = zoom ? clamp(Number(Store.d.set.zoom) || 1, 0.7, 1.9) : 1;
+  const c = canvas(10, 10, { class: 'world' }), box = h('div', { class: 'world-box' }, c); let z = 3, q = 3, vw = 10, vh = 10, cx = 0, cy = 0, bw = 10, bh = 10, set = false, mag = zoom ? clamp(Number(Store.d.set.zoom) || 1, 0.7, 1.9) : 1;
   const fit = () => {
-    const w = box.clientWidth, hh = box.clientHeight, D = window.devicePixelRatio || 1; if (!w || !hh) return; const want = clamp(Math.min(w / near[0], hh / near[1]), least, most) * mag * D;
+    const w = box.clientWidth, hh = box.clientHeight, D = window.devicePixelRatio || 1; if (!w || !hh) return; bw = w; bh = hh; const want = clamp(Math.min(w / near[0], hh / near[1]), least, most) * mag * D;
     const list = [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 20].sort((a, b) => Math.abs(a - want) - Math.abs(b - want)); let s = 4; q = 0;
-    for (const k of list) { const area = (w * D / k) * (hh * D / k); const d = [5, 4, 3, 2].find(x => k % x === 0 && area * x * x < 2.6e6); if (d) { s = k; q = d; break; } } if (!q) { s = list[0]; q = 1; }
-    z = s / D; vw = Math.ceil(w / z) + 1; vh = Math.ceil(hh / z) + 1; c.width = vw * q; c.height = vh * q; c.style.width = vw * z + 'px'; c.style.height = vh * z + 'px'; set = false;
+    for (const k of list) { const area = (w * D / k) * (hh * D / k); const d = [5, 4, 3, 2, 1].find(x => x <= Ease.cap && k % x === 0 && area * x * x < 2.6e6 && (x > 1 || Ease.cap < 2)); if (d) { s = k; q = d; break; } } if (!q) { s = list[0]; q = 1; }
+    z = s / D; vw = Math.ceil(w / z) + 1; vh = Math.ceil(hh / z) + 1; c.width = vw * q; c.height = vh * q; c.style.width = vw * z + 'px'; c.style.height = vh * z + 'px';
   };
   const ro = new ResizeObserver(fit); ro.observe(box);
   const want = (v, size, full) => full <= size ? (full - size) / 2 : clamp(v - size / 2, 0, full - size), snap = v => Math.round(v * q) / q;
   return {
-    box, c, fit, get z() { return z; }, get q() { return q; }, get x() { return snap(cx); }, get y() { return snap(cy); }, get w() { return vw; }, get h() { return vh; }, get mag() { return mag; },
+    box, c, fit, get z() { return z; }, get q() { return q; }, get x() { return snap(cx); }, get y() { return snap(cy); }, get w() { return vw; }, get h() { return vh; }, get bw() { return bw; }, get bh() { return bh; }, get mag() { return mag; },
     /* 화면을 비우고 카메라 자리에 맞춘다. 그다음부터는 땅의 자리 그대로 그리면 된다 */
     begin(color, dx = 0, dy = 0) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = color; g.fillRect(0, 0, c.width, c.height); g.setTransform(q, 0, 0, q, -Math.round(cx * q) + dx * q, -Math.round(cy * q) + dy * q); return g; },
-    look(x, y, dt = 16, lag = 110) { const vis = box.clientWidth / z, vih = box.clientHeight / z, tx = want(x, vis, W), ty = want(y, vih, H), k = set ? 1 - Math.exp(-dt / lag) : 1; cx += (tx - cx) * k; cy += (ty - cy) * k; if (Math.abs(tx - cx) < 0.06) cx = tx; if (Math.abs(ty - cy) < 0.06) cy = ty; set = true; },
+    look(x, y, dt = 16, lag = 110) { const vis = bw / z, vih = bh / z, tx = want(x, vis, W), ty = want(y, vih, H), k = set ? 1 - Math.exp(-dt / lag) : 1; cx += (tx - cx) * k; cy += (ty - cy) * k; if (Math.abs(tx - cx) < 0.06) cx = tx; if (Math.abs(ty - cy) < 0.06) cy = ty; set = true; },
     zoomBy(k) { if (!zoom) return; mag = clamp(mag * k, 0.7, 1.9); Store.d.set.zoom = Math.round(mag * 100) / 100; Store.keep(); fit(); }, jump() { set = false; },
     sees: (x, y, pad = 40) => x > cx - pad && x < cx + vw + pad && y > cy - pad && y < cy + vh + pad,
     toWorld(e) { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / z + this.x, (e.clientY - r.top) / z + this.y]; }, toBox(x, y) { return [(x - this.x) * z, (y - this.y) * z]; },

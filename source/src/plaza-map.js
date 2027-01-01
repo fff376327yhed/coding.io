@@ -3,12 +3,12 @@
    자리는 모두 도트 단위. 물건의 x는 가운데, y는 바닥에 닿는 줄
    ═══════════════════════════════════════════════════════════ */
 const PlazaMap = (() => {
-  const W = 736, H = 560, K = '#2b2a3d';
+  const W = 1040, H = 560, K = '#2b2a3d';
   const WOOD = ['#a9693f', '#7f4a2b', '#cf9058'], STONE = ['#a9aebb', '#838a9c', '#cdd2dc'], DARK = ['#35344b', '#242338', '#4b4a66'];
   const noise = (x, y) => { let n = Math.imul(x * 374761393 + y * 668265263, 1274126177); n ^= n >>> 15; return ((n >>> 0) % 1000) / 1000; };
   const GRASS = { 봄: ['#7cc46a', '#70b75f', '#8fd17b'], 여름: ['#63b456', '#57a64b', '#76c468'], 가을: ['#b3b45c', '#a5a54f', '#c6c56f'], 겨울: ['#dfeaf0', '#cfdde6', '#f2f8fb'] };
   /* 길: [x, y, 너비, 높이] */
-  const ROADS = [[96, 136, 544, 28], [102, 118, 28, 30], [606, 118, 28, 30], [350, 150, 36, 410], [188, 286, 360, 32], [196, 452, 170, 28], [370, 444, 176, 28], [224, 320, 24, 140], [486, 316, 24, 136]];
+  const ROADS = [[96, 136, 544, 28], [102, 118, 28, 30], [606, 118, 28, 30], [350, 150, 36, 410], [188, 286, 360, 32], [196, 452, 170, 28], [370, 444, 176, 28], [224, 320, 24, 140], [486, 316, 24, 136], /* 동쪽 언덕 */ [500, 344, 400, 26], [872, 118, 32, 412], [778, 118, 220, 26], [774, 438, 236, 26]];
   const inRoad = (x, y) => ROADS.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h) || (x - 368) ** 2 / 104 ** 2 + (y - 302) ** 2 / 82 ** 2 < 1;
   const inPond = (x, y, pad = 0) => (x - 108) ** 2 / (84 + pad) ** 2 + (y - 302) ** 2 / (46 + pad * 0.8) ** 2 < 1;
 
@@ -18,7 +18,7 @@ const PlazaMap = (() => {
     px(0, 0, W, H, G[0]);
     for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) { const n = noise(x, y); if (n < 0.09) px(x, y, 4, 2, G[1]); else if (n > 0.93) { px(x, y, 1, 3, G[1]); px(x + 2, y + 1, 1, 2, G[2]); } else if (n > 0.9) px(x, y, 3, 1, G[2]); }
     /* 들꽃과 낙엽, 눈 */
-    for (let i = 0; i < 240; i++) { const x = Math.floor(noise(i, 7) * (W - 20)) + 10, y = Math.floor(noise(i, 19) * (H - 20)) + 10; if (inRoad(x, y) || inPond(x, y, 10)) continue; const k = i % 5; if (season === '겨울') { px(x, y, 3, 1, '#ffffff'); continue; } if (season === '가을') { px(x, y, 2, 1, ['#d9632c', '#c94f2a', '#e8a13c'][i % 3]); continue; } const col = ['#ffffff', '#ffd44d', '#f6a6bb', '#9a79d6', '#ffffff'][k]; px(x, y, 1, 1, col); px(x + 1, y + 1, 1, 1, '#ffd44d'); px(x + 2, y, 1, 1, col); px(x + 1, y - 1, 1, 1, col); px(x + 1, y + 2, 1, 2, G[1]); }
+    for (let i = 0; i < 340; i++) { const x = Math.floor(noise(i, 7) * (W - 20)) + 10, y = Math.floor(noise(i, 19) * (H - 20)) + 10; if (inRoad(x, y) || inPond(x, y, 10)) continue; const k = i % 5; if (season === '겨울') { px(x, y, 3, 1, '#ffffff'); continue; } if (season === '가을') { px(x, y, 2, 1, ['#d9632c', '#c94f2a', '#e8a13c'][i % 3]); continue; } const col = ['#ffffff', '#ffd44d', '#f6a6bb', '#9a79d6', '#ffffff'][k]; px(x, y, 1, 1, col); px(x + 1, y + 1, 1, 1, '#ffd44d'); px(x + 2, y, 1, 1, col); px(x + 1, y - 1, 1, 1, col); px(x + 1, y + 2, 1, 2, G[1]); }
     /* 돌길: 벽돌처럼 어긋나게 깐 돌 */
     const S = season === '겨울' ? ['#c9c3bb', '#b3ada6', '#dcd7d0'] : ['#dccbaa', '#c8b48f', '#ebdfc4'];
     for (let y = 0; y < H; y += 6) for (let x = -(y / 6 % 2) * 5; x < W; x += 10) { if (!inRoad(x + 5, y + 3)) continue; const n = noise(x + 3, y); px(x, y, 10, 6, S[1]); px(x, y, 9, 5, n > 0.86 ? S[2] : n < 0.1 ? '#cfbd99' : S[0]); px(x, y, 9, 1, S[2]); }
@@ -29,6 +29,8 @@ const PlazaMap = (() => {
     for (let i = 0; i < 26; i++) { const x = 34 + Math.floor(noise(i, 3) * 148), y = 266 + Math.floor(noise(i, 5) * 70); if (inPond(x, y, -12)) px(x, y, 5 + i % 4, 1, '#a9dcf5'); }
     /* 모래밭(대결장)과 무대 앞 마루 */
     px(538, 398, 164, 112, '#8a5f3a'); px(540, 400, 160, 108, '#ecd6a0'); for (let i = 0; i < 150; i++) px(542 + Math.floor(noise(i, 31) * 154), 402 + Math.floor(noise(i, 37) * 102), 2, 1, i % 2 ? '#dcc288' : '#f7e7bd'); px(618, 402, 2, 104, '#fffdf6'); for (let a = 0; a < 360; a += 3) { const t = a * Math.PI / 180; px(Math.round(619 + Math.cos(t) * 22), Math.round(454 + Math.sin(t) * 18), 2, 1, '#fffdf6'); }
+    /* 꽃밭의 흙 */
+    for (const X of [762, 916]) { px(X - 3, 165, 108, 74, '#a9693f'); px(X - 1, 167, 104, 70, '#7a4a2e'); for (let y = 0; y < 3; y++) { px(X - 1, 167 + y * 23, 104, 3, '#8f5a38'); for (let i = 0; i < 26; i++) px(X + Math.floor(noise(i + y * 30, X) * 100), 171 + y * 23 + Math.floor(noise(X, i + y * 7) * 17), 2, 1, i % 2 ? '#6a3e25' : '#8f5a38'); } for (let i = 0; i < 18; i++) px(X - 3 + i * 6, 164, 5, 3, '#cf9058'); }
     /* 나무 부두 */
     px(184, 288, 46, 24, WOOD[1]); for (let x = 184; x < 230; x += 6) { px(x, 287, 5, 22, WOOD[0]); px(x, 287, 5, 1, WOOD[2]); } px(150, 292, 36, 16, WOOD[1]); for (let x = 150; x < 186; x += 6) { px(x, 291, 5, 14, WOOD[0]); px(x, 291, 5, 1, WOOD[2]); }
     if (dark) { g.globalAlpha = 0.5; px(0, 0, W, H, '#14204a'); g.globalAlpha = 1; } return c;
@@ -57,6 +59,14 @@ const PlazaMap = (() => {
     hedge: { w: 48, h: 20, draw(g, x, y, t, dark) { const [A, B, L] = dark ? ['#1e5a3a', '#174a30', '#2d7a4c'] : SEASON === '겨울' ? ['#8fb7a4', '#6e9a86', '#ffffff'] : SEASON === '가을' ? ['#c97a35', '#a35f25', '#e8a13c'] : ['#3b8f48', '#2e7439', '#57b25f']; g.r(x, y + 4, 48, 16, B); g.r(x, y + 2, 48, 13, A); for (let i = 0; i < 48; i += 6) { g.r(x + i + 1, y, 4, 3, A); g.r(x + i + 2, y, 2, 1, L); } for (let j = 5; j < 14; j += 4) for (let i = (j % 3) * 2; i < 46; i += 8) g.r(x + i, y + j, 2, 1, L); } },
     brick: { w: 12, h: 9, draw(g, x, y, t) { g.box(x, y + 2, 12, 7, ['#ffd44d', '#c98a1c', '#fff6c9']); if (t % 12 < 4) { g.r(x + 9, y, 1, 3, '#fff'); g.r(x + 8, y + 1, 3, 1, '#fff'); } } }
   };
+  /* ── 동쪽 언덕: 벽화 담장, 꽃 아치, 정원 문, 던지기 놀이의 벽 ── */
+  Object.assign(BUILD, {
+    mural: { w: 208, h: 94, draw(g, x, y) { g.a(0.2, () => g.r(x + 2, y + 90, 204, 4, '#000')); g.box(x, y + 6, 208, 86, ['#c9bda6', '#9d8f74', '#e6dcc6']); g.r(x + 6, y + 9, 196, 80, '#9d8f74'); g.r(x + 8, y + 9, 192, 80, '#fffdf6'); for (let i = 0; i < 35; i++) { g.r(x + i * 6 - 1, y + (i % 2) * 2, 6, 5, i % 2 ? '#d2553a' : '#ea7a5a'); } for (const a of [-4, 204]) { g.box(x + a, y + 2, 8, 90, STONE); g.disc(x + a + 4, y, 4, '#ffd44d'); } } },
+    arch: { w: 64, h: 62, draw(g, x, y, t) { for (const a of [2, 56]) g.box(x + a, y + 18, 6, 44, ['#fffdf6', '#d5cbb8', '#ffffff']); for (let i = 0; i <= 24; i++) { const a = Math.PI * (1 - i / 24), X = x + 32 + Math.cos(a) * 29, Y = y + 24 - Math.sin(a) * 20; g.disc(X, Y, 3, i % 2 ? '#3d9c4f' : '#57b25f'); } for (let i = 0; i <= 12; i++) { const a = Math.PI * (1 - i / 12), X = Math.round(x + 32 + Math.cos(a) * 29), Y = Math.round(y + 24 - Math.sin(a) * 20), c = ['#f6a6bb', '#fffdf6', '#e5533f', '#ffd44d'][i % 4]; g.r(X - 1, Y - 2, 3, 5, c); g.r(X - 2, Y - 1, 5, 3, c); g.r(X, Y, 1, 1, '#f79448'); } for (const a of [2, 56]) for (let j = 0; j < 4; j++) { g.r(x + a + (j % 2) * 3, y + 26 + j * 8, 3, 3, '#57b25f'); g.r(x + a + 3 - (j % 2) * 3, y + 30 + j * 8, 2, 2, ['#f6a6bb', '#ffd44d'][j % 2]); } } },
+    yard: { w: 70, h: 62, draw(g, x, y, t) { for (const a of [0, 60]) { g.box(x + a, y + 14, 10, 48, WOOD); g.box(x + a - 1, y + 10, 12, 5, WOOD); g.disc(x + a + 5, y + 7, 4, '#57b25f'); g.r(x + a + 3, y + 4, 2, 2, '#f6a6bb'); g.r(x + a + 6, y + 7, 2, 2, '#ffd44d'); } g.box(x + 6, y + 14, 58, 17, WOOD); g.txt('내 정원', x + 6, y + 16, '#fff2d6', { align: 'center', w: 58 }); for (let i = 0; i < 5; i++) { g.box(x + 11 + i * 10, y + 40, 7, 21, ['#fffdf6', '#d5cbb8', '#ffffff']); g.r(x + 13 + i * 10, y + 38, 3, 2, '#fffdf6'); } g.r(x + 10, y + 46, 50, 3, '#d5cbb8'); g.r(x + 10, y + 54, 50, 3, '#d5cbb8'); } },
+    wall: { w: 34, h: 16, draw(g, x, y) { if (SEASON === '겨울') { g.disc(x + 7, y + 8, 6, '#ffffff'); g.disc(x + 17, y + 7, 7, '#ffffff'); g.disc(x + 27, y + 8, 6, '#ffffff'); g.r(x + 1, y + 9, 32, 7, '#ffffff'); g.r(x + 2, y + 13, 30, 3, '#cfdde6'); g.r(x + 8, y + 5, 4, 1, '#dfeaf0'); g.r(x + 20, y + 8, 5, 1, '#dfeaf0'); } else { for (const a of [0, 17]) { g.box(x + a, y + 2, 17, 14, ['#e8c05a', '#c1932f', '#f8dc8c']); g.r(x + a + 4, y + 2, 2, 14, '#a9693f'); g.r(x + a + 11, y + 2, 2, 14, '#a9693f'); for (let i = 0; i < 4; i++) g.r(x + a + 2 + i * 4, y + 5 + (i * 3) % 8, 3, 1, '#f8dc8c'); } } } },
+    rocket: { w: 24, h: 22, draw(g, x, y, t) { g.box(x, y + 10, 24, 12, WOOD); g.txt('', x, y, '#fff'); [['#e5533f', 3], ['#3f7fd9', 9], ['#ffd44d', 15]].forEach(([c, a], i) => { g.r(x + a, y + 2 + i % 2 * 2, 5, 10, c); g.r(x + a + 1, y + i % 2 * 2, 3, 2, c); g.r(x + a + 1, y + 5 + i % 2 * 2, 3, 1, '#fffdf6'); }); g.r(x, y + 12, 24, 2, WOOD[2]); if (t % 10 < 5) g.r(x + 11, y - 2, 1, 1, '#ffd44d'); } }
+  });
   const TREE = { 봄: '벚나무', 여름: '나무', 가을: '단풍나무', 겨울: '나무' };
   return { W, H, BUILD, TREE, ground, noise, inRoad, inPond, door, roof, win };
 })();

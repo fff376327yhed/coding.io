@@ -1181,7 +1181,7 @@ canvas.dots { width: 100%; max-width: 560px; touch-action: none; cursor: crossha
   .rain .play-stage > strong { font-size: 20px; }
 }
 /* 광장과 게임에서는 알림이 아래 칸을 가리지 않게 위에 띄운다 */
-@media (min-width: 861px) { body:has(.plaza, .playing) #toast { top: 126px; bottom: auto; } }
+@media (min-width: 861px) { body:has(.playing) #toast { top: 126px; bottom: auto; } body:has(.plaza) #toast { left: 246px; top: 122px; bottom: auto; } }
 
 /* ── 온라인 단추와 사람들 창 ── */
 .dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #2fbf63; box-shadow: 0 0 0 2px rgb(47 191 99 / 0.28); }
@@ -1335,6 +1335,48 @@ canvas.dots { width: 100%; max-width: 560px; touch-action: none; cursor: crossha
   .corner { left: 8px; top: 58px; }
   .mate-card { gap: 14px; }
 }
+
+/* ── 벽화, 편지, 주머니, 사진, 깜짝 행사 ── */
+.wall-pic { width: 100%; image-rendering: pixelated; touch-action: none; cursor: crosshair; box-shadow: 0 0 0 3px #2b2a3d; user-select: none; -webkit-user-select: none; }
+.wall-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.wall-bar output { color: var(--soft); font-size: 15px; }
+.fest { position: absolute; left: 50%; top: 14px; z-index: 5; translate: -50% 0; max-width: calc(100% - 24px); padding: 8px 18px 9px; font-weight: 700; text-align: center; color: #2b2a3d; background: #ffd400; animation: note 0.2s; }
+.fest[hidden] { display: none; }
+.photo { width: 100%; max-height: 62vh; object-fit: contain; }
+.thing { width: 36px; image-rendering: pixelated; flex: none; }
+.bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.bag-one { display: grid; justify-items: center; gap: 4px; padding: 12px 6px 10px; font-size: 15px; background: var(--inset); }
+button.bag-one:hover { box-shadow: inset 0 0 0 3px var(--ink); }
+.bag-one span { color: var(--soft); font-size: 14px; }
+.letters { display: grid; gap: 2px; max-height: 40vh; overflow-y: auto; scrollbar-width: thin; }
+.letters button { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 60px; padding: 4px 8px; text-align: start; border-bottom: 2px solid var(--line); }
+.letters button:hover { background: var(--inset); }
+.letters .folk { width: 42px; margin: 0 auto; }
+.letters .bust { width: 56px; margin-top: -8px; }
+.letters b, .letters small { display: block; }
+.letters small { color: var(--soft); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.letters em { font-style: normal; font-size: 14px; color: var(--soft); }
+.letters .new b { color: var(--bad); }
+.letters .new em { padding: 0 8px; font-weight: 700; line-height: 24px; color: #fff; background: #c9372c; }
+.letter { display: grid; gap: 4px; padding: 20px 24px 22px; color: #3b3326; background: repeating-linear-gradient(#fff8e4 0 31px, #eadfc2 31px 32px); box-shadow: 0 0 0 2px #cdbb92; line-height: 32px; }
+.letter[hidden] { display: none; }
+.letter p { min-height: 32px; margin: 0; line-height: 32px; }
+.letter-top { display: flex; align-items: center; gap: 12px; }
+.letter .folk { width: 48px; }
+.letter .bust { width: 64px; }
+.letter .btn { justify-self: start; margin-top: 12px; }
+.letter .btn .thing { width: 27px; }
+.chat > .bust { width: 112px; margin: -18px -12px 0; }
+.chat .who .dot { margin-right: 4px; }
+@media (max-width: 860px) {
+  .fest { top: 104px; font-size: 15px; }
+  .chat > .bust { width: 76px; margin: -10px -10px 0; }
+  .letter { padding: 16px 16px 18px; }
+}
+/* 부탁이 있는 주민의 머리 위 느낌표 */
+.who-tag[data-sign]::before { content: attr(data-sign); grid-row: 1; width: 20px; margin-bottom: 4px; font: 700 17px/22px var(--sans); text-align: center; color: #2b2a3d; background: #ffd400; box-shadow: 0 0 0 2px #2b2a3d; animation: bob 0.9s steps(2) infinite; }
+.who-tag[data-sign="?"]::before { background: #cdd2dc; animation: none; }
+.who-tag[data-sign]:has(.talk)::before { display: none; }
 </style>
 </head>
 <body>
@@ -14218,7 +14260,7 @@ function roomDialog(no, r, info) {
    Backup  이 브라우저 안의 복사본. 사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사한다
    Vault   원하는 사람만 서버에도 보관한다. saves/{되찾기 코드}에 들어가고, 코드를 모르면 찾을 수도 읽을 수도 없다
    ═══════════════════════════════════════════════════════════ */
-const BUILD = 'ebecd9e798', UA = navigator.userAgent;
+const BUILD = 'bf69847d3e', UA = navigator.userAgent;
 /* 사파리는 한동안 안 들어온 사이트의 저장 공간을 통째로 비우기도 한다. 홈 화면에 추가해서 쓰면 괜찮다 */
 const WIPES = /Version\/[\d.]+.*Safari\//.test(UA) && !/Android|Chrom/.test(UA) && !navigator.standalone;
 const Backup = (() => {
@@ -15144,23 +15186,25 @@ function makeGround(W, H, solids, edge = 8) {
   };
 }
 
+/* 느린 기기에서는 도트를 덜 쪼갠다. 한번 느리다고 알면 다음 화면에서도 그대로 간다 */
+const Ease = { cap: 5, late: 0, avg: 16, at: 0, feel(dt, S) { if (document.hidden || dt > 400) return; this.avg += (Math.min(dt, 120) - this.avg) * 0.06; this.at += dt; if (this.at > 900 && this.avg > 23 && this.cap > 1) { this.cap = S.q > 3 ? 3 : S.q > 2 ? 2 : 1; this.at = 0; this.avg = 16; S.fit(); } } };
 /* ── 주민을 따라가는 화면 ──
    도트 하나는 언제나 기기의 점 s개로 딱 떨어지고(z는 CSS 픽셀로 잰 크기), 그 도트를 q로 쪼갠 만큼씩 부드럽게 움직인다 */
 function makeStage(W, H, { near = [330, 205], most = 5, least = 2, zoom = false } = {}) {
-  const c = canvas(10, 10, { class: 'world' }), box = h('div', { class: 'world-box' }, c); let z = 3, q = 3, vw = 10, vh = 10, cx = 0, cy = 0, set = false, mag = zoom ? clamp(Number(Store.d.set.zoom) || 1, 0.7, 1.9) : 1;
+  const c = canvas(10, 10, { class: 'world' }), box = h('div', { class: 'world-box' }, c); let z = 3, q = 3, vw = 10, vh = 10, cx = 0, cy = 0, bw = 10, bh = 10, set = false, mag = zoom ? clamp(Number(Store.d.set.zoom) || 1, 0.7, 1.9) : 1;
   const fit = () => {
-    const w = box.clientWidth, hh = box.clientHeight, D = window.devicePixelRatio || 1; if (!w || !hh) return; const want = clamp(Math.min(w / near[0], hh / near[1]), least, most) * mag * D;
+    const w = box.clientWidth, hh = box.clientHeight, D = window.devicePixelRatio || 1; if (!w || !hh) return; bw = w; bh = hh; const want = clamp(Math.min(w / near[0], hh / near[1]), least, most) * mag * D;
     const list = [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 20].sort((a, b) => Math.abs(a - want) - Math.abs(b - want)); let s = 4; q = 0;
-    for (const k of list) { const area = (w * D / k) * (hh * D / k); const d = [5, 4, 3, 2].find(x => k % x === 0 && area * x * x < 2.6e6); if (d) { s = k; q = d; break; } } if (!q) { s = list[0]; q = 1; }
-    z = s / D; vw = Math.ceil(w / z) + 1; vh = Math.ceil(hh / z) + 1; c.width = vw * q; c.height = vh * q; c.style.width = vw * z + 'px'; c.style.height = vh * z + 'px'; set = false;
+    for (const k of list) { const area = (w * D / k) * (hh * D / k); const d = [5, 4, 3, 2, 1].find(x => x <= Ease.cap && k % x === 0 && area * x * x < 2.6e6 && (x > 1 || Ease.cap < 2)); if (d) { s = k; q = d; break; } } if (!q) { s = list[0]; q = 1; }
+    z = s / D; vw = Math.ceil(w / z) + 1; vh = Math.ceil(hh / z) + 1; c.width = vw * q; c.height = vh * q; c.style.width = vw * z + 'px'; c.style.height = vh * z + 'px';
   };
   const ro = new ResizeObserver(fit); ro.observe(box);
   const want = (v, size, full) => full <= size ? (full - size) / 2 : clamp(v - size / 2, 0, full - size), snap = v => Math.round(v * q) / q;
   return {
-    box, c, fit, get z() { return z; }, get q() { return q; }, get x() { return snap(cx); }, get y() { return snap(cy); }, get w() { return vw; }, get h() { return vh; }, get mag() { return mag; },
+    box, c, fit, get z() { return z; }, get q() { return q; }, get x() { return snap(cx); }, get y() { return snap(cy); }, get w() { return vw; }, get h() { return vh; }, get bw() { return bw; }, get bh() { return bh; }, get mag() { return mag; },
     /* 화면을 비우고 카메라 자리에 맞춘다. 그다음부터는 땅의 자리 그대로 그리면 된다 */
     begin(color, dx = 0, dy = 0) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = color; g.fillRect(0, 0, c.width, c.height); g.setTransform(q, 0, 0, q, -Math.round(cx * q) + dx * q, -Math.round(cy * q) + dy * q); return g; },
-    look(x, y, dt = 16, lag = 110) { const vis = box.clientWidth / z, vih = box.clientHeight / z, tx = want(x, vis, W), ty = want(y, vih, H), k = set ? 1 - Math.exp(-dt / lag) : 1; cx += (tx - cx) * k; cy += (ty - cy) * k; if (Math.abs(tx - cx) < 0.06) cx = tx; if (Math.abs(ty - cy) < 0.06) cy = ty; set = true; },
+    look(x, y, dt = 16, lag = 110) { const vis = bw / z, vih = bh / z, tx = want(x, vis, W), ty = want(y, vih, H), k = set ? 1 - Math.exp(-dt / lag) : 1; cx += (tx - cx) * k; cy += (ty - cy) * k; if (Math.abs(tx - cx) < 0.06) cx = tx; if (Math.abs(ty - cy) < 0.06) cy = ty; set = true; },
     zoomBy(k) { if (!zoom) return; mag = clamp(mag * k, 0.7, 1.9); Store.d.set.zoom = Math.round(mag * 100) / 100; Store.keep(); fit(); }, jump() { set = false; },
     sees: (x, y, pad = 40) => x > cx - pad && x < cx + vw + pad && y > cy - pad && y < cy + vh + pad,
     toWorld(e) { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / z + this.x, (e.clientY - r.top) / z + this.y]; }, toBox(x, y) { return [(x - this.x) * z, (y - this.y) * z]; },
@@ -15174,12 +15218,12 @@ function makeStage(W, H, { near = [330, 205], most = 5, least = 2, zoom = false 
    자리는 모두 도트 단위. 물건의 x는 가운데, y는 바닥에 닿는 줄
    ═══════════════════════════════════════════════════════════ */
 const PlazaMap = (() => {
-  const W = 736, H = 560, K = '#2b2a3d';
+  const W = 1040, H = 560, K = '#2b2a3d';
   const WOOD = ['#a9693f', '#7f4a2b', '#cf9058'], STONE = ['#a9aebb', '#838a9c', '#cdd2dc'], DARK = ['#35344b', '#242338', '#4b4a66'];
   const noise = (x, y) => { let n = Math.imul(x * 374761393 + y * 668265263, 1274126177); n ^= n >>> 15; return ((n >>> 0) % 1000) / 1000; };
   const GRASS = { 봄: ['#7cc46a', '#70b75f', '#8fd17b'], 여름: ['#63b456', '#57a64b', '#76c468'], 가을: ['#b3b45c', '#a5a54f', '#c6c56f'], 겨울: ['#dfeaf0', '#cfdde6', '#f2f8fb'] };
   /* 길: [x, y, 너비, 높이] */
-  const ROADS = [[96, 136, 544, 28], [102, 118, 28, 30], [606, 118, 28, 30], [350, 150, 36, 410], [188, 286, 360, 32], [196, 452, 170, 28], [370, 444, 176, 28], [224, 320, 24, 140], [486, 316, 24, 136]];
+  const ROADS = [[96, 136, 544, 28], [102, 118, 28, 30], [606, 118, 28, 30], [350, 150, 36, 410], [188, 286, 360, 32], [196, 452, 170, 28], [370, 444, 176, 28], [224, 320, 24, 140], [486, 316, 24, 136], /* 동쪽 언덕 */ [500, 344, 400, 26], [872, 118, 32, 412], [778, 118, 220, 26], [774, 438, 236, 26]];
   const inRoad = (x, y) => ROADS.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h) || (x - 368) ** 2 / 104 ** 2 + (y - 302) ** 2 / 82 ** 2 < 1;
   const inPond = (x, y, pad = 0) => (x - 108) ** 2 / (84 + pad) ** 2 + (y - 302) ** 2 / (46 + pad * 0.8) ** 2 < 1;
 
@@ -15189,7 +15233,7 @@ const PlazaMap = (() => {
     px(0, 0, W, H, G[0]);
     for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) { const n = noise(x, y); if (n < 0.09) px(x, y, 4, 2, G[1]); else if (n > 0.93) { px(x, y, 1, 3, G[1]); px(x + 2, y + 1, 1, 2, G[2]); } else if (n > 0.9) px(x, y, 3, 1, G[2]); }
     /* 들꽃과 낙엽, 눈 */
-    for (let i = 0; i < 240; i++) { const x = Math.floor(noise(i, 7) * (W - 20)) + 10, y = Math.floor(noise(i, 19) * (H - 20)) + 10; if (inRoad(x, y) || inPond(x, y, 10)) continue; const k = i % 5; if (season === '겨울') { px(x, y, 3, 1, '#ffffff'); continue; } if (season === '가을') { px(x, y, 2, 1, ['#d9632c', '#c94f2a', '#e8a13c'][i % 3]); continue; } const col = ['#ffffff', '#ffd44d', '#f6a6bb', '#9a79d6', '#ffffff'][k]; px(x, y, 1, 1, col); px(x + 1, y + 1, 1, 1, '#ffd44d'); px(x + 2, y, 1, 1, col); px(x + 1, y - 1, 1, 1, col); px(x + 1, y + 2, 1, 2, G[1]); }
+    for (let i = 0; i < 340; i++) { const x = Math.floor(noise(i, 7) * (W - 20)) + 10, y = Math.floor(noise(i, 19) * (H - 20)) + 10; if (inRoad(x, y) || inPond(x, y, 10)) continue; const k = i % 5; if (season === '겨울') { px(x, y, 3, 1, '#ffffff'); continue; } if (season === '가을') { px(x, y, 2, 1, ['#d9632c', '#c94f2a', '#e8a13c'][i % 3]); continue; } const col = ['#ffffff', '#ffd44d', '#f6a6bb', '#9a79d6', '#ffffff'][k]; px(x, y, 1, 1, col); px(x + 1, y + 1, 1, 1, '#ffd44d'); px(x + 2, y, 1, 1, col); px(x + 1, y - 1, 1, 1, col); px(x + 1, y + 2, 1, 2, G[1]); }
     /* 돌길: 벽돌처럼 어긋나게 깐 돌 */
     const S = season === '겨울' ? ['#c9c3bb', '#b3ada6', '#dcd7d0'] : ['#dccbaa', '#c8b48f', '#ebdfc4'];
     for (let y = 0; y < H; y += 6) for (let x = -(y / 6 % 2) * 5; x < W; x += 10) { if (!inRoad(x + 5, y + 3)) continue; const n = noise(x + 3, y); px(x, y, 10, 6, S[1]); px(x, y, 9, 5, n > 0.86 ? S[2] : n < 0.1 ? '#cfbd99' : S[0]); px(x, y, 9, 1, S[2]); }
@@ -15200,6 +15244,8 @@ const PlazaMap = (() => {
     for (let i = 0; i < 26; i++) { const x = 34 + Math.floor(noise(i, 3) * 148), y = 266 + Math.floor(noise(i, 5) * 70); if (inPond(x, y, -12)) px(x, y, 5 + i % 4, 1, '#a9dcf5'); }
     /* 모래밭(대결장)과 무대 앞 마루 */
     px(538, 398, 164, 112, '#8a5f3a'); px(540, 400, 160, 108, '#ecd6a0'); for (let i = 0; i < 150; i++) px(542 + Math.floor(noise(i, 31) * 154), 402 + Math.floor(noise(i, 37) * 102), 2, 1, i % 2 ? '#dcc288' : '#f7e7bd'); px(618, 402, 2, 104, '#fffdf6'); for (let a = 0; a < 360; a += 3) { const t = a * Math.PI / 180; px(Math.round(619 + Math.cos(t) * 22), Math.round(454 + Math.sin(t) * 18), 2, 1, '#fffdf6'); }
+    /* 꽃밭의 흙 */
+    for (const X of [762, 916]) { px(X - 3, 165, 108, 74, '#a9693f'); px(X - 1, 167, 104, 70, '#7a4a2e'); for (let y = 0; y < 3; y++) { px(X - 1, 167 + y * 23, 104, 3, '#8f5a38'); for (let i = 0; i < 26; i++) px(X + Math.floor(noise(i + y * 30, X) * 100), 171 + y * 23 + Math.floor(noise(X, i + y * 7) * 17), 2, 1, i % 2 ? '#6a3e25' : '#8f5a38'); } for (let i = 0; i < 18; i++) px(X - 3 + i * 6, 164, 5, 3, '#cf9058'); }
     /* 나무 부두 */
     px(184, 288, 46, 24, WOOD[1]); for (let x = 184; x < 230; x += 6) { px(x, 287, 5, 22, WOOD[0]); px(x, 287, 5, 1, WOOD[2]); } px(150, 292, 36, 16, WOOD[1]); for (let x = 150; x < 186; x += 6) { px(x, 291, 5, 14, WOOD[0]); px(x, 291, 5, 1, WOOD[2]); }
     if (dark) { g.globalAlpha = 0.5; px(0, 0, W, H, '#14204a'); g.globalAlpha = 1; } return c;
@@ -15228,6 +15274,14 @@ const PlazaMap = (() => {
     hedge: { w: 48, h: 20, draw(g, x, y, t, dark) { const [A, B, L] = dark ? ['#1e5a3a', '#174a30', '#2d7a4c'] : SEASON === '겨울' ? ['#8fb7a4', '#6e9a86', '#ffffff'] : SEASON === '가을' ? ['#c97a35', '#a35f25', '#e8a13c'] : ['#3b8f48', '#2e7439', '#57b25f']; g.r(x, y + 4, 48, 16, B); g.r(x, y + 2, 48, 13, A); for (let i = 0; i < 48; i += 6) { g.r(x + i + 1, y, 4, 3, A); g.r(x + i + 2, y, 2, 1, L); } for (let j = 5; j < 14; j += 4) for (let i = (j % 3) * 2; i < 46; i += 8) g.r(x + i, y + j, 2, 1, L); } },
     brick: { w: 12, h: 9, draw(g, x, y, t) { g.box(x, y + 2, 12, 7, ['#ffd44d', '#c98a1c', '#fff6c9']); if (t % 12 < 4) { g.r(x + 9, y, 1, 3, '#fff'); g.r(x + 8, y + 1, 3, 1, '#fff'); } } }
   };
+  /* ── 동쪽 언덕: 벽화 담장, 꽃 아치, 정원 문, 던지기 놀이의 벽 ── */
+  Object.assign(BUILD, {
+    mural: { w: 208, h: 94, draw(g, x, y) { g.a(0.2, () => g.r(x + 2, y + 90, 204, 4, '#000')); g.box(x, y + 6, 208, 86, ['#c9bda6', '#9d8f74', '#e6dcc6']); g.r(x + 6, y + 9, 196, 80, '#9d8f74'); g.r(x + 8, y + 9, 192, 80, '#fffdf6'); for (let i = 0; i < 35; i++) { g.r(x + i * 6 - 1, y + (i % 2) * 2, 6, 5, i % 2 ? '#d2553a' : '#ea7a5a'); } for (const a of [-4, 204]) { g.box(x + a, y + 2, 8, 90, STONE); g.disc(x + a + 4, y, 4, '#ffd44d'); } } },
+    arch: { w: 64, h: 62, draw(g, x, y, t) { for (const a of [2, 56]) g.box(x + a, y + 18, 6, 44, ['#fffdf6', '#d5cbb8', '#ffffff']); for (let i = 0; i <= 24; i++) { const a = Math.PI * (1 - i / 24), X = x + 32 + Math.cos(a) * 29, Y = y + 24 - Math.sin(a) * 20; g.disc(X, Y, 3, i % 2 ? '#3d9c4f' : '#57b25f'); } for (let i = 0; i <= 12; i++) { const a = Math.PI * (1 - i / 12), X = Math.round(x + 32 + Math.cos(a) * 29), Y = Math.round(y + 24 - Math.sin(a) * 20), c = ['#f6a6bb', '#fffdf6', '#e5533f', '#ffd44d'][i % 4]; g.r(X - 1, Y - 2, 3, 5, c); g.r(X - 2, Y - 1, 5, 3, c); g.r(X, Y, 1, 1, '#f79448'); } for (const a of [2, 56]) for (let j = 0; j < 4; j++) { g.r(x + a + (j % 2) * 3, y + 26 + j * 8, 3, 3, '#57b25f'); g.r(x + a + 3 - (j % 2) * 3, y + 30 + j * 8, 2, 2, ['#f6a6bb', '#ffd44d'][j % 2]); } } },
+    yard: { w: 70, h: 62, draw(g, x, y, t) { for (const a of [0, 60]) { g.box(x + a, y + 14, 10, 48, WOOD); g.box(x + a - 1, y + 10, 12, 5, WOOD); g.disc(x + a + 5, y + 7, 4, '#57b25f'); g.r(x + a + 3, y + 4, 2, 2, '#f6a6bb'); g.r(x + a + 6, y + 7, 2, 2, '#ffd44d'); } g.box(x + 6, y + 14, 58, 17, WOOD); g.txt('내 정원', x + 6, y + 16, '#fff2d6', { align: 'center', w: 58 }); for (let i = 0; i < 5; i++) { g.box(x + 11 + i * 10, y + 40, 7, 21, ['#fffdf6', '#d5cbb8', '#ffffff']); g.r(x + 13 + i * 10, y + 38, 3, 2, '#fffdf6'); } g.r(x + 10, y + 46, 50, 3, '#d5cbb8'); g.r(x + 10, y + 54, 50, 3, '#d5cbb8'); } },
+    wall: { w: 34, h: 16, draw(g, x, y) { if (SEASON === '겨울') { g.disc(x + 7, y + 8, 6, '#ffffff'); g.disc(x + 17, y + 7, 7, '#ffffff'); g.disc(x + 27, y + 8, 6, '#ffffff'); g.r(x + 1, y + 9, 32, 7, '#ffffff'); g.r(x + 2, y + 13, 30, 3, '#cfdde6'); g.r(x + 8, y + 5, 4, 1, '#dfeaf0'); g.r(x + 20, y + 8, 5, 1, '#dfeaf0'); } else { for (const a of [0, 17]) { g.box(x + a, y + 2, 17, 14, ['#e8c05a', '#c1932f', '#f8dc8c']); g.r(x + a + 4, y + 2, 2, 14, '#a9693f'); g.r(x + a + 11, y + 2, 2, 14, '#a9693f'); for (let i = 0; i < 4; i++) g.r(x + a + 2 + i * 4, y + 5 + (i * 3) % 8, 3, 1, '#f8dc8c'); } } } },
+    rocket: { w: 24, h: 22, draw(g, x, y, t) { g.box(x, y + 10, 24, 12, WOOD); g.txt('', x, y, '#fff'); [['#e5533f', 3], ['#3f7fd9', 9], ['#ffd44d', 15]].forEach(([c, a], i) => { g.r(x + a, y + 2 + i % 2 * 2, 5, 10, c); g.r(x + a + 1, y + i % 2 * 2, 3, 2, c); g.r(x + a + 1, y + 5 + i % 2 * 2, 3, 1, '#fffdf6'); }); g.r(x, y + 12, 24, 2, WOOD[2]); if (t % 10 < 5) g.r(x + 11, y - 2, 1, 1, '#ffd44d'); } }
+  });
   const TREE = { 봄: '벚나무', 여름: '나무', 가을: '단풍나무', 겨울: '나무' };
   return { W, H, BUILD, TREE, ground, noise, inRoad, inPond, door, roof, win };
 })();
@@ -15287,7 +15341,7 @@ const Say = (() => {
     if (spell && R.error && R.error.line <= off) { const was = Spell.src; Store.d.spell.c = ''; const Q = program(src, { places, extra, w }); Store.d.spell.c = was; Q.spell = R.error; return Q; }
     /* 줄 번호는 내가 지금 쓴 코드만 센다 */
     if (R.error && off) { const less = x => String(x || '').replace(/(\d+)번째 줄/g, (m, n) => n > off ? `${n - off}번째 줄` : m); R.error.line -= off; R.error.ko = less(R.error.ko); R.error.tip = less(R.error.tip); }
-    R.take = () => R.events.splice(0).slice(0, 80).map(e => ({ do: e.name, args: e.args, line: Math.max(1, e.line - off) })); R.on = on; R.every = every; R.keys = keys; R.buttons = buttons; R.live = !!(Object.keys(on).length || every.length || Object.keys(keys).length || buttons.length); R.acts = R.take(); R.said = (R.outs || []).map(o => o.text); return R;
+    R.take = () => { const out = []; for (const e of R.events.splice(0)) { const was = out[out.length - 1]; if (e.name === 'paint' && was && was.do === 'paint' && was.args[0].length < 1200) { was.args[0].push(...e.args[0]); continue; } if (out.length >= 80) break; out.push({ do: e.name, args: e.name === 'paint' ? [[...e.args[0]]] : e.args, line: Math.max(1, e.line - off) }); } return out; }; R.on = on; R.every = every; R.keys = keys; R.buttons = buttons; R.live = !!(Object.keys(on).length || every.length || Object.keys(keys).length || buttons.length); R.acts = R.take(); R.said = (R.outs || []).map(o => o.text); return R;
   }
   const HELP = [
     ['움직이기', [['right(3);', '오른쪽으로 세 걸음. left, up, down도 있어요'], ['go("분수");', '그곳까지 걸어가기. 사람 이름을 적으면 그 사람에게 가요'], ['run(5);', '5초 동안 빨리 걷기'], ['jump();', '폴짝'], ['dance();', '춤추기'], ['spin();', '빙글 돌기'], ['sit();', '앉기'], ['wait(1);', '1초 기다리기'], ['for (let i = 0; i < 4; i++) {\n  right(2);\n  jump();\n}', '되풀이해서 움직이기']]],
@@ -15328,8 +15382,8 @@ function makePlace(o) {
 
   /* ── 코드에서 나온 일을 하나씩 한다 ── */
   const JOB = {
-    say: (a, x) => { if (!x) return 60; speak(me, x); note(me, x); Sound.met(dice.int(0, 4)); share({ s: x }); tell('나', x); return 700; }, walk: (a, x, y, n) => { a.left = n * TILE; stand(); return -1; }, jump: () => { jump(); return 500; }, spin: () => { gesture(me, 'spin', 700); share({ e: 'spin' }); return 720; }, wait: (a, s) => s * 1000, fast: (a, s) => { me.fast = now + s * 1000; return 30; }, stop: () => { halt(); return 10; },
-    dance: () => { gesture(me, 'dance', 2200); mood(me, '음표'); share({ e: 'dance' }); [0, 2, 4, 2, 5, 4].forEach((k, i) => setTimeout(() => !left && Sound.pluck(k), i * 190)); return 2200; }, sit: () => { gesture(me, 'sit', 6e5); share({ e: 'sit' }); return 300; }, emote: (a, x) => { mood(me, x); share({ e: x }); Sound.met(1); return 900; }, note: (a, k) => { if (k !== '쉼') { Sound.note(k); mood(me, '음표'); share({ e: 'note:' + k }); } return 260; },
+    say: (a, x) => { if (!x) return 60; speak(me, x); note(me, x); Sound.met(dice.int(0, 4)); share({ s: x }); tell('나', x); return 700; }, walk: (a, x, y, n) => { a.left = n * TILE; stand(); return -1; }, jump: () => { jump(); return 500; }, spin: () => { gesture(me, 'spin', 700); share({ e: 'spin' }); return 720; }, wait: (a, s) => s * 1000, fast: (a, s) => { me.fast = now + s * 1000; return 30; }, stop: a => { const rest = lanes.find(l => l[0] === a); halt(); if (rest) lanes = [rest]; return 10; },
+    dance: () => { gesture(me, 'dance', 2200); mood(me, '음표'); share({ e: 'dance' }); o.onAct && o.onAct('dance'); [0, 2, 4, 2, 5, 4].forEach((k, i) => setTimeout(() => !left && Sound.pluck(k), i * 190)); return 2200; }, sit: () => { gesture(me, 'sit', 6e5); share({ e: 'sit' }); return 300; }, emote: (a, x) => { mood(me, x); share({ e: x }); Sound.met(1); return 900; }, note: (a, k) => { if (k !== '쉼') { Sound.note(k); mood(me, '음표'); share({ e: 'note:' + k }); } return 260; },
     wave: () => { gesture(me, 'wave', 1200); share({ e: 'wave' }); people.forEach(p => { if (p.type === 'npc' && Math.hypot(p.x - me.x, p.y - me.y) < 70) { gesture(p, 'wave', 1200); mood(p, '하트'); } }); return 900; }, go: (a, k) => { walkTo(...o.places[k]); return -2; }, goto: (a, x, y) => { walkTo(clamp(x, 8, o.W - 8), clamp(y, 8, o.H - 8)); return -2; }, look: (a, v) => { const L = { ...(Look.mine() || {}), ...v }; Look.wear(L); me.look = Look.mine(); return 40; },
     talk: () => { const p = closest(90); if (!p) speak(me, '가까이에 아무도 없어요.', 1800); else talk(p); return 0; }, fight: () => { const p = closest(90); if (o.noFight || !p) { speak(me, '가까이에 아무도 없어요.', 1800); return 0; } leaveMark(); go(p.type === 'npc' ? 'duel' : 'duel-' + p.id); return 0; }
   };
@@ -15340,7 +15394,7 @@ function makePlace(o) {
     const a = l[0]; if (!a.on) { a.on = now; const f = JOB[a.do] || (w.jobs && w.jobs[a.do]); a.for = f ? f(a, ...a.args) ?? 0 : 0; if (l[0] !== a || !lanes.includes(l)) return; }
     if (a.for === -1) { const s = Math.min(a.left, SPEED * (me.fast > now ? 1.6 : 1) * dt / 1000), went = moveBy(me, a.args[0] * s, a.args[1] * s, dt); a.left -= s; if (went < s * 0.2) a.stuck = (a.stuck || 0) + dt; if (a.left <= 0.01 || a.stuck > 260) l.shift(); } else if (a.for === -2) { if (!me.path.length) l.shift(); } else if (now - a.on >= a.for) l.shift();
   }
-  const jump = () => { if (now < me.until && me.act === 'jump') return; stand(); gesture(me, 'jump', 460); Sound.tap(); share({ e: 'jump' }); tell('점프하면'); };
+  const jump = () => { if (now < me.until && me.act === 'jump') return; stand(); gesture(me, 'jump', 460); Sound.tap(); share({ e: 'jump' }); tell('점프하면'); o.onAct && o.onAct('jump'); };
   /* when으로 적어 둔 일 부르기 */
   function tell(k, ...args) { if (k === '나' || !script || !script.on[k]) return; script.on[k].forEach(f => hand(script, f, args)); }
   /* 먼저 시킨 일이 아직 안 끝났으면 같은 일은 건너뛴다 */
@@ -15391,9 +15445,11 @@ function makePlace(o) {
       src = String(src).trim(); err.replaceChildren(); if (!src) return true; if (!window.acorn) return false;
       /* 코드가 아니라 그냥 말을 적었으면 say로 바꿔 준다 */
       if (!/[()=;{}]/.test(src)) { src = `say(${JSON.stringify(src.replace(/^["'`]|["'`]$/g, ''))});`; err.replaceChildren(h('p', {}, '이렇게 바꿔서 말했어요. ', h('code', {}, src))); }
-      const R = make(src); R.src = src; if (R.error) { Sound.oops(); err.replaceChildren(why(R)); return false; } if (R.spell) err.replaceChildren(h('p', { class: 'bad' }, `내 명령의 ${R.spell.line}번째 줄이 잘못돼서 빼고 실행했어요.`));
+      const R = make(src); R.src = src; if (R.error) { Sound.oops(); err.replaceChildren(why(R)); o.onError && o.onError(R); return false; } if (R.spell) err.replaceChildren(h('p', { class: 'bad' }, `내 명령의 ${R.spell.line}번째 줄이 잘못돼서 빼고 실행했어요.`));
       if (past[0] !== src) { past.unshift(src); past.length = Math.min(past.length, 20); Store.draft(K + '.past', JSON.stringify(past)); } back = -1; start(R); for (const s of R.said.slice(0, 1)) speak(me, `(혼잣말) ${Say.clean(s)}`); return true;
     }
+    /* 알림은 읽을 만큼만 두었다가 치운다 */
+    let wipe = 0; new MutationObserver(() => { clearTimeout(wipe); if (err.firstChild) wipe = setTimeout(() => err.replaceChildren(), 12000); }).observe(err, { childList: true });
     const enter = () => { if (run(input.value)) input.value = ''; }, type = s => { Sound.tap(); const i = s.indexOf('|'); input.value = s.replace('|', ''); input.focus(); if (i >= 0) input.setSelectionRange(i, i); };
     input.addEventListener('keydown', e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); const had = !!input.value.trim(); enter(); if (!had) { input.blur(); S.box.focus({ preventScroll: true }); } } else if (e.key === 'Escape') { input.blur(); S.box.focus({ preventScroll: true }); } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const k = clamp(back + (e.key === 'ArrowUp' ? 1 : -1), -1, past.length - 1); if (k !== back) { e.preventDefault(); back = k; input.value = k < 0 ? '' : past[k].replace(/\n\s*/g, ' '); } } else if (e.key === '"' && input.selectionStart === input.selectionEnd) { const a = input.selectionStart, v = input.value; if (v[a] === '"') { e.preventDefault(); input.setSelectionRange(a + 1, a + 1); } else if (!v[a] || /[\s)]/.test(v[a])) { e.preventDefault(); input.setRangeText('""', a, a, 'start'); input.setSelectionRange(a + 1, a + 1); } } });
     /* 여러 줄로 길게 쓰기 */
@@ -15480,9 +15536,9 @@ function makePlace(o) {
     if (sky.dark > 0.3) { g.globalCompositeOperation = 'lighter'; const a = clamp((sky.dark - 0.3) / 0.5, 0, 1); for (const [x, y, r, c] of o.lights ? o.lights() : []) if (show(x, y, r)) Sky.light(g, x, y, r, c, a); for (const p of people) { const c = Look.light(p.look); if (c && show(p.x, p.y, 60)) Sky.light(g, p.x + [0, 0, -16, 16][p.dir], p.y - 8 + [12, -12, 0, 0][p.dir], 58, '#a8853c', a); } Sky.light(g, me.x, me.y - 8, 36, '#6a5630', a); g.globalCompositeOperation = 'source-over'; } o.shine && o.shine(g, b, sky.dark);
     g.setTransform(1, 0, 0, 1, 0, 0); const d = D(), px = v => Math.round(v * d) / d, hatUp = { 마법사모자: 9, 고깔모자: 6, 요리사모자: 6, 토끼귀: 5, 우주헬멧: 4 };
     for (const p of people) { const see = show(p.x, p.y, 30) && !p.hush; p.tag.hidden = !see; if (!see) continue; const v = pose(p), tall = p.look ? (p.look.hat ? 5 + (hatUp[p.look.hat] || 0) : 0) + (p.look.hand && Look.HANDS[p.look.hand].over ? 5 : 0) + (p.look.art ? p.look.art.split('/').length - 2 : 0) : 0, [x, y] = S.toBox(p.x, p.y - 17 - tall - (v.up || 0)); p.tag.style.transform = `translate(${px(x)}px, ${px(y)}px) translate(-50%, -100%)`; p.tag.style.zIndex = Math.round(p.y); const q = p.tag.querySelector('.talk'); if (q && now > p.sayUntil) q.remove(); }
-    if (near && !prompt.hidden) { const [x, y] = S.toBox(near.x, near.y + 8); prompt.style.transform = `translate(${Math.round(clamp(x, 70, S.box.clientWidth - 70))}px, ${Math.round(Math.min(y, S.box.clientHeight - 150))}px) translate(-50%, 0)`; }
+    if (near && !prompt.hidden) { const [x, y] = S.toBox(near.x, near.y + 8); prompt.style.transform = `translate(${Math.round(clamp(x, 70, S.bw - 70))}px, ${Math.round(Math.min(y, S.bh - 150))}px) translate(-50%, 0)`; }
   }
-  function loop(ms) { if (left) return; raf = requestAnimationFrame(loop); const dt = Math.min(60, ms - last || 16); last = ms; now += dt; step(dt); draw(dt); }
+  function loop(ms) { if (left) return; raf = requestAnimationFrame(loop); if (last) Ease.feel(ms - last, S); const dt = Math.min(60, ms - last || 16); last = ms; now += dt; step(dt); draw(dt); }
   const leaveMark = () => { o.onLeave && o.onLeave([me.x, me.y]); };
 
   S.box.tabIndex = 0; S.box.setAttribute('role', 'application'); S.box.setAttribute('aria-label', o.label); S.box.append(tags, prompt);
@@ -15512,25 +15568,12 @@ const Plaza = (() => {
   /* ── 물건 ── [이름, x 가운데, y 바닥, { 누르면 하는 말 }] */
   const PUT = [['벤치', 290, 266], ['벤치', 446, 266], ['벤치', 290, 358], ['벤치', 446, 358], ['가로등', 262, 250], ['가로등', 474, 250], ['가로등', 262, 376], ['가로등', 474, 376], ['가로등', 180, 176], ['가로등', 556, 176], ['가로등', 330, 500], ['가로등', 406, 500], ['가로등', 520, 340],
     ['우체통', 474, 222], ['표지판', 210, 282], ['표지판', 526, 444], ['표지판', 214, 448], ['비버동상', 456, 128], ['눈사람', 512, 232], ['텐트', 232, 556 - 20], ['모닥불', 284, 522], ['그네', 436, 424], ['개집', 462, 524], ['자전거', 196, 128], ['바위', 30, 372], ['바위', 196, 366], ['바위', 510, 392], ['버섯', 52, 234], ['버섯', 208, 404], ['호박', 306, 428],
-    ['튤립', 318, 244], ['튤립', 326, 246], ['해바라기', 410, 246], ['해바라기', 418, 244], ['장미', 318, 376], ['장미', 326, 378], ['튤립', 410, 378], ['튤립', 418, 376], ['위더장미', 708, 372], ['덤불', 250, 206], ['덤불', 500, 196], ['덤불', 148, 210], ['덤불', 640, 190], ['덤불', 522, 540], ['덤불', 440, 548]];
-  const TREES = [[24, 76], [24, 150], [22, 214], [20, 420], [22, 488], [24, 546], [714, 70], [716, 150], [714, 212], [716, 340], [716, 470], [714, 540], [212, 84], [300, 70], [286, 126], [420, 66], [500, 72], [226, 232], [70, 396], [150, 396], [530, 240], [536, 396], [676, 368], [590, 372], [474, 476], [320, 424], [252, 470]];
-  /* 주민: 동물, 이름, 자리, 돌아다니는 폭, 하는 말 */
-  const FOLKS = [
-    { kind: 'beaver', name: '비버 반장', x: 404, y: 222, roam: 8, more: 'errand', says: ['어서 와요! 방향키로 걷고, 가까이 가면 말을 걸 수 있어요.', '아래 칸에 코드를 쓰면 코드대로 움직여요. say("안녕");부터 해 볼래요?', '코드를 못 외워도 괜찮아요. 저도 맨날 카드를 꺼내 봐요.', '안전모는 꼭 쓰고 다녀요. 벽돌이 떨어질지도 모르니까요.'] },
-    { kind: 'cat', name: '나비', x: 306, y: 286, roam: 26, says: ['햇볕 드는 벤치가 제일 좋아요.', '상자를 보면 들어가고 싶어요. 변수도 상자래요.', '광장 어딘가에 금벽돌이 숨어 있대요. 일곱 개쯤?', '야옹. 쓰다듬어도 좋아요.'] },
-    { kind: 'rabbit', name: '토토', x: 628, y: 290, roam: 0, more: 'music', says: ['무대 앞 건반을 밟아 봐요. 소리가 나요!', 'for로 돌리면 같은 춤을 백 번도 출 수 있어요.', '여기 서 있으면 꼭 가수가 된 것 같아요.'] },
-    { kind: 'bear', name: '곰보', x: 232, y: 150, roam: 22, says: ['오늘 빵은 숫자만큼만 구웠어요.', '출출하면 자판기 옆으로 오세요.', '빵 냄새는 코드로 못 보내서 아쉬워요.'] },
-    { kind: 'penguin', name: '얼음', x: 196, y: 302, roam: 6, more: 'fish', says: ['부두 끝에 서면 낚시를 할 수 있어요.', '찌가 쏙 들어갈 때 눌러야 해요. 너무 빠르면 놓쳐요.', '저는 물고기를 세는 게 좋아요. count += 1;'] },
-    { kind: 'frog', name: '개굴', x: 420, y: 330, roam: 24, says: ['분수에 동전을 던지면 오늘의 운세가 나와요.', '개굴. 점프는 jump();라고 써요.', '비 오는 날에는 노래가 절로 나와요.'] },
-    { kind: 'fox', name: '단풍', x: 226, y: 470, roam: 18, more: 'maze', says: ['저 미로는 발로 걷는 게 아니에요. 코드로 걸어요.', '오른쪽 벽만 따라가면 언젠가는 나온대요.', '막히면 한 칸씩만 생각해 봐요.'] },
-    { kind: 'chick', name: '삐약', x: 148, y: 156, roam: 20, more: 'quiz', says: ['도서관에서 복습하고 오는 길이에요.', '저는 매일 다섯 문제씩 풀어요. 삐약!', '잊어버려도 괜찮아요. 다시 보면 되니까요.'] },
-    { kind: 'duck', name: '오리온', x: 222, y: 340, roam: 18, says: ['연못 물이 딱 좋아요.', '줄 맞춰 걷는 건 배열을 닮았어요.', '꽥!'] },
-    { kind: 'dog', name: '바둑', x: 440, y: 400, roam: 40, more: 'ball', says: ['공 차기 할래요? 몸으로 밀면 굴러가요.', '골대에 넣으면 제가 박수 쳐 줄게요!', '멍! 손님이다!'] },
-    { kind: 'pig', name: '꿀돈', x: 580, y: 150, roam: 18, more: 'arcade', says: ['오락실에 새 게임이 들어왔대요.', '동전을 모아야 해요. sum += 500;', '술래잡기 기록 세우면 유령 인형을 준대요.'] },
-    { kind: 'cat', name: '까망', x: 532, y: 470, roam: 8, more: 'duel', says: ['여기는 코드로 싸우는 대결장이에요. 주먹은 안 써요.', 'if를 잘 쓰는 쪽이 이겨요.', '체력이 낮을 때는 막는 것도 작전이에요.'] }
-  ];
+    ['튤립', 318, 244], ['튤립', 326, 246], ['해바라기', 410, 246], ['해바라기', 418, 244], ['장미', 318, 376], ['장미', 326, 378], ['튤립', 410, 378], ['튤립', 418, 376], ['위더장미', 724, 398], ['덤불', 250, 206], ['덤불', 500, 196], ['덤불', 148, 210], ['덤불', 640, 190], ['덤불', 522, 540], ['덤불', 440, 548],
+    ['가로등', 860, 158], ['가로등', 916, 158], ['가로등', 860, 336], ['가로등', 916, 336], ['가로등', 860, 474], ['가로등', 916, 474], ['표지판', 734, 338], ['벤치', 806, 264], ['벤치', 972, 264], ['덤불', 752, 200], ['덤불', 1024, 206], ['덤불', 820, 548], ['파라솔', 786, 404], ['해바라기', 1012, 282], ['해바라기', 1020, 286], ['튤립', 756, 292], ['튤립', 764, 290], ['버섯', 1018, 380], ['바위', 846, 400]];
+  const TREES = [[24, 76], [24, 150], [22, 214], [20, 420], [22, 488], [24, 546], [714, 70], [716, 150], [714, 212], [716, 340], [716, 470], [714, 540], [212, 84], [300, 70], [286, 126], [420, 66], [500, 72], [226, 232], [70, 396], [150, 396], [530, 240], [536, 396], [724, 300], [720, 436], [474, 476], [320, 424], [252, 470], [752, 78], [1022, 76], [1020, 148], [748, 142], [1028, 330], [1026, 420], [752, 250], [846, 304], [934, 300], [756, 540], [936, 546], [1024, 540], [1010, 490]];
+  const WALLS = [[766, 436], [800, 452], [768, 500], [826, 512], [796, 530]];
   const BRICKS = [[300, 56], [704, 204], [38, 364], [462, 540], [60, 222], [690, 548], [244, 548]];
-  const PLACES = { 분수: [368, 344], 도서관: [116, 142], 오락실: [620, 142], 대결장: [544, 456], 무대: [628, 344], 건반: [628, 344], 낚시터: [170, 302], 부두: [170, 302], 미로: [206, 466], 마을: [368, 536], 탑: [368, 198], 게시판: [270, 240], 자판기: [534, 136], 모닥불: [284, 534], 종: [512, 412], 망원경: [420, 130], 그네: [436, 434] };
+  const PLACES = { 분수: [368, 344], 도서관: [116, 142], 오락실: [620, 142], 대결장: [544, 456], 무대: [628, 344], 건반: [628, 344], 낚시터: [170, 302], 부두: [170, 302], 미로: [206, 466], 마을: [368, 536], 탑: [368, 198], 게시판: [270, 240], 자판기: [534, 136], 모닥불: [284, 534], 종: [512, 412], 벽화: [886, 134], 꽃밭: [888, 252], 사진: [888, 516], 정원: [976, 444], 놀이터: [800, 476], 망원경: [420, 130], 그네: [436, 434] };
 
   /* 겨울에는 나무 위에 눈이 쌓인다: 세로줄마다 맨 위 도트를 하얗게 */
   function snow(g, c) { const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let x = 0; x < c.width; x++) for (let y = 0; y < c.height - 24; y++) { const i = (y * c.width + x) * 4; if (a[i + 3] < 200) continue; const deep = 3 + (x * 7 % 3); for (let k = 0; k < deep && y + k < c.height; k++) { const j = ((y + k) * c.width + x) * 4; if (a[j + 3] > 200) { a[j] = 246; a[j + 1] = 250; a[j + 2] = 253; } } break; } g.putImageData(d, 0, 0); }
@@ -15542,7 +15585,8 @@ const Plaza = (() => {
     const thing = (name, x, base, draw, w, hh, o = {}) => { const pad = o.pad ?? 0, top = o.top ?? pad, c = canvas(w + pad * 2, hh + top + 4), T = { name, x: x - pad, y: base - hh - top, base: o.base ?? base, w: c.width, h: c.height, cx: x + w / 2, c, n: 0, hit: {}, at: -1, still: !!o.still, tall: hh > 30 && w < 80, paint(t) { if (T.at === t || (T.still && T.at >= 0 && !T.redo)) return; T.at = t; T.redo = false; const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); draw(Art.brush(g, t), pad, top, t, T); if (SEASON === '겨울' && (T.tree || name === '덤불')) snow(g, c); } }; things.push(T); if (o.solid) solids.push(o.solid); if (SEASON === '겨울' && /나무|덤불/.test(name)) c.getContext('2d', { willReadFrequently: true }); return T; };
     const house = (k, x, base, o = {}) => { const b = M.BUILD[k]; return thing(k, x - (b.w >> 1), base, (g, a, c, t, T) => b.draw(g, a, c, t, dark, T.n, T.hit), b.w, b.h, { still: true, ...o }); };
     const item = (k, x, base, o = {}) => { const it = Items.get(k), T = thing(k, x - (it.w >> 1), base, (g, a, c, t, T2) => it.draw(g, a, c, t, T2.n), it.w, it.h, { pad: 14, top: 18, solid: [x - (it.w >> 1) + 1, base - 6, it.w - 2, 6], ...o }); T.item = it; return T; };
-    for (let x = 24; x < 712; x += 48) { if (x < 40 || x > 690 || (x > 180 && x < 560)) house('hedge', x + 24, 24, { solid: [x, 4, 48, 20] }); if (x < 300 || x > 400) house('hedge', x + 24, 558, { solid: [x, 540, 48, 20] }); }
+    for (let x = 24; x < 1040; x += 48) { if (x < 40 || x > 690 || (x > 180 && x < 560)) house('hedge', x + 24, 24, { solid: [x, 4, 48, 20] }); if (x < 300 || x > 400) house('hedge', x + 24, 558, { solid: [x, 540, 48, 20] }); }
+    const mural = house('mural', 886, 118, { solid: [782, 104, 208, 14] }); house('arch', 888, 506, { solid: [858, 500, 6, 6] }); solids.push([912, 500, 6, 6]); house('yard', 976, 432, { solid: [941, 426, 70, 6] }); for (const [x, y] of WALLS) house('wall', x, y, { solid: [x - 16, y - 7, 32, 7] }); house('rocket', 838, 470, { still: false, solid: [828, 462, 20, 8] });
     house('library', 116, 128, { solid: [52, 60, 128, 68] }); house('arcade', 620, 128, { still: false, solid: [556, 60, 128, 68] }); house('gate', 368, 556, { solid: [322, 540, 14, 16] }); solids.push([400, 540, 14, 16]);
     house('stage', 628, 298, { still: false, base: 270, solid: [554, 232, 148, 66] }); const piano = house('piano', 628, 330, { still: false, base: 0 }); house('vending', 520, 128, { solid: [507, 118, 26, 10] }); house('vending', 550, 128, { solid: [537, 118, 26, 10] }); house('board', 270, 230, { solid: [246, 222, 48, 8] });
     const fountain = house('fountain', 368, 336, { still: false, base: 322, solid: { e: [368, 314, 43, 20] } }); house('scope', 420, 122, { solid: [414, 117, 12, 5] }); house('cafe', 232, 120, { still: false, solid: [222, 112, 20, 8] }); house('cafe', 272, 100, { still: false, solid: [262, 92, 20, 8] });
@@ -15552,17 +15596,17 @@ const Plaza = (() => {
     for (const [x, y] of TREES) { const T = item(M.TREE[SEASON], x, y, { solid: [x - 4, y - 5, 8, 5], still: true }); T.tree = true; } const goal = thing('goal', 388, 476, (g, x, y) => { g.r(x, y, 2, 24, '#fffdf6'); g.r(x + 38, y, 2, 24, '#fffdf6'); g.r(x, y, 40, 2, '#fffdf6'); g.a(0.5, () => { for (let i = 4; i < 38; i += 4) g.r(x + i, y + 2, 1, 20, '#fffdf6'); for (let j = 5; j < 22; j += 4) g.r(x + 2, y + j, 36, 1, '#fffdf6'); }); }, 40, 24, { still: true, solid: [388, 470, 2, 6] }); solids.push([426, 470, 2, 6], [388, 452, 40, 3]);
     const f = Math.max(0, Store.count()), tower = canvas(54, Art.miniHeight(f)), zones = FLOORS.map(F => [BAND[F.zone], ['#d2553a', '#1e9384', '#c98a1c', '#4f74bd', '#b04a68', '#5b5ca6', '#3f8fb3', '#8a5cb8', '#3f4f7a'][F.zone]]);
     const T = { name: 'tower', x: 352, y: 188 - tower.height, base: 186, w: 54, h: tower.height, cx: 368, c: tower, at: -1, n: 0, hit: {}, tall: true, paint(t) { if (t === this.at) return; this.at = t; Art.mini(tower, t, { n: f, total: FLOORS.length, zones, kind: (who() || {}).animal || 'beaver', night: dark, mine: false }); } }; things.push(T); solids.push([354, 176, 32, 10]);
-    return made = { key, bg, things, piano, fountain, bell, goal, dark, land: makeGround(W, H, solids, 8), lights: [...PUT.filter(p => p[0] === '가로등').map(([, x, y]) => [x, y - 24, 48, '#c88a30']), [284, 512, 60, '#d07a28'], [116, 104, 56, '#c89038'], [620, 70, 76, '#b0467a'], [628, 250, 80, '#7a50b8'], [520, 110, 28, '#4a90b0'], [550, 110, 28, '#4a90b0']] };
+    return made = { key, bg, things, piano, fountain, bell, goal, mural, dark, land: Object.assign(makeGround(W, H, solids, 8), { walls: WALLS.map(([x, y]) => [x - 16, y - 7, 32, 7]) }), lights: [...PUT.filter(p => p[0] === '가로등').map(([, x, y]) => [x, y - 24, 48, '#c88a30']), [284, 512, 60, '#d07a28'], [116, 104, 56, '#c89038'], [620, 70, 76, '#b0467a'], [628, 250, 80, '#7a50b8'], [520, 110, 28, '#4a90b0'], [550, 110, 28, '#4a90b0']] };
   }
 
   const clean = Say.clean, program = (src, w = null) => Say.program(src, { places: PLACES, w });
 
   /* ── 오늘의 부탁: 날마다 세 가지 ── */
-  const ERRANDS = { talk: ['주민 세 명과 이야기하기', 3], code: ['코드로 말하거나 움직이기', 3], quiz: ['주민이 내는 퀴즈 맞히기', 1], fish: ['낚시로 두 마리 낚기', 2], game: ['오락실에서 한 판 하기', 1], duel: ['대결장에서 이기기', 1], maze: ['코드 미로 한 단계 빠져나오기', 1], coin: ['분수에 동전 던지기', 1], ball: ['골대에 공 넣기', 1], piano: ['무대 앞 건반 밟기', 5] };
+  const ERRANDS = { talk: ['주민 세 명과 이야기하기', 3], code: ['코드로 말하거나 움직이기', 3], quiz: ['주민이 내는 퀴즈 맞히기', 1], fish: ['낚시로 두 마리 낚기', 2], game: ['오락실에서 한 판 하기', 1], duel: ['대결장에서 이기기', 1], maze: ['코드 미로 한 단계 빠져나오기', 1], coin: ['분수에 동전 던지기', 1], ball: ['골대에 공 넣기', 1], piano: ['무대 앞 건반 밟기', 5], water: ['동쪽 꽃밭에 심거나 물 주기', 1], toss: [`${{ 겨울: '눈덩이', 봄: '꽃잎공', 여름: '물풍선', 가을: '낙엽공' }[SEASON]} 던지기`, 3], photo: ['사진 찍기', 1], paint: ['모두의 벽화에 칠하기', 1], firework: ['폭죽 쏘기', 1] };
   const errands = () => { const k = dayKey(); let d = Store.d.errand; if (!d || d.k !== k) { let s = [...k].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt(0) | 0, 7); const r = () => { s = Math.imul(s ^ (s >>> 15), 2246822519) + 1 | 0; return s >>> 0; }; d = Store.d.errand = { k, pick: Object.keys(ERRANDS).map(x => [r(), x]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]), n: {} }; } return d; };
   function did(k, n = 1) { const d = errands(); if (!d.pick.includes(k)) return; const [name, want] = ERRANDS[k], was = d.n[k] || 0; if (was >= want) return; d.n[k] = Math.min(want, was + n); if (d.n[k] >= want) { toast(Folk.still('beaver'), h('b', {}, '오늘의 부탁 하나를 해냈어요'), h('span', {}, name)); if (d.pick.every(x => (d.n[x] || 0) >= ERRANDS[x][1])) { plus('errand'); award('errand'); setTimeout(Sound.fanfare, 300); } } Store.save(); }
 
-  return { M, TILE, SPEED, PUT, FOLKS, BRICKS, PLACES, HELP: Say.HELP.flatMap(x => x[1]), EMOTES: Say.EMOTES, ERRANDS, build, program, clean, errands, did, who, best, plus };
+  return { M, TILE, SPEED, PUT, BRICKS, WALLS, PLACES, HELP: Say.HELP.flatMap(x => x[1]), EMOTES: Say.EMOTES, ERRANDS, build, program, clean, errands, did, who, best, plus };
 })();
 
 /* 광장에서 쓸 이름과 동물 정하기. 마을에 탑을 세우지 않아도 광장에는 올 수 있다 */
@@ -15576,14 +15620,14 @@ function nameDialog(done = () => {}) {
 
 /* ── 광장 화면 ── */
 function plazaView() {
-  const P = Plaza, M = P.M, map = P.build(), land = map.land, { DOWN, UP } = Folk, ball = { x: 470, y: 420, vx: 0, vy: 0, roll: 0 }; let fishing = null;
-  const box = h('section', { class: 'chat px', hidden: true, 'aria-live': 'polite' }), many = h('button', { class: 'many', type: 'button', onclick: () => People.open() }), help = () => placeHelp(w, P.PLACES);
+  const P = Plaza, M = P.M, map = P.build(), land = map.land, { DOWN, UP } = Folk, ball = { x: 470, y: 420, vx: 0, vy: 0, roll: 0 }; let fishing = null, F = null, T = null;
+  const box = h('section', { class: 'chat px', hidden: true, 'aria-live': 'polite' }), many = h('button', { class: 'many', type: 'button', onclick: () => People.open() }), help = () => placeHelp(w, P.PLACES, [[Touch.on ? '눈송이 단추' : 'F', '앞으로 던지기. 맞으면 주민도 되던져요']]), SNOW = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M8 6h8v2h2v8h-2v2H8v-2H6V8h2zM2 16h3v3H2zM19 3h3v3h-3zM3 5h2v2H3z"/></svg>', icon = html => { const q = document.createElement('template'); q.innerHTML = html; return q.content.firstChild; };
   const w = makePlace({
     W: M.W, H: M.H, land, start: P.at || [344 + Math.random() * 48, 458 + Math.random() * 24], bg: () => map.bg, sky: '#2e7439', label: '광장. 방향키로 걷고 E로 말을 걸어요', kind: 'plaza', old: true, room: () => Live.plaza(P.want), places: P.PLACES,
     chips: [['말하기', 'say("|");'], ['점프', 'jump();'], ['춤', 'dance();'], ['인사', 'wave();'], ['그림', 'emote("하트");'], ['가기', 'go("분수");'], ['오른쪽', 'right(3);'], ['위', 'up(3);']],
-    things: () => [...map.things, ...gold], lights: () => map.lights, onHelp: help, onCode: () => P.did('code'), onLeave: p => { P.at = p; }, onCrowd: () => crowd(), onStep, list: (list, g, b) => balls(list, g, b), onFolk: (g, b, p) => rod(b, p), talk: p => talk(p)
+    things: () => [...map.things, ...gold], lights: () => map.lights, onHelp: help, onCode: R => { P.did('code'); F.onCode(R); }, onAct: k => F.onAct(k), onError: () => F.onError(), extra: Toys.words, help: Toys.HELP, more: [['던지기', icon(SNOW), () => T.toss()]], onKey: (k, e) => { if (k === 'KeyF') { e.preventDefault(); T.toss(); } }, onLeave: p => { P.at = p; }, onCrowd: () => crowd(), onStep, under: (g, b) => T.under(g, b), list: (list, g, b) => { balls(list, g, b); F.list(list, g, b); T.list(list, g, b); list.push([118.5, () => T.wall(g)]); }, shine: (g, b, dark) => T.shine(g, b, dark), onFolk: (g, b, p) => { rod(b, p); F.folk(b, p); T.folk(b, p); }, talk: p => talk(p)
   }), { S, me, people, spots, person, remove, speak, gesture, mood, at, walkTo } = w;
-  P.FOLKS.forEach((f, i) => person({ type: 'npc', ...f, i })); P.want = '';
+  P.want = '';
 
   /* ── 가까이 가면 할 수 있는 일 ── */
   const poke = T => { T.n++; T.hit.at = w.t; T.redo = true; const o = T.item; if (o && o.tune) o.tune.forEach((k, j) => setTimeout(() => Sound.pluck(k), j * 130)); else if (o && o.pop) Sound.pop(); else Sound.tap(); w.hop.set(T, w.now); if (o && o.say) speak(me, o.say, 1800); }, sit = (x, y, k) => { me.x = x; me.y = y; me.dir = DOWN; gesture(me, k, 6e5); w.share({ e: k }); };
@@ -15595,7 +15639,7 @@ function plazaView() {
     [284, 530, 22, '장작 넣기', () => { const T = map.things.find(x => x.name === '모닥불'); T.warm = w.now + 12000; Sound.brick(); Fx.burst(at(284, 512), 14, ['별']); speak(me, '따뜻하다.', 1800); }], [436, 430, 18, '그네 타기', () => sit(436, 424, 'swing')]
   ].map(([x, y, r, label, run]) => ({ x, y, r, label, run })));
   [[368, 346], [320, 320], [416, 320], [368, 286]].forEach(([x, y]) => spots.push({ x, y, r: 20, label: '동전 던지기', run: coin }));
-  for (const T of map.things) if (T.item && !/벤치|그네|모닥불/.test(T.name)) spots.push({ x: T.cx, y: T.base + 4, r: 15, label: T.tree ? '나무 흔들기' : T.name === '표지판' ? '표지판 읽기' : `${T.name} 만져 보기`, low: true, run: () => { poke(T); if (T.tree) { Fx.burst(at(T.cx, T.base - 24), 12, [SEASON === '봄' ? '꽃' : SEASON === '겨울' ? '별' : '물방울']); } if (T.name === '표지판') speak(me, { 210: '낚시터: 부두 끝에서 낚시해요', 526: '대결장: 코드로 겨뤄요', 214: '코드 미로: 말로 길을 알려 줘요' }[T.cx] || '', 3600); } });
+  for (const T of map.things) if (T.item && !/벤치|그네|모닥불|우체통/.test(T.name)) spots.push({ x: T.cx, y: T.base + 4, r: 15, label: T.tree ? '나무 흔들기' : T.name === '표지판' ? '표지판 읽기' : `${T.name} 만져 보기`, low: true, run: () => { poke(T); if (T.tree) { Fx.burst(at(T.cx, T.base - 24), 12, [SEASON === '봄' ? '꽃' : SEASON === '겨울' ? '별' : '물방울']); } if (T.name === '표지판') speak(me, { 210: '낚시터: 부두 끝에서 낚시해요', 526: '대결장: 코드로 겨뤄요', 214: '코드 미로: 말로 길을 알려 줘요', 734: '동쪽 언덕: 벽화, 꽃밭, 놀이터, 내 정원' }[T.cx] || '', 3600); } });
   const gold = P.BRICKS.map(([x, y], i) => ({ x, y, i })).filter(b => !P.best('brick.' + b.i)).map(b => { const c = canvas(12, 9), T = { name: '금벽돌', x: b.x - 6, y: b.y - 9, base: b.y, w: 12, h: 9, cx: b.x, c, n: 0, hit: {}, at: -1, paint(k) { if (this.at === k) return; this.at = k; const g = c.getContext('2d'); g.clearRect(0, 0, 12, 9); M.BUILD.brick.draw(Art.brush(g, k), 0, 0, k); } }; T.spot = { x: b.x, y: b.y + 4, r: 18, label: '금벽돌 줍기', run() { P.best('brick.' + b.i, 1); gold.splice(gold.indexOf(T), 1); spots.splice(spots.indexOf(T.spot), 1); const n = P.BRICKS.filter((_, k) => P.best('brick.' + k)).length; Sound.fanfare(); Fx.burst(at(b.x, b.y), 20); toast(h('b', {}, `숨은 금벽돌 ${n} / ${P.BRICKS.length}`), h('span', {}, n === P.BRICKS.length ? '모두 찾았어요!' : '광장 어딘가에 더 숨어 있어요')); if (n === P.BRICKS.length) award('bricks'); } }; spots.push(T.spot); return T; });
 
   const FORTUNE = ['오늘은 코드가 한 번에 돌아가는 날이에요.', '에러가 나도 금방 찾을 수 있어요.', '새 친구를 만날지도 몰라요.', '빵을 먹으면 좋은 생각이 떠올라요.', '어제 못 푼 문제가 오늘은 풀려요.', '세미콜론을 조심하세요.', '복습하면 두 배로 좋은 날이에요.', '오늘 쓴 코드는 오래 기억에 남아요.'];
@@ -15620,22 +15664,11 @@ function plazaView() {
   function rod(b, p) { const on = p === me ? fishing : p.act === 'fish' && w.now < p.until; if (!on) return; const dip = p === me && w.now > fishing.bite && w.now < fishing.bite + 1000, t = w.t; b.line(p.x - 6, p.y - 10, p.x - 30, p.y - 22, '#7f4a2b'); b.line(p.x - 30, p.y - 22, p.x - 40, p.y + (dip ? 4 : 0), '#fffdf6'); if (!dip) { b.r(p.x - 41, p.y - 1 + (t >> 2) % 2, 3, 2, '#fffdf6'); b.r(p.x - 41, p.y - 3 + (t >> 2) % 2, 3, 2, '#e5533f'); } else b.a(0.8, () => { b.r(p.x - 45, p.y + 2, 11, 1, '#fff'); b.r(p.x - 42, p.y + 4, 5, 1, '#fff'); }); }
   w.onBusy = how => { if (fishing) pull(); void how; };
 
-  /* ── 주민과 이야기하기 ── */
+  /* ── 이웃과 이야기하기 ── 주민은 folks.js가 맡는다 */
   function talk(p) {
-    w.talking = p; w.busy = 'talk'; p.said = p.said || []; Sound.met(dice.int(0, 4)); if (p.type === 'npc') P.did('talk');
-    const heart = () => { const n = Math.min(5, P.best('pal.' + p.name)); return h('span', { class: 'hearts', title: `친한 정도 ${n} / 5` }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < n ? 'on' : '' }))); };
-    const end = () => { if (w.talking === p) { w.talking = null; w.busy = ''; } box.hidden = true; box.replaceChildren(); S.box.focus({ preventScroll: true }); }, btn = (text, run, plain = true) => h('button', { class: 'btn small px' + (plain ? ' plain' : ''), type: 'button', onclick: run }, text);
-    const line = (text, ...acts) => { box.hidden = false; speak(p, text, 2600); box.replaceChildren(Folk.bust(p.kind, p.look), h('div', {}, h('p', { class: 'who' }, h('b', {}, p.name), p.type === 'npc' ? heart() : h('small', {}, p.type === 'live' ? '지금 광장에 있어요' : '산책 중인 이웃')), h('p', { class: 'text' }, text), h('div', { class: 'go' }, acts, btn('그만', end)))); const b = box.querySelector('.btn'); if (b && !Touch.on) b.focus({ preventScroll: true }); };
-    if (p.type !== 'npc') {
-      const see = () => go('visit-' + p.id), hi = ['안녕하세요! 놀러 와 줘서 고마워요.', `저는 지금 ${p.f || 0}층까지 지었어요.`, '제 방도 구경하고 가세요.']; line(p.type === 'live' ? '무엇을 할까요?' : dice.pick(hi), btn('인사하기', () => { end(); gesture(me, 'wave', 1400); gesture(p, 'wave', 1400); mood(me, '하트'); mood(p, '하트'); w.share({ e: 'wave' }); }, false), People.askButton(p, end), p.type === 'ghost' || Town.cached().some(c => c.id === p.id) ? btn('탑 구경 가기', see) : '', btn('코드로 싸우기', () => go('duel-' + p.id)), btn('안 보기', () => { end(); Town.hide(p.id); remove(p); toast(h('b', {}, '이 이웃을 가렸어요'), h('span', {}, '내 화면에는 더 나오지 않아요')); })); return;
-    }
-    const more = { errand: ['오늘의 부탁 보기', () => { end(); board(); }], music: ['노래 틀기', () => { end(); concert(); }], fish: ['낚시하러 가기', () => { end(); walkTo(166, 302, () => startFishing()); }], maze: ['코드 미로 가기', () => go('maze')], quiz: ['복습하러 가기', () => go('review')], ball: ['공 가져오기', () => { end(); ball.x = me.x + 14; ball.y = me.y + 4; ball.vx = ball.vy = 0; Sound.pop(); }], arcade: ['오락실 가기', () => go('arcade')], duel: ['대결하러 가기', () => go('duel')] }[p.more];
-    const next = () => { const fresh = p.says.filter(s => !p.said.includes(s)), s = dice.pick(fresh.length ? fresh : p.says); p.said = [...p.said, s].slice(-p.says.length + 1); line(s, btn('더 이야기하기', next, false), btn('퀴즈 풀기', quiz), more ? btn(more[0], more[1]) : ''); };
-    const quiz = () => {
-      const built = FLOORS.filter(F => Store.floor(F.id)); if (!built.length) { line('1층을 지으면 퀴즈를 내 줄게요.', btn('1층 지으러 가기', () => go('floor-1'), false)); return; } const q = Quiz.make(dice.pick(built), dice.pick(['quiz', 'card', 'blank'])); if (!q) { next(); return; }
-      let good = false; const it = Quiz.box({ q, last: true, word: ['닫기', '닫기'], next: () => d.close(), done: ok => { good = ok; Review.mark(q.F, ok, true); if (ok) { P.did('quiz'); const n = P.plus('pal.' + p.name); if (n === 5) { toast(Folk.still(p.kind), h('b', {}, `${World.josa(p.name, p.name + '과', p.name + '와')} 단짝이 됐어요`), h('span', {}, '하트 다섯 개를 모두 채웠어요')); award('pal'); } } } }), d = dialog(h('div', { class: 'quiz-who' }, Folk.still(p.kind), h('p', {}, h('b', {}, `${p.name}의 퀴즈`), h('span', {}, `${q.no}층 ${q.F.name}`))), it.el); d.off = () => { it.stop(); if (good) { mood(p, '하트'); gesture(p, 'jump', 500); } if (!w.left) line(good ? '정답이에요! 역시 대단해요.' : '괜찮아요. 다음에 또 풀어 봐요.', btn('하나 더', quiz, false)); };
-    };
-    next();
+    if (p.type === 'npc') { F.talk(p); return; } w.talking = p; w.busy = 'talk'; Sound.met(dice.int(0, 4)); const end = () => { if (w.talking === p) { w.talking = null; w.busy = ''; } box.hidden = true; box.replaceChildren(); S.box.focus({ preventScroll: true }); }, btn = (text, run, plain = true) => h('button', { class: 'btn small px' + (plain ? ' plain' : ''), type: 'button', onclick: run }, text), live = p.type === 'live', text = live ? '무엇을 할까요?' : dice.pick(['안녕하세요! 놀러 와 줘서 고마워요.', `저는 지금 ${p.f || 0}층까지 지었어요.`, '제 방도 구경하고 가세요.']); w.endTalk = end;
+    box.hidden = false; if (!live) speak(p, text, 2600); box.replaceChildren(Folk.bust(p.kind, p.look), h('div', {}, h('p', { class: 'who' }, h('b', {}, p.name), h('small', {}, live ? [h('i', { class: 'dot' }), People.isPal(p.id) ? ' 친구, 지금 여기 있어요' : ' 지금 여기 있어요'] : '산책 중인 이웃')), h('p', { class: 'text' }, text), h('div', { class: 'go' }, btn('인사하기', () => { end(); gesture(me, 'wave', 1400); mood(me, '하트'); w.share({ e: 'wave' }); if (!live) { gesture(p, 'wave', 1400); mood(p, '하트'); } }, false), People.askButton(p, end), btn('더 보기', () => { end(); People.card({ id: p.id, n: p.name, a: p.kind, l: p.look, f: p.f }); }), btn('코드로 싸우기', () => go('duel-' + p.id)), btn('그만', end))));
+    const b = box.querySelector('.btn'); if (b && !Touch.on) b.focus({ preventScroll: true });
   }
   function concert() { const notes = [0, 2, 4, 5, 4, 2, 0, 2, 4, 7, 5, 4, 2, 4, 0]; map.things.filter(T => T.h > 80 && T.cx === 628).forEach(T => { T.n++; }); notes.forEach((k, i) => setTimeout(() => { if (w.left) return; Sound.pluck(k); map.piano.hit[k] = w.t + 2; if (i % 3 === 0) people.forEach(p => { if (p.type === 'npc' && Math.hypot(p.x - 628, p.y - 330) < 190) { gesture(p, 'dance', 900); mood(p, '음표'); } }); }, i * 300)); }
 
@@ -15644,24 +15677,25 @@ function plazaView() {
   const tellBall = () => { if (!w.room || w.now - ballAt < 180) return; ballAt = w.now; w.room.put('ball', [ball.x, ball.y, ball.vx, ball.vy].map(Math.round).join()); };
   const keyOf = p => p.y > 314 && p.y < 334 && p.x > 572 && p.x < 684 ? clamp(Math.floor((p.x - 572) / 14), 0, 7) : -1;
   function onStep(dt) {
-    const now = w.now, t = w.t;
+    const now = w.now, t = w.t; F.step(dt); T.step(dt);
     for (const p of people) { const d = Math.hypot(ball.x - p.x, ball.y - p.y); if (d < 11 && now - (p.moved || 0) < 120 && (p.type !== 'live' || !w.room)) { const a = Math.atan2(ball.y - p.y, ball.x - p.x), v = p === me && w.running ? 235 : 150; ball.vx = Math.cos(a) * v; ball.vy = Math.sin(a) * v; if (p === me) { ballBy = ''; tellBall(); if (now - (ball.beep || 0) > 300) { ball.beep = now; Sound.pop(); Touch.buzz(); } } } }
     if (Math.abs(ball.vx) + Math.abs(ball.vy) > 3) { const s = dt / 1000, nx = ball.x + ball.vx * s, ny = ball.y + ball.vy * s; if (land.free(nx, ball.y)) ball.x = nx; else ball.vx *= -0.7; if (land.free(ball.x, ny)) ball.y = ny; else ball.vy *= -0.7; const k = Math.exp(-s * 1.7); ball.vx *= k; ball.vy *= k; ball.roll += Math.hypot(ball.vx, ball.vy) * s; }
-    if (ball.x > 391 && ball.x < 425 && ball.y > 454 && ball.y < 474 && !ball.in) { ball.in = true; Sound.fanfare(); Fx.burst(at(408, 460), 24); const mine = !ballBy; if (mine) P.did('ball'); const n = mine ? P.plus('goal') : P.best('goal'); people.forEach(p => { if (p.type === 'npc' && Math.hypot(p.x - 408, p.y - 460) < 160) { gesture(p, 'jump', 500); mood(p, '느낌표'); } }); const who = people.find(p => p.id && p.id === ballBy); speak(people.find(p => p.name === '바둑'), mine ? `골! 지금까지 ${n}골이에요.` : `${who ? who.name : '이웃'}님이 골을 넣었어요!`); setTimeout(() => { ball.x = 408; ball.y = 400; ball.vx = ball.vy = 0; ball.in = false; }, 1400); }
+    if (ball.x > 391 && ball.x < 425 && ball.y > 454 && ball.y < 474 && !ball.in) { ball.in = true; Sound.fanfare(); Fx.burst(at(408, 460), 24); const mine = !ballBy; if (mine) P.did('ball'); const n = mine ? P.plus('goal') : P.best('goal'); people.forEach(p => { if (p.type === 'npc' && Math.hypot(p.x - 408, p.y - 460) < 160) { gesture(p, 'jump', 500); mood(p, '느낌표'); } }); const who = people.find(p => p.id && p.id === ballBy); speak(people.find(p => p.type === 'npc' && p.name === '바둑'), mine ? `골! 지금까지 ${n}골이에요.` : `${who ? who.name : '이웃'}님이 골을 넣었어요!`); setTimeout(() => { ball.x = 408; ball.y = 400; ball.vx = ball.vy = 0; ball.in = false; }, 1400); }
     const k = keyOf(me); if (k >= 0) { if (k !== me.key) { me.key = k; Sound.note(Say.NOTES[k]); map.piano.hit[k] = t + 3; P.did('piano'); } } else me.key = -1; for (const p of people) { if (p.type !== 'live') continue; const q = keyOf(p); if (q !== p.key && q >= 0) { map.piano.hit[q] = t + 3; if (S.sees(p.x, p.y, 0)) Sound.note(Say.NOTES[q]); } p.key = q; }
     if (fishing && now > fishing.bite + 1400) { reel(); speak(me, '놓쳤어요.', 1600); } if (fishing && !fishing.rang && now > fishing.bite) { fishing.rang = true; mood(me, '느낌표'); Sound.pluck(7); Touch.buzz(40); }
   }
   const balls = (list, g, b) => list.push([ball.y, () => { const q = S.q, x = Math.round(ball.x * q) / q, y = Math.round(ball.y * q) / q; g.save(); g.translate(x, y); g.fillStyle = 'rgba(20,22,46,0.24)'; g.fillRect(-4, 0, 8, 2); const o = Items.get('공'); o.draw(b, -(o.w >> 1), -o.h + 1, Math.floor(ball.roll / 6), Math.floor(ball.roll / 9)); g.restore(); }]);
 
   /* ── 겉모습 ── */
-  const links = h('details', { class: 'goto' }, h('summary', {}, '바로 가기'), h('div', { class: 'goto-list px' }, [['대결장', 'duel'], ['코드 미로', 'maze'], ['오락실', 'arcade'], ['복습하기', 'review'], ['마을 구경', 'town'], ['내 탑', '']].map(([n, k]) => h('button', { type: 'button', onclick: () => go(k) }, n)), h('button', { type: 'button', onclick: () => { links.open = false; nameDialog(() => render()); } }, '이름과 동물 바꾸기'), h('button', { type: 'button', onclick: () => { links.open = false; padDialog(() => render()); } }, '조작 바꾸기'), h('button', { type: 'button', onclick: e => { Store.d.set.mute = !Store.d.set.mute; Store.save(); e.currentTarget.textContent = Store.d.set.mute ? '다른 사람 말 보기' : '다른 사람 말 가리기'; } }, Store.d.set.mute ? '다른 사람 말 보기' : '다른 사람 말 가리기')));
-  const el = h('div', { class: 'plaza' }, S.box, h('div', { class: 'plaza-top' }, h('h1', {}, '광장'), many, links), People.corner(w), w.pad.stick, w.pad.more, w.pad.act, w.tray, box, w.bar.el);
+  const links = h('details', { class: 'goto' }, h('summary', {}, '바로 가기'), h('div', { class: 'goto-list px' }, h('button', { type: 'button', onclick: () => go('closet') }, '옷장'), h('button', { type: 'button', onclick: () => { links.open = false; Folks.bagDialog(); } }, '주머니'), h('button', { type: 'button', onclick: () => { links.open = false; Folks.mailDialog(w); } }, '편지함'), [['대결장', 'duel'], ['코드 미로', 'maze'], ['오락실', 'arcade'], ['복습하기', 'review'], ['마을 구경', 'town'], ['내 탑', '']].map(([n, k]) => h('button', { type: 'button', onclick: () => go(k) }, n)), h('button', { type: 'button', onclick: () => { links.open = false; nameDialog(() => render()); } }, '이름과 동물 바꾸기'), h('button', { type: 'button', onclick: () => { links.open = false; padDialog(() => render()); } }, '조작 바꾸기'), h('button', { type: 'button', onclick: e => { Store.d.set.mute = !Store.d.set.mute; Store.save(); e.currentTarget.textContent = Store.d.set.mute ? '다른 사람 말 보기' : '다른 사람 말 가리기'; } }, Store.d.set.mute ? '다른 사람 말 보기' : '다른 사람 말 가리기')));
+  F = Folks.attach(w, { box, concert }); T = Toys.attach(w, map); w.folks = F; w.toys = T;
+  const el = h('div', { class: 'plaza' }, S.box, h('div', { class: 'plaza-top' }, h('h1', {}, '광장'), many, links), People.corner(w), T.banner, w.pad.stick, w.pad.more, w.pad.act, w.tray, box, w.bar.el);
   /* 마을에 탑을 세운 이웃 몇 명도 산책하러 나온다 */
   const ghosts = () => { const ids = new Set(people.map(p => p.id)), all = dice.mix(Town.cached().filter(v => !ids.has(v.id) && v.id !== (Store.d.me || {}).id)).slice(0, Math.max(0, 7 - people.filter(p => p.type !== 'npc').length)); all.forEach(v => { const [x, y] = land.near(120 + Math.random() * 500, 180 + Math.random() * 300); person({ type: 'ghost', id: v.id, kind: v.a, name: v.n, f: v.f, look: v.l, x, y, roam: 50 }); }); crowd(); };
   function crowd() { const live = people.filter(p => p.type === 'live').length, g = people.filter(p => p.type === 'ghost').length; many.textContent = live ? `지금 ${live + 1}명이 함께 있어요` : g ? `산책 나온 이웃 ${g}명` : '주민들과 놀아 보세요'; many.classList.toggle('on', !!live); }
   let calmDown = () => {}; crowd(); if (Town.on) Town.list().then(() => { if (!w.left) ghosts(); }).catch(() => {});
   P.now = Object.defineProperty(Object.assign(w, { ball, map, board, startFishing }), 'fishing', { get: () => fishing });
-  return { el, enter() { calmDown = weatherOn(S.box); w.enter(); if (!P.who() && !P.asked) { P.asked = true; nameDialog(() => render()); } }, leave() { w.leave(); calmDown(); P.now = null; } };
+  return { el, enter() { calmDown = weatherOn(S.box); w.enter(); if (!P.who() && !P.asked) { P.asked = true; nameDialog(() => render()); } }, leave() { w.leave(); T.leave(); Folks.leave(); calmDown(); P.now = null; } };
 }
 /* 할 수 있는 것 */
 function placeHelp(w, places = {}, more = []) {
@@ -16054,6 +16088,339 @@ function closetView() {
 </script>
 <script>
 /* ═══════════════════════════════════════════════════════════
+   5-15. 광장의 놀거리: 던지기, 폭죽, 벽화, 꽃밭, 마시멜로, 사진, 깜짝 행사
+   벽화는 wall/w{주}/{칸}, 꽃밭은 beds/{자리}에 모두가 함께 쓴다. 깜짝 행사는 시계만 보고 정해져서 누구에게나 똑같이 일어난다
+   ═══════════════════════════════════════════════════════════ */
+/* 씨앗이 같으면 늘 같은 차례로 나오는 무작위 수 */
+const seeded = seed => { let s = seed >>> 0; return () => { s = s + 0x6d2b79f5 >>> 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
+
+const Toys = (() => {
+  const TOSS = { 눈덩이: { c: ['#ffffff', '#dfeaf5', '#c5d8ea'], say: ['앗, 차가워!', '목에 들어갔어요!', '하하, 맞았다!'] }, 물풍선: { c: ['#3f7fd9', '#84c9f2', '#d6f1fd'], say: ['앗, 다 젖었어요!', '시원하다!', '으악!'] }, 꽃잎공: { c: ['#f6a6bb', '#fbd3dd', '#fffdf6'], say: ['에취!', '꽃 냄새가 나요.', '와, 예쁘다!'] }, 낙엽공: { c: ['#e8813c', '#c94f2a', '#ffd44d'], say: ['바스락!', '머리에 붙었어요.', '낙엽이다!'] } }, KINDS = Object.keys(TOSS), DEF = { 겨울: '눈덩이', 봄: '꽃잎공', 여름: '물풍선', 가을: '낙엽공' }[SEASON];
+  const BOOM = { 동그라미: () => Array.from({ length: 30 }, (_, i) => { const a = i * Math.PI * 2 / 20, r = i < 20 ? 1 : 0.55; return [Math.cos(a) * r, Math.sin(a) * r]; }), 하트: () => Array.from({ length: 30 }, (_, i) => { const a = i * Math.PI * 2 / 30; return [Math.sin(a) ** 3, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16]; }), 별: () => Array.from({ length: 30 }, (_, i) => { const k = i / 30 * 10, j = Math.floor(k), p = n => { const a = n * Math.PI / 5 - Math.PI / 2, r = n % 2 ? 0.42 : 1; return [Math.cos(a) * r, Math.sin(a) * r]; }, [a, b] = [p(j), p(j + 1)], f = k - j; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }), 꽃: () => Array.from({ length: 36 }, (_, i) => { const a = i * Math.PI * 2 / 36, r = 0.55 + 0.45 * Math.cos(a * 5); return [Math.cos(a) * r, Math.sin(a) * r]; }) }, SHAPES = Object.keys(BOOM);
+  const WW = 48, WH = 20, week = () => 'w' + Math.floor((Live.time() + 32400000 - 345600000) / 604800000);
+
+  /* ── 모두의 벽화 ── */
+  const Wall = (() => {
+    const pic = document.createElement('canvas'), cells = Array(WW * WH).fill('w'); let off = null, at = '', seen = new Set(); pic.width = WW; pic.height = WH;
+    const dab = (i, c) => { cells[i] = c; const g = pic.getContext('2d'); g.fillStyle = Paint.INK[c] || Paint.INK.w; g.fillRect(i % WW, Math.floor(i / WW), 1, 1); }, clear = () => { for (let i = 0; i < cells.length; i++) dab(i, 'w'); }; clear();
+    return {
+      pic, cells, hear: f => { seen.add(f); return () => seen.delete(f); }, get on() { return !!off; },
+      watch() { if (off || !Live.on) return; at = week(); clear(); off = Live.each('wall/' + at, (k, v) => { const i = Number(k); if (!(i >= 0 && i < WW * WH)) return; dab(i, v && Paint.INK[v] ? v : 'w'); seen.forEach(f => f(i)); }); }, stop() { if (off) off(); off = null; },
+      /* list: [[칸, 색 글자], …] */
+      async paint(list) { const box = {}; for (const [i, c] of list) { if (!(i >= 0 && i < WW * WH) || !Paint.INK[c]) continue; dab(i, c); seen.forEach(f => f(i)); box[`wall/${at || week()}/${i}`] = c; } if (!Object.keys(box).length || !Live.on) return false; return Live.send(box); }
+    };
+  })();
+  function wallDialog(w) {
+    let pen = 'r', past = [], busy = false; const c = canvas(WW * 8, WH * 8, { class: 'wall-pic' }), g = c.getContext('2d'), xy = h('output', {}, ''), note = h('div', { 'aria-live': 'polite' });
+    const draw = () => { g.imageSmoothingEnabled = false; g.drawImage(Wall.pic, 0, 0, c.width, c.height); g.fillStyle = 'rgba(43,42,61,0.1)'; for (let i = 1; i < WW; i++) g.fillRect(i * 8, 0, 1, c.height); for (let j = 1; j < WH; j++) g.fillRect(0, j * 8, c.width, 1); }, at = e => { const r = c.getBoundingClientRect(); return [clamp(Math.floor((e.clientX - r.left) / r.width * WW), 0, WW - 1), clamp(Math.floor((e.clientY - r.top) / r.height * WH), 0, WH - 1)]; };
+    let down = false, last = null, stroke = []; const dab = e => { const [x, y] = at(e), from = last || [x, y], n = Math.max(Math.abs(x - from[0]), Math.abs(y - from[1]), 1), list = []; for (let k = 0; k <= n; k++) { const i = Math.round(from[1] + (y - from[1]) * k / n) * WW + Math.round(from[0] + (x - from[0]) * k / n); if (Wall.cells[i] !== pen) { stroke.push([i, Wall.cells[i]]); list.push([i, pen]); } } last = [x, y]; if (list.length) Wall.paint(list); };
+    c.addEventListener('pointerdown', e => { e.preventDefault(); down = true; last = null; stroke = []; c.setPointerCapture(e.pointerId); dab(e); }); c.addEventListener('pointermove', e => { const [x, y] = at(e); xy.textContent = `가로 ${x}, 세로 ${y}`; if (down) dab(e); }); for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { if (down && stroke.length) { past.push(stroke); past = past.slice(-20); back.disabled = false; Plaza.did('paint'); } down = false; });
+    const back = h('button', { class: 'btn plain small px', type: 'button', disabled: true, onclick: () => { const s = past.pop(); if (s) Wall.paint(s.reverse()); back.disabled = !past.length; } }, '되돌리기'), pens = h('div', { class: 'inks' }, Paint.LIST.map(([k, n, col]) => h('button', { type: 'button', class: 'ink' + (k === pen ? ' on' : ''), style: `--c:${col}`, title: n, 'aria-label': n, onclick: e => { pen = k; [...pens.children].forEach(b => b.classList.toggle('on', b === e.currentTarget)); } })));
+    const ed = makeEditor({ value: Store.draft('wall') ?? '// 가로는 0부터 47, 세로는 0부터 19까지예요\nfor (let i = 0; i < 8; i++) {\n  paint(20 + i, 5 + i % 2, "빨강");\n}\n\nstamp(30, 8, [\n  ".r.r.",\n  "rrrrr",\n  ".rrr.",\n  "..r.."\n]);', min: 8, label: '벽화를 그리는 코드', onRun: () => run(), onInput: v => { Store.draft('wall', v); ed.clear(); note.replaceChildren(); } });
+    function run() { if (busy) return; const R = Say.program(ed.value, { extra: k => ({ paint: words(k).paint, stamp: words(k).stamp }), w }); if (R.error) { ed.mark(R.error.line, '', 'err'); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, `${R.error.line}번째 줄에서 멈췄어요`), h('p', {}, rich(R.error.ko)), h('p', {}, rich(R.error.tip || '')))); Sound.oops(); return; } const list = R.acts.filter(a => a.do === 'paint').flatMap(a => a.args[0]); if (!list.length) return; past.push(list.map(([i]) => [i, Wall.cells[i]])); back.disabled = false; Wall.paint(list); Sound.fanfare(); Plaza.did('paint'); }
+    const off = Wall.hear(() => { clearTimeout(off.t); off.t = setTimeout(draw, 16); }); draw();
+    const d = dialog(h('h2', {}, '모두의 벽화'), h('p', {}, Live.on ? '지금 사이트에 있는 사람이 다 같이 그리는 벽이에요. 월요일마다 새 벽이 돼요.' : '지금은 연결이 안 돼서 나에게만 보여요.'), c, h('div', { class: 'wall-bar' }, pens, back, xy), h('details', { class: 'fold' }, h('summary', {}, h('b', {}, '코드로 칠하기')), ed.el, h('div', { class: 'runbar' }, h('button', { class: 'btn px', type: 'button', onclick: run }, svg('play'), '실행')), note), h('p', { class: 'small-print' }, '남을 놀리는 그림이나 개인 정보는 그리지 말아요. 보기 싫은 그림은 누구나 덮어 칠할 수 있어요.'), h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기'))); d.classList.add('wide-dlg'); d.off = off;
+  }
+
+  /* ── 모두의 꽃밭 ── 심은 지 하루쯤 지나면 활짝 핀다. 물을 준 사람이 많으면 더 빨리 핀다 */
+  const SLOTS = Array.from({ length: 30 }, (_, i) => { const b = Math.floor(i / 15), k = i % 15; return [(b ? 916 : 762) + 10 + (k % 5) * 20, 188 + Math.floor(k / 5) * 23]; }), STAGE = ['씨앗', '새싹', '자라는 중', '꽃봉오리', '활짝 핀 꽃'];
+  const grow = v => { const age = (Live.time() - v.t) / 3600000 + Object.keys(v.w || {}).length * 3; return age < 1 ? 0 : age < 6 ? 1 : age < 14 ? 2 : age < 24 ? 3 : 4; };
+  const Beds = (() => { const slots = {}; let off = null; return { slots, watch() { if (off || !Live.on) return; off = Live.each('beds', (k, v) => { const i = Number(k); if (!(i >= 0 && i < 30)) return; if (v && typeof v === 'object') slots[i] = { ...v, n: Town.soft(String(v.n || '이웃').slice(0, 10)), k: clamp(Math.round(v.k) || 1, 1, 6), t: Number(v.t) || 0 }; else delete slots[i]; }); }, stop() { if (off) off(); off = null; } }; })();
+  const pots = [1, 2, 3, 4, 5, 6].map(k => { let c = null; return () => { if (!c) { c = canvas(9, 11); Art.flower(c, k); } return c; }; });
+  function plot(b, g, i, t) {
+    const v = Beds.slots[i], [x, y] = SLOTS[i]; if (!v) { b.r(x - 2, y - 1, 5, 1, '#5b3a22'); return; } const s = grow(v), wet = Object.values(v.w || {}).some(q => Live.time() - q < 1800000); if (wet) { b.r(x - 5, y - 1, 11, 2, '#4b2f1c'); } b.r(x - 4, y, 9, 2, '#8f5a38'); b.r(x - 3, y - 1, 7, 1, '#a9693f'); const sw = (t >> 3) % 4 === 1 ? 1 : 0;
+    if (s === 0) { b.r(x, y - 2, 2, 1, '#e8d3b0'); return; } if (s === 1) { b.r(x, y - 4, 1, 3, '#4fa85a'); b.r(x - 2, y - 5, 2, 1, '#8fd384'); b.r(x + 1, y - 5, 2, 1, '#8fd384'); return; } if (s === 2) { b.r(x, y - 8, 1, 7, '#3d8c44'); b.r(x - 3, y - 5, 3, 1, '#5bb35a'); b.r(x + 1, y - 7, 3, 1, '#5bb35a'); return; } if (s === 3) { b.r(x, y - 9, 1, 8, '#3d8c44'); b.r(x - 2, y - 5, 2, 1, '#5bb35a'); b.r(x + 1, y - 6, 2, 1, '#5bb35a'); b.r(x - 1, y - 12, 3, 4, ['#e5533f', '#ffd44d', '#fffdf6', '#9a79d6', '#f6a6bb', '#35344b'][v.k - 1]); return; } g.drawImage(pots[v.k - 1](), x - 4 + sw, y - 11);
+  }
+
+  /* ── 광장의 코드 칸에서 쓰는 말 ── */
+  const words = ({ emit, wrong, clean }) => { void clean; const ink = (v, f) => { const k = Paint.letter(v); if (!k) wrong(`‘${String(v).slice(0, 12)}’ 색을 모르겠어요.`, `${Paint.LIST.map(x => x[1]).join(', ')} 가운데에서 골라 보세요.`); void f; return k; }, cell = (x, y) => { const a = Math.round(Number(x)), b = Math.round(Number(y)); if (!Number.isFinite(a) || !Number.isFinite(b)) wrong('어디에 칠할지 숫자로 적어야 해요.', '[[paint(20, 5, "빨강");]]처럼 가로, 세로, 색 차례로 적어 보세요.'); return a < 0 || b < 0 || a >= WW || b >= WH ? -1 : b * WW + a; };
+    return {
+      toss: (k, who) => { const kind = k === undefined ? DEF : String(k); if (!TOSS[kind]) { emit('toss', [DEF, kind]); return; } emit('toss', [kind, who === undefined ? '' : String(who)]); },
+      firework: (c = '노랑', s = '동그라미') => { const col = c === '무지개' ? 'rain' : Paint.of(c); if (!col) wrong(`‘${String(c).slice(0, 12)}’ 색을 모르겠어요.`, `${Paint.LIST.map(x => x[1]).join(', ')}나 무지개를 쓸 수 있어요.`); if (!SHAPES.includes(s)) wrong(`‘${String(s).slice(0, 12)}’ 모양은 없어요.`, SHAPES.join(', ') + ' 가운데에서 골라 보세요.'); emit('firework', [col, SHAPES.indexOf(s)]); },
+      paint: (x, y, c = '빨강') => { const i = cell(x, y), k = ink(c, 'paint'); if (i >= 0) emit('paint', [[[i, k]]]); },
+      stamp: (x, y, art) => { const a = Look.artOf(art); if (!a) wrong('찍을 그림이 비어 있어요.', '[[stamp(10, 4, [".r.", "rrr"]);]]처럼 색 글자로 그려 보세요.'); const list = []; a.split('/').forEach((r, j) => [...r].forEach((k, i) => { const q = k !== '.' ? cell(Number(x) + i, Number(y) + j) : -1; if (q >= 0) list.push([q, k]); })); if (list.length) emit('paint', [list]); },
+      photo: () => emit('photo', [])
+    }; };
+  const HELP = [['광장에서 놀기', [[`toss("${DEF}");`, `앞으로 던지기: ${KINDS.join(', ')}. 이름을 적으면 그 사람에게: toss("${DEF}", "나비")`], ['firework("빨강", "하트");', `폭죽 쏘기. 모양은 ${SHAPES.join(', ')}, 색에는 무지개도 있어요`], ['paint(20, 5, "빨강");', '모두의 벽화 한 칸 칠하기. 가로 0~47, 세로 0~19'], ['stamp(10, 4, [\n  ".r.",\n  "rrr"\n]);', '벽화에 그림 찍기'], ['photo();', '사진 찍기']]]];
+
+  /* ── 깜짝 행사 ── 10분마다, 90초 동안 */
+  const SPAN = 600000, LONG = 90000, FEST = ['star', 'chest', 'bugs', 'dance', 'balloon'], NAME = { star: '별똥별이 떨어져요', chest: '보물 상자가 숨었어요', bugs: '벌레 소동이 났어요', dance: '춤판이 벌어졌어요', balloon: '풍선 비가 내려요' }, HOW = { star: '떨어진 별 조각 위로 걸어가면 주워요', chest: '돌아다니며 찾아보세요. 가까워지면 반짝여요', bugs: '달아나는 벌레를 몸으로 잡아요. 다 같이 열두 마리!', dance: '무대 앞에서 춤을 춰 보세요', balloon: '풍선 밑에서 점프하면 터져요' };
+  const fest = (T = Live.time()) => { const n = Math.floor(T / SPAN), r = seeded(n * 7919 + 13), kind = FEST[Math.floor(r() * FEST.length)]; return { n, kind, at: n * SPAN, left: n * SPAN + LONG - T, r }; }, nextFest = (T = Live.time()) => (Math.floor(T / SPAN) + 1) * SPAN - T;
+
+  function attach(w, map) {
+    const { me, people, S, land, at } = w, shots = [], rockets = [], banner = h('div', { class: 'fest px', role: 'status', hidden: true }); let last = -1e9, ev = null, roast = null, flash = 0, hits = 0; const P = Plaza, W = map.land.W, H = map.land.H;
+    /* ── 던지기 ── */
+    function aim(name) { const list = people.filter(p => p !== me && (!name || p.name === name)).map(p => [Math.hypot(p.x - me.x, p.y - me.y), p]).sort((a, b) => a[0] - b[0]), v = [[0, 1], [0, -1], [-1, 0], [1, 0]][me.dir]; if (name) return list[0] && list[0][0] < 260 ? [list[0][1].x, list[0][1].y] : null; const hit = list.find(([d, p]) => d < 150 && d > 6 && ((p.x - me.x) * v[0] + (p.y - me.y) * v[1]) / d > 0.72); return hit ? [hit[1].x, hit[1].y] : [me.x + v[0] * 96, me.y + v[1] * 96]; }
+    function shoot(p, kind, tx, ty) { const d = Math.hypot(tx - p.x, ty - p.y), k = Math.min(1, 200 / (d || 1)); shots.push({ by: p, kind, x0: p.x, y0: p.y, x1: p.x + (tx - p.x) * k, y1: p.y + (ty - p.y) * k, at: w.now, ms: 260 + Math.min(d, 200) * 2.1 }); if (S.sees(p.x, p.y, 20)) Sound.tap(); }
+    function toss(kind = DEF, name = '') { if (w.now - last < 420) return; const to = aim(name); if (!to) { w.speak(me, `${name}님이 가까이에 없어요.`, 1600); return; } last = w.now; w.stand(); if (!name && to[0] !== me.x) me.dir = Folk.face(to[0] - me.x, to[1] - me.y); shoot(me, kind, ...to); w.share({ e: `toss:${KINDS.indexOf(kind)},${Math.round(to[0])},${Math.round(to[1])}` }); Touch.buzz(); P.did('toss'); }
+    function splat(x, y, kind, loud) { w.spray(x, y - 5, TOSS[kind].c, 12); if (loud && S.sees(x, y, 10)) Sound.pop(); }
+    function struck(q, s) {
+      splat(q.x, q.y, s.kind, true); if (q === me) { w.gesture(me, 'ouch', 420); w.mood(me, '느낌표'); w.share({ e: 'ouch' }); w.tell('맞으면', s.by.name); Touch.buzz(25); return; }
+      if (q.type === 'npc') { w.gesture(q, 'ouch', 420); if (s.by === me) { hits++; if (Math.random() < 0.8) setTimeout(() => { if (w.left || w.talking === q) return; w.speak(q, dice.pick(TOSS[s.kind].say), 1700); if (Math.random() < 0.62) setTimeout(() => { if (!w.left && Math.hypot(q.x - me.x, q.y - me.y) < 200) { q.dir = Folk.face(me.x - q.x, me.y - q.y); shoot(q, s.kind, me.x + (Math.random() - 0.5) * 26, me.y + (Math.random() - 0.5) * 20); } }, 500); else w.mood(q, '하트'); }, 260); } }
+    }
+    const walls = map.land.walls || [];
+    function fly() { for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i], k = (w.now - s.at) / s.ms, x = s.x0 + (s.x1 - s.x0) * k, y = s.y0 + (s.y1 - s.y0) * k, z = Math.sin(Math.min(1, k) * Math.PI) * 15 + 8 * (1 - k); s.x = x; s.y = y; s.z = z; if (k >= 1) { splat(s.x1, s.y1, s.kind, true); shots.splice(i, 1); continue; } if (k > 0.12 && z < 15 && walls.some(([a, b, c, d]) => x > a && x < a + c && y > b - 4 && y < b + d + 4)) { splat(x, y, s.kind, true); shots.splice(i, 1); continue; } const q = k > 0.15 && people.find(p => p !== s.by && Math.abs(p.x - x) < 8 && Math.abs(p.y - y) < 8 && z < 20 && !(p.act === 'jump' && w.now < p.until)); if (q) { struck(q, s); shots.splice(i, 1); } } }
+    /* ── 폭죽 ── */
+    function launch(x, y, c, s) { rockets.push({ x, y: y - 6, c, s: BOOM[SHAPES[s]] ? BOOM[SHAPES[s]]() : BOOM.동그라미(), at: w.now, top: 96 + (x * 7 + y) % 26 }); if (rockets.length > 14) rockets.shift(); if (S.sees(x, y, 60)) { Sound.met(6); setTimeout(() => !w.left && Sound.thud(), 820); } people.forEach(p => { if (p.type === 'npc' && Math.hypot(p.x - x, p.y - y) < 130 && !p.path.length) { p.dir = Folk.face(x - p.x, y - p.y); setTimeout(() => !w.left && w.mood(p, '별'), 900); } }); }
+    const RAIN = ['#e5533f', '#f79448', '#ffd44d', '#5bd17a', '#58a8ff', '#b48cff'];
+    function shine(g, b, dark = 1) { for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i], a = w.now - r.at, up = Math.min(1, a / 820), Y = r.y - r.top * (1 - (1 - up) ** 2); if (a > 2500) { rockets.splice(i, 1); continue; } if (a < 820) { b.r(r.x, Y, 2, 4, '#fff6c9'); for (let k = 1; k < 6; k++) b.a(0.6 - k * 0.1, () => b.r(r.x + (k % 2), Y + 3 + k * 3, 1, 2, '#ffb13d')); continue; } const k = (a - 820) / 1680, R = 42 * (1 - (1 - Math.min(1, k * 1.5)) ** 3), f = 1 - k; if (k < 0.12) b.a(0.5, () => b.disc(r.x, Y, 10, '#fff6c9')); r.s.forEach(([x, y], j) => { const c = r.c === 'rain' ? RAIN[j % 6] : r.c, px = r.x + x * R, py = Y + y * R + k * k * 26; b.a(f, () => b.r(px, py, 2, 2, j % 4 === 0 ? '#ffffff' : c)); if (k < 0.6) b.a(f * 0.4, () => b.r(r.x + x * R * 0.8, Y + y * R * 0.8 + k * k * 18, 1, 1, c)); }); g.globalCompositeOperation = 'lighter'; Sky.light(g, r.x, Y, 80, r.c === 'rain' ? '#8a7a50' : Paint.mix(r.c, '#000000', 0.5), f * (0.12 + dark * 0.68)); g.globalCompositeOperation = 'source-over'; } for (const s of shots) { const q = S.q, X = Math.round(s.x * q) / q, Y = Math.round((s.y - s.z) * q) / q, c = TOSS[s.kind].c; b.a(0.25, () => b.r(s.x - 2, s.y, 4, 1, '#14162e')); g.fillStyle = c[1]; g.fillRect(X - 2, Y - 3, 5, 5); g.fillRect(X - 3, Y - 2, 7, 3); g.fillStyle = c[0]; g.fillRect(X - 2, Y - 2, 3, 2); } if (flash > w.now) b.a((flash - w.now) / 260, () => b.r(S.x - 2, S.y - 2, S.w + 4, S.h + 4, '#ffffff')); if (ev) ev.top && ev.top(g, b); }
+
+    /* ── 사진 ── */
+    function photo() {
+      if (w.busy) return; w.busy = 'photo'; w.busyLabel = ''; w.hud(); let n = 3; const tick = () => { if (w.left) return; if (n > 0) { w.speak(me, String(n--), 700); Sound.met(2); people.forEach(p => { if (p.type === 'npc' && Math.hypot(p.x - me.x, p.y - me.y) < 90) p.dir = Folk.DOWN; }); me.dir = Folk.DOWN; setTimeout(tick, 700); return; } me.say = ''; const old = me.tag.querySelector('.talk'); if (old) old.remove(); for (const p of people) if (p !== me && Math.hypot(p.x - me.x, p.y - me.y) < 90 && p.type === 'npc') { w.mood(p, dice.pick(['하트', '별', '꽃'])); } setTimeout(() => !w.left && snap(), 160); }; tick();
+    }
+    function snap() {
+      const q = S.q, z = Math.max(2, Math.floor(960 / 190)), vw = 190, vh = 140, out = document.createElement('canvas'), g = out.getContext('2d'); out.width = vw * z + 60; out.height = vh * z + 130; g.fillStyle = '#fffdf6'; g.fillRect(0, 0, out.width, out.height); g.imageSmoothingEnabled = false; const cx = clamp((me.x - S.x) * q - vw * q / 2, 0, Math.max(0, S.c.width - vw * q)), cy = clamp((me.y - S.y - 12) * q - vh * q / 2, 0, Math.max(0, S.c.height - vh * q)); g.drawImage(S.c, cx, cy, Math.min(vw * q, S.c.width), Math.min(vh * q, S.c.height), 30, 30, vw * z, vh * z);
+      const near = people.filter(p => p !== me && Math.abs(p.x - me.x) < 88 && Math.abs(p.y - me.y) < 66).map(p => p.name), names = [me.name, ...near].slice(0, 5).join(', '), d = new Date(); g.fillStyle = '#2b2a3d'; g.font = 'bold 30px Galmuri11, "IBM Plex Sans KR", sans-serif'; g.fillText(names, 34, vh * z + 76); g.fillStyle = '#8f98ab'; g.font = '24px Galmuri11, "IBM Plex Sans KR", sans-serif'; g.fillText(`${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 차곡차곡 광장`, 34, vh * z + 112); flash = w.now + 260; Sound.pop(); w.busy = ''; P.did('photo'); Folks.onPhoto(near);
+      const img = h('img', { class: 'photo', alt: `${names}와 찍은 사진`, src: out.toDataURL('image/png') }), save = () => { const a = h('a', { href: img.src, download: `차곡차곡 사진 ${dayKey()}.png` }); document.body.append(a); a.click(); a.remove(); }; const g2 = dialog(h('h2', {}, '찰칵!'), img, h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: save }, '사진 저장하기'), navigator.canShare ? h('button', { class: 'btn plain px', type: 'button', onclick: () => out.toBlob(async b => { const f = new File([b], 'photo.png', { type: 'image/png' }); try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else save(); } catch { /* 그만둠 */ } }) }, '보내기') : '', h('button', { class: 'btn plain px', type: 'button', onclick: () => g2.close() }, '닫기')));
+    }
+
+    /* ── 마시멜로 ── */
+    function startRoast() { me.x = 284; me.y = 536; me.dir = Folk.UP; me.path = []; w.calmLegs(); roast = { at: w.now, done: 2200 + Math.random() * 1800 }; w.busyLabel = '꺼내기'; w.busy = 'roast'; w.share(); w.speak(me, '노릇노릇해지면 꺼내요.', 2200); Sound.tap(); }
+    function endRoast() { const a = w.now - roast.at, d = roast.done; roast = null; w.busyLabel = ''; w.busy = ''; const good = a > d && a < d + 1300; w.speak(me, a <= d ? '아직 하얘요. 미지근해요.' : good ? '겉은 바삭, 속은 말랑! 완벽해요.' : '새까맣게 탔어요…', 2600); if (good) { Sound.fanfare(); Bag.add('마시멜로'); Fx.burst(at(284, 520), 12, ['별', '하트']); P.plus('roast'); } else Sound.oops(); Touch.buzz(good ? 30 : 8); }
+    const cook = () => { const a = w.now - roast.at, d = roast.done; return a < d * 0.6 ? '#fffdf6' : a < d ? '#f8e3c0' : a < d + 1300 ? '#e0a35a' : '#3a2a24'; };
+
+    /* ── 깜짝 행사 ── */
+    const spotOf = r => { for (let i = 0; i < 40; i++) { const x = 60 + r() * (W - 120), y = 70 + r() * (H - 130); if (land.free(x, y)) return [x, y]; } return [368, 400]; }, DONE = () => Store.d.fest ||= {};
+    function open(f) {
+      const done = DONE()[f.n]; ev = { ...f, got: 0, total: 0, things: [], until: f.at + LONG }; const r = f.r; if (f.kind === 'star') ev.things = Array.from({ length: 16 }, (_, i) => { const [x, y] = spotOf(r); return { x, y, at: 1500 + i * 4600 + r() * 2000 }; }); if (f.kind === 'balloon') ev.things = Array.from({ length: 22 }, (_, i) => { const [x, y] = spotOf(r); return { x, y, at: i * 3400 + r() * 1500, c: ['#e5533f', '#ffd44d', '#3f7fd9', '#5bb35a', '#f6a6bb'][i % 5], sw: r() * 6 }; }); if (f.kind === 'chest') { const [x, y] = spotOf(r); ev.things = [{ x, y }]; if (done) ev.things[0].got = true; } if (f.kind === 'bugs') ev.things = Array.from({ length: 12 }, () => { const [x, y] = spotOf(r); return { x, y, cx: x, cy: y, a: r() * 6.28, b: 0.6 + r() * 0.9, r: 26 + r() * 40, m: 'm' + (1 + Math.floor(r() * 4)) }; });
+      ev.top = null; Sound.fanfare(); toast(h('b', {}, NAME[f.kind]), h('span', {}, HOW[f.kind])); banner.hidden = false; if (f.kind === 'dance') { const a = people.filter(p => p.type === 'npc' && p.name !== '토토'); a.sort((p, q) => Math.hypot(p.x - 628, p.y - 360) - Math.hypot(q.x - 628, q.y - 360)).slice(0, 6).forEach((p, i) => { const to = land.near(566 + i * 24, 352 + (i % 2) * 14); p.path = land.path([p.x, p.y], to); p.pace = 70; p.party = true; }); }
+    }
+    function close() { const e = ev; ev = null; banner.hidden = true; people.forEach(p => { if (p.party) { p.party = false; p.pace = 0; p.path = land.path([p.x, p.y], [p.hx, p.hy]); } }); const n = e.got; if (n && e.kind !== 'chest') { toast(h('b', {}, '깜짝 행사가 끝났어요'), h('span', {}, { star: `별 조각 ${n}개를 주웠어요`, balloon: `풍선 ${n}개를 터뜨렸어요`, bugs: `벌레 ${n}마리를 잡았어요`, dance: '다 같이 신나게 춤췄어요' }[e.kind])); DONE()[e.n] = n; const keys = Object.keys(DONE()); if (keys.length > 12) keys.slice(0, keys.length - 12).forEach(k => delete Store.d.fest[k]); Store.save(); award('fest'); } }
+    const win = (x, y, c) => { Fx.burst(at(x, y - 8), 10, ['별']); w.spray(x, y - 6, c, 10); Touch.buzz(15); };
+    function party(dt) {
+      if (Store.d.set.nofest) return; const f = fest(); if (!ev) { if (f.left > 3000) open(f); return; } const T = Live.time() - ev.at; if (T > LONG || f.n !== ev.n) { close(); return; } const left = Math.ceil((LONG - T) / 1000), text = `${NAME[ev.kind]} ${left}초${ev.kind === 'bugs' ? `, 남은 벌레 ${ev.things.filter(b => !b.got).length}마리` : ev.got ? `, ${ev.got}개` : ''}`; if (banner.textContent !== text) banner.textContent = text;
+      if (ev.kind === 'star') for (const s of ev.things) { s.age = T - s.at; if (!s.got && s.age > 900 && s.age < 14000 && Math.hypot(s.x - me.x, s.y - me.y) < 13) { s.got = true; ev.got++; Sound.met(3 + ev.got % 5); win(s.x, s.y, ['#ffd44d', '#fff6c9']); Bag.add('별 조각'); } if (s.age > 860 && !s.hit) { s.hit = true; if (s.age < 1200) { w.spray(s.x, s.y, ['#ffd44d', '#fff6c9', '#ffffff'], 8); if (S.sees(s.x, s.y, 10)) Sound.pluck(7); } } }
+      if (ev.kind === 'balloon') for (const s of ev.things) { s.age = T - s.at; s.z = 150 - s.age * 0.0125; if (!s.got && s.age > 0 && s.z < 30 && s.z > 2 && Math.abs(s.x - me.x) < 12 && Math.abs(s.y - me.y) < 12 && me.act === 'jump' && w.now < me.until) { s.got = true; ev.got++; Sound.pop(); win(s.x, s.y - s.z, [s.c, '#fffdf6']); } }
+      if (ev.kind === 'chest') { const c = ev.things[0], d = Math.hypot(c.x - me.x, c.y - me.y); c.near = clamp(1 - d / 220, 0, 1); if (!c.got && d < 15) { c.got = true; ev.got = 1; DONE()[ev.n] = 1; const gift = Bag.luck(); Bag.add(gift, 2); Sound.fanfare(); win(c.x, c.y, ['#ffd44d', '#e5533f', '#84c9f2']); w.speak(me, `${gift} 두 개를 찾았어요!`, 3200); w.share({ s: '보물 상자를 찾았어요!' }); award('fest'); } }
+      if (ev.kind === 'bugs') { ev.things.forEach((b, i) => { const t = T / 1000; b.x = clamp(b.cx + Math.cos(b.a + t * b.b) * b.r + Math.sin(t * 1.7 + i) * 9, 16, W - 16); b.y = clamp(b.cy + Math.sin(b.a + t * b.b * 1.3) * b.r * 0.6, 40, H - 24); if (!b.got && Math.hypot(b.x - me.x, b.y - me.y) < 13) { b.got = true; b.mine = true; ev.got++; Sound.brick(); win(b.x, b.y, ['#9a79d6', '#ffd44d']); if (w.room) w.room.put('bug' + i, String(ev.n)); } }); if (!ev.all && ev.things.every(b => b.got)) { ev.all = true; Sound.fanfare(); toast(h('b', {}, '벌레를 모두 잡았어요'), h('span', {}, '주민들이 사탕을 나눠 줬어요')); Bag.add('사탕', 3); } }
+      if (ev.kind === 'dance') { const on = Math.hypot(me.x - 628, (me.y - 352) * 1.4) < 110; if (Math.floor(T / 500) !== ev.beat) { ev.beat = Math.floor(T / 500); if (S.sees(628, 330, 30)) Sound.pluck([0, 2, 4, 2, 5, 4, 2, 4][ev.beat % 8]); map.piano.hit[ev.beat * 3 % 8] = w.t + 2; people.forEach(p => { if (p.party && !p.path.length && w.now > p.until && Math.random() < 0.5) { w.gesture(p, 'dance', 1000); if (Math.random() < 0.4) w.mood(p, '음표'); } }); } if (on && me.act === 'dance' && w.now < me.until && ev.last !== me.actAt) { ev.last = me.actAt; ev.got++; win(me.x, me.y, ['#ff8fb5', '#ffd44d', '#58d0ff']); if (ev.got === 3) Bag.add('사탕', 2); } }
+      void dt;
+    }
+    function partyDraw(list, g, b) {
+      if (!ev) return; const T = Live.time() - ev.at, t = w.t;
+      if (ev.kind === 'star') for (const s of ev.things) { if (s.got || s.age < 0 || s.age > 14000) continue; if (s.age < 900) { ev.sky = 1; const k = s.age / 900; list.push([9999, () => { const x = s.x + (1 - k) * 90, y = s.y - (1 - k) * 190; for (let i = 0; i < 9; i++) b.a(0.8 - i * 0.085, () => b.r(x + i * 3, y - i * 6, 2, 4, i < 2 ? '#ffffff' : '#ffd44d')); }]); } else if (s.age < 11500 || t % 2) list.push([s.y, () => { b.glow(s.x, s.y - 4, 9 + t % 3, '#ffe27a', 0.25); b.emo('별', Math.round(s.x) - 3, Math.round(s.y) - 9 - (t >> 1) % 2); }]); }
+      if (ev.kind === 'balloon') for (const s of ev.things) if (!s.got && s.age > 0 && s.z > 0) list.push([s.y + 1, () => { const x = Math.round(s.x + Math.sin(s.age / 700 + s.sw) * 5), y = Math.round(s.y - s.z); b.a(0.2, () => b.r(s.x - 4, s.y, 8, 2, '#14162e')); b.line(x, y, x, y + 8, '#8f98ab'); b.r(x - 3, y - 9, 7, 9, s.c); b.r(x - 4, y - 8, 9, 7, s.c); b.r(x - 2, y - 7, 2, 2, '#ffffff'); }]);
+      if (ev.kind === 'chest') { const c = ev.things[0]; if (c.got) list.push([c.y, () => Items.get('보물상자').draw(b, Math.round(c.x) - 9, Math.round(c.y) - 14, t, 1)]); else if (c.near > 0) list.push([9998, () => { for (let i = 0; i < Math.ceil(c.near * 5); i++) { const a = t / 6 + i * 2.1, r = 8 + (i * 7) % 12; if ((t + i * 3) % 7 < 2 + c.near * 4) b.a(0.3 + c.near * 0.7, () => b.emo('별', Math.round(c.x + Math.cos(a) * r) - 3, Math.round(c.y - 8 + Math.sin(a) * r * 0.6))); } }]); }
+      if (ev.kind === 'bugs') for (const q of ev.things) if (!q.got) list.push([q.y, () => { b.a(0.24, () => b.r(q.x - 5, q.y, 10, 2, '#14162e')); g.drawImage(Foe.sprite(q.m), Math.round(q.x) - 9, Math.round(q.y) - 16 - (t >> 1) % 2); }]);
+      if (ev.kind === 'dance') list.push([331, () => { for (let i = 0; i < 5; i++) b.a(0.18, () => b.disc(566 + i * 31, 352 + (i % 2) * 8, 13 + (t + i) % 4, ['#ff5d8f', '#ffd44d', '#58d0ff', '#7df09a', '#b48cff'][(i + (t >> 2)) % 5])); }]); void T;
+    }
+
+    /* ── 꽃밭 자리 ── */
+    function plant(i) {
+      if (!Live.on) { toast(h('b', {}, '지금은 연결이 안 돼요'), h('span', {}, '다른 사람과 이어지면 심을 수 있어요')); return; } const v = Beds.slots[i], id = Live.me().id, own = Object.values(Beds.slots).filter(x => x.by === id).length, old = v && Live.time() - v.t > 604800000;
+      if (v && !old && !(v.by === id && grow(v) === 4)) { const mine = v.w && v.w[id]; if (mine && Live.time() - mine < 3600000) { w.speak(me, '아직 흙이 촉촉해요.', 1800); return; } Live.send({ [`beds/${i}/w/${id}`]: Live.NOW }); Sound.pluck(4); w.spray(...SLOTS[i], ['#84c9f2', '#d6f1fd', '#3f7fd9'], 14); w.speak(me, v.by === id ? '내 꽃에 물을 줬어요.' : `${v.n}님의 꽃에 물을 줬어요.`, 2200); P.did('water'); Folks.onWater(); if (v.by !== id) { P.plus('water'); if (P.best('water') >= 5) award('water'); } return; }
+      if (!v && own >= 3) { toast(h('b', {}, '꽃은 세 송이까지 심을 수 있어요'), h('span', {}, '심어 둔 꽃이 활짝 피면 새로 심어 보세요')); return; }
+      const put = k => { d.close(); const c = Live.card(); Live.send({ ['beds/' + i]: { n: c.n, a: c.a, k, by: id, t: Live.NOW } }).then(ok => { if (!ok) { toast(h('b', {}, '심지 못했어요'), h('span', {}, '누가 먼저 심었을지도 몰라요')); return; } Sound.brick(); w.spray(...SLOTS[i], ['#8f5a38', '#a9693f'], 10); w.speak(me, `${World.josa(FLOWER_NAME[k - 1], FLOWER_NAME[k - 1] + '을', FLOWER_NAME[k - 1] + '를')} 심었어요.`, 2200); P.did('water'); Folks.onWater(); }); };
+      const d = dialog(h('h2', {}, '어떤 꽃을 심을까요?'), h('div', { class: 'pots' }, FLOWER_NAME.map((n, k) => { const c = canvas(9, 11); Art.flower(c, k + 1); return h('button', { type: 'button', 'aria-label': n, title: n, onclick: () => put(k + 1) }, c); })), h('p', {}, '하루쯤 지나면 활짝 피어요. 여러 사람이 물을 주면 더 빨리 자라요.'), h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '그만두기')));
+    }
+    SLOTS.forEach(([x, y], i) => w.spots.push({ x, y: y + 6, r: 11, get label() { const v = Beds.slots[i], id = Live.me().id; if (!v || Live.time() - v.t > 604800000) return '꽃 심기'; const s = grow(v); return v.by === id ? s === 4 ? '활짝 핀 내 꽃 다시 심기' : `내 ${FLOWER_NAME[v.k - 1]}에 물 주기 (${STAGE[s]})` : `${v.n}님의 꽃에 물 주기 (${STAGE[s]})`; }, run: () => plant(i) }));
+    w.spots.push({ x: 886, y: 130, r: 46, label: '벽화 그리기', run: () => wallDialog(w) }, { x: 888, y: 512, r: 22, label: '사진 찍기', run: photo }, { x: 838, y: 480, r: 18, label: '폭죽 쏘기', run: () => w.lane([{ do: 'firework', args: [dice.pick([...Paint.LIST.slice(0, 11).map(c => c[2]), 'rain']), dice.int(0, SHAPES.length - 1)] }]) }, { x: 284, y: 540, r: 20, label: '마시멜로 굽기', run: startRoast });
+
+    /* ── 코드에서 부른 일 ── */
+    w.jobs = { ...(w.jobs || {}), toss: (a, k, n) => { toss(k, n); return 440; }, firework: (a, c, s) => { w.share({ e: `fw:${c === 'rain' ? 'rain' : c.slice(1)},${s},${Math.round(me.x)},${Math.round(me.y)}` }); launch(me.x + 12, me.y, c, s); P.did('firework'); return 420; }, paint: (a, list) => { Wall.paint(list); P.did('paint'); return 30; }, photo: () => { photo(); return 0; } };
+    const busyWas = w.onBusy; w.onBusy = how => { if (roast) { endRoast(); return; } if (w.busy === 'photo') return; if (busyWas) busyWas(how); };
+    w.onShare = (p, e) => { let m = /^toss:(\d),(-?\d+),(-?\d+)$/.exec(e); if (m) { shoot(p, KINDS[m[1]] || DEF, +m[2], +m[3]); return; } m = /^fw:(rain|[0-9a-f]{6}),(\d),(\d+),(\d+)$/.exec(e); if (m && m[2] < SHAPES.length) { launch(+m[3] + 12, +m[4], m[1] === 'rain' ? 'rain' : '#' + m[1], +m[2]); return; } if (e === 'ouch') w.gesture(p, 'ouch', 420); };
+    const thing = w.onThing; w.onThing = (k, v, by, when) => { const m = /^bug(\d+)$/.exec(k); if (m) { if (ev && ev.kind === 'bugs' && v === String(ev.n) && ev.things[m[1]] && !ev.things[m[1]].got) { const q = ev.things[m[1]]; q.got = true; w.spray(q.x, q.y - 6, ['#9a79d6', '#ffd44d'], 8); } return; } if (thing) thing(k, v, by, when); };
+    const watch = () => { Wall.watch(); Beds.watch(); }, hear = Live.hear(k => { if (k === 'state') watch(); }); watch();
+
+    return {
+      banner, toss, photo, launch, shots, rockets, get fest() { return ev; }, get roast() { return roast; }, get hits() { return hits; },
+      step(dt) { fly(); party(dt); if (roast && w.now - roast.at > roast.done + 3200) endRoast(); }, shine,
+      under(g, b) { SLOTS.forEach((_, i) => plot(b, g, i, w.t + i * 3)); void b; }, list: partyDraw,
+      /* 벽화는 담장 위에 그린다 (담장 그림이 놓인 다음) */
+      wall: g => g.drawImage(Wall.pic, 790, 33, 192, 80),
+      folk(b, p) { if (p === me && roast) { b.line(p.x + 4, p.y - 8, p.x + 2, p.y - 22, '#8a5332'); b.r(p.x, p.y - 26, 5, 5, cook()); } },
+      leave() { hear(); Wall.stop(); Beds.stop(); }
+    };
+  }
+  return { TOSS, KINDS, DEF, SHAPES, HELP, Wall, Beds, SLOTS, grow, words, attach, fest, nextFest, NAME, WW, WH, week, wallDialog };
+})();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   5-16. 주민들: 하루 일과, 알아보는 인사, 답을 기억하기, 작은 부탁, 선물, 편지
+   하트는 Store.d.best['pal.이름'] (최대 10), 물어본 것의 답은 Store.d.know['q.…'], 오늘 한 일은 Store.d.favor에 남는다
+   ═══════════════════════════════════════════════════════════ */
+/* ── 주머니: 광장에서 주운 것들 ── */
+const Bag = (() => {
+  const ART = {
+    네잎클로버: ['.gg.gg...', 'gllglgg..', 'ggllllg..', '.glgglg..', 'ggllllg..', 'gllglgg..', '.gg.gg...', '....g....', '.....g...'], 도토리: ['....n....', '..nnnnn..', '.nnnnnnn.', '.nnnnnnn.', '.ccoooo..', '.cooooo..', '.cooooo..', '..oooo...', '...oo....'], 솔방울: ['....n....', '...ncn...', '..ncncn..', '.ncncncn.', '.cncncnc.', '.ncncncn.', '..ncncn..', '...ncn...', '....n....'], 조개껍데기: ['.........', '..iii....', '.iwiwii..', 'iwiwiwii.', 'iwiwiwii.', '.iwiwii..', '..iiii...', '...ii....', '.........'],
+    '예쁜 돌': ['.........', '...sss...', '..swwss..', '.swwssss.', '.sssssbb.', '.ssssbbb.', '..ssbbb..', '.........', '.........'], 깃털: ['.......ww', '.....wwww', '....wwsw.', '...wwsww.', '..wwsww..', '..wsww...', '.sww.....', 's........', '.........'], 눈송이: ['....s....', '.s..w..s.', '..s.w.s..', '...sws...', 'swwwwwwws', '...sws...', '..s.w.s..', '.s..w..s.', '....s....'], 꽃잎: ['.........', '..ii.ii..', '.iiiiiii.', '.iiwwiii.', '..iiiii..', '...iii...', '....i....', '.........', '.........'],
+    단풍잎: ['....r....', '..r.r.r..', '..rrrrr..', 'rrrrorrrr', '.rrrorrr.', '..rrorr..', '.rr.o.rr.', '....o....', '....o....'], '별 조각': ['....y....', '....y....', '...yyy...', 'yyyywyyyy', '.yywwyyy.', '..yyyyy..', '..yy.yy..', '.yy...yy.', '.........'], 사탕: ['.........', 'i.......i', 'iirrrrrii', '.rwrrwrr.', '.rrwrrwr.', 'iirrrrrii', 'i.......i', '.........', '.........'], 마시멜로: ['.........', '..wwwww..', '.wwwwwww.', '.ceeeeec.', '.wcccccw.', '.wwwwwww.', '.cwwwwwc.', '..ccccc..', '.........'],
+    동전: ['..yyyyy..', '.yyoooyy.', 'yyoyyyoyy', 'yoyywyyoy', 'yoywyyyoy', 'yoyyyyyoy', 'yyoyyyoyy', '.yyoooyy.', '..yyyyy..'], 붕어빵: ['.........', '..cccc..c', '.cnccccnc', 'ckccnccnc', 'cccccnccc', '.cncccc.c', '..cccc...', '.........', '.........'], 음료수: ['....r....', '...r.....', '.eeeeee..', '.eooooe..', '.owoooo..', '.owoooo..', '.owoooo..', '..oooo...', '.........'], 물고기: ['.........', '....bb...', '..bbsbb.b', '.bsssssbb', 'bkssssssb', '.bsssssbb', '..bbbbb.b', '.........', '.........'],
+    장화: ['..nnnn...', '..nccn...', '..nccn...', '..nccn...', '..nccnn..', '..nccccn.', '..nccccnn', '.knnnnnnn', '.kkkkkkkk'], 편지: ['.........', 'eeeeeeeee', 'ewwwwwwwe', 'ewewwwewe', 'ewwererwe', 'ewwwrwwwe', 'ewwwwwwwe', 'eeeeeeeee', '.........'], 방울: ['...yy....', '..y..y...', '..yyyy...', '.yywyyy..', '.yyyyyy..', '.yykkyy..', '.yykkyy..', '..yyyy...', '.........'], 악보: ['.wwwwwww.', '.wkwwwww.', '.wkkkwkw.', '.wkwkwkw.', '.wkwkwkw.', '.kkwkkkw.', '.wwwwwww.', '.wwwwwww.', '.........'], 빵: ['.........', '..oooo...', '.occcco..', 'occcccco.', 'ocnccnco.', 'occcccco.', 'oooooooo.', '.nnnnnn..', '.........'], 나침반: ['..eeeee..', '.ewwwwwe.', 'ewwwrwwwe', 'ewwrrwwwe', 'ewwwkwwwe', 'ewwwkkwwe', 'ewwwkwwwe', '.ewwwwwe.', '..eeeee..']
+  }, FIND = { 겨울: ['눈송이', '솔방울', '깃털', '예쁜 돌', '동전'], 봄: ['꽃잎', '네잎클로버', '깃털', '예쁜 돌', '동전'], 여름: ['조개껍데기', '네잎클로버', '깃털', '예쁜 돌', '동전'], 가을: ['단풍잎', '도토리', '솔방울', '깃털', '동전'] }[SEASON];
+  const all = () => (Store.d.bag ||= { t: 0, v: {} }).v, touch = () => { Store.d.bag.t = Date.now(); Store.save(); }, has = k => Object.prototype.hasOwnProperty.call(ART, k), pics = {};
+  const pic = k => { const c = canvas(9, 9, { class: 'thing' }); if (has(k)) { const g = c.getContext('2d'); ART[k].forEach((r, j) => [...r].forEach((q, i) => { if (Paint.INK[q]) { g.fillStyle = Paint.INK[q]; g.fillRect(i, j, 1, 1); } })); } return c; };
+  return { ART, FIND, has, pic, draw: (g, k, x, y) => { g.drawImage(pics[k] ||= pic(k), Math.round(x), Math.round(y)); }, count: k => all()[k] || 0, list: () => Object.entries(all()).filter(([k, n]) => n > 0 && has(k)), luck: () => dice.pick([...FIND, '별 조각', '사탕', '마시멜로']), add(k, n = 1) { if (!has(k)) return; all()[k] = Math.min(99, (all()[k] || 0) + n); touch(); }, take(k, n = 1) { if ((all()[k] || 0) < n) return false; all()[k] -= n; if (!all()[k]) delete all()[k]; touch(); return true; } };
+})();
+
+const Folks = (() => {
+  const J = (w, a, b) => World.josa(w, w + a, w + b), { INK } = Paint;
+  /* home 낮에 있는 곳, at 그 밖의 때에 가는 곳, like 좋아하는 선물, warm 친해진 뒤에 하는 말 */
+  const LIST = [
+    { kind: 'beaver', name: '비버 반장', x: 404, y: 222, roam: 8, more: 'errand', like: ['솔방울', '마시멜로'], says: ['방향키로 걷고, 가까이 가면 말을 걸 수 있어요.', '아래 칸에 코드를 쓰면 코드대로 움직여요. say("안녕");부터 해 볼래요?', '코드를 못 외워도 괜찮아요. 저도 맨날 카드를 꺼내 봐요.', '안전모는 꼭 쓰고 다녀요. 벽돌이 떨어질지도 모르니까요.', '벽돌은 한 장씩 쌓는 거예요. 두 장 들면 허리 다쳐요.'], warm: ['요즘 얼굴이 좋아 보여요. 잘 챙겨 먹고 있죠?', '탑이 기울지 않았나 오늘 아침에도 보고 왔어요. 튼튼하던데요.', '힘든 날은 벽돌 안 쌓아도 돼요. 와서 앉아만 있다 가요.'] },
+    { kind: 'cat', name: '나비', x: 306, y: 286, roam: 26, look: { neck: '방울' }, at: { 저녁: [330, 346], 밤: [302, 542], 새벽: [290, 268] }, like: ['물고기', '방울'], says: ['햇볕 드는 벤치가 제일 좋아요.', '상자를 보면 들어가고 싶어요. 변수도 상자래요.', '광장 어딘가에 금벽돌이 숨어 있대요. 일곱 개쯤?', '야옹. 쓰다듬어도 좋아요.'], warm: ['옆자리 비워 뒀어요. 다른 사람이 앉으려는 거 막았어요.', '당신 발소리는 이제 알아요. 눈 감고도요.', '…조금 보고 싶었던 것 같기도 해요.'] },
+    { kind: 'rabbit', name: '토토', x: 628, y: 290, roam: 0, more: 'music', look: { hat: '헤드폰', hatC: INK.i }, at: { 밤: [700, 352], 새벽: [700, 352] }, like: ['악보', '사탕'], says: ['무대 앞 건반을 밟아 봐요. 소리가 나요!', 'for로 돌리면 같은 춤을 백 번도 출 수 있어요.', '여기 서 있으면 꼭 가수가 된 것 같아요.', 'note("도", "미", "솔");을 쳐 봐요. 어디서든 소리가 나요.'], warm: ['새 노래 첫 소절은 꼭 먼저 들려줄게요.', '관객석에 있으면 저 안 떨려요. 진짜예요.', '우리 같이 무대 서면 이름 뭐로 할까요?'] },
+    { kind: 'bear', name: '곰보', x: 232, y: 150, roam: 18, look: { hat: '요리사모자' }, at: { 저녁: [262, 150], 밤: [262, 520], 새벽: [236, 146] }, like: ['네잎클로버', '조개껍데기'], says: ['오늘 빵은 숫자만큼만 구웠어요.', '출출하면 자판기 옆으로 오세요.', '빵 냄새는 코드로 못 보내서 아쉬워요.', '반죽은 기다려 주면 알아서 부풀어요. 사람도 그래요.'], warm: ['가장자리 말고 가운데 조각으로 남겨 뒀어요.', '배고픈 얼굴은 멀리서도 보여요. 이리 와요.', '오늘 구운 것 중에 제일 예쁜 건 안 팔았어요. 줄 사람이 있어서요.'] },
+    { kind: 'penguin', name: '얼음', x: 196, y: 302, roam: 6, more: 'fish', look: SEASON === '겨울' ? { hat: '털모자', hatC: INK.b, neck: '목도리' } : { hat: '밀짚모자', hatC: INK.b }, like: ['눈송이', '물고기'], says: ['부두 끝에 서면 낚시를 할 수 있어요.', '찌가 쏙 들어갈 때 눌러야 해요. 너무 빠르면 놓쳐요.', '저는 물고기를 세는 게 좋아요. count += 1;', '오늘 물결은 1분에 열네 번이에요. 세어 봤어요.'], warm: ['여기 온 날을 세고 있어요. 꽤 많아졌어요.', '놓친 물고기는 안 세도 돼요. 저만 알고 있을게요.', '조용히 같이 있어 주는 사람이 좋아요.'] },
+    { kind: 'frog', name: '개굴', x: 420, y: 330, roam: 24, look: { neck: '나비넥타이', neckC: INK.o }, at: { 밤: [274, 546], 새벽: [212, 330] }, like: ['꽃잎', '음료수'], says: ['분수에 동전을 던지면 오늘의 운세가 나와요.', '개굴. 점프는 jump();라고 써요.', '비 오는 날에는 노래가 절로 나와요.', '저는 높이 뛰기 전에 꼭 한 번 웅크려요.'], warm: ['기분이 안 좋은 날엔 물웅덩이를 밟아요. 효과 있어요.', '제 목소리 안 커요? 작게 할까요? 개굴.', '친구 수를 세어 봤는데요, 손가락이 모자라요. 저 네 개거든요.'] },
+    { kind: 'fox', name: '단풍', x: 226, y: 470, roam: 18, more: 'maze', look: { hat: '탐정모자' }, at: { 저녁: [744, 404], 밤: [322, 514] }, like: ['단풍잎', '도토리'], says: ['저 미로는 발로 걷는 게 아니에요. 코드로 걸어요.', '오른쪽 벽만 따라가면 언젠가는 나온대요.', '막히면 한 칸씩만 생각해 봐요.', '에러 문구는 단서예요. 범인은 늘 그 줄 근처에 있어요.'], warm: ['발자국만 봐도 당신인 줄 알아요. 탐정이니까요.', '이 사건은 아직 안 풀렸어요. 왜 이렇게 자주 보고 싶은지.', '길을 잃으면 여기로 와요. 제가 늘 이쪽에 있어요.'] },
+    { kind: 'chick', name: '삐약', x: 148, y: 156, roam: 20, more: 'quiz', look: { face: '동글 안경' }, at: { 밤: [136, 146], 새벽: [136, 146] }, like: ['깃털', '예쁜 돌'], says: ['도서관에서 복습하고 오는 길이에요.', '저는 매일 다섯 문제씩 풀어요. 삐약!', '잊어버려도 괜찮아요. 다시 보면 되니까요.', '모르는 걸 찾으면 기뻐요. 배울 게 생겼으니까요.'], warm: ['제 책갈피 중에 제일 아끼는 거 빌려줄게요.', '어려운 건 같이 보면 반만 어려워요.', '저도 처음엔 세미콜론이 윙크인 줄 알았어요.'] },
+    { kind: 'duck', name: '오리온', x: 222, y: 340, roam: 18, look: { hat: '화관' }, at: { 아침: [888, 262], 저녁: [890, 300], 밤: [438, 140] }, like: ['별 조각', '조개껍데기'], says: ['연못 물이 딱 좋아요.', '줄 맞춰 걷는 건 배열을 닮았어요.', '꽥!', '동쪽 언덕 꽃밭에 가 봤어요? 아무나 심어도 돼요.'], warm: ['밤에 망원경 옆으로 와요. 별 이름 하나 지어 줄게요.', '당신 꽃에 물 줬어요. 비밀로 하려고 했는데.', '천천히 걷는 사람이랑 걸으면 저도 천천히 걷게 돼요.'] },
+    { kind: 'dog', name: '바둑', x: 440, y: 400, roam: 40, more: 'ball', look: { neck: '스카프', neckC: INK.b }, at: { 아침: [806, 484], 밤: [448, 536], 새벽: [456, 534] }, like: ['솔방울', '붕어빵'], says: ['공 차기 할래요? 몸으로 밀면 굴러가요.', '골대에 넣으면 제가 박수 쳐 줄게요!', '멍! 손님이다!', '동쪽 놀이터에서 던지기 하면 진짜 재밌어요. F를 눌러요!'], warm: ['왔다! 왔다! 왔다!', '아까부터 기다렸어요. 아니, 어제부터요!', '공보다 좋아요. 이건 진짜 큰 거예요.'] },
+    { kind: 'pig', name: '꿀돈', x: 580, y: 150, roam: 18, more: 'arcade', look: { neck: '나비넥타이', neckC: INK.r }, at: { 밤: [560, 146], 새벽: [560, 146] }, like: ['동전', '마시멜로'], says: ['오락실에 새 게임이 들어왔대요.', '동전을 모아야 해요. sum += 500;', '술래잡기 기록 세우면 유령 인형을 준대요.', '친구랑 같이 하는 게임도 있어요. 방을 만들면 돼요.'], warm: ['제 저금통 이름 알려 줄까요? 배열이에요. 계속 넣을 수 있거든요.', '간식은 나눠 먹어야 두 배로 맛있어요. 계산해 봤어요.', '오락실 마지막 동전은 늘 당신 거예요.'] },
+    { kind: 'cat', name: '까망', x: 532, y: 470, roam: 8, more: 'duel', look: { fur: '#55536e', neck: '검은 망토' }, like: ['별 조각', '장화'], says: ['여기는 코드로 싸우는 대결장이에요. 주먹은 안 써요.', 'if를 잘 쓰는 쪽이 이겨요.', '체력이 낮을 때는 막는 것도 작전이에요.', '이기는 것보다 왜 졌는지 아는 게 더 세요.'], warm: ['…오늘 추우니까 망토 반쪽 덮어요. 팔 아파서 그러는 거예요.', '져도 놀리지 않아요. 저도 처음엔 열 번 졌거든요.', '당신 편이에요. 대결할 때 빼고요.'] }
+  ];
+  const by = n => LIST.find(f => f.name === n), love = n => Math.min(10, Plaza.best('pal.' + n)), nowDay = () => dayKey(), name = () => (Plaza.who() || {}).name || Live.nameOf(Live.me());
+  const today = () => { const k = nowDay(); let d = Store.d.favor; if (!d || d.k !== k) d = Store.d.favor = { k, t: Date.now(), hello: {}, quiz: {}, gave: {}, ask: {}, was: d ? d.k : '' }; return d; }, mark = () => { today().t = Date.now(); Store.save(); }, know = k => (Store.d.know || {})[k] && Store.d.know[k].v, learn = (k, v) => { (Store.d.know ||= {})[k] = { v, t: Date.now() }; Store.save(); };
+
+  /* ── 작은 것까지 알아보기 ── [조건, 하는 말들]. c는 지금 상황 */
+  function scene() {
+    const d = new Date(), h1 = Sky.hour(), F = FLOORS[Store.next() - 1], t0 = new Date(); t0.setHours(0, 0, 0, 0); const built = FLOORS.filter(x => (Store.floor(x.id) || {}).t >= +t0), days = [...Store.d.days].sort(), prev = days.filter(x => x < nowDay()).pop(), gap = prev ? Math.round((new Date(nowDay()) - new Date(prev)) / 864e5) : 0, L = Look.mine() || {};
+    return { n: name(), part: Sky.part(), hour: h1, day: d.getDay(), date: `${d.getMonth() + 1}-${d.getDate()}`, F, no: F ? floorNo(F) : 0, built, gap, streak: Store.streak(), count: Store.count(), due: Store.due().length, L, pals: People.count(), on: Live.people().length, at: F ? Store.d.at[F.id] || 0 : 0, errs: Store.d.stats.errors - (today().errs ??= Store.d.stats.errors), stay: Math.round((Date.now() - BORN) / 60000) };
+  }
+  const BORN = Date.now(), HELLO = { 새벽: ['아직 안 잤어요? 내일 해도 돼요. 탑은 도망 안 가요.', '이 시간엔 별이 잘 보여요. 그래도 너무 늦게 자지는 말아요.'], 아침: ['좋은 아침이에요. 물 한 잔 마셨어요?', '일찍 왔네요. 아침은 먹었어요?', '아침 공기 좋죠? 기지개 한번 켜고 시작해요.'], 낮: ['점심은 먹었어요?', '마침 잘 왔어요. 심심하던 참이에요.', '오늘 햇볕 좋죠? 잠깐 앉았다 가요.'], 저녁: ['오늘 하루 어땠어요? 여기서 좀 쉬어요.', '저녁 먹고 온 거예요?', '노을 질 때 오는 사람은 다 좋은 사람이래요.'], 밤: ['오늘도 수고했어요.', '눈 안 피곤해요? 먼 산 한 번 보고 와요.', '자기 전에 들른 거예요? 잘 왔어요.'] };
+  const DATES = { '1-1': '새해 복 많이 받아요! 올해 첫 벽돌은 제가 들어 줄게요.', '1-2': '새해 복 많이 받아요! 떡국은 먹었어요?', '1-3': '새해 계획 세웠어요? 저는 낮잠 더 자기요.', '2-14': '오늘은 초콜릿 먹는 날이래요. 날마다면 좋겠어요.', '3-1': '오늘은 삼일절이에요. 태극기 봤어요?', '3-2': '새 학기네요! 떨려도 괜찮아요.', '4-1': '탑이 사라졌어요! …만우절이에요, 헤헤.', '4-5': '오늘은 나무 심는 날이에요. 꽃밭에 하나 심을까요?', '5-5': '어린이날이에요! 오늘은 다 같이 놀아요.', '5-8': '오늘 부모님께 연락했어요?', '5-15': '고마운 선생님 생각나는 날이에요.', '8-15': '오늘은 광복절이에요.', '10-9': '한글날이에요! 변수 이름도 한글로 지을 수 있는 거 알죠?', '10-31': '사탕 안 주면 세미콜론 숨길 거예요!', '11-11': '막대 과자 나눠 먹는 날이에요.', '12-24': '오늘 밤엔 양말 걸어 놔요.', '12-25': '메리 크리스마스! 광장에 눈 왔으면 좋겠어요.', '12-31': '올해 마지막 날이에요. 한 해 동안 참 많이 쌓았어요.' };
+  const NOTICE = [
+    [c => c.gap >= 3, c => [`${c.gap}일 만이에요! 자리는 그대로 비워 뒀어요.`, `${c.n}님! 안 보여서 걱정했어요. ${c.gap}일이나 됐어요.`]], [c => c.built.length, c => { const F = c.built[c.built.length - 1]; return [`오늘 ${floorNo(F)}층 올린 거 봤어요. 여기서도 보이던데요?`, `${F.name}까지 지었다면서요? 불 켜진 거 봤어요.`, `오늘만 ${c.built.length}층이요? 물 좀 마셔 가면서 해요.`]; }],
+    [c => c.errs >= 6, c => [`오늘 에러를 ${c.errs}번 만났다면서요. 그만큼 많이 해 본 거예요.`, '에러 많이 난 날이 제일 많이 배운 날이래요.']], [c => c.streak >= 2, c => [`${c.streak}일째 왔네요. 출근부에 도장 찍어 뒀어요.`, `벌써 ${c.streak}일 연속이에요. 대단해요.`]], [c => c.F && c.at > 0, c => [`${J(c.F.name, '을', '를')} 짓다가 온 거죠? ${c.F.topic}은 처음엔 다 헷갈려요.`, `${c.no}층 반쯤 올라갔던데요. 쉬엄쉬엄 해요.`]], [c => c.due > 0, c => [`금이 간 층이 ${c.due}개 있던데, 시간 날 때 한번 봐 줘요.`]],
+    [c => c.L.art, () => ['그 모자 직접 그린 거예요? 세상에 하나뿐이네요.']], [c => c.L.hat, c => [`그 ${c.L.hat} 잘 어울려요.`, `${c.L.hat} 새로 샀어요? 멀리서도 눈에 띄던데요.`]], [c => c.L.pet, c => [`${J(c.L.pet, '이', '가')} 저를 쳐다봐요. 인사했어요.`, `${c.L.pet} 이름이 뭐예요?`]], [c => c.L.hand, c => [`${c.L.hand} 들고 다니니까 소풍 온 것 같아요.`]], [c => c.L.neck === '목도리', () => ['목도리 잘 했어요. 목이 따뜻해야 감기 안 걸려요.']],
+    [c => c.pals > 0 && c.on > 0, () => ['오늘 사람이 많아서 좋아요. 다들 인사했어요?']], [c => c.stay >= 45, c => [`${c.stay}분째예요. 일어나서 기지개 한번 켜고 와요.`]], [c => c.day === 1, () => ['월요일이네요. 천천히 시작해요.']], [c => c.day === 5, () => ['금요일이에요! 오늘은 조금만 하고 놀아요.']], [c => c.day === 0 || c.day === 6, () => ['쉬는 날에도 와 줬네요. 고마워요.']], [() => SEASON === '겨울', () => ['손 시리죠? 모닥불 쪽으로 가요.', '미끄러우니까 천천히 걸어요.']], [() => SEASON === '여름', () => ['더우니까 물 자주 마셔요.']], [c => c.count === 0, () => ['처음 온 거예요? 1층은 금방 지어요. 겁먹지 않아도 돼요.']]
+  ];
+  /* ── 물어보고 기억하기 ── */
+  const ASK = {
+    '비버 반장': [['make', '나중에 코드로 뭘 만들어 보고 싶어요?', ['게임', '홈페이지', '봇', '아직 몰라요'], a => ({ 게임: '게임 좋죠! 30층에 가면 진짜로 하나 만들어요.', 홈페이지: '31층부터가 딱 그거예요. 조금만 더 올라가 봐요.', 봇: '봇도 결국 함수랑 if예요. 지금 배우는 게 다 들어가요.', '아직 몰라요': '괜찮아요. 쌓다 보면 만들고 싶은 게 생겨요.' }[a]), (a, c) => a === '아직 몰라요' ? '만들고 싶은 거 생겼어요? 없어도 괜찮고요.' : `${a} 만들고 싶다고 했죠? ${c.F ? `${J(c.F.topic, '이', '가')} 거기에도 쓰여요.` : '이제 충분히 만들 수 있어요.'}`], ['rest', '쉴 때는 보통 뭐 해요?', ['잠자기', '게임', '영상 보기', '걷기'], a => `${a}, 좋네요. 쉬는 것도 일이에요.`, a => `어제는 좀 쉬었어요? ${a} 좋아한다면서요.`]],
+    나비: [['animal', '강아지가 좋아요, 고양이가 좋아요?', ['고양이', '강아지', '둘 다'], a => ({ 고양이: '…역시 보는 눈이 있네요.', 강아지: '흥. 괜찮아요. 저는 특별한 고양이니까요.', '둘 다': '욕심쟁이네요. 나쁘지 않아요.' }[a]), a => a === '강아지' ? '아직도 강아지파예요? 바둑이한테는 말 안 할게요.' : '고양이 좋아한다고 했죠? 그럼 조금만 쓰다듬어도 돼요.'], ['nap', '낮잠은 몇 분이 적당하다고 봐요?', ['15분', '1시간', '안 자요'], a => a === '안 자요' ? '안 잔다고요? 세상에. 오늘은 꼭 자요.' : `${a}. 기억해 둘게요.`, a => a === '안 자요' ? '오늘은 낮잠 잤어요? 안 잤죠?' : `${a} 잘 시간이에요. 깨워 줄게요.`]],
+    토토: [['song', '어떤 음악 좋아해요?', ['신나는 거', '잔잔한 거', '피아노', '아무거나'], a => `${a}! 다음 공연 때 꼭 넣을게요.`, a => `${a} 좋아한다고 해서 한 곡 연습해 왔어요. 들어 볼래요?`], ['stage', '무대에 서면 떨리는 편이에요?', ['엄청 떨려요', '조금요', '안 떨려요'], a => a === '안 떨려요' ? '우와, 비결 좀 알려 줘요.' : '저도요. 그럴 땐 숫자를 세요. 1, 2, 3.', a => a === '안 떨려요' ? '안 떨린다고 했죠? 저 오늘 좀 도와줘요.' : '떨릴 땐 숫자 세기, 기억하죠?']],
+    곰보: [['bread', '무슨 빵이 제일 좋아요?', ['단팥빵', '소금빵', '크림빵', '피자빵'], a => `${a}! 내일 반죽 좀 더 해 둘게요.`, a => `오늘 ${J(a, '을', '를')} 구웠어요. ${name()}님 생각나서 하나 남겨 뒀어요.`, () => Bag.add('빵')], ['meal', '아침은 챙겨 먹는 편이에요?', ['꼭 먹어요', '가끔요', '안 먹어요'], a => a === '꼭 먹어요' ? '훌륭해요. 안심했어요.' : '그럼 여기 들러서 빵이라도 먹고 가요.', a => a === '꼭 먹어요' ? '오늘 아침도 먹었죠? 역시.' : '오늘은 뭐라도 먹었어요? 이거 가져가요.', a => a !== '꼭 먹어요' && Bag.add('빵')]],
+    얼음: [['season', '어느 계절이 제일 좋아요?', ['봄', '여름', '가을', '겨울'], a => a === '겨울' ? '저도요! 악수해요.' : `${a}이군요. 저는 겨울이요. 얼음이니까요.`, a => a === SEASON ? `${a}이 왔어요. 제일 좋아한다고 했죠?` : `${a}까지 며칠 남았는지 세어 줄까요?`], ['number', '좋아하는 숫자 있어요?', ['1', '3', '7', '없어요'], a => a === '없어요' ? '그럼 제가 하나 줄게요. 42요.' : `${a}! 저도 좋아해요. 세기 편해서요.`, a => `오늘 낚은 물고기가 ${a === '없어요' ? 42 : a}마리예요. 우연일까요?`]],
+    개굴: [['rain', '비 오는 날 좋아해요?', ['좋아해요', '싫어해요', '우산이 좋아요'], a => ({ 좋아해요: '개굴! 통했어요.', 싫어해요: '그럼 비 오는 날엔 제가 우산 씌워 줄게요.', '우산이 좋아요': '저 연잎 우산 있어요. 친해지면 하나 줄게요.' }[a]), a => a === '싫어해요' ? '오늘 비 오면 말해요. 데리러 갈게요.' : '비 냄새 나면 제일 먼저 알려 줄게요.'], ['jumpy', '저보다 높이 뛸 수 있어요?', ['그럼요', '못 이겨요'], a => a === '그럼요' ? '좋아요, 언제 한번 겨뤄요.' : '헤헤. 연습하면 돼요. jump();', () => '오늘은 몇 번 뛰었어요? 저는 백 번이요.']],
+    단풍: [['lost', '길 잘 찾는 편이에요?', ['잘 찾아요', '자주 잃어요'], a => a === '잘 찾아요' ? '조수로 딱이네요.' : '괜찮아요. 잃어버려야 찾는 재미가 있죠.', a => a === '잘 찾아요' ? '조수, 오늘 사건 하나 맡아 줄래요?' : '오늘은 안 헤매고 왔네요? 대견해요.'], ['mystery', '무서운 이야기 들을 수 있어요?', ['좋아요', '안 돼요'], a => a === '좋아요' ? '세미콜론 하나가 밤마다 사라졌대요… 범인은 내일 알려 줄게요.' : '알겠어요. 귀여운 이야기만 할게요.', a => a === '좋아요' ? '그 세미콜론 사건 범인이요? 저였어요. 깜빡했거든요.' : '오늘의 귀여운 소식: 나비가 재채기했어요.']],
+    삐약: [['time', '아침에 집중이 잘돼요, 밤에 잘돼요?', ['아침', '밤', '때마다 달라요'], a => `${a}이군요. 그때 어려운 걸 하면 좋아요.`.replace('달라요이군요', '다르군요'), (a, c) => (a === '아침' && c.part === '아침') || (a === '밤' && c.part === '밤') ? '딱 집중 잘되는 시간이네요. 어려운 거 해 볼까요?' : '오늘은 가볍게 복습만 해도 좋아요.'], ['hard', '배운 것 중에 뭐가 제일 어려웠어요?', ['변수', '조건문', '반복문', '함수'], a => `${a}요? 저도 세 번 다시 봤어요.`, a => `${a} 어렵다고 했죠? 저랑 퀴즈 하나 풀어 봐요.`]],
+    오리온: [['color', '제일 좋아하는 색은요?', ['빨강', '파랑', '노랑', '초록', '보라'], a => `${a}. 그 색 꽃을 찾아볼게요.`, a => `${a} 꽃이 피었길래 생각났어요.`], ['star', '별 보는 거 좋아해요?', ['좋아해요', '잘 안 봐요'], a => a === '좋아해요' ? '그럼 밤에 망원경 앞에서 만나요.' : '한번 봐요. 생각보다 많아요.', () => '오늘 밤 별은 배열로 세면 편해요. 꽥.']],
+    바둑: [['ball', '공놀이 잘해요?', ['잘해요', '못해요'], a => a === '잘해요' ? '우와! 지금 해요! 지금요!' : '괜찮아요! 저도 맨날 놓쳐요!', () => '공! 공! 오늘은 골 넣을 거죠?'], ['walk', '산책 좋아해요?', ['좋아해요', '귀찮아요'], a => a === '좋아해요' ? '제가 세상에서 제일 좋아하는 말이에요!' : '광장 한 바퀴만요! 한 바퀴만!', a => a === '좋아해요' ? '산책 가요! 저 준비됐어요!' : '오늘은 반 바퀴만 걸을까요?']],
+    꿀돈: [['coin', '동전이 생기면 제일 먼저 뭐 해요?', ['저금', '간식', '뽑기', '선물'], a => ({ 저금: '우와, 형님으로 모실게요.', 간식: '역시 친구예요!', 뽑기: '어떤 기분인지 너무 잘 알아요.', 선물: '…감동이에요. 진짜로요.' }[a]), a => `동전 생기면 ${a}부터라고 했죠? 여기 하나 주웠어요.`, () => Bag.add('동전')], ['snack', '간식은 단 거예요, 짠 거예요?', ['단 거', '짠 거', '번갈아서'], a => `${a}! 적어 둘게요.`, a => `${a} 좋아한다면서요. 사탕밖에 없는데 먹을래요?`, () => Bag.add('사탕')]],
+    까망: [['fear', '무서운 거 있어요?', ['귀신', '벌레', '높은 곳', '없어요'], a => a === '없어요' ? '…멋있네요.' : `${J(a, '은', '는')} 제가 막아 줄게요. 망토로요.`, a => a === '없어요' ? '무서운 거 없다고 했죠? 저는 있어요. 비밀이에요.' : `오늘 ${J(a, '은', '는')} 안 나왔죠? 망봤어요.`], ['win', '이기는 게 좋아요, 비기는 게 좋아요?', ['이기기', '비기기', '재밌으면 돼요'], a => a === '재밌으면 돼요' ? '그 말, 마음에 드네요.' : `${a}. 기억할게요.`, () => '오늘 한 판 할래요? 살살 할게요. 아마도요.']]
+  };
+  /* 둘이 만나면 나누는 이야기 */
+  const CHATS = [['어제 몇 시에 잤어요?', '세미콜론 세다가 잠들었어요.'], ['이 냄새 뭐예요?', '곰보네 빵이요. 따라가면 나와요.'], ['요즘 탑이 많이 높아졌어요.', '그러게요. 목이 아파요.'], ['오늘 점심 뭐 먹을까요?', 'if 비가 오면 국수요.'], ['그거 알아요? 금벽돌이 일곱 개래요.', '저 하나 봤는데 말 안 할래요.'], ['발이 시려요.', '그럼 모닥불로 가요.'], ['저 사람 모자 봤어요?', '봤어요. 저도 갖고 싶어요.'], ['숨바꼭질할래요?', '제가 술래 하면 오래 걸려요.'], ['꽃밭에 물 줬어요?', '아차. 지금 갈게요.'], ['방금 누가 점프했어요?', '개굴이요. 늘 개굴이요.'], ['새 노래 들어 봤어요?', '네 번이나요. 벌써 외웠어요.'], ['저 오늘 에러 세 개 고쳤어요.', '우와, 저는 세 개 만들었어요.'], ['별이 예쁘네요.', '배열에 넣어 두고 싶어요.'], ['심심해요.', '저도요. 그래서 좋아요.']], DREAM = ['쿨… 쿨… (세미콜론 세는 꿈을 꾸나 봐요)', '음냐… 한 층만 더…', '쿨… 빵… 더 주세요…', '(자고 있어요. 살살 걸어요)'];
+  const CHEER = ['괜찮아요. 글자 하나만 고치면 돼요.', '저도 그 에러 자주 봐요.', '따옴표랑 괄호부터 세어 봐요.', '천천히 해요. 안 급해요.', '거의 다 왔어요. 한 번만 더요.'];
+
+  /* ── 작은 부탁 ── 날마다 세 명이 하나씩 */
+  const WANT = {
+    carry: { thing: ['편지', '빵', '악보'], say: (f, v) => [`이 ${v.thing} 좀 ${v.to}에게 전해 줄래요? 제가 가면 쑥스러워서요.`, `${J(v.to, '은', '는')} 지금 어디 있을까요? 이거 전해 주면 좋겠는데.`] }, find: { thing: ['방울', '나침반', '악보'], say: (f, v) => [`${J(v.thing, '을', '를')} 잃어버렸어요. ${v.place} 쪽에서 본 것 같은데, 같이 찾아 줄래요?`] }, bring: { say: (f, v) => [`혹시 ${v.thing} 있어요? 하나만 있으면 딱 좋겠는데.`] },
+    code: { say: (f, v) => [v.ask] }, dance: { say: () => ['제 옆에서 같이 춤춰 줄래요? dance();요. 혼자 추면 부끄러워서요.'] }, photo: { say: () => ['저랑 사진 한 장 찍을래요? 가까이 와서 photo();라고 하면 돼요.'] }, water: { say: () => ['동쪽 꽃밭에 물 좀 줄래요? 오늘 흙이 말라 보였어요.'] }
+  }, CODE = [
+    { ask: 'say로 ‘밥 먹자’라고 크게 외쳐 줄래요? 제 목소리는 작아서요.', hint: 'say("밥 먹자");', ok: R => R.acts.some(a => a.do === 'say' && /밥\s*먹자/.test(a.args[0])) }, { ask: 'for를 써서 다섯 번 뛰는 거 보여 줄래요?', hint: 'for (let i = 0; i < 5; i++) {\n  jump();\n}', ok: R => R.acts.filter(a => a.do === 'jump').length >= 5 && /for|while/.test(R.src) }, { ask: '머리 위에 별 하나만 띄워 줄래요?', hint: 'emote("별");', ok: R => R.acts.some(a => a.do === 'emote' && a.args[0] === '별') }, { ask: '도, 미, 솔 소리 좀 내 줄래요? 화음이 듣고 싶어요.', hint: 'note("도", "미", "솔");', ok: R => ['도', '미', '솔'].every(k => R.acts.some(a => a.do === 'note' && a.args[0] === k)) }, { ask: '빙글 돌고 나서 손 흔드는 거 할 수 있어요?', hint: 'spin(); wave();', ok: R => { const a = R.acts.map(x => x.do); return a.includes('spin') && a.indexOf('wave') > a.indexOf('spin'); } },
+    { ask: '저한테 폭죽 하나만 보여 줄래요? 무슨 색이든 좋아요.', hint: 'firework("노랑");', ok: R => R.acts.some(a => a.do === 'firework') }, { ask: '변수에 제 이름을 넣고 그걸로 불러 줄래요?', hint: 'let name = "NAME";\nsay(name + " 안녕");', ok: (R, f) => R.acts.some(a => a.do === 'say' && a.args[0].includes(f.name)) && /\b(let|const|var)\b/.test(R.src) }, { ask: '네모나게 한 바퀴 걸어 줄래요? 오른쪽, 아래, 왼쪽, 위요.', hint: 'right(3); down(3); left(3); up(3);', ok: R => { const s = R.acts.filter(a => a.do === 'walk').map(a => a.args.slice(0, 2).join()); return ['1,0', '0,1', '-1,0', '0,-1'].every(k => s.includes(k)); } }, { ask: 'random으로 주사위를 굴려서 몇이 나왔는지 말해 줄래요?', hint: 'say(random(1, 6));', ok: R => /random/.test(R.src) && R.acts.some(a => a.do === 'say' && /\d/.test(a.args[0])) }, { ask: '모자를 하나 써 보고 올래요? 뭐가 어울리는지 봐 줄게요.', hint: 'hat("비니", "빨강");', ok: R => R.acts.some(a => a.do === 'look' && (a.args[0].hat || a.args[0].art)) }
+  ], WHERE = { 분수: [330, 352], 도서관: [84, 146], 오락실: [664, 146], 무대: [556, 336], 모닥불: [322, 540], 꽃밭: [888, 226], 놀이터: [760, 470], 연못: [212, 316], 미로: [214, 444] };
+  function favors() {
+    const d = today(); if (d.list) return d.list; const r = seeded([...d.k].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 11)), pick = a => a[Math.floor(r() * a.length)], who = LIST.map(f => [r(), f.name]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]);
+    d.list = who.map((n, i) => { const type = pick(i === 0 ? ['code'] : ['carry', 'find', 'bring', 'code', 'dance', 'photo', 'water']), v = { n, type }; if (type === 'carry') { v.thing = pick(WANT.carry.thing); v.to = pick(LIST.filter(f => f.name !== n).map(f => f.name)); } if (type === 'find') { v.thing = pick(WANT.find.thing); v.place = pick(Object.keys(WHERE)); } if (type === 'bring') v.thing = pick(Bag.FIND); if (type === 'code') v.i = Math.floor(r() * CODE.length); return v; }); mark(); return d.list;
+  }
+  const favorOf = n => favors().find(v => v.n === n), stateOf = n => favorOf(n) ? today().ask[n] || 0 : 9, setState = (n, s) => { today().ask[n] = s; mark(); };
+
+  /* ── 편지 ── */
+  const box = () => Store.d.mailbox ||= [], unread = () => box().filter(x => !x.read).length;
+  function post(id, from, text, gift) { if (box().some(x => x.id === id)) return false; box().unshift({ id, from, text, gift: gift || '', t: Date.now(), read: false }); box().length = Math.min(box().length, 60); Store.save(); return true; }
+  function sortMail() {
+    const c = scene(), n = c.n, k = nowDay(); post('hello', '비버 반장', `${n}님께\n\n광장에 온 걸 환영해요. 여기서는 서두르지 않아도 돼요. 벤치도 많고, 빵도 있고, 말 걸면 다들 좋아해요.\n\n오늘의 부탁은 게시판에 있고, 머리 위에 느낌표가 뜬 주민은 부탁이 있는 거예요. 안 들어줘도 화 안 내요.\n\n길을 잃으면 저한테 와요.\n\n비버 반장`, '사탕');
+    ZONES.forEach((z, i) => { if (FLOORS.filter(F => F.zone === i).every(F => Store.floor(F.id))) { const who = ['비버 반장', '곰보', '삐약', '토토', '단풍', '꿀돈', '얼음', '까망', '오리온'][i % 9]; post('zone' + i, who, `${n}님께\n\n${i + 1}구역 ${z.name}을 다 지었다는 소식 들었어요. ${z.learned}\n\n처음 온 날이 기억나요. 그때는 첫 줄 쓰는 것도 조심스러웠는데, 이제 저 높이까지 혼자 올렸네요.\n\n작은 선물을 넣었어요. 다음 구역도 천천히 가요.\n\n${who}`, ['마시멜로', '빵', '깃털', '악보', '나침반', '동전', '물고기', '별 조각', '조개껍데기'][i % 9]); } });
+    if (c.gap >= 3) post('gap' + k, dice.pick(['나비', '오리온', '바둑', '곰보']), `${n}님께\n\n${c.gap}일 동안 안 보여서 조금 궁금했어요. 바빴던 거죠? 아픈 거 아니고요?\n\n여긴 그대로예요. 분수도 나오고, 벤치도 비어 있어요. 다시 와 줘서 고마워요. 배운 거 잊어버렸을까 봐 걱정하지 않아도 돼요. 카드에 다 있으니까요.`, '빵');
+    if (new Date().getDay() === 1) { const on = Store.d.days.filter(x => (new Date(k) - new Date(x)) / 864e5 > 0 && (new Date(k) - new Date(x)) / 864e5 <= 7).length, built = FLOORS.filter(F => { const f = Store.floor(F.id); return f && Date.now() - f.t < 7 * 864e5; }).length; if (on) post('week' + k, '비버 반장', `${n}님의 지난주\n\n나온 날: ${on}일\n올린 층: ${built}층\n\n${built >= 3 ? '정말 많이 쌓았어요. 이번 주는 조금 천천히 가도 돼요.' : built ? '꾸준히 올렸네요. 이런 탑이 제일 튼튼해요.' : '층은 안 올랐어도 괜찮아요. 쉬는 주도 있어야죠.'}\n\n이번 주도 잘 부탁해요.\n\n비버 반장`); }
+    if (c.pals > 0) post('pal1', '토토', `${n}님께\n\n친구가 생겼다면서요! 너무 신나서 노래를 하나 만들었어요. 제목은 ‘둘이서 걷기’예요. 가사는 아직 없어요.\n\n친구랑 같이 무대 앞 건반을 밟아 봐요. 둘이면 화음이 돼요.\n\n토토`, '악보');
+    for (const f of LIST) { const v = love(f.name), got = Object.entries(Look.SETS).flatMap(([slot, set]) => Object.keys(set).filter(x => Look.giver(slot, x) === f.name))[0]; if (v >= 6 && got) post('six.' + f.name, f.name, `${n}님께\n\n말로 하려니 쑥스러워서 편지로 써요.\n\n요즘 ${n}님이 오는 시간이 기다려져요. 그래서 제가 아끼는 걸 하나 나눠 주려고요. ‘${got}’이에요. 옷장을 열어 보면 있을 거예요.\n\n마음에 들었으면 좋겠어요.\n\n${f.name}`); if (v >= 10) post('ten.' + f.name, f.name, `우리 단짝 ${n}님께\n\n${f.warm[0]}\n\n처음 말 걸어 준 날부터 지금까지, 하나도 안 잊어버렸어요. 앞으로도 여기 있을게요. 힘든 날이든 좋은 날이든 들러 줘요.\n\n${f.name}`, '별 조각'); }
+  }
+  function mailDialog(w) {
+    const list = h('ul', { class: 'letters' }), paper1 = h('div', { class: 'letter', hidden: true }), draw = () => { list.replaceChildren(...box().map(x => { const f = by(x.from) || LIST[0]; return h('li', {}, h('button', { type: 'button', class: x.read ? '' : 'new', onclick: () => { x.read = true; Store.save(); show(x); draw(); } }, Folk.bust(f.kind, f.look), h('span', {}, h('b', {}, x.from), h('small', {}, x.text.replace(/\s+/g, ' ').slice(0, 26) + '…')), h('em', {}, x.read ? agoOf(x.t) : '새 편지'))); }), box().length ? '' : h('li', {}, h('p', { class: 'lead' }, '아직 편지가 없어요.'))); };
+    const show = x => { const f = by(x.from) || LIST[0]; paper1.hidden = false; paper1.replaceChildren(h('div', { class: 'letter-top' }, Folk.bust(f.kind, f.look), h('b', {}, x.from)), ...x.text.split('\n').map(l => h('p', {}, l)), x.gift ? h('button', { class: 'btn small px', type: 'button', onclick: e => { Bag.add(x.gift); x.gift = ''; Store.save(); Sound.fanfare(); Fx.burst(e.currentTarget, 12); e.currentTarget.replaceWith(h('p', { class: 'gave' }, '주머니에 넣었어요.')); } }, Bag.pic(x.gift), `같이 온 ${x.gift} 받기`) : ''); paper1.scrollIntoView({ block: 'nearest' }); Sound.tap(); };
+    draw(); const d = dialog(h('h2', {}, '편지함'), paper1, list, h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기'))); d.off = () => w && w.hud();
+  }
+  /* ── 주머니 ── */
+  function bagDialog(title = '주머니', pick, say) { const list = Bag.list(), d = dialog(h('h2', {}, title), say ? h('p', {}, say) : h('p', {}, list.length ? '광장에서 주운 것들이에요. 주민에게 선물하거나 친구에게 보낼 수 있어요.' : '아직 비어 있어요. 광장에서 반짝이는 것을 주워 보세요. 날마다 새로 생겨요.'), h('div', { class: 'bag' }, list.map(([k, n]) => h(pick ? 'button' : 'div', { ...(pick ? { type: 'button', onclick: () => { d.close(); pick(k); } } : {}), class: 'bag-one' }, Bag.pic(k), h('b', {}, k), h('span', {}, `${n}개`)))), h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기'))); return d; }
+  function sendGift(p) { if (!Bag.list().length) { bagDialog(); return; } bagDialog(`${p.n}님에게 보낼 선물`, async k => { if (!Bag.take(k)) return; const ok = await Live.mail(p.id, 'gift', k); if (!ok) Bag.add(k); toast(Bag.pic(k), h('b', {}, ok ? `${J(k, '을', '를')} 보냈어요` : '보내지 못했어요'), h('span', {}, ok ? '들어오면 바로 받아요' : '잠시 뒤에 다시 해 주세요')); }, '무엇을 보낼까요?'); }
+  const gift = (v, done) => { if (!Bag.has(v.v)) return; Bag.add(v.v); done(`${v.v}${World.josa(v.v, '이에요', '예요')}. 주머니에 넣어 뒀어요.`); };
+
+  /* ── 하트 ── */
+  function give(n, k) { const was = love(n); if (was >= 10) return; Plaza.best('pal.' + n, Math.min(10, Plaza.best('pal.' + n) + k)); const now = love(n), f = by(n); if (was < 5 && now >= 5) { toast(Folk.bust(f.kind, f.look), h('b', {}, `${J(n, '과', '와')} 단짝이 됐어요`), h('span', {}, '하트 다섯 개를 채웠어요')); award('pal'); } if (was < 6 && now >= 6) { sortMail(); toast(Folk.bust(f.kind, f.look), h('b', {}, `${J(n, '이', '가')} 선물을 보냈어요`), h('span', {}, '우체통에 편지가 왔어요')); } if (was < 10 && now >= 10) { sortMail(); toast(Folk.bust(f.kind, f.look), h('b', {}, `${J(n, '과', '와')} 둘도 없는 친구가 됐어요`), h('span', {}, '하트 열 개를 모두 채웠어요')); award('pal10'); } }
+
+  /* ── 광장에 풀어 놓기 ── */
+  function attach(w, api) {
+    const { me, people, speak, gesture, mood, land, spots } = w, mine = []; let chat = 0, beside = 0, quiet = 0, part = Sky.part(), lost = null, shouted = 0, warned = false; const box2 = api.box, place = f => (f.at && f.at[part]) || [f.x, f.y], asleep = p => part === '새벽' && /삐약|꿀돈|나비|토토|곰보/.test(p.name);
+    for (const [i, f] of LIST.entries()) { const [x, y] = place(f), p = w.person({ type: 'npc', ...f, x, y, hx: x, hy: y, i }); p.look = f.look ? { ...f.look } : null; mine.push(p); }
+    const npc = n => mine.find(p => p.name === n), dist = p => Math.hypot(p.x - me.x, p.y - me.y), near = r => mine.filter(p => dist(p) < r && !asleep(p)).sort((a, b) => dist(a) - dist(b))[0];
+    sortMail(); favors();
+    /* 들어오면 가까운 친구가 먼저 알아본다 */
+    setTimeout(() => { if (w.left || w.busy) return; const p = near(150); if (!p) return; p.dir = Folk.face(me.x - p.x, me.y - p.y); gesture(p, 'wave', 1300); if (!today().hello[p.name]) speak(p, love(p.name) >= 3 ? `${name()}님 왔어요!` : '안녕하세요!', 2600); mood(p, '하트'); }, 900);
+
+    /* ── 이야기하기 ── */
+    function talk(p) {
+      const f = by(p.name), d = today(), n = name(), c = scene(), first = !d.hello[p.name]; p.said ||= []; Plaza.did('talk'); w.talking = p; w.busy = 'talk'; Sound.met(dice.int(0, 4)); if (/sit/.test(p.act)) p.until = 0;
+      const heart = () => { const v = love(p.name); return h('span', { class: 'hearts', title: `친한 정도 ${v} / 10` }, Array.from({ length: v > 5 ? 10 : 5 }, (_, i) => h('i', { class: i < v ? 'on' : '' }))); };
+      const end = () => { if (w.talking === p) { w.talking = null; w.busy = ''; } box2.hidden = true; box2.replaceChildren(); w.S.box.focus({ preventScroll: true }); }, btn = (text, run, plain = true) => h('button', { class: 'btn small px' + (plain ? ' plain' : ''), type: 'button', onclick: run }, text);
+      const line = (text, ...acts) => { if (w.left) return; box2.hidden = false; speak(p, text, 2600); box2.replaceChildren(Folk.bust(p.kind, p.look), h('div', {}, h('p', { class: 'who' }, h('b', {}, p.name), heart()), h('p', { class: 'text' }, text), h('div', { class: 'go' }, acts, btn('그만', end)))); const b = box2.querySelector('.btn'); if (b && !Touch.on) b.focus({ preventScroll: true }); }; w.endTalk = end;
+      if (asleep(p)) { line(dice.pick(DREAM), btn('이불 덮어 주기', () => { end(); mood(p, '하트'); speak(p, '…고마워요… 쿨…', 2600); if (!d.hello[p.name]) { d.hello[p.name] = 1; mark(); give(p.name, 1); } }, false)); mood(p, '졸음'); return; }
+      const more = { errand: ['오늘의 부탁 보기', () => { end(); w.board(); }], music: ['노래 틀기', () => { end(); api.concert(); }], fish: ['낚시하러 가기', () => { end(); w.walkTo(166, 302, () => w.startFishing()); }], maze: ['코드 미로 가기', () => go('maze')], quiz: ['복습하러 가기', () => go('review')], ball: ['공 가져오기', () => { end(); Object.assign(w.ball, { x: me.x + 14, y: me.y + 4, vx: 0, vy: 0 }); Sound.pop(); }], arcade: ['오락실 가기', () => go('arcade')], duel: ['대결하러 가기', () => go('duel')] }[f.more];
+      const fav = favorOf(p.name), st = stateOf(p.name), tools = () => [btn('더 이야기하기', next, false), btn('퀴즈 풀기', quiz), d.gave[p.name] || !Bag.list().length ? '' : btn('선물 주기', present), fav && st === 0 ? btn('부탁 듣기', hear) : '', more ? btn(more[0], more[1]) : ''];
+      function next() { const pool = [...f.says, ...(love(p.name) >= 4 ? f.warm : [])], q = (ASK[p.name] || []).find(x => !know('q.' + x[0])); if (q && !p.asked && love(p.name) >= 1 && Math.random() < 0.5) { p.asked = true; ask(q); return; } const mem = (ASK[p.name] || []).filter(x => know('q.' + x[0]) && !p.said.includes(x[0])); if (mem.length && Math.random() < 0.34) { const x = dice.pick(mem), a = know('q.' + x[0]); p.said.push(x[0]); if (x[5] && !d['g.' + x[0]]) { d['g.' + x[0]] = 1; mark(); x[5](a); } line(x[4](a, c), ...tools()); return; } const fresh = pool.filter(s => !p.said.includes(s)), s = dice.pick(fresh.length ? fresh : pool); p.said = [...p.said, s].slice(-pool.length + 1); line(s, ...tools()); }
+      function ask(q) { line(q[1], ...q[2].map((a, i) => btn(a, () => { learn('q.' + q[0], a); give(p.name, 1); mood(p, '하트'); line(q[3](a), ...tools()); }, i > 0))); }
+      function present() { bagDialog(`${p.name}에게 줄 선물`, k => { if (!Bag.take(k)) return; const like = f.like.includes(k); d.gave[p.name] = k; mark(); give(p.name, like ? 2 : 1); gesture(p, 'jump', 460); mood(p, '하트'); Sound.fanfare(); Fx.burst(w.at(p.x, p.y - 16), like ? 20 : 10, ['하트', '꽃']); line(like ? dice.pick([`${k}! 이거 정말 갖고 싶었어요. 어떻게 알았어요?`, `우와, ${J(k, '이', '가')} 제일 좋아요! 소중히 간직할게요.`]) : dice.pick([`${J(k, '이', '')}네요. 고마워요, 잘 쓸게요.`, '저 주는 거예요? 고마워요.', '오늘 받은 것 중에 제일 좋아요.']), ...tools()); }, '무엇을 줄까요? 하루에 하나씩 줄 수 있어요.'); }
+      function quiz() {
+        const built = FLOORS.filter(F => Store.floor(F.id)); if (!built.length) { line('1층을 지으면 퀴즈를 내 줄게요.', btn('1층 지으러 가기', () => go('floor-1'), false)); return; } const q = Quiz.make(dice.pick(built), dice.pick(['quiz', 'card', 'blank'])); if (!q) { next(); return; }
+        let good = false; const it = Quiz.box({ q, last: true, word: ['닫기', '닫기'], next: () => g.close(), done: ok => { good = ok; Review.mark(q.F, ok, true); if (ok) { Plaza.did('quiz'); if ((d.quiz[p.name] || 0) < 2) { d.quiz[p.name] = (d.quiz[p.name] || 0) + 1; mark(); give(p.name, 1); } } } }), g = dialog(h('div', { class: 'quiz-who' }, Folk.bust(p.kind, p.look), h('p', {}, h('b', {}, `${p.name}의 퀴즈`), h('span', {}, `${q.no}층 ${q.F.name}`))), it.el); g.off = () => { it.stop(); if (good) { mood(p, '하트'); gesture(p, 'jump', 500); } if (!w.left) line(good ? dice.pick(['정답이에요! 역시 대단해요.', '맞았어요! 저보다 잘하는데요?', '정답! 머리 쓰담쓰담.']) : dice.pick(['괜찮아요. 다음에 또 풀어 봐요.', '아깝다! 거의 맞았어요.', '저도 이 문제 틀렸었어요.']), btn('하나 더', quiz, false)); };
+      }
+      function hear() { const W2 = WANT[fav.type], v = fav.type === 'code' ? CODE[fav.i] : fav; line(W2.say(f, v)[0], btn('좋아요', () => { setState(p.name, 1); if (fav.type === 'carry') Bag.add(fav.thing); if (fav.type === 'find') hide2(); mood(p, '느낌표'); if (fav.type === 'code') { const hint = v.hint.replace('NAME', p.name); line('고마워요! 코드 칸에 이렇게 써 보면 돼요.', btn('코드 불러오기', () => { end(); if (hint.includes('\n')) w.bar.wide(hint); else w.bar.type(hint); }, false)); } else line({ carry: `${fav.to}에게 말을 걸면 전해 줄 수 있어요. 부탁해요!`, find: '반짝이는 게 보이면 그거예요.', bring: '찾으면 말 걸어 줘요. 기다릴게요.', dance: '좋아요, 준비됐어요!', photo: '예쁘게 찍어 줘요!', water: '고마워요. 물뿌리개는 거기 있어요.' }[fav.type], ...tools()); w.hud(); }, false), btn('다음에요', () => line('괜찮아요. 생각나면 말해 줘요.', ...tools()))); }
+      /* 부탁받은 것을 전하거나 마쳤을 때 */
+      const from = favors().find(v => v.type === 'carry' && v.to === p.name && stateOf(v.n) === 1 && Bag.count(v.thing)); if (from) { Bag.take(from.thing); setState(from.n, 2); give(p.name, 1); mood(p, '하트'); line(`${J(from.n, '이', '가')} 보낸 ${from.thing}이에요? 여기까지 가져다줘서 고마워요!`.replace(/(편지|악보)이에요/, '$1예요'), ...tools()); return; }
+      if (fav && st === 1 && fav.type === 'bring' && Bag.count(fav.thing)) { Bag.take(fav.thing); setState(p.name, 2); } if (fav && st === 1 && fav.type === 'find' && lost === 'got') { Bag.take(fav.thing); setState(p.name, 2); }
+      if (fav && stateOf(p.name) === 2) { setState(p.name, 3); give(p.name, 2); Bag.add(dice.pick(['사탕', '빵', '마시멜로'])); gesture(p, 'jump', 460); mood(p, '하트'); Sound.fanfare(); Fx.burst(w.at(p.x, p.y - 16), 20, ['하트', '별', '꽃']); Plaza.plus('favor'); award('favor'); if (Plaza.best('favor') >= 10) award('favor10'); d.hello[p.name] = 1; mark(); line(dice.pick(['정말 고마워요! 덕분에 살았어요. 이거 받아요.', '해 줄 줄 알았어요. 작은 보답이에요.', `역시 ${n}님이에요. 간식 하나 넣어 뒀어요.`]), ...tools()); return; }
+      if (fav && st === 1) { line({ carry: `${fav.to}에게는 아직이죠? 천천히 해요.`, find: `${fav.place} 쪽이었던 것 같아요.`, bring: `${fav.thing}, 혹시 찾았어요?`, code: '아까 그거, 아직 기다리고 있어요.', dance: '언제든 시작해요. dance();', photo: '가까이 서서 photo();예요.', water: '꽃밭은 동쪽 언덕에 있어요.' }[fav.type], ...tools(), fav.type === 'code' ? btn('코드 불러오기', () => { end(); const hint = CODE[fav.i].hint.replace('NAME', p.name); if (hint.includes('\n')) w.bar.wide(hint); else w.bar.type(hint); }) : ''); return; }
+      if (first) { d.hello[p.name] = 1; mark(); give(p.name, 1); gesture(p, 'wave', 1000); const date = DATES[c.date], hits = NOTICE.filter(([t]) => t(c)).flatMap(([, g]) => g(c)), seen = d.noticed ||= [], fresh = hits.filter(s => !seen.includes(s)); let text = `${n}님, ${dice.pick(HELLO[c.part])}`; if (date && !seen.includes(date)) { text = date; seen.push(date); } else if (fresh.length && Math.random() < 0.78) { const s = dice.pick(fresh.slice(0, 5)); seen.push(s); text = s; } mark(); line(text, ...tools()); return; }
+      next();
+    }
+
+    /* ── 부탁이 끝났는지 지켜보기 ── */
+    const ready = v => { if (stateOf(v.n) !== 1) return; setState(v.n, 2); const p = npc(v.n); mood(p, '느낌표'); if (dist(p) < 170) { speak(p, '우와, 고마워요!', 2200); gesture(p, 'jump', 460); } toast(Folk.bust(p.kind, p.look), h('b', {}, `${v.n}의 부탁을 해냈어요`), h('span', {}, '가서 말을 걸어 보세요')); w.hud(); };
+    const hide2 = () => { const v = favors().find(x => x.type === 'find' && stateOf(x.n) === 1); if (!v || lost) return; const [x, y] = land.near(...WHERE[v.place]); lost = { x, y, thing: v.thing }; const s = { x, y, r: 16, label: `${v.thing} 줍기`, run: () => { spots.splice(spots.indexOf(s), 1); lost = 'got'; Bag.add(v.thing); Sound.fanfare(); Fx.burst(w.at(x, y), 14); speak(me, `${J(v.thing, '을', '를')} 찾았어요!`, 2400); toast(Bag.pic(v.thing), h('b', {}, `${v.n}의 ${J(v.thing, '을', '를')} 찾았어요`), h('span', {}, '가져다주면 좋아할 거예요')); } }; spots.push(s); }; hide2();
+
+    /* ── 날마다 떨어져 있는 것 ── */
+    const day = (() => { const k = nowDay(); let d = Store.d.find; if (!d || d.k !== k) d = Store.d.find = { k, t: Date.now(), got: [] }; return d; })(), r = seeded([...day.k].reduce((a, c) => a * 33 + c.charCodeAt(0) | 0, 5)), W = land.W, H = land.H, drops = Array.from({ length: 7 }, (_, i) => { let x, y; do { x = 40 + r() * (W - 80); y = 60 + r() * (H - 110); } while (!land.free(x, y) || PlazaMap.inRoad(x, y)); return { i, x, y, k: Bag.FIND[Math.floor(r() * Bag.FIND.length)] }; }).filter(v => !day.got.includes(v.i));
+    for (const v of [...drops]) { const s = { x: v.x, y: v.y, r: 15, label: `${v.k} 줍기`, run: () => { spots.splice(spots.indexOf(s), 1); drops.splice(drops.indexOf(v), 1); day.got.push(v.i); day.t = Date.now(); Bag.add(v.k); Sound.met(5); w.spray(v.x, v.y, ['#ffd44d', '#fffdf6'], 8); toast(Bag.pic(v.k), h('b', {}, `${J(v.k, '을', '를')} 주웠어요`), h('span', {}, drops.length ? `오늘 ${drops.length}개가 더 떨어져 있어요` : '오늘 떨어진 것을 모두 주웠어요')); } }; spots.push(s); }
+    const post2 = { x: 474, y: 226, r: 18, get label() { const n = unread(); return n ? `편지함 열기 (새 편지 ${n}통)` : '편지함 열기'; }, run: () => mailDialog(w) }; spots.push(post2);
+
+    return {
+      talk, mine, drops, near, get part() { return part; }, hide2,
+      step(dt) {
+        const now = w.now; for (const p of mine) { const s = stateOf(p.name); const sign = asleep(p) || w.talking === p ? '' : s === 0 || s === 2 ? '!' : s === 1 ? '?' : ''; if (sign !== p.sign) { p.sign = sign; if (sign) p.tag.dataset.sign = sign; else delete p.tag.dataset.sign; } p.label = asleep(p) ? `자고 있는 ${p.name}` : s === 0 ? `${p.name}의 부탁 듣기` : s === 2 ? `${p.name}에게 알려 주기` : `${p.name}에게 말 걸기`; if (asleep(p) && now > p.emoteUntil && Math.random() < dt / 2600) mood(p, '졸음'); }
+        /* 시간이 바뀌면 자리를 옮긴다 */
+        const q = Sky.part(); if (q !== part) { part = q; for (const p of mine) { const [x, y] = place(by(p.name)); if (x === p.hx && y === p.hy) continue; p.hx = x; p.hy = y; if (!p.party) { p.path = land.path([p.x, p.y], [x, y]); p.pace = 40; } } }
+        /* 가까이 있는 둘이 이야기를 나눈다 */
+        if (now > chat) { chat = now + 9000 + Math.random() * 9000; const a = dice.pick(mine), b = mine.filter(x => x !== a && Math.hypot(x.x - a.x, x.y - a.y) < 62 && !asleep(x))[0]; if (b && !asleep(a) && w.talking !== a && w.talking !== b && now > a.until && now > b.until && w.S.sees(a.x, a.y, 40)) { const [s, t] = dice.pick(CHATS); a.dir = Folk.face(b.x - a.x, b.y - a.y); b.dir = Folk.face(a.x - b.x, a.y - b.y); a.path = []; b.path = []; a.wait = b.wait = 6000; speak(a, s, 2600); setTimeout(() => { if (!w.left && w.talking !== b) { speak(b, t, 2800); if (Math.random() < 0.5) mood(a, dice.pick(['음표', '하트', '점점점'])); } }, 2300); } }
+        /* 벤치에 앉아 있으면 친한 주민이 옆에 와서 앉는다 */
+        if (me.act === 'sit' && now < me.until) { beside ||= now; if (now - beside > 5200 && !w.friend) { const p = mine.filter(x => love(x.name) >= 2 && !asleep(x) && dist(x) < 330 && !x.party && x.roam).sort((a, b) => dist(a) - dist(b))[0]; if (p) { w.friend = p; p.path = land.path([p.x, p.y], land.near(me.x + 15, me.y + 4)); p.pace = 62; p.then = () => { p.x = me.x + 13; p.y = me.y; p.dir = Folk.DOWN; gesture(p, 'sit', 6e5); speak(p, dice.pick(['옆에 앉아도 돼요?', '저도 좀 쉴래요.', '여기 좋죠.', '말 안 해도 돼요. 그냥 앉아 있어요.']), 3200); mood(p, '하트'); }; } else beside = now; } } else { beside = 0; if (w.friend) { const p = w.friend; w.friend = null; p.then = null; p.until = 0; p.act = ''; const [x, y] = land.near(p.x, p.y + 6); p.x = x; p.y = y; p.path = land.path([x, y], [p.hx, p.hy]); p.pace = 36; } }
+        if (w.friend && w.friend.then && !w.friend.path.length) { const f = w.friend.then; w.friend.then = null; f(); }
+        if (!warned && Date.now() - BORN > 50 * 60000 && !w.busy) { warned = true; const p = npc('비버 반장'); notice({ pic: Folk.bust(p.kind, p.look), title: '비버 반장이 물을 가져왔어요', text: '50분째 하고 있어요. 일어나서 기지개 한번 켜고 와요.', acts: [['고마워요', null]] }); }
+        void quiet;
+      },
+      /* 떨어진 것, 잃어버린 것, 머리 위의 느낌표 */
+      list(list, g, b) { const t = w.t; for (const v of drops) list.push([v.y, () => { b.a(0.2, () => b.r(v.x - 4, v.y, 8, 2, '#14162e')); Bag.draw(g, v.k, v.x - 4, v.y - 8); if ((t + v.i * 5) % 22 < 5) b.r(v.x + 4, v.y - 10, 1, 3, '#fff') || b.r(v.x + 3, v.y - 9, 3, 1, '#fff'); }]); if (lost && lost.x) list.push([lost.y, () => { b.glow(lost.x, lost.y - 4, 9 + t % 3, '#ffe27a', 0.22); Bag.draw(g, lost.thing, lost.x - 4, lost.y - 9 - (t >> 2) % 2); }]); if (unread()) list.push([223, () => { const y = 196 - (t >> 1) % 2; b.r(468, y, 13, 9, '#2b2a3d'); b.r(469, y + 1, 11, 7, '#fffdf6'); b.line(469, y + 1, 474, y + 5, '#e5533f'); b.line(479, y + 1, 474, y + 5, '#e5533f'); }]); },
+      folk() {},
+      /* 내가 한 일에 반응한다 */
+      onCode(R) { const v = favors().find(x => x.type === 'code' && stateOf(x.n) === 1 && CODE[x.i].ok(R, { name: x.n })); if (v) setTimeout(() => !w.left && ready(v), 900); },
+      onAct(k) { if (k === 'dance') { const v = favors().find(x => x.type === 'dance' && stateOf(x.n) === 1 && dist(npc(x.n)) < 70); if (v) { const p = npc(v.n); gesture(p, 'dance', 2200); mood(p, '음표'); setTimeout(() => !w.left && ready(v), 2200); } else { const p = near(60); if (p && Math.random() < 0.7) { gesture(p, 'dance', 1800); mood(p, '음표'); } } } if (k === 'jump') { const p = near(46); if (p && /바둑|개굴/.test(p.name) && w.now > p.until && Math.random() < 0.6) setTimeout(() => gesture(p, 'jump', 460), 180); } },
+      onError() { const p = near(190); if (!p || w.now - shouted < 9000) return; shouted = w.now; p.dir = Folk.face(me.x - p.x, me.y - p.y); setTimeout(() => !w.left && speak(p, dice.pick(CHEER), 3000), 500); },
+      onPhoto(names) { const v = favors().find(x => x.type === 'photo' && stateOf(x.n) === 1 && names.includes(x.n)); if (v) ready(v); }, onWater() { const v = favors().find(x => x.type === 'water' && stateOf(x.n) === 1); if (v) ready(v); },
+      say: n => npc(n)
+    };
+  }
+  let live = null;
+  return { LIST, by, love, give, today, favors, stateOf, setState, favorOf, post, unread, mailDialog, bagDialog, sendGift, gift, scene, sortMail, CODE, ASK, WHERE, know, attach(w, api) { return live = attach(w, api); }, onPhoto: names => live && live.onPhoto(names), onWater: () => live && live.onWater(), leave() { live = null; }, get live() { return live; } };
+})();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
    5-12. 코드 대결
    턴마다 두 쪽의 코드가 처음부터 실행되고, 맨 처음 부른 기술 하나를 쓴다.
    남의 코드도 돌리기 때문에 실행기의 안전 모드(safe)만 쓴다. 주사위도 씨앗으로 굴려서 같은 대결은 늘 똑같이 나온다
@@ -16351,7 +16718,7 @@ function tagGame() {
     S.look(me ? me.x : W / 2, me ? me.y : H / 2, dt); const g = S.begin('#2e2444', shake > now ? (t % 2 ? 2 : -2) : 0); g.drawImage(bg, 0, 0); const b = Art.brush(g, t), list = [[184, () => g.drawImage(shelf, 228, 136)], ...DESK.map(([x, y]) => [y, () => g.drawImage(desk, x - 16, y - 20)]), ...stars.map(s => [s.y, () => b.icon('별', Math.round(s.x) - 4, Math.round(s.y) - 10 - (t >> 1) % 2)])];
     for (const p of all) list.push([p.y, () => { const go3 = now - (p.moved || -999) < 110, n = Math.floor(p.walk / (p.me && boost > now ? 80 : 120)) % 2; Folk.draw(g, p.kind, p.x, p.y, { dir: p.dir, step: go3 ? 1 + n : 0, up: go3 ? n : 0, tint: p.bug ? '#7a2fb0' : p.me && dead ? '#7a2fb0' : '', look: p.look || null, q: S.q, t, b }); if (p.bug) { const X = Math.round(p.x), Y = Math.round(p.y) - 20; b.r(X - 4, Y, 1, 3, '#2b2a3d'); b.r(X + 3, Y, 1, 3, '#2b2a3d'); b.r(X - 5, Y - 1, 2, 2, '#c46bff'); b.r(X + 3, Y - 1, 2, 2, '#c46bff'); } if (p.me) { b.r(Math.round(p.x) - 2, Math.round(p.y) - 24 - (t >> 1) % 2, 5, 2, '#ffd400'); b.r(Math.round(p.x) - 1, Math.round(p.y) - 22 - (t >> 1) % 2, 3, 1, '#ffd400'); } if (p.me && boost > now) for (let i = 0; i < 3; i++) b.a(0.6, () => b.r(p.x - 8 + i * 7, p.y + 1 - (t * 3 + i * 5) % 9, 2, 2, '#ffd44d')); }]); list.sort((a, c) => a[0] - c[0]).forEach(x => x[1]()); g.setTransform(1, 0, 0, 1, 0, 0);
   }
-  function loop(ms) { if (gone) return; raf = requestAnimationFrame(loop); const dt = Math.min(50, ms - last || 16); last = ms; now += dt; t = 8 + Math.floor(now / 125); if (on) step(dt); draw(dt); }
+  function loop(ms) { if (gone) return; raf = requestAnimationFrame(loop); if (last) Ease.feel(ms - last, S); const dt = Math.min(50, ms - last || 16); last = ms; now += dt; t = 8 + Math.floor(now / 125); if (on) step(dt); draw(dt); }
   const shell = gameShell('tag', { stage: [S.box, pad.stick], hud: [sec, left2], start }); tagGame.now = { get all() { return all; }, get on() { return on; }, get time() { return time; } };
   return { el: shell.el, enter() { S.fit(); shell.intro(); raf = requestAnimationFrame(loop); }, leave() { gone = true; cancelAnimationFrame(raf); pad.stop(); S.stop(); tagGame.now = null; } };
 }
@@ -16579,7 +16946,7 @@ const Store = (() => {
       if ((d.mine || {})[F.id]) d.mine[F.id] = { c: null, t: Date.now() }; /* 미션을 다시 깨면 그 코드로 새로 짓는다 */ save();
     },
     review(id, ok) { const f = d.floors[id]; f.box = ok ? Math.min((f.box || 0) + 1, GAPS.length - 1) : Math.max((f.box || 0) - 1, 0); f.due = Date.now() + GAPS[ok ? f.box : 0] * DAY; if (ok) d.stats.repaired++; save(); },
-    reset() { Backup.make('before'); Vault.forget(); const e = d.epoch + 1, { set, me, hide } = d; d = blank(); d.epoch = e; if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
+    reset() { Backup.make('before'); Vault.forget(); const e = d.epoch + 1, { set, me, hide } = d, mine = Object.fromEntries(['pals', 'look', 'outfits', 'spell', 'linked'].filter(k => d[k]).map(k => [k, d[k]])); d = blank(); d.epoch = e; Object.assign(d, mine); if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
     out: () => 'CHAGOK1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))),
     paste(text) { const t = text.trim().replace(/\s+/g, ''); if (!t.startsWith('CHAGOK1.')) return false; try { Backup.make('before'); d = merge(d, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(8)), c => c.charCodeAt(0))))); save(); return true; } catch { return false; } }
   };
@@ -16768,6 +17135,11 @@ const BADGES = [
   ['pal', '단짝', '주민 한 명과 하트 다섯 개를 채웠어요', '사과'],
   ['bricks', '보물 사냥꾼', '광장에 숨은 금벽돌 일곱 개를 모두 찾았어요', '별'],
   ['fish', '강태공', '낚시 도감을 모두 채웠어요', '물고기'],
+  ['pal10', '둘도 없는 친구', '주민 한 명과 하트 열 개를 모두 채웠어요', '사과'],
+  ['favor', '좋은 이웃', '주민의 작은 부탁을 들어줬어요', '선물'],
+  ['favor10', '마을 해결사', '주민의 작은 부탁을 열 번 들어줬어요', '선물', () => [Plaza.best('favor'), 10]],
+  ['water', '꽃 도우미', '다른 사람이 심은 꽃에 물을 다섯 번 줬어요', '화분', () => [Plaza.best('water'), 5]],
+  ['fest', '깜짝 손님', '광장의 깜짝 행사에 함께했어요', '별'],
   ['friend', '첫 친구', '다른 사람과 친구가 됐어요', '사과'],
   ['login', '내 자리', '구글 계정으로 로그인했어요', '열쇠'],
   ['rewind', '시간 여행자', '되감기 막대를 30번 움직였어요', '물고기', s => [s.stats.rewind, 30]],

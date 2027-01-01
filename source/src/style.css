@@ -1166,7 +1166,7 @@ canvas.dots { width: 100%; max-width: 560px; touch-action: none; cursor: crossha
   .rain .play-stage > strong { font-size: 20px; }
 }
 /* 광장과 게임에서는 알림이 아래 칸을 가리지 않게 위에 띄운다 */
-@media (min-width: 861px) { body:has(.plaza, .playing) #toast { top: 126px; bottom: auto; } }
+@media (min-width: 861px) { body:has(.playing) #toast { top: 126px; bottom: auto; } body:has(.plaza) #toast { left: 246px; top: 122px; bottom: auto; } }
 
 /* ── 온라인 단추와 사람들 창 ── */
 .dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #2fbf63; box-shadow: 0 0 0 2px rgb(47 191 99 / 0.28); }
@@ -1320,3 +1320,45 @@ canvas.dots { width: 100%; max-width: 560px; touch-action: none; cursor: crossha
   .corner { left: 8px; top: 58px; }
   .mate-card { gap: 14px; }
 }
+
+/* ── 벽화, 편지, 주머니, 사진, 깜짝 행사 ── */
+.wall-pic { width: 100%; image-rendering: pixelated; touch-action: none; cursor: crosshair; box-shadow: 0 0 0 3px #2b2a3d; user-select: none; -webkit-user-select: none; }
+.wall-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.wall-bar output { color: var(--soft); font-size: 15px; }
+.fest { position: absolute; left: 50%; top: 14px; z-index: 5; translate: -50% 0; max-width: calc(100% - 24px); padding: 8px 18px 9px; font-weight: 700; text-align: center; color: #2b2a3d; background: #ffd400; animation: note 0.2s; }
+.fest[hidden] { display: none; }
+.photo { width: 100%; max-height: 62vh; object-fit: contain; }
+.thing { width: 36px; image-rendering: pixelated; flex: none; }
+.bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.bag-one { display: grid; justify-items: center; gap: 4px; padding: 12px 6px 10px; font-size: 15px; background: var(--inset); }
+button.bag-one:hover { box-shadow: inset 0 0 0 3px var(--ink); }
+.bag-one span { color: var(--soft); font-size: 14px; }
+.letters { display: grid; gap: 2px; max-height: 40vh; overflow-y: auto; scrollbar-width: thin; }
+.letters button { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 60px; padding: 4px 8px; text-align: start; border-bottom: 2px solid var(--line); }
+.letters button:hover { background: var(--inset); }
+.letters .folk { width: 42px; margin: 0 auto; }
+.letters .bust { width: 56px; margin-top: -8px; }
+.letters b, .letters small { display: block; }
+.letters small { color: var(--soft); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.letters em { font-style: normal; font-size: 14px; color: var(--soft); }
+.letters .new b { color: var(--bad); }
+.letters .new em { padding: 0 8px; font-weight: 700; line-height: 24px; color: #fff; background: #c9372c; }
+.letter { display: grid; gap: 4px; padding: 20px 24px 22px; color: #3b3326; background: repeating-linear-gradient(#fff8e4 0 31px, #eadfc2 31px 32px); box-shadow: 0 0 0 2px #cdbb92; line-height: 32px; }
+.letter[hidden] { display: none; }
+.letter p { min-height: 32px; margin: 0; line-height: 32px; }
+.letter-top { display: flex; align-items: center; gap: 12px; }
+.letter .folk { width: 48px; }
+.letter .bust { width: 64px; }
+.letter .btn { justify-self: start; margin-top: 12px; }
+.letter .btn .thing { width: 27px; }
+.chat > .bust { width: 112px; margin: -18px -12px 0; }
+.chat .who .dot { margin-right: 4px; }
+@media (max-width: 860px) {
+  .fest { top: 104px; font-size: 15px; }
+  .chat > .bust { width: 76px; margin: -10px -10px 0; }
+  .letter { padding: 16px 16px 18px; }
+}
+/* 부탁이 있는 주민의 머리 위 느낌표 */
+.who-tag[data-sign]::before { content: attr(data-sign); grid-row: 1; width: 20px; margin-bottom: 4px; font: 700 17px/22px var(--sans); text-align: center; color: #2b2a3d; background: #ffd400; box-shadow: 0 0 0 2px #2b2a3d; animation: bob 0.9s steps(2) infinite; }
+.who-tag[data-sign="?"]::before { background: #cdd2dc; animation: none; }
+.who-tag[data-sign]:has(.talk)::before { display: none; }
