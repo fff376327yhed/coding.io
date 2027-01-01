@@ -16,6 +16,17 @@ async function one(name, arm) {
   D.goOnline(db); await won(put({ [`online/${id}`]: null }), '치우기');
 }
 const ref = (db, p) => D.ref(db, p), bye = (db, p) => D.onDisconnect(ref(db, p));
+/* #leave 로 열면: 창을 떠날 때 네 가지 방법으로 지워 보고, 떠난 뒤 online.json에서 무엇이 남았는지 본다 */
+if (location.hash === '#leave') {
+  const db = open(), ids = {}, body = (id, key) => JSON.stringify({ [`keys/${id}`]: { s: key, t: NOW }, [`online/${id}`]: null }), HOW = {
+    신호: (id, key) => navigator.sendBeacon(`${DB}/.json?x-http-method-override=PATCH&print=silent`, new Blob([body(id, key)], { type: 'text/plain' })),
+    고치기: (id, key) => { fetch(`${DB}/.json?print=silent`, { method: 'PATCH', body: body(id, key), keepalive: true }).catch(() => {}); },
+    보내기: (id, key) => { fetch(`${DB}/.json?x-http-method-override=PATCH&print=silent`, { method: 'POST', body: body(id, key), keepalive: true }).catch(() => {}); },
+    소켓: (id, key) => { D.update(D.ref(db), JSON.parse(body(id, key))).catch(() => {}); }
+  };
+  for (const n of Object.keys(HOW)) { const id = code(16), key = code(32); ids[n] = [id, key]; await won(D.update(D.ref(db), { [`keys/${id}`]: { s: key, t: NOW }, [`online/${id}`]: { n, a: 'cat', f: 1, t: NOW } }), n + ' 들어가기'); }
+  addEventListener('pagehide', () => { for (const n of Object.keys(HOW)) HOW[n](...ids[n]); }); log('\n준비 끝. 이제 다른 주소로 가면 돼요'); throw new Error('여기까지');
+}
 try {
   await one('1. 맨 위에서 한 번에 (지금 방식)', ({ db, id, K }) => bye(db, '/').update({ ...K, [`online/${id}`]: null }));
   await one('2. 열쇠 쓰기, 지우기를 따로', async ({ db, id, key }) => { await bye(db, `keys/${id}`).set({ s: key, t: NOW }); await bye(db, `online/${id}`).remove(); });
