@@ -54,7 +54,7 @@ const dice = { int: (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick:
 /* ── 저장: 이 브라우저 + (가능하면) 로그인한 계정 ── */
 const Store = (() => {
   const KEY = 'chagok.v1', DAY = 864e5, GAPS = [1, 3, 7, 14, 30, 60];
-  const blank = () => ({ v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, mod: {}, seen: {}, asks: {}, mine: {}, deco: {}, best: {}, duel: {}, rev: {}, badges: {}, days: [], stats: { runs: 0, errors: 0, fixed: 0, lines: 0, guess: 0, guessBest: 0, repaired: 0, shop: 0, rewind: 0 }, set: { sound: true, music: true, vol: 50, slow: false, open: false, talk: 0 } });
+  const blank = () => ({ v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, mod: {}, seen: {}, asks: {}, mine: {}, deco: {}, best: {}, duel: {}, rev: {}, miss: {}, badges: {}, days: [], stats: { runs: 0, errors: 0, fixed: 0, lines: 0, guess: 0, guessBest: 0, repaired: 0, shop: 0, rewind: 0 }, set: { sound: true, music: true, vol: 50, slow: false, open: false, talk: 0 } });
   let d = blank(), drafts = {}, cloud = null, ready = false, busy = false, dirty = false, timer = 0;
   const watchers = new Set();
 
@@ -75,7 +75,7 @@ const Store = (() => {
     /* 방 꾸미기와 고친 코드는 나중 것, 미니게임은 높은 점수, 싸움은 이긴 것을 모두, 복습은 많이 한 날을 남긴다 */
     for (const k of ['mine', 'deco']) for (const [id, v] of Object.entries(b[k] || {})) { const m = (r[k] ||= {})[id]; if (v && (!m || (v.t || 0) > (m.t || 0))) r[k][id] = v; }
     for (const [id, v] of Object.entries(r.mine || {})) { const from = v.t === ((b.mine || {})[id] || {}).t ? b : a, f = (from.floors || {})[id]; if (v.c != null && f && f.s && r.floors[id]) r.floors[id] = { ...r.floors[id], s: f.s }; } /* 고친 코드와 방의 모습은 같은 쪽 것으로 */
-    for (const [id, v] of Object.entries(b.best || {})) (r.best ||= {})[id] = Math.max(r.best[id] || 0, v || 0);
+    for (const k of ['best', 'miss']) for (const [id, v] of Object.entries(b[k] || {})) { const m = r[k] ||= {}; m[id] = Math.max(m[id] || 0, v || 0); }
     { const x = b.duel || {}, y = r.duel ||= {}; if (x.c != null && (y.c == null || (x.t || 0) > (y.t || 0))) { y.c = x.c; y.t = x.t; } y.win = { ...x.win, ...y.win }; y.n = Math.max(y.n || 0, x.n || 0); }
     for (const [k, v] of Object.entries(b.rev || {})) { const m = (r.rev ||= {})[k]; if (!m || (v && v.n || 0) > (m.n || 0)) r.rev[k] = v; }
     for (const [id, t] of Object.entries(b.badges || {})) r.badges[id] = Math.min(r.badges[id] || Infinity, t);
@@ -318,6 +318,9 @@ const BADGES = [
   ['visit', '첫 나들이', '마을에서 이웃의 탑을 구경했어요', '우산'],
   ['flower', '꽃 한 송이', '이웃의 탑 앞에 꽃을 놓고 왔어요', '화분'],
   ['repair', '보수반장', '금이 간 층을 5번 고쳤어요', '모자', s => [s.stats.repaired, 5]],
+  ['rev1', '첫 복습', '하루 복습 목표를 처음으로 채웠어요', '책'],
+  ['rev7', '이레 복습', '복습 목표를 채운 날이 7일이 됐어요', '책', () => [Review.wins(), 7]],
+  ['rev200', '단단한 기초', '복습 문제를 200개 풀었어요', '책', () => [Review.total(), 200]],
   ['rewind', '시간 여행자', '되감기 막대를 30번 움직였어요', '물고기', s => [s.stats.rewind, 30]],
   ['shop', '작업실 단골', '작업실에서 코드를 10번 실행했어요', '선물', s => [s.stats.shop, 10]],
   ['loop', '무한 반복', '끝나지 않는 반복을 만들어 봤어요', '공', null, true],
@@ -576,7 +579,7 @@ function makeBoard({ ed, timeline = true, boxes = true, types = true, onFrame, o
 }
 
 /* ── 윗줄 ── */
-const TABS = [['', '탑'], ['asks', '의뢰'], ['town', '마을'], ['cards', '카드'], ['record', '기록'], ['workshop', '작업실']];
+const TABS = [['', '탑'], ['asks', '의뢰'], ['review', '복습'], ['town', '마을'], ['cards', '카드'], ['record', '기록'], ['workshop', '작업실']];
 const shopHome = () => Store.zones() >= 6 || Shelf.list().length ? 'studio' : 'workshop';
 function soundButton() {
   const set = Store.d.set, b = h('button', { class: 'icon', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': '소리 설정', title: '소리 설정' }), wrap = h('div', { class: 'sound' }, b);
@@ -598,6 +601,7 @@ function drawBar(route, lesson) {
   if (lesson) { bar.replaceChildren(h('a', { class: 'icon', href: '#', 'aria-label': '탑으로 돌아가기', title: '탑으로' }, svg('back')), h('div', { class: 'where' }, h('b', {}, `${lesson.no}층 ${lesson.F.name}`), h('span', {}, lesson.topic || lesson.F.topic)), lesson.bricks, SaveMark.el(), soundButton()); return; }
   bar.replaceChildren(h('a', { class: 'brand', href: '#', 'aria-label': '차곡차곡 자바스크립트 첫 화면' }, svg('brand'), h('span', {}, '차곡차곡')),
     h('nav', { 'aria-label': '화면 고르기' }, TABS.filter(([k]) => k !== 'town' || Town.on).map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), SaveMark.el(), soundButton(), h('claude-share', {}));
+  const on = bar.querySelector('nav [aria-current]'), nav = on && on.parentNode; if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2;
 }
 
 /* ── 첫 화면: 탑 ── */
@@ -700,9 +704,9 @@ function towerView() {
   else if (F) side.append(h('div', { class: 'hello more' }, h('h1', {}, done ? `${done}층까지 올렸어요` : '첫 층을 짓는 중'), h('p', {}, `지금 직급은 ${Store.rank()}. ${F.zone + 1}구역을 마치면 ${ZONES[F.zone].to} 올라가요.`)),
     h('div', { class: 'next' }, h('h2', {}, `${next}층 ${F.name}`), h('p', {}, at ? `미션 ${F.steps.length}개 중 ${at}개 통과` : `${F.topic}, 미션 ${F.steps.length}개`), h('p', { class: 'aim more' }, h('b', {}, '이 층의 핵심 하나. '), rich(CORE[F.id][0] + '.')), h('button', { class: 'btn px', onclick: () => go('floor-' + next) }, at ? '이어서 짓기' : '공사 시작')));
   else side.append(h('div', { class: 'hello' }, h('h1', {}, `${N}층 완공`), h('p', {}, '탑을 우주까지 올렸어요. 이제 작업실의 주문서를 골라 내 프로젝트를 만들 차례예요.')), h('div', { class: 'next solo' }, h('button', { class: 'btn px', onclick: () => go('studio') }, '작업실에서 새로 만들기'), h('button', { class: 'btn plain px', onclick: () => go('game') }, '내 게임 하러 가기')));
+  if (done) side.append(Review.panel());
   const wait = Store.waiting();
   if (wait.length) { const [W0] = wait[wait.length - 1]; side.append(h('div', { class: 'crack orders px' }, h('div', {}, h('p', { class: 'label' }, `기다리는 의뢰 ${wait.length}개`), h('p', { class: 'more' }, `${josaOf(whoOf(W0)[1])} 부탁할 게 있대요. 빈 화면에서 처음부터 직접 쓰는 문제예요.`)), h('button', { class: 'btn plain small px', onclick: () => go(wait.length > 3 ? 'asks' : 'ask-' + floorNo(W0)) }, '의뢰 보기'))); }
-  if (due.size) side.append(h('div', { class: 'crack px' }, h('div', {}, h('p', { class: 'label' }, `금이 간 층 ${due.size}개`), h('p', { class: 'more' }, '배운 지 좀 된 층이에요. 짧은 문제를 풀면 튼튼해져요.')), h('button', { class: 'btn plain small px', onclick: () => go('check') }, '안전 점검')));
   if (done) side.append(h('div', { class: 'crack paint-card px' }, h('div', {}, h('p', { class: 'label' }, '내 탑 꾸미기'), h('p', { class: 'more' }, '지은 층을 누르면 내 코드를 고치고 방을 꾸밀 수 있어요. 빵 개수도 벽 색도 마음대로요.')), h('button', { class: 'btn plain small px', onclick: () => go('yard') }, '배경 꾸미기')));
   if (Town.on && done && !Town.me()) side.append(h('div', { class: 'crack lots px more' }, h('div', {}, h('p', { class: 'label' }, '마을에 이웃이 모이고 있어요'), h('p', {}, '다른 사람이 꾸민 탑을 구경하고, 내 탑도 세워 보세요.')), h('button', { class: 'btn plain small px', onclick: () => go('town') }, '마을 가기')));
   if (!start) {
@@ -1050,7 +1054,7 @@ function recordView() {
       h('h2', {}, '설정'),
       h('div', { class: 'opts' }, h('p', { class: 'label' }, '설명을 얼마나 쉽게 할까요?'), Guide.picker(() => {}, { say: true }), h('label', { class: 'check' }, open, '모든 층 열기. 이미 아는 내용은 건너뛰고 원하는 층부터 할 수 있어요.'),
         h('p', { style: 'margin-top:10px' }, '진도를 다른 기기로 옮기려면 코드를 복사해서 그쪽 칸에 붙여 넣으세요. 마을에 있는 내 탑의 열쇠도 들어 있으니 다른 사람에게는 주지 마세요.'), box,
-        h('div', { class: 'go' }, h('button', { class: 'btn plain small px', onclick: async () => { box.value = Store.out(); box.select(); try { await navigator.clipboard.writeText(box.value); msg.textContent = '복사했어요.'; } catch { msg.textContent = '위 칸의 코드를 직접 복사해 주세요.'; } } }, '진도 복사'), h('button', { class: 'btn plain small px', onclick: () => { msg.textContent = Store.paste(box.value) ? '진도를 합쳤어요.' : '알아볼 수 없는 코드예요. 처음부터 끝까지 복사했는지 확인해 주세요.'; } }, '붙여 넣은 진도 합치기'), wipe), msg), backupBox()))
+        h('div', { class: 'go' }, h('button', { class: 'btn plain small px', onclick: async () => { box.value = Store.out(); box.select(); try { await navigator.clipboard.writeText(box.value); msg.textContent = '복사했어요.'; } catch { msg.textContent = '위 칸의 코드를 직접 복사해 주세요.'; } } }, '진도 복사'), h('button', { class: 'btn plain small px', onclick: () => { msg.textContent = Store.paste(box.value) ? '진도를 합쳤어요.' : '알아볼 수 없는 코드예요. 처음부터 끝까지 복사했는지 확인해 주세요.'; } }, '붙여 넣은 진도 합치기'), wipe), msg), h('h2', {}, '복습 설정'), Review.settings(), backupBox()))
   };
 }
 
@@ -1099,28 +1103,6 @@ function gameView() {
   };
 }
 
-/* ── 안전 점검: 배운 지 오래된 층을 다시 떠올리기 ── */
-function checkView() {
-  const due = Store.due(), pool = due.length ? due : dice.mix(FLOORS.filter(F => Store.floor(F.id))), list = pool.slice(0, 5), box = h('div', { class: 'exam' });
-  let i = 0, good = 0, off = () => {};
-  const word = R => R.error ? '에러' : R.outs.map(o => o.text).join('\n') || '아무것도 안 나옴';
-  function ask() {
-    off();
-    if (i >= list.length) { box.replaceChildren(h('h2', { style: 'margin:0' }, list.length ? `${list.length}문제 중 ${good}문제를 맞혔어요` : '아직 점검할 층이 없어요'), h('p', {}, !list.length ? '한 층을 완공하면 여기에서 복습할 수 있어요.' : due.length ? '맞힌 층은 한동안 튼튼해요. 틀린 층은 내일 다시 점검해요.' : '오래 안 본 층은 저절로 금이 가니까, 그때 다시 만나요.'), h('button', { class: 'btn px', style: 'justify-self:start', onclick: () => go('') }, '탑으로 돌아가기')); return; }
-    const F = list[i], no = floorNo(F), q = F.quiz(dice), R = q.right ? null : World.exec({}, q.code); if (R) R.clock.tick(5000);
-    const right = R ? word(R) : q.right, opts = dice.mix([right, ...[...new Set(q.wrong)].filter(x => x !== right).slice(0, 3)]), { c, draw } = roomCanvas(F, Store.floor(F.id).s); let bad = due.length > 0;
-    off = Ticker.add(t => { draw(t); if (bad) Art.crack(c, no); });
-    const after = h('div', { 'aria-live': 'polite' }), pick = h('div', { class: 'pick' }, opts.map(o => h('button', { type: 'button', class: 'px', onclick: e => {
-      const ok = o === right; [...pick.children].forEach((b, j) => { b.disabled = true; if (opts[j] === right) { b.classList.add('right'); b.append(h('em', {}, ok ? '맞았어요' : R ? '이게 나와요' : '이게 답이에요')); } }); if (!ok) { e.currentTarget.classList.add('wrong'); e.currentTarget.append(h('em', {}, '내가 고른 답')); }
-      if (due.length) Store.review(F.id, ok); if (ok) { good++; bad = false; Sound.brick(); } else Sound.oops(); Store.attend(); checkBadges(); Store.save();
-      const b = h('button', { class: 'btn px', onclick: () => { i++; ask(); } }, i + 1 < list.length ? '다음 층' : '점검 마치기'); after.replaceChildren(h('div', { class: 'note px' + (ok ? ' pass' : '') }, h('h2', {}, ok ? (due.length ? '금을 메웠어요.' : '맞았어요.') : '괜찮아요. 다시 떠올린 것만으로도 튼튼해져요.'), ok ? '' : h('p', {}, h('a', { href: '#floor-' + no }, `${no}층 다시 보기`)), b)); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' });
-    } }, o)));
-    box.replaceChildren(h('p', { class: 'label' }, `${i + 1} / ${list.length}, ${no}층 ${F.name}`), c, h('p', {}, q.ask || '이 코드를 실행하면 무엇이 나올까요?'), q.code ? paper(q.code, q.lang) : '', pick, after);
-  }
-  ask();
-  return { el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, '안전 점검'), h('p', { class: 'lead' }, '배운 걸 잊을 때쯤 층에 금이 가요. 문제를 맞히면 금이 메워지고, 다음 점검은 더 나중으로 미뤄져요. 잊는 건 당연하니까, 기억이 안 나면 카드를 보고 풀어도 돼요.'), h('button', { class: 'btn plain small px', type: 'button', style: 'margin-top:14px', onclick: () => Guide.drawer(Math.max(1, Math.min(Store.next() - 1, FLOORS.length))) }, '카드 꺼내 보기'), box)), leave: () => off() };
-}
-
 /* ── 길 찾기 ── */
 let view = null;
 function render() {
@@ -1143,14 +1125,15 @@ function render() {
   else if (key === 'workshop') view = workshopView();
   else if (proj && (view = projectView(proj[1]))) { /* 열었다 */ }
   else if (key === 'studio' || proj) view = studioView();
-  else if (key === 'check') view = checkView();
+  else if (key === 'check') view = Review.view({ due: true });
+  else if (/^review(-\d+)?$/.test(key)) view = Review.view({ only: +key.slice(7) || 0 });
   else if (key === 'game' && Store.floor('f30')) view = gameView();
   else { view = towerView(); if (no) toast(h('b', {}, '아직 공사 전이에요'), h('span', {}, '아래층부터 차례로 올려 주세요.')); }
-  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : ['asks', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : /^(check|game)$/.test(key) ? null : '', view.bar);
+  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : ['asks', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'game' ? null : '', view.bar);
   const song = view.bar ? view.bar.F.zone : FLOORS[Math.min(Store.next(), FLOORS.length) - 1].zone;
   if (view.bar && view.bar.F.music) Music.scene(song, 'off'); // 음악실에서는 학습자의 곡만 들리게
   else if (view.el.classList.contains('arcade')) Music.scene(SONGS.length - 1, 'arcade');
-  else Music.scene(song, view.bar || /^(workshop|check|studio-\w+)$/.test(key) ? 'calm' : 'full');
+  else Music.scene(song, view.bar || /^(workshop|check|review.*|studio-\w+)$/.test(key) ? 'calm' : 'full');
   $('#app').replaceChildren(view.el); if (view.enter) view.enter();
 }
 function start(saved) {

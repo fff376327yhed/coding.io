@@ -804,7 +804,7 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .orders-list header span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .drop::before { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
-@media (max-width: 420px) { #bar .brand { display: none; } #bar nav { flex: 1; margin: 0; } #bar nav a { flex: 1 1 auto; padding: 0 2px; } }
+@media (max-width: 480px) { #bar .brand { display: none; } #bar nav { flex: 1; margin: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } #bar nav a { flex: 1 0 auto; padding: 0 6px; } }
 
 /* ── 내 방: 코드 고치기와 꾸미기 ── */
 .rooms { height: 100%; display: grid; grid-template-columns: minmax(0, 7fr) minmax(400px, 5fr); background: var(--inset); }
@@ -892,6 +892,82 @@ canvas.dots { width: 100%; max-width: 560px; touch-action: none; cursor: crossha
 .small-print { margin-top: 10px; font-size: 14px; color: var(--soft); }
 .paint-card { background: light-dark(#ece5fb, #35305a); }
 @media (max-width: 860px) { .save-mark { display: none; } }
+
+/* ── 복습 ── */
+.rev { display: grid; gap: 14px; margin-top: 22px; }
+.rev > h2 { margin-top: 26px; }
+.rev-top { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; padding: 20px 24px; background: light-dark(#fff2b8, #4a4420); }
+.rev-top > div { display: grid; gap: 10px; }
+.rev-top h2 { margin: 0; }
+.rev-top .go { justify-content: start; margin-top: 2px; }
+.rev-top progress { max-width: 460px; background: light-dark(#eadb94, #2f2b12); }
+.rev-top progress::-webkit-progress-bar { background: light-dark(#eadb94, #2f2b12); }
+/* 문제를 푸는 동안에는 소개 글을 접는다 */
+.page.review > div:has(.rev[data-run]) > :is(h1, .lead) { display: none; }
+.rev[data-run] { margin-top: 0; }
+.rev-top .go .btn { flex: none; }
+.rev-host { width: 96px; }
+.rev-top.done { grid-template-columns: minmax(0, 1fr); min-height: 260px; align-content: center; background: #1c2760; color: #fff; }
+.rev-sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+.rev-top.done > div { position: relative; }
+.rev-top.done .seg button { color: var(--ink); }
+.rev .cal { margin-top: 0; }
+.rev-set { display: grid; gap: 20px; max-width: 760px; }
+.rev-row { display: grid; gap: 8px; }
+.stepper { display: flex; align-items: center; background: var(--inset); }
+.stepper button { width: 44px; min-height: 44px; padding: 0; font-size: 20px; }
+.stepper output { min-width: 76px; text-align: center; font-weight: 700; }
+.span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.sel { min-height: 44px; max-width: 100%; padding: 0 36px 0 12px; font: 600 16px/1.3 var(--sans); color: var(--ink); background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%23888' d='M0 0h12v2h-2v2H8v2H4V4H2V2H0z'/%3E%3C/svg%3E") no-repeat right 12px center; border: 2px solid var(--line); border-radius: 0; appearance: none; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
+.kinds .check { align-items: start; padding-block: 6px; }
+.kinds small { display: block; font-size: 14px; color: var(--soft); }
+.rev-sum { padding: 12px 16px; background: var(--inset); font-weight: 600; }
+.strong { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+.strong button { display: grid; gap: 6px; justify-items: center; min-height: 58px; padding: 8px 4px; color: #fff; background: color-mix(in srgb, var(--band) calc(30% + var(--lv) * 14%), light-dark(#b9ab93, #31424a)); }
+.strong button:disabled { background: none; color: var(--soft); box-shadow: inset 0 0 0 2px var(--line); cursor: default; }
+.strong button:disabled i { visibility: hidden; }
+.strong button:not(:disabled):hover { outline: 3px solid var(--ink); }
+.strong .bad { background-image: linear-gradient(115deg, transparent 46%, rgb(0 0 0 / 0.55) 46% 48%, transparent 48%), linear-gradient(62deg, transparent 60%, rgb(0 0 0 / 0.5) 60% 62%, transparent 62%); box-shadow: inset 0 0 0 3px #ff9d5c; }
+.strong b { font: 700 18px/1 var(--pixel); }
+.strong i { display: flex; gap: 2px; }
+.strong u { width: 7px; height: 7px; background: rgb(0 0 0 / 0.28); }
+.strong u.on { background: #ffd400; }
+.rev-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rev-head .label span { margin-left: 10px; font-weight: 400; color: var(--soft); }
+.rev-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.rev-bar li { height: 12px; background: var(--inset); box-shadow: inset 0 0 0 2px var(--line); }
+.rev-bar .ok { background: var(--brick); box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.25); }
+.rev-bar .no { background: light-dark(#cbb9a4, #47595f); box-shadow: none; }
+.rev-bar .now { box-shadow: inset 0 0 0 3px var(--yellow-d); background: var(--yellow); }
+.rev-body { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 8px; }
+.rev-room { display: grid; gap: 8px; justify-items: start; position: sticky; top: 0; }
+.rev-room canvas { width: 100%; }
+.rev-room p { font-size: 15px; color: var(--soft); }
+.quiz { display: grid; gap: 14px; }
+.quiz .ask { margin: 0; font-size: 22px; }
+.quiz .clue { padding: 16px 18px; background: light-dark(#fff2b8, #4a4420); font-size: 18px; font-weight: 600; }
+.quiz .pick.prose button { font-family: var(--sans); }
+.quiz .pick.tiles { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.quiz .pick.tiles button { grid-template-columns: 1fr; justify-items: center; text-align: center; font-size: 19px; }
+.quiz .after:empty { display: none; }
+.quiz .note { display: grid; gap: 10px; }
+.quiz .note .btn { justify-self: start; }
+.quiz .recall { display: grid; gap: 8px; }
+.hole { padding: 1px 12px 2px; margin: 0 2px; background: #ffd400; color: #2b2a3d; font-weight: 700; }
+.hole.found { background: #86e5a8; }
+.rev-card { background: light-dark(#fff2b8, #4a4420); }
+.rev-card progress { margin: 6px 0 4px; background: light-dark(#eadb94, #2f2b12); }
+.rev-card progress::-webkit-progress-bar { background: light-dark(#eadb94, #2f2b12); }
+@media (max-width: 860px) {
+  .rev-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .rev-room { position: static; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%; }
+  .rev-room canvas { grid-column: 1 / -1; height: 104px; object-fit: cover; object-position: 50% 70%; }
+  .rev-top { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .rev-host { width: 64px; }
+  .strong { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+  .span .sel { flex: 1 1 200px; }
+}
 </style>
 </head>
 <body>
@@ -13587,7 +13663,7 @@ function roomDialog(no, r, info) {
    Backup  이 브라우저 안의 복사본. 사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사한다
    Vault   원하는 사람만 서버에도 보관한다. saves/{되찾기 코드}에 들어가고, 코드를 모르면 찾을 수도 읽을 수도 없다
    ═══════════════════════════════════════════════════════════ */
-const BUILD = '57ab8777ed', UA = navigator.userAgent;
+const BUILD = '63ef768bca', UA = navigator.userAgent;
 /* 사파리는 한동안 안 들어온 사이트의 저장 공간을 통째로 비우기도 한다. 홈 화면에 추가해서 쓰면 괜찮다 */
 const WIPES = /Version\/[\d.]+.*Safari\//.test(UA) && !/Android|Chrom/.test(UA) && !navigator.standalone;
 const Backup = (() => {
@@ -14165,7 +14241,7 @@ function roomView(no, tab = 'code') {
   /* 방에서 할 수 있는 다른 일 */
   function more() {
     const play = () => { clearInterval(song); const ns = state.notes || []; let i = -1; Music.hush(ns.length * 250 + 900); song = setInterval(() => { i++; state.at = i < ns.length ? i : null; if (i >= ns.length) { clearInterval(song); return; } Sound.note(ns[i]); }, 250); };
-    return h('div', { class: 'go' }, F.music ? h('button', { class: 'btn plain small px', type: 'button', onclick: play }, '내 곡 듣기') : '', F.id === 'f30' ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('game') }, '게임하기') : '', REQUESTS[F.id] ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('ask-' + no) }, `의뢰 ${Object.keys(Store.asks(F.id)).length} / ${REQUESTS[F.id].length}`) : '', h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('floor-' + no) }, '미션 다시 보기'));
+    return h('div', { class: 'go' }, F.music ? h('button', { class: 'btn plain small px', type: 'button', onclick: play }, '내 곡 듣기') : '', F.id === 'f30' ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('game') }, '게임하기') : '', REQUESTS[F.id] ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('ask-' + no) }, `의뢰 ${Object.keys(Store.asks(F.id)).length} / ${REQUESTS[F.id].length}`) : '', h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('floor-' + no) }, '미션 다시 보기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('review-' + no) }, '이 층 복습'));
   }
   function decoDesk() {
     work = makeDecorator({ id: F.id, where: 'room', st, show: d => { D = d; if (sel >= d.L.length) pick(-1); paint(); } }); D = work.D;
@@ -14198,6 +14274,182 @@ function yardView() {
   const root = h('div', { class: 'rooms yard', 'data-tab': 'deco' }, h('section', { class: 'room-left' }, h('div', { class: 'yard-stage' }, T.view)), h('section', { class: 'room-right' }, h('header', {}, h('div', {}, h('h1', {}, '배경 꾸미기'), h('p', {}, '하늘, 날씨, 벽돌 색, 마당을 코드로 바꿔요'))), h('div', { class: 'room-desk' }, h('p', { class: 'hint-line' }, '아래에서 고르면 코드가 생겨요. 마당에 놓은 것은 끌어서 옮기세요.'), work.palette.el, h('p', { class: 'label' }, '꾸미기 코드'), work.el)));
   return { el: root, enter() { T.toGround(); }, leave() { work.stop(); T.stop(); Bubble.shut(); } };
 }
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   5-7. 복습
+   Quiz    문제를 만든다: 결과 맞히기, 카드 떠올리기, 빈칸 채우기(내가 쓴 코드에서), 직접 쓰기
+   Review  하루 몇 문제, 어느 층부터 어느 층까지, 무엇으로 복습할지 정하고 날마다 기록한다
+     Store.d.set.rev   설정
+     Store.d.rev[날짜] = { n: 푼 문제, good: 맞힌 문제, w: 그날 목표 }
+     Store.d.miss[층]  틀린 횟수
+   ═══════════════════════════════════════════════════════════ */
+const Quiz = (() => {
+  const say = R => R.error ? '에러' : (R.outs || []).map(o => o.text).join('\n') || '아무것도 안 나옴';
+  /* 길게 돌거나 끝나지 않는 코드도 화면을 멈추지 않게 짧게만 돌려 본다 */
+  const quick = src => { const clock = World.fakeClock(), R = Engine.run(src, { maxSteps: 4000, maxTrace: 0, timers: clock }); if (!R.error) clock.tick(5000); return R; };
+
+  function result(F) {
+    const q = F.quiz(dice), R = q.right ? null : World.exec({}, q.code, { maxTrace: 0 }); if (R) R.clock.tick(5000);
+    const right = R ? say(R) : q.right, wrong = [...new Set(q.wrong)].filter(x => x !== right).slice(0, 3); if (!wrong.length) return null;
+    return { kind: 'quiz', ask: q.ask || '이 코드를 실행하면 무엇이 나올까요?', code: q.code, lang: q.lang, right, options: dice.mix([right, ...wrong]), out: !!R };
+  }
+  /* 카드: 모양을 보고 하는 일을, 하는 일을 보고 모양을 떠올린다 */
+  const usable = id => CARDS[id] && !/^work/.test(id);
+  function card(F, pool) {
+    const ids = F.cards.filter(usable); if (!ids.length) return null; const id = dice.pick(ids), c = CARDS[id];
+    const near = x => Math.abs(floorNo(cardFloor(x)) - floorNo(F)), others = dice.mix([...new Set(pool.flatMap(X => X.cards))].filter(x => usable(x) && x !== id && CARDS[x][0] !== c[0] && CARDS[x][1] !== c[1])).sort((a, b) => near(a) - near(b)).slice(0, 6); if (others.length < 2) return null;
+    const name = dice.int(0, 1) ? 0 : 1, rest = dice.mix(others).slice(0, 3).map(x => CARDS[x][name]);
+    return { kind: 'card', id, ask: name ? `‘${c[0]}’ 카드가 하는 일은 무엇일까요?` : '이럴 때 꺼내 쓰는 카드는 무엇일까요?', hint: name ? '' : c[1], right: c[name], options: dice.mix([c[name], ...rest]), prose: !!name };
+  }
+  /* 빈칸: 통과한 내 코드에서 한 조각을 가린다. 다른 답을 넣어도 똑같이 나오면 보기에서 뺀다 */
+  const KIN = [['<', '>', '<=', '>=', '===', '!=='], ['+', '-', '*', '/', '%'], ['+=', '-=', '*=', '='], ['&&', '||'], ['++', '--'], ['if', 'while', 'for', 'function'], ['else', 'if', 'return'], ['return', 'const', 'if'], ['of', 'in', '='], ['push', 'pop', 'shift', 'unshift', 'includes', 'join'], ['map', 'filter', 'push', 'includes'], ['length', 'push', 'log'], ['floor', 'random', 'max', 'log'], ['log', 'push', 'floor']];
+  const jsSteps = F => F.web || F.dom || F.music ? [] : F.steps.map((s, i) => ({ s, i })).filter(({ s }) => !s.dom && /^(code|fix|order)$/.test(s.kind));
+  function blank(F) {
+    const own = Store.d.code[F.id] || {};
+    for (const { s, i } of dice.mix(jsSteps(F))) {
+      const src = String(own[i] || (s.kind === 'order' ? s.lines.join('\n') : s.answer) || '').trim(); if (!src || src.split('\n').length > 15 || /Math\.random|setTimeout|setInterval/.test(src)) continue;
+      const R = quick(src), right = say(R); if (R.error || !(R.outs || []).length || R.outs.length > 12) continue;
+      const toks = Engine.tokenize(src).filter(t => !/ws|com/.test(t.t)).map(t => ({ ...t, x: src.slice(t.s, t.e) })), names = [...new Set(toks.filter((t, k) => t.t === 'id' && toks[k - 1] && /^(let|const|,|\()$/.test(toks[k - 1].x)).map(t => t.x))];
+      const kinOf = (t, k) => {
+        if (t.t === 'num') { const n = Number(t.x); return Number.isInteger(n) ? dice.mix([...new Set([n + 1, n - 1, n + 2, n * 2, n + 10])].filter(v => v >= 0 && v !== n)).map(String) : []; }
+        if (t.t === 'id' && names.includes(t.x) && !/^(let|const|function)$/.test((toks[k - 1] || {}).x)) return dice.mix([`"${t.x}"`, ...names.filter(x => x !== t.x)]);
+        return dice.mix((KIN.find(a => a.includes(t.x)) || []).filter(x => x !== t.x));
+      };
+      let tried = 0;
+      for (const [t, k] of dice.mix(toks.map((t, k) => [t, k]))) {
+        const kin = kinOf(t, k); if (kin.length < (/^(&&|\|\||\+\+|--)$/.test(t.x) ? 1 : 2)) continue; if (++tried > 7) break;
+        const wrong = []; for (const x of kin) { if (wrong.length >= 3) break; if (say(quick(src.slice(0, t.s) + x + src.slice(t.e))) !== right) wrong.push(x); } if (!wrong.length || (kin.length > 1 && wrong.length < 2)) continue;
+        return { kind: 'blank', ask: '이렇게 나오게 하려면 빈칸에 무엇이 들어갈까요?', own: !!own[i], show: right.split('\n'), code: src.slice(0, t.s) + '____' + src.slice(t.e), full: src, at: [t.s, t.e], right: t.x, options: dice.mix([t.x, ...wrong]) };
+      }
+    }
+    return null;
+  }
+  /* 직접 쓰기: 예전에 통과한 미션을 빈 화면에서 다시 */
+  function write(F) {
+    const own = Store.d.code[F.id] || {}, list = jsSteps(F).filter(({ s }) => s.kind === 'code' && s.goals && s.goals.length); if (!list.length) return null; const { s, i } = dice.pick(list);
+    return { kind: 'write', ask: s.title, step: { ...s, start: s.prev ? own[i - 1] || F.steps[i - 1].answer : typeof s.code === 'function' ? s.code({ code: k => own[k] }) : s.code || '' }, i };
+  }
+  const MAKE = { quiz: result, card, blank, write };
+  /* 고른 종류로 만들 수 없는 층이면 되는 종류로 바꿔 만든다 */
+  function make(F, kind, pool = FLOORS.filter(X => Store.floor(X.id))) { for (const k of [kind, 'quiz', 'card']) { let q = null; try { q = MAKE[k](F, pool); } catch { /* 이 층에서는 못 만듦 */ } if (q) return { ...q, F, no: floorNo(F) }; } return null; }
+
+  /* 코드를 한 줄씩 우리말로 */
+  const reads = (src, lang) => { const rows = Reader.read(src, lang || 'js'), lines = src.split('\n'); return rows.length ? h('details', { class: 'fold', open: true }, h('summary', {}, h('b', {}, '한 줄씩 읽어 보기')), h('ol', { class: 'reads' }, rows.map(r => h('li', {}, h('i', {}, String(r.line)), paintLines(lines[r.line - 1], 1, lang)[0], h('p', {}, rich(r.say)))))) : ''; };
+  const shot = lines => h('div', { class: 'console px' }, lines.map(t => h('p', {}, h('i', {}), h('span', {}, t === '' ? '(빈 글자)' : t))));
+  const holed = (code, text, cls) => { const p = paper(code); for (const s of p.querySelectorAll('span')) if (s.textContent === '____') { s.textContent = text; s.className = 'hole ' + (cls || ''); } return p; };
+
+  /* 문제 하나를 화면으로. 답을 고르면 done(맞았는지)을 한 번 부르고, 다음 단추는 next를 부른다 */
+  function card2({ q, done, next, last, word = ['다음 문제', '마치기'] }) {
+    const after = h('div', { class: 'after', 'aria-live': 'polite' }), box = h('div', { class: 'quiz' }, h('h2', { class: 'ask' }, q.ask)); let stop = () => {};
+    const end = (ok, ...more) => {
+      done(ok); if (ok) Sound.brick(); else Sound.oops(); const b = h('button', { class: 'btn px', type: 'button', onclick: next }, word[last ? 1 : 0]);
+      after.replaceChildren(h('div', { class: 'note px' + (ok ? ' pass' : '') }, h('h2', {}, ok ? dice.pick(['맞았어요.', '잘 기억하고 있어요.', '튼튼해요.']) : '괜찮아요. 다시 떠올린 것만으로도 오래 남아요.'), ...more, ok ? '' : h('p', {}, h('a', { href: '#floor-' + q.no }, `${q.no}층 ${q.F.name} 다시 보기`)), b)); if (ok) Fx.burst(b, 12); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+    };
+    if (q.kind === 'write') { const w = writeBox(q, end); box.append(...w.el, after); stop = w.stop; return { el: box, stop }; }
+    if (q.hint) box.append(h('p', { class: 'clue px' }, q.hint)); if (q.show) box.append(shot(q.show));
+    const code = q.code ? (q.kind === 'blank' ? holed(q.code, '?') : paper(q.code, q.lang)) : null; if (code) box.append(code); if (q.own) box.append(h('p', { class: 'small-print' }, '예전에 내가 쓴 코드예요.'));
+    const pick = h('div', { class: 'pick' + (q.prose ? ' prose' : '') + (q.kind === 'blank' ? ' tiles' : '') }, q.options.map(o => h('button', { type: 'button', class: 'px', onclick: e => {
+      const ok = o === q.right; [...pick.children].forEach((b, j) => { b.disabled = true; if (q.options[j] === q.right) { b.classList.add('right'); b.append(h('em', {}, ok ? '맞았어요' : q.out ? '이게 나와요' : '이게 답이에요')); } }); if (!ok) { e.currentTarget.classList.add('wrong'); e.currentTarget.append(h('em', {}, '내가 고른 답')); }
+      if (code && q.kind === 'blank') code.replaceWith(holed(q.code, q.right, 'found')); const c = q.id && CARDS[q.id];
+      end(ok, c ? h('div', { class: 'recall' }, h('p', { class: 'code-name' }, c[0]), h('p', {}, c[1]), paper(c[2], c[3])) : '', !ok && q.kind !== 'card' && q.code ? reads(q.full || q.code, q.lang) : '');
+    } }, o)));
+    box.append(pick, after); return { el: box, stop };
+  }
+  function writeBox(q, end) {
+    const s = q.step, own = (Store.d.code[q.F.id] || {})[q.i]; let peeked = false, tries = 0, over = false, clock = null; const note = h('div', { 'aria-live': 'polite' }), cons = h('div', { class: 'console px', role: 'log', 'aria-label': '출력' }, h('p', { class: 'empty' }, '실행하면 출력이 여기에 나와요.'));
+    const goals = (s.goals || []).map(g => h('li', {}, h('span', { class: 'tick' }), h('div', {}, rich(g.t)))), ed = makeEditor({ value: s.start, min: 7, label: '코드 편집기', onRun: () => run(), onInput: () => { ed.clear(); note.replaceChildren(); } });
+    function run() {
+      if (over) return; Store.d.stats.runs++; note.replaceChildren(); ed.clear(); if (clock) clock.stop(); clock = World.fakeClock(); const R = World.exec(s, ed.value, { maxTrace: 0, clock }); R.src ??= ed.value; if (!R.error) clock.tick(5000);
+      cons.replaceChildren(...(R.outs.length ? R.outs.slice(0, 80).map(o => h('p', {}, h('i', {}, String(o.line || '')), h('span', {}, o.text === '' ? '(빈 글자)' : o.text))) : [h('p', { class: 'empty' }, '출력된 것이 없어요.')]));
+      if (R.error) { tries++; Sound.oops(); ed.mark(R.error.line, '', 'err'); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, `${R.error.line}번째 줄에서 멈췄어요`), h('p', {}, rich(R.error.ko)), h('p', {}, rich(R.error.tip || '')))); return; }
+      const { goals: got, pass } = World.judgeAll(s, R); got.forEach((g, k) => { goals[k].classList.toggle('met', g.ok); goals[k].classList.toggle('unmet', !g.ok); });
+      if (pass) { over = true; bar.remove(); end(!peeked, h('p', {}, peeked ? '정답을 보고 썼으니 나중에 한 번 더 물어볼게요.' : '빈 화면에서 다시 써냈어요.')); return; }
+      tries++; Sound.oops(); const miss = got.find(g => !g.ok); note.replaceChildren(h('div', { class: 'note px' }, h('h2', {}, '아직이에요.'), miss && miss.why ? h('p', {}, rich(miss.why)) : '', tries > 1 ? Guide.calmly(q.no) : ''));
+    }
+    const look = h('button', { class: 'link', type: 'button', onclick: () => { peeked = true; look.replaceWith(h('span', { class: 'small-print' }, '보면서 따라 써도 좋아요.')); bar.after(paper(own || s.answer)); } }, own ? '예전에 쓴 코드 보기' : '정답 코드 보기');
+    const bar = h('div', { class: 'runbar' }, h('button', { class: 'btn px', type: 'button', onclick: run }, svg('play'), '실행'), look);
+    return { el: [...Guide.tell(q.F, q.i, s, { no: q.no }), s.list ? h('ul', { class: 'todo' }, s.list.map(t => h('li', {}, rich(t)))) : '', s.show ? shot(s.show) : '', h('ol', { class: 'goals', 'aria-label': '통과 조건' }, goals), ed.el, bar, note, cons].filter(Boolean), stop() { if (clock) clock.stop(); } };
+  }
+  return { make, box: card2, reads };
+})();
+
+const Review = (() => {
+  const KINDS = { quiz: ['결과 맞히기', '코드를 보고 무엇이 나올지 골라요'], card: ['카드 떠올리기', '무엇을 하는 카드인지 떠올려요'], blank: ['빈칸 채우기', '내가 쓴 코드에서 빠진 곳을 채워요'], write: ['직접 쓰기', '예전 미션을 빈 화면에서 다시 써요'] };
+  const ORDER = { due: ['잊을 때 된 층부터', '금이 간 층을 먼저, 그다음은 오래 안 본 층을 물어봐요.'], line: ['차례로 이어서', '아래층부터 한 층씩 차례로 가고, 내일은 오늘 멈춘 곳에서 이어 가요.'], miss: ['자주 틀린 층부터', '그동안 많이 틀린 층을 먼저 물어봐요.'], mix: ['골고루 섞어서', '고른 층에서 아무 데나 골라 물어봐요.'] };
+  const conf = () => { const c = { n: 10, from: 1, to: 0, kinds: ['quiz', 'card', 'blank'], order: 'due', at: 0, ...(Store.d.set.rev || {}) }; c.kinds = c.kinds.filter(k => KINDS[k]); if (!c.kinds.length) c.kinds = ['quiz']; return c; };
+  const put = o => { Store.d.set.rev = { ...conf(), ...o }; Store.save(); };
+  /* 복습할 층: 지은 층 가운데 고른 범위 안에 있는 것 */
+  const floors = (c = conf()) => FLOORS.filter((F, i) => Store.floor(F.id) && i + 1 >= c.from && (!c.to || i + 1 <= c.to));
+  const today = () => (Store.d.rev || {})[dayKey()] || { n: 0, good: 0 }, isDone = (k, v) => v && v.n >= (v.w || 1);
+  const wins = () => Object.entries(Store.d.rev || {}).filter(([k, v]) => isDone(k, v)).length, total = () => Object.values(Store.d.rev || {}).reduce((a, v) => a + (v.n || 0), 0);
+  /* 오늘 물어볼 층을 차례대로 */
+  function queue(n, c = conf()) {
+    const all = floors(c); if (!all.length) return []; const due = F => Store.floor(F.id).due || 0, miss = F => (Store.d.miss || {})[F.id] || 0; let list = dice.mix(all);
+    if (c.order === 'due') list.sort((a, b) => due(a) - due(b)); if (c.order === 'miss') list.sort((a, b) => miss(b) - miss(a) || due(a) - due(b));
+    if (c.order === 'line') { const k = all.findIndex(F => floorNo(F) > (c.at || 0)), from = k < 0 ? 0 : k; list = [...all.slice(from), ...all.slice(0, from)]; }
+    return Array.from({ length: n }, (_, i) => list[i % list.length]);
+  }
+  /* 종류를 고르게 나눈다. 직접 쓰기는 오래 걸리니까 다섯에 하나쯤만, 맨 뒤에 */
+  function plan(n, c = conf()) { const list = queue(n, c), easy = c.kinds.filter(k => k !== 'write'), hard = c.kinds.includes('write') ? (easy.length ? Math.max(1, Math.round(n / 5)) : n) : 0; const kinds = []; for (let i = 0; i < n; i++) kinds.push(i >= n - hard ? 'write' : easy[i % easy.length]); const a = kinds.slice(0, n - hard); return list.map((F, i) => ({ F, kind: i < a.length ? a[i] : 'write' })); }
+  function mark(F, ok, first) {
+    if (first) { const k = dayKey(), r = Store.d.rev ||= {}, v = r[k] ||= { n: 0, good: 0 }, was = isDone(k, v); v.n++; if (ok) v.good++; v.w = conf().n; const keys = Object.keys(r).sort(); while (keys.length > 200) delete r[keys.shift()]; if (!was && isDone(k, v)) { award('rev1'); if (wins() >= 7) award('rev7'); } if (total() >= 200) award('rev200'); if (!ok) { const m = Store.d.miss ||= {}; m[F.id] = (m[F.id] || 0) + 1; } if (conf().order === 'line') Store.d.set.rev = { ...conf(), at: floorNo(F) }; }
+    const f = Store.floor(F.id); if (f && first && (!ok || (f.due || 0) <= Date.now())) Store.review(F.id, ok); Store.attend(); checkBadges(); Store.save();
+  }
+
+  /* ── 설정: 복습 화면과 기록 화면에서 같이 쓴다 ── */
+  function settings(onChange = () => {}) {
+    const box = h('div', { class: 'rev-set' });
+    const row = (t, ...kids) => h('div', { class: 'rev-row' }, h('p', { class: 'label' }, t), ...kids), change = o => { Sound.tap(); put(o); draw(); onChange(); };
+    function draw() {
+      const c = conf(), top = Math.max(1, Store.count()), have = floors(c).length, step = d => change({ n: clamp(c.n + d, 1, 60) }), pick = (v, set, label, extra = '') => h('select', { class: 'sel', 'aria-label': label, onchange: e => set(+e.target.value) }, extra, FLOORS.map((F, i) => h('option', { value: i + 1, selected: i + 1 === v }, `${i + 1}층 ${F.name}`)));
+      const zones = ZONES.map((z, i) => { const f = FLOORS.findIndex(F => F.zone === i) + 1, l = FLOORS.findLastIndex(F => F.zone === i) + 1; return { name: `${i + 1}구역`, f, l }; }).filter(z => Store.floor(FLOORS[z.f - 1].id)), days = Math.ceil(have / Math.max(1, c.n));
+      box.replaceChildren(
+        row('하루에 몇 문제', h('div', { class: 'seg' }, h('div', { class: 'stepper' }, h('button', { type: 'button', 'aria-label': '한 문제 줄이기', onclick: () => step(-1) }, '−'), h('output', { 'aria-live': 'polite' }, `${c.n}문제`), h('button', { type: 'button', 'aria-label': '한 문제 늘리기', onclick: () => step(1) }, '+')), [5, 10, 20, 30].map(n => h('button', { type: 'button', 'aria-pressed': String(c.n === n), onclick: () => change({ n }) }, String(n))))),
+        row('어디부터 어디까지', h('div', { class: 'span' }, pick(c.from, v => change({ from: v, to: c.to && c.to < v ? v : c.to }), '여기 층부터'), h('span', {}, '부터'), pick(c.to, v => change({ to: v, from: v && v < c.from ? v : c.from }), '여기 층까지', h('option', { value: 0, selected: !c.to }, `쌓은 데까지 (지금 ${top}층)`)), h('span', {}, '까지')),
+          h('div', { class: 'seg small' }, h('button', { type: 'button', 'aria-pressed': String(c.from === 1 && !c.to), onclick: () => change({ from: 1, to: 0 }) }, '지은 층 모두'), zones.map(z => h('button', { type: 'button', 'aria-pressed': String(c.from === z.f && c.to === z.l), onclick: () => change({ from: z.f, to: z.l }) }, z.name)))),
+        row('무엇으로', h('div', { class: 'kinds' }, Object.entries(KINDS).map(([k, [t, say]]) => { const i = h('input', { type: 'checkbox', id: 'rev-' + k, onchange: e => { const s = e.target.checked ? [...c.kinds, k] : c.kinds.filter(x => x !== k); if (!s.length) { e.target.checked = true; return; } change({ kinds: Object.keys(KINDS).filter(x => s.includes(x)) }); } }); i.checked = c.kinds.includes(k); return h('label', { class: 'check' }, i, h('span', {}, h('b', {}, t), h('small', {}, say))); }))),
+        row('어떤 차례로', h('div', { class: 'seg' }, Object.entries(ORDER).map(([k, [t]]) => h('button', { type: 'button', 'aria-pressed': String(c.order === k), onclick: () => change({ order: k, at: 0 }) }, t))), h('p', { class: 'small-print' }, ORDER[c.order][1])),
+        h('p', { class: 'rev-sum px' }, have ? (days <= 1 ? `고른 ${have}개 층을 날마다 모두 돌아봐요.` : `고른 ${have}개 층을 ${days}일에 한 바퀴 돌아봐요.`) : '고른 범위에 아직 지은 층이 없어요. 범위를 넓혀 주세요.'));
+    }
+    draw(); return box;
+  }
+
+  /* ── 복습 화면 ── */
+  function view({ only = 0, due = false } = {}) {
+    const root = h('div', { class: 'rev' }); let off = () => {}, q = null;
+    const clean = () => { off(); off = () => {}; if (q) q.stop(); q = null; };
+    function home() {
+      clean(); delete root.dataset.run; const c = conf(), t = today(), have = floors(c), cracked = Store.due().filter(F => have.includes(F)).length, left = Math.max(0, c.n - t.n), days = Array.from({ length: 14 }, (_, i) => Date.now() - (13 - i) * 864e5), host = canvas(24, 26, { class: 'rev-host' }); off = Ticker.add(k => Art.face(host, k, left ? 'type' : 'happy'));
+      const start = h('button', { class: 'btn px', type: 'button', disabled: !have.length, onclick: () => run(plan(left || c.n)) }, !left ? `${c.n}문제 더 풀기` : t.n ? '이어서 하기' : '오늘의 복습 시작');
+      root.replaceChildren(h('section', { class: 'rev-top px' }, host, h('div', {}, h('h2', {}, left ? `오늘의 복습 ${t.n} / ${c.n}` : '오늘의 복습을 마쳤어요'), h('progress', { max: c.n, value: Math.min(t.n, c.n), 'aria-label': `오늘 ${c.n}문제 중 ${t.n}문제` }), h('p', {}, !Store.count() ? '1층을 지으면 복습할 수 있어요.' : !have.length ? '고른 범위에 지은 층이 없어요. 아래 설정에서 범위를 바꿔 주세요.' : !left ? `오늘 ${t.n}문제 중 ${t.good}문제를 맞혔어요. 내일 또 만나요.` : cracked ? `금이 간 층이 ${cracked}개 있어요. 잊을 때가 된 층이에요.` : `${have.length}개 층에서 물어봐요.`), h('div', { class: 'go' }, start))),
+        h('h2', {}, '복습 도장'), h('ol', { class: 'cal' }, days.map(d => { const k = dayKey(d), v = (Store.d.rev || {})[k], on = isDone(k, v); return h('li', { class: 'stamp' + (on ? ' on' : ''), title: v ? `${v.n}문제 풀고 ${v.good}문제 맞힘` : '' }, on ? '참' : v ? `${v.n}` : String(new Date(d).getDate())); })), h('p', { class: 'small-print' }, `하루 목표를 채우면 도장이 찍혀요. 지금까지 ${wins()}일, 모두 ${total()}문제를 풀었어요.`),
+        h('h2', {}, '복습 설정'), settings(() => { const o = root.querySelector('.rev-set'), y = o.getBoundingClientRect().top; home(); const n = root.querySelector('.rev-set'), page = root.closest('.page'); if (page) page.scrollTop += n.getBoundingClientRect().top - y; }),
+        h('h2', {}, '층마다 얼마나 튼튼한가요'), h('p', { class: 'small-print' }, '맞힐 때마다 벽돌이 단단해져요. 누르면 그 층만 복습해요.'), h('div', { class: 'strong' }, FLOORS.map((F, i) => { const f = Store.floor(F.id), bad = f && f.due <= Date.now(), lv = f ? clamp(f.box || 0, 0, 5) : 0; return h('button', { type: 'button', disabled: !f, class: bad ? 'bad' : '', style: `--band:${BAND[F.zone]};--lv:${lv}`, title: f ? `${F.name}, 단단함 ${lv} / 5${bad ? ', 금이 감' : ''}` : '아직 짓지 않은 층', 'aria-label': `${i + 1}층 ${F.name}${f ? ` 복습, 단단함 ${lv} / 5` : ', 아직'}`, onclick: () => run(Array.from({ length: 3 }, (_, k) => ({ F, kind: conf().kinds[k % conf().kinds.length] }))) }, h('b', {}, String(i + 1)), h('i', {}, Array.from({ length: 5 }, (_, k) => h('u', { class: k < lv ? 'on' : '' })))); })));
+    }
+    function run(list) {
+      const all = list.map(x => ({ ...x, first: true })), log = []; let i = 0; const bar = h('ol', { class: 'rev-bar', 'aria-hidden': 'true' });
+      const drawBar2 = () => bar.replaceChildren(...all.map((x, k) => h('li', { class: (log[k] == null ? '' : log[k] ? 'ok' : 'no') + (k === i ? ' now' : '') + (x.first ? '' : ' again') })));
+      function show() {
+        clean(); if (i >= all.length) return finish(); const { F, kind, first } = all[i], it = Quiz.make(F, kind); if (!it) { all.splice(i, 1); show(); return; }
+        const room = roomCanvas(F, Store.floor(F.id).s, null, { deco: decoOf(F.id) }); let bad = (Store.floor(F.id).due || 0) <= Date.now(), joy = 0, now = 0; off = Ticker.add(t => { now = t; room.draw(t, t < joy); if (bad) Art.crack(room.c, it.no); });
+        q = Quiz.box({ q: it, last: i === all.length - 1, next: () => { i++; show(); }, done: ok => { log[i] = ok; if (ok) { bad = false; joy = now + 20; } mark(F, ok, first); if (!ok && first) { all.push({ F, kind: it.kind === 'write' ? 'quiz' : it.kind, first: false }); } drawBar2(); } });
+        drawBar2(); root.dataset.run = 1; root.replaceChildren(h('div', { class: 'rev-head' }, h('p', { class: 'label' }, `${i + 1} / ${all.length}`, first ? '' : ', 한 번 더', h('span', {}, `${it.no}층 ${F.name}`)), h('button', { class: 'link', type: 'button', onclick: home }, '그만하기')), bar, h('div', { class: 'rev-body' }, h('div', { class: 'rev-room' }, room.c, h('p', {}, KINDS[it.kind][0]), h('button', { class: 'btn plain small px', type: 'button', onclick: () => Guide.drawer(it.no) }, '카드 꺼내 보기')), q.el));
+        const page = root.closest('.page'); if (page) page.scrollTop = 0;
+      }
+      function finish() {
+        const firsts = all.map((x, k) => [x, log[k]]).filter(([x]) => x.first), good = firsts.filter(([, ok]) => ok).length, weak = [...new Set(firsts.filter(([, ok]) => !ok).map(([x]) => x.F))], c = conf(), t = today(), full = t.n >= c.n, sky = canvas(160, 60, { class: 'rev-sky' }); let t0 = 0; off = Ticker.add(k => { t0 ||= k; Art.firework(sky, k, t0 + Math.floor((k - t0) / 40) * 40); }); if (full) Sound.fanfare();
+        root.replaceChildren(h('section', { class: 'rev-top done px' }, full && !calm.matches ? sky : '', h('div', {}, h('h2', {}, full ? '오늘의 복습 끝!' : '여기까지 복습했어요'), h('p', {}, `${firsts.length}문제 중 ${good}문제를 바로 맞혔어요.`), weak.length ? h('p', {}, '다음에 또 물어볼 층이에요.') : h('p', {}, '모두 잘 기억하고 있어요.'), weak.length ? h('div', { class: 'seg small' }, weak.map(F => h('button', { type: 'button', onclick: () => go('floor-' + floorNo(F)) }, `${floorNo(F)}층 ${F.name}`))) : '', h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: () => go('') }, '탑으로'), h('button', { class: 'btn plain px', type: 'button', onclick: home }, '복습 화면으로')))));
+      }
+      show();
+    }
+    const F = only ? FLOORS[only - 1] : null; if (F && Store.floor(F.id)) setTimeout(() => run(Array.from({ length: 3 }, (_, k) => ({ F, kind: conf().kinds[k % conf().kinds.length] }))), 0); else if (due && Store.due().length) setTimeout(() => run(Store.due().slice(0, 5).map((X, k) => ({ F: X, kind: conf().kinds[k % conf().kinds.length] }))), 0);
+    home(); return { el: h('div', { class: 'page review' }, h('div', {}, h('h1', {}, '복습'), h('p', { class: 'lead' }, '잊을 때쯤 한 번 더 떠올리면 오래 남아요. 외우는 시험이 아니니까, 기억이 안 나면 카드를 보고 풀어도 돼요.'), root)), leave: clean };
+  }
+  /* 첫 화면 안내판에 붙는 칸 */
+  function panel() { const c = conf(), t = today(), due = Store.due().length, over = t.n >= c.n; return h('div', { class: 'crack rev-card px' }, h('div', {}, h('p', { class: 'label' }, over ? '오늘의 복습을 마쳤어요' : `오늘의 복습 ${t.n} / ${c.n}`), over ? '' : h('progress', { max: c.n, value: Math.min(t.n, c.n), 'aria-label': `오늘 ${c.n}문제 중 ${t.n}문제` }), h('p', { class: 'more' }, over ? '내일 또 만나요.' : due ? `금이 간 층 ${due}개부터 물어봐요.` : '잊기 전에 한 번 더 떠올려요.')), h('button', { class: 'btn plain small px', onclick: () => go('review') }, over ? '더 하기' : t.n ? '이어서 하기' : '복습하기')); }
+  return { view, settings, panel, conf, put, floors, plan, today, mark, wins, total };
+})();
 </script>
 <script>
 /* ═══════════════════════════════════════════════════════════
@@ -14256,7 +14508,7 @@ const dice = { int: (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick:
 /* ── 저장: 이 브라우저 + (가능하면) 로그인한 계정 ── */
 const Store = (() => {
   const KEY = 'chagok.v1', DAY = 864e5, GAPS = [1, 3, 7, 14, 30, 60];
-  const blank = () => ({ v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, mod: {}, seen: {}, asks: {}, mine: {}, deco: {}, best: {}, duel: {}, rev: {}, badges: {}, days: [], stats: { runs: 0, errors: 0, fixed: 0, lines: 0, guess: 0, guessBest: 0, repaired: 0, shop: 0, rewind: 0 }, set: { sound: true, music: true, vol: 50, slow: false, open: false, talk: 0 } });
+  const blank = () => ({ v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, mod: {}, seen: {}, asks: {}, mine: {}, deco: {}, best: {}, duel: {}, rev: {}, miss: {}, badges: {}, days: [], stats: { runs: 0, errors: 0, fixed: 0, lines: 0, guess: 0, guessBest: 0, repaired: 0, shop: 0, rewind: 0 }, set: { sound: true, music: true, vol: 50, slow: false, open: false, talk: 0 } });
   let d = blank(), drafts = {}, cloud = null, ready = false, busy = false, dirty = false, timer = 0;
   const watchers = new Set();
 
@@ -14277,7 +14529,7 @@ const Store = (() => {
     /* 방 꾸미기와 고친 코드는 나중 것, 미니게임은 높은 점수, 싸움은 이긴 것을 모두, 복습은 많이 한 날을 남긴다 */
     for (const k of ['mine', 'deco']) for (const [id, v] of Object.entries(b[k] || {})) { const m = (r[k] ||= {})[id]; if (v && (!m || (v.t || 0) > (m.t || 0))) r[k][id] = v; }
     for (const [id, v] of Object.entries(r.mine || {})) { const from = v.t === ((b.mine || {})[id] || {}).t ? b : a, f = (from.floors || {})[id]; if (v.c != null && f && f.s && r.floors[id]) r.floors[id] = { ...r.floors[id], s: f.s }; } /* 고친 코드와 방의 모습은 같은 쪽 것으로 */
-    for (const [id, v] of Object.entries(b.best || {})) (r.best ||= {})[id] = Math.max(r.best[id] || 0, v || 0);
+    for (const k of ['best', 'miss']) for (const [id, v] of Object.entries(b[k] || {})) { const m = r[k] ||= {}; m[id] = Math.max(m[id] || 0, v || 0); }
     { const x = b.duel || {}, y = r.duel ||= {}; if (x.c != null && (y.c == null || (x.t || 0) > (y.t || 0))) { y.c = x.c; y.t = x.t; } y.win = { ...x.win, ...y.win }; y.n = Math.max(y.n || 0, x.n || 0); }
     for (const [k, v] of Object.entries(b.rev || {})) { const m = (r.rev ||= {})[k]; if (!m || (v && v.n || 0) > (m.n || 0)) r.rev[k] = v; }
     for (const [id, t] of Object.entries(b.badges || {})) r.badges[id] = Math.min(r.badges[id] || Infinity, t);
@@ -14520,6 +14772,9 @@ const BADGES = [
   ['visit', '첫 나들이', '마을에서 이웃의 탑을 구경했어요', '우산'],
   ['flower', '꽃 한 송이', '이웃의 탑 앞에 꽃을 놓고 왔어요', '화분'],
   ['repair', '보수반장', '금이 간 층을 5번 고쳤어요', '모자', s => [s.stats.repaired, 5]],
+  ['rev1', '첫 복습', '하루 복습 목표를 처음으로 채웠어요', '책'],
+  ['rev7', '이레 복습', '복습 목표를 채운 날이 7일이 됐어요', '책', () => [Review.wins(), 7]],
+  ['rev200', '단단한 기초', '복습 문제를 200개 풀었어요', '책', () => [Review.total(), 200]],
   ['rewind', '시간 여행자', '되감기 막대를 30번 움직였어요', '물고기', s => [s.stats.rewind, 30]],
   ['shop', '작업실 단골', '작업실에서 코드를 10번 실행했어요', '선물', s => [s.stats.shop, 10]],
   ['loop', '무한 반복', '끝나지 않는 반복을 만들어 봤어요', '공', null, true],
@@ -14778,7 +15033,7 @@ function makeBoard({ ed, timeline = true, boxes = true, types = true, onFrame, o
 }
 
 /* ── 윗줄 ── */
-const TABS = [['', '탑'], ['asks', '의뢰'], ['town', '마을'], ['cards', '카드'], ['record', '기록'], ['workshop', '작업실']];
+const TABS = [['', '탑'], ['asks', '의뢰'], ['review', '복습'], ['town', '마을'], ['cards', '카드'], ['record', '기록'], ['workshop', '작업실']];
 const shopHome = () => Store.zones() >= 6 || Shelf.list().length ? 'studio' : 'workshop';
 function soundButton() {
   const set = Store.d.set, b = h('button', { class: 'icon', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': '소리 설정', title: '소리 설정' }), wrap = h('div', { class: 'sound' }, b);
@@ -14800,6 +15055,7 @@ function drawBar(route, lesson) {
   if (lesson) { bar.replaceChildren(h('a', { class: 'icon', href: '#', 'aria-label': '탑으로 돌아가기', title: '탑으로' }, svg('back')), h('div', { class: 'where' }, h('b', {}, `${lesson.no}층 ${lesson.F.name}`), h('span', {}, lesson.topic || lesson.F.topic)), lesson.bricks, SaveMark.el(), soundButton()); return; }
   bar.replaceChildren(h('a', { class: 'brand', href: '#', 'aria-label': '차곡차곡 자바스크립트 첫 화면' }, svg('brand'), h('span', {}, '차곡차곡')),
     h('nav', { 'aria-label': '화면 고르기' }, TABS.filter(([k]) => k !== 'town' || Town.on).map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), SaveMark.el(), soundButton(), h('claude-share', {}));
+  const on = bar.querySelector('nav [aria-current]'), nav = on && on.parentNode; if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2;
 }
 
 /* ── 첫 화면: 탑 ── */
@@ -14902,9 +15158,9 @@ function towerView() {
   else if (F) side.append(h('div', { class: 'hello more' }, h('h1', {}, done ? `${done}층까지 올렸어요` : '첫 층을 짓는 중'), h('p', {}, `지금 직급은 ${Store.rank()}. ${F.zone + 1}구역을 마치면 ${ZONES[F.zone].to} 올라가요.`)),
     h('div', { class: 'next' }, h('h2', {}, `${next}층 ${F.name}`), h('p', {}, at ? `미션 ${F.steps.length}개 중 ${at}개 통과` : `${F.topic}, 미션 ${F.steps.length}개`), h('p', { class: 'aim more' }, h('b', {}, '이 층의 핵심 하나. '), rich(CORE[F.id][0] + '.')), h('button', { class: 'btn px', onclick: () => go('floor-' + next) }, at ? '이어서 짓기' : '공사 시작')));
   else side.append(h('div', { class: 'hello' }, h('h1', {}, `${N}층 완공`), h('p', {}, '탑을 우주까지 올렸어요. 이제 작업실의 주문서를 골라 내 프로젝트를 만들 차례예요.')), h('div', { class: 'next solo' }, h('button', { class: 'btn px', onclick: () => go('studio') }, '작업실에서 새로 만들기'), h('button', { class: 'btn plain px', onclick: () => go('game') }, '내 게임 하러 가기')));
+  if (done) side.append(Review.panel());
   const wait = Store.waiting();
   if (wait.length) { const [W0] = wait[wait.length - 1]; side.append(h('div', { class: 'crack orders px' }, h('div', {}, h('p', { class: 'label' }, `기다리는 의뢰 ${wait.length}개`), h('p', { class: 'more' }, `${josaOf(whoOf(W0)[1])} 부탁할 게 있대요. 빈 화면에서 처음부터 직접 쓰는 문제예요.`)), h('button', { class: 'btn plain small px', onclick: () => go(wait.length > 3 ? 'asks' : 'ask-' + floorNo(W0)) }, '의뢰 보기'))); }
-  if (due.size) side.append(h('div', { class: 'crack px' }, h('div', {}, h('p', { class: 'label' }, `금이 간 층 ${due.size}개`), h('p', { class: 'more' }, '배운 지 좀 된 층이에요. 짧은 문제를 풀면 튼튼해져요.')), h('button', { class: 'btn plain small px', onclick: () => go('check') }, '안전 점검')));
   if (done) side.append(h('div', { class: 'crack paint-card px' }, h('div', {}, h('p', { class: 'label' }, '내 탑 꾸미기'), h('p', { class: 'more' }, '지은 층을 누르면 내 코드를 고치고 방을 꾸밀 수 있어요. 빵 개수도 벽 색도 마음대로요.')), h('button', { class: 'btn plain small px', onclick: () => go('yard') }, '배경 꾸미기')));
   if (Town.on && done && !Town.me()) side.append(h('div', { class: 'crack lots px more' }, h('div', {}, h('p', { class: 'label' }, '마을에 이웃이 모이고 있어요'), h('p', {}, '다른 사람이 꾸민 탑을 구경하고, 내 탑도 세워 보세요.')), h('button', { class: 'btn plain small px', onclick: () => go('town') }, '마을 가기')));
   if (!start) {
@@ -15252,7 +15508,7 @@ function recordView() {
       h('h2', {}, '설정'),
       h('div', { class: 'opts' }, h('p', { class: 'label' }, '설명을 얼마나 쉽게 할까요?'), Guide.picker(() => {}, { say: true }), h('label', { class: 'check' }, open, '모든 층 열기. 이미 아는 내용은 건너뛰고 원하는 층부터 할 수 있어요.'),
         h('p', { style: 'margin-top:10px' }, '진도를 다른 기기로 옮기려면 코드를 복사해서 그쪽 칸에 붙여 넣으세요. 마을에 있는 내 탑의 열쇠도 들어 있으니 다른 사람에게는 주지 마세요.'), box,
-        h('div', { class: 'go' }, h('button', { class: 'btn plain small px', onclick: async () => { box.value = Store.out(); box.select(); try { await navigator.clipboard.writeText(box.value); msg.textContent = '복사했어요.'; } catch { msg.textContent = '위 칸의 코드를 직접 복사해 주세요.'; } } }, '진도 복사'), h('button', { class: 'btn plain small px', onclick: () => { msg.textContent = Store.paste(box.value) ? '진도를 합쳤어요.' : '알아볼 수 없는 코드예요. 처음부터 끝까지 복사했는지 확인해 주세요.'; } }, '붙여 넣은 진도 합치기'), wipe), msg), backupBox()))
+        h('div', { class: 'go' }, h('button', { class: 'btn plain small px', onclick: async () => { box.value = Store.out(); box.select(); try { await navigator.clipboard.writeText(box.value); msg.textContent = '복사했어요.'; } catch { msg.textContent = '위 칸의 코드를 직접 복사해 주세요.'; } } }, '진도 복사'), h('button', { class: 'btn plain small px', onclick: () => { msg.textContent = Store.paste(box.value) ? '진도를 합쳤어요.' : '알아볼 수 없는 코드예요. 처음부터 끝까지 복사했는지 확인해 주세요.'; } }, '붙여 넣은 진도 합치기'), wipe), msg), h('h2', {}, '복습 설정'), Review.settings(), backupBox()))
   };
 }
 
@@ -15301,28 +15557,6 @@ function gameView() {
   };
 }
 
-/* ── 안전 점검: 배운 지 오래된 층을 다시 떠올리기 ── */
-function checkView() {
-  const due = Store.due(), pool = due.length ? due : dice.mix(FLOORS.filter(F => Store.floor(F.id))), list = pool.slice(0, 5), box = h('div', { class: 'exam' });
-  let i = 0, good = 0, off = () => {};
-  const word = R => R.error ? '에러' : R.outs.map(o => o.text).join('\n') || '아무것도 안 나옴';
-  function ask() {
-    off();
-    if (i >= list.length) { box.replaceChildren(h('h2', { style: 'margin:0' }, list.length ? `${list.length}문제 중 ${good}문제를 맞혔어요` : '아직 점검할 층이 없어요'), h('p', {}, !list.length ? '한 층을 완공하면 여기에서 복습할 수 있어요.' : due.length ? '맞힌 층은 한동안 튼튼해요. 틀린 층은 내일 다시 점검해요.' : '오래 안 본 층은 저절로 금이 가니까, 그때 다시 만나요.'), h('button', { class: 'btn px', style: 'justify-self:start', onclick: () => go('') }, '탑으로 돌아가기')); return; }
-    const F = list[i], no = floorNo(F), q = F.quiz(dice), R = q.right ? null : World.exec({}, q.code); if (R) R.clock.tick(5000);
-    const right = R ? word(R) : q.right, opts = dice.mix([right, ...[...new Set(q.wrong)].filter(x => x !== right).slice(0, 3)]), { c, draw } = roomCanvas(F, Store.floor(F.id).s); let bad = due.length > 0;
-    off = Ticker.add(t => { draw(t); if (bad) Art.crack(c, no); });
-    const after = h('div', { 'aria-live': 'polite' }), pick = h('div', { class: 'pick' }, opts.map(o => h('button', { type: 'button', class: 'px', onclick: e => {
-      const ok = o === right; [...pick.children].forEach((b, j) => { b.disabled = true; if (opts[j] === right) { b.classList.add('right'); b.append(h('em', {}, ok ? '맞았어요' : R ? '이게 나와요' : '이게 답이에요')); } }); if (!ok) { e.currentTarget.classList.add('wrong'); e.currentTarget.append(h('em', {}, '내가 고른 답')); }
-      if (due.length) Store.review(F.id, ok); if (ok) { good++; bad = false; Sound.brick(); } else Sound.oops(); Store.attend(); checkBadges(); Store.save();
-      const b = h('button', { class: 'btn px', onclick: () => { i++; ask(); } }, i + 1 < list.length ? '다음 층' : '점검 마치기'); after.replaceChildren(h('div', { class: 'note px' + (ok ? ' pass' : '') }, h('h2', {}, ok ? (due.length ? '금을 메웠어요.' : '맞았어요.') : '괜찮아요. 다시 떠올린 것만으로도 튼튼해져요.'), ok ? '' : h('p', {}, h('a', { href: '#floor-' + no }, `${no}층 다시 보기`)), b)); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' });
-    } }, o)));
-    box.replaceChildren(h('p', { class: 'label' }, `${i + 1} / ${list.length}, ${no}층 ${F.name}`), c, h('p', {}, q.ask || '이 코드를 실행하면 무엇이 나올까요?'), q.code ? paper(q.code, q.lang) : '', pick, after);
-  }
-  ask();
-  return { el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, '안전 점검'), h('p', { class: 'lead' }, '배운 걸 잊을 때쯤 층에 금이 가요. 문제를 맞히면 금이 메워지고, 다음 점검은 더 나중으로 미뤄져요. 잊는 건 당연하니까, 기억이 안 나면 카드를 보고 풀어도 돼요.'), h('button', { class: 'btn plain small px', type: 'button', style: 'margin-top:14px', onclick: () => Guide.drawer(Math.max(1, Math.min(Store.next() - 1, FLOORS.length))) }, '카드 꺼내 보기'), box)), leave: () => off() };
-}
-
 /* ── 길 찾기 ── */
 let view = null;
 function render() {
@@ -15345,14 +15579,15 @@ function render() {
   else if (key === 'workshop') view = workshopView();
   else if (proj && (view = projectView(proj[1]))) { /* 열었다 */ }
   else if (key === 'studio' || proj) view = studioView();
-  else if (key === 'check') view = checkView();
+  else if (key === 'check') view = Review.view({ due: true });
+  else if (/^review(-\d+)?$/.test(key)) view = Review.view({ only: +key.slice(7) || 0 });
   else if (key === 'game' && Store.floor('f30')) view = gameView();
   else { view = towerView(); if (no) toast(h('b', {}, '아직 공사 전이에요'), h('span', {}, '아래층부터 차례로 올려 주세요.')); }
-  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : ['asks', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : /^(check|game)$/.test(key) ? null : '', view.bar);
+  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : ['asks', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'game' ? null : '', view.bar);
   const song = view.bar ? view.bar.F.zone : FLOORS[Math.min(Store.next(), FLOORS.length) - 1].zone;
   if (view.bar && view.bar.F.music) Music.scene(song, 'off'); // 음악실에서는 학습자의 곡만 들리게
   else if (view.el.classList.contains('arcade')) Music.scene(SONGS.length - 1, 'arcade');
-  else Music.scene(song, view.bar || /^(workshop|check|studio-\w+)$/.test(key) ? 'calm' : 'full');
+  else Music.scene(song, view.bar || /^(workshop|check|review.*|studio-\w+)$/.test(key) ? 'calm' : 'full');
   $('#app').replaceChildren(view.el); if (view.enter) view.enter();
 }
 function start(saved) {

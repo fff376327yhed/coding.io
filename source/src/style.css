@@ -789,7 +789,7 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .orders-list header span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .drop::before { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
-@media (max-width: 420px) { #bar .brand { display: none; } #bar nav { flex: 1; margin: 0; } #bar nav a { flex: 1 1 auto; padding: 0 2px; } }
+@media (max-width: 480px) { #bar .brand { display: none; } #bar nav { flex: 1; margin: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } #bar nav a { flex: 1 0 auto; padding: 0 6px; } }
 
 /* ── 내 방: 코드 고치기와 꾸미기 ── */
 .rooms { height: 100%; display: grid; grid-template-columns: minmax(0, 7fr) minmax(400px, 5fr); background: var(--inset); }
@@ -877,3 +877,79 @@ canvas.dots { width: 100%; max-width: 560px; touch-action: none; cursor: crossha
 .small-print { margin-top: 10px; font-size: 14px; color: var(--soft); }
 .paint-card { background: light-dark(#ece5fb, #35305a); }
 @media (max-width: 860px) { .save-mark { display: none; } }
+
+/* ── 복습 ── */
+.rev { display: grid; gap: 14px; margin-top: 22px; }
+.rev > h2 { margin-top: 26px; }
+.rev-top { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; padding: 20px 24px; background: light-dark(#fff2b8, #4a4420); }
+.rev-top > div { display: grid; gap: 10px; }
+.rev-top h2 { margin: 0; }
+.rev-top .go { justify-content: start; margin-top: 2px; }
+.rev-top progress { max-width: 460px; background: light-dark(#eadb94, #2f2b12); }
+.rev-top progress::-webkit-progress-bar { background: light-dark(#eadb94, #2f2b12); }
+/* 문제를 푸는 동안에는 소개 글을 접는다 */
+.page.review > div:has(.rev[data-run]) > :is(h1, .lead) { display: none; }
+.rev[data-run] { margin-top: 0; }
+.rev-top .go .btn { flex: none; }
+.rev-host { width: 96px; }
+.rev-top.done { grid-template-columns: minmax(0, 1fr); min-height: 260px; align-content: center; background: #1c2760; color: #fff; }
+.rev-sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+.rev-top.done > div { position: relative; }
+.rev-top.done .seg button { color: var(--ink); }
+.rev .cal { margin-top: 0; }
+.rev-set { display: grid; gap: 20px; max-width: 760px; }
+.rev-row { display: grid; gap: 8px; }
+.stepper { display: flex; align-items: center; background: var(--inset); }
+.stepper button { width: 44px; min-height: 44px; padding: 0; font-size: 20px; }
+.stepper output { min-width: 76px; text-align: center; font-weight: 700; }
+.span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.sel { min-height: 44px; max-width: 100%; padding: 0 36px 0 12px; font: 600 16px/1.3 var(--sans); color: var(--ink); background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%23888' d='M0 0h12v2h-2v2H8v2H4V4H2V2H0z'/%3E%3C/svg%3E") no-repeat right 12px center; border: 2px solid var(--line); border-radius: 0; appearance: none; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
+.kinds .check { align-items: start; padding-block: 6px; }
+.kinds small { display: block; font-size: 14px; color: var(--soft); }
+.rev-sum { padding: 12px 16px; background: var(--inset); font-weight: 600; }
+.strong { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+.strong button { display: grid; gap: 6px; justify-items: center; min-height: 58px; padding: 8px 4px; color: #fff; background: color-mix(in srgb, var(--band) calc(30% + var(--lv) * 14%), light-dark(#b9ab93, #31424a)); }
+.strong button:disabled { background: none; color: var(--soft); box-shadow: inset 0 0 0 2px var(--line); cursor: default; }
+.strong button:disabled i { visibility: hidden; }
+.strong button:not(:disabled):hover { outline: 3px solid var(--ink); }
+.strong .bad { background-image: linear-gradient(115deg, transparent 46%, rgb(0 0 0 / 0.55) 46% 48%, transparent 48%), linear-gradient(62deg, transparent 60%, rgb(0 0 0 / 0.5) 60% 62%, transparent 62%); box-shadow: inset 0 0 0 3px #ff9d5c; }
+.strong b { font: 700 18px/1 var(--pixel); }
+.strong i { display: flex; gap: 2px; }
+.strong u { width: 7px; height: 7px; background: rgb(0 0 0 / 0.28); }
+.strong u.on { background: #ffd400; }
+.rev-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rev-head .label span { margin-left: 10px; font-weight: 400; color: var(--soft); }
+.rev-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.rev-bar li { height: 12px; background: var(--inset); box-shadow: inset 0 0 0 2px var(--line); }
+.rev-bar .ok { background: var(--brick); box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.25); }
+.rev-bar .no { background: light-dark(#cbb9a4, #47595f); box-shadow: none; }
+.rev-bar .now { box-shadow: inset 0 0 0 3px var(--yellow-d); background: var(--yellow); }
+.rev-body { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 8px; }
+.rev-room { display: grid; gap: 8px; justify-items: start; position: sticky; top: 0; }
+.rev-room canvas { width: 100%; }
+.rev-room p { font-size: 15px; color: var(--soft); }
+.quiz { display: grid; gap: 14px; }
+.quiz .ask { margin: 0; font-size: 22px; }
+.quiz .clue { padding: 16px 18px; background: light-dark(#fff2b8, #4a4420); font-size: 18px; font-weight: 600; }
+.quiz .pick.prose button { font-family: var(--sans); }
+.quiz .pick.tiles { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.quiz .pick.tiles button { grid-template-columns: 1fr; justify-items: center; text-align: center; font-size: 19px; }
+.quiz .after:empty { display: none; }
+.quiz .note { display: grid; gap: 10px; }
+.quiz .note .btn { justify-self: start; }
+.quiz .recall { display: grid; gap: 8px; }
+.hole { padding: 1px 12px 2px; margin: 0 2px; background: #ffd400; color: #2b2a3d; font-weight: 700; }
+.hole.found { background: #86e5a8; }
+.rev-card { background: light-dark(#fff2b8, #4a4420); }
+.rev-card progress { margin: 6px 0 4px; background: light-dark(#eadb94, #2f2b12); }
+.rev-card progress::-webkit-progress-bar { background: light-dark(#eadb94, #2f2b12); }
+@media (max-width: 860px) {
+  .rev-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .rev-room { position: static; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%; }
+  .rev-room canvas { grid-column: 1 / -1; height: 104px; object-fit: cover; object-position: 50% 70%; }
+  .rev-top { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .rev-host { width: 64px; }
+  .strong { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+  .span .sel { flex: 1 1 200px; }
+}

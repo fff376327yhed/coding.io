@@ -187,7 +187,7 @@ function roomView(no, tab = 'code') {
   /* 방에서 할 수 있는 다른 일 */
   function more() {
     const play = () => { clearInterval(song); const ns = state.notes || []; let i = -1; Music.hush(ns.length * 250 + 900); song = setInterval(() => { i++; state.at = i < ns.length ? i : null; if (i >= ns.length) { clearInterval(song); return; } Sound.note(ns[i]); }, 250); };
-    return h('div', { class: 'go' }, F.music ? h('button', { class: 'btn plain small px', type: 'button', onclick: play }, '내 곡 듣기') : '', F.id === 'f30' ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('game') }, '게임하기') : '', REQUESTS[F.id] ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('ask-' + no) }, `의뢰 ${Object.keys(Store.asks(F.id)).length} / ${REQUESTS[F.id].length}`) : '', h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('floor-' + no) }, '미션 다시 보기'));
+    return h('div', { class: 'go' }, F.music ? h('button', { class: 'btn plain small px', type: 'button', onclick: play }, '내 곡 듣기') : '', F.id === 'f30' ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('game') }, '게임하기') : '', REQUESTS[F.id] ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('ask-' + no) }, `의뢰 ${Object.keys(Store.asks(F.id)).length} / ${REQUESTS[F.id].length}`) : '', h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('floor-' + no) }, '미션 다시 보기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('review-' + no) }, '이 층 복습'));
   }
   function decoDesk() {
     work = makeDecorator({ id: F.id, where: 'room', st, show: d => { D = d; if (sel >= d.L.length) pick(-1); paint(); } }); D = work.D;
