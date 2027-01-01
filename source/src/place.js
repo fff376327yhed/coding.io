@@ -6,7 +6,7 @@
    ═══════════════════════════════════════════════════════════ */
 const Sky = (() => {
   /* [시각, 덮는 색, 얼마나 어두운지] 사이는 부드럽게 잇는다 */
-  const DAY = [[0, '#727bbd', 1], [4.6, '#7780c2', 1], [6, '#d3a9c4', 0.45], [7.4, '#ffe9d6', 0.08], [8.4, '#ffffff', 0], [16.2, '#ffffff', 0], [17.4, '#ffe0b8', 0.1], [18.4, '#f2b295', 0.4], [19.4, '#8f83c2', 0.8], [20.6, '#7b83c4', 1], [24, '#727bbd', 1]];
+  const DAY = [[0, '#727bbd', 1], [4.6, '#7780c2', 1], [6, '#d3a9c4', 0.45], [7.4, '#ffe9d6', 0.08], [8.4, '#ffffff', 0], [16.2, '#ffffff', 0], [17.4, '#fff0e0', 0.1], [18.4, '#f4cdbf', 0.4], [19.4, '#8f83c2', 0.8], [20.6, '#7b83c4', 1], [24, '#727bbd', 1]];
   let fixed = null; const hour = () => { if (fixed !== null) return fixed; const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const at = (x = hour()) => { let i = 1; while (DAY[i][0] < x) i++; const [a, p, u] = DAY[i - 1], [b, q, v] = DAY[i], k = (x - a) / (b - a); return { color: Paint.mix(p, q, k), dark: u + (v - u) * k }; };
   const glow = new Map();
@@ -115,10 +115,10 @@ function makePlace(o) {
   function start(R) { stand(); lanes = lanes.filter(l => l.by); if (R.live) lanes = []; lane(R.acts); if (R.live) { script = R; R.every.forEach(e => { e.at = now + e.ms; }); } bar.live(); if (R.acts.length || R.live) o.onCode && o.onCode(R); Store.attend(); }
 
   /* ── 가까이 가면 할 수 있는 일 ── */
-  function act(how) { if (busy) { w.onBusy && w.onBusy(how); return; } if (/sit|swing/.test(me.act) && now < me.until) { stand(); return; } if (near) { Touch.buzz(); near.run(); return; } if (how !== 'Enter' && how !== 'KeyE') jump(); }
+  function act(how) { if (busy) { w.onBusy && w.onBusy(how); return; } if (/sit|swing/.test(me.act) && now < me.until) { stand(); return; } if (near) { Touch.buzz(); near.run(); return; } if (o.onIdle) { o.onIdle(how); return; } if (how !== 'Enter' && how !== 'KeyE') jump(); }
   function hud() {
     const sit = /sit|swing/.test(me.act) && now < me.until, text = busy ? w.busyLabel || '' : sit ? '일어나기' : near ? near.label : ''; prompt.hidden = !near || sit || Touch.on || !free(); if (!prompt.hidden) prompt.replaceChildren(h('kbd', {}, 'E'), near.label);
-    pad.act.textContent = text || '점프'; pad.act.classList.toggle('idle', !text); pad.act.hidden = !!busy && !text;
+    pad.act.textContent = text || o.idle || '점프'; pad.act.classList.toggle('idle', !text); pad.act.hidden = !!busy && !text;
   }
   function talk(p) { if (o.talk) { calmLegs(); me.path = []; glide.stop(); p.path = []; p.dir = Folk.face(me.x - p.x, me.y - p.y); me.dir = Folk.face(p.x - me.x, p.y - me.y); o.talk(p); } }
 
@@ -141,11 +141,11 @@ function makePlace(o) {
   function trace(p, dt) { const b = p.buf, when = now - 230; while (b.length > 1 && b[1].t <= when) b.shift(); if (!b.length) return; const a = b[0], c = b[1]; let x = a.x, y = a.y, d = a.d; if (c && when > a.t) { const k = clamp((when - a.t) / Math.max(1, c.t - a.t), 0, 1); x += (c.x - a.x) * k; y += (c.y - a.y) * k; d = c.d; } const went = Math.hypot(x - p.x, y - p.y); p.x = x; p.y = y; p.dir = d; if (went > 0.05) { p.walk += Math.max(went / SPEED * 1000, dt * 0.5); p.moved = now; p.run = !!(c && c.run); } }
   let trying = false;
   async function join() {
-    if (left || document.hidden || room || trying || !o.room) return; trying = true; const ok = await Live.ready(); trying = false; if (left || document.hidden) return;
+    if (left || document.hidden || room || trying || !(o.room || o.link)) return; /* 놀이방처럼 이미 들어가 있는 방 */ if (o.link) { room = w.room = o.link; room.move(me.x, me.y, me.dir); return; } trying = true; const ok = await Live.ready(); trying = false; if (left || document.hidden) return;
     if (ok) { const code = o.room(); if (!code) return; let first = true; room = w.room = Live.join(code, { come: v => arrive(v, first), gone, thing: (k, v, by, when) => w.onThing && w.onThing(k, v, by, when), lost: () => { room = w.room = null; } }); setTimeout(() => { first = false; }, 1500); room.move(me.x, me.y, me.dir); w.onRoom && w.onRoom(room); crowd(); }
     else if (o.old && Plaza.who()) Net.open(meet).then(on => { if (on && !left) Net.move(me.x, me.y, me.dir); });
   }
-  const away = () => { if (document.hidden) { Net.close(); return; } join(); }, bye = () => { Net.close(true); if (room) room.leave(true); };
+  const away = () => { if (document.hidden) { Net.close(); return; } join(); }, bye = () => { if (o.link) return; Net.close(true); if (room) room.leave(true); };
   document.addEventListener('visibilitychange', away); addEventListener('pagehide', bye); const crowd = () => { o.onCrowd && o.onCrowd(people.filter(p => p.type === 'live').length, people.filter(p => p.type === 'ghost').length); };
 
   /* ── 코드 칸 ── */
@@ -192,11 +192,11 @@ function makePlace(o) {
   const EYE = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M9 9v2M15 9v2M8 15h8"/></svg>', pic = s => { const q = document.createElement('template'); q.innerHTML = s; return q.content.firstChild; };
   const pad = makePad({
     zone: S.c, from: () => S.toBox(me.x, me.y - 6), onAct: act, more: [...(o.more || []), ['표정과 몸짓', pic(EYE), () => trayOpen()]],
-    onKey: (k, e) => { if (k === 'move') { tray.hidden = true; return; } if (k === 'jump') { jump(); return; } const c = /^(?:Key|Digit)(\w)$/.exec(k), own = c && script && script.keys[c[1].toLowerCase()]; if (own) { e.preventDefault(); hand(script, own); return; } if (k === 'KeyT' || k === 'Slash') { e.preventDefault(); bar.input.focus(); } else if (k === 'KeyQ') trayOpen(); else if (/^Digit[1-8]$/.test(k)) feel(Say.EMOTES[+k.slice(5) - 1]); else if (k === 'Escape') tray.hidden = true; else o.onKey && o.onKey(k, e); },
+    onKey: (k, e) => { if (k === 'move') { tray.hidden = true; return; } if (k === 'jump') { jump(); return; } const c = /^(?:Key|Digit)(\w)$/.exec(k), own = c && script && script.keys[c[1].toLowerCase()]; if (own) { e.preventDefault(); hand(script, own); return; } if ((k === 'KeyT' || k === 'Slash') && !o.nobar) { e.preventDefault(); bar.input.focus(); } else if (k === 'KeyQ') trayOpen(); else if (/^Digit[1-8]$/.test(k)) feel(Say.EMOTES[+k.slice(5) - 1]); else if (k === 'Escape') tray.hidden = true; else if (o.onKey) o.onKey && o.onKey(k, e); },
     /* 땅을 누르면 걸어가고, 사람이나 물건을 누르면 가서 말을 건다 */
     onTap: e => {
       if (document.activeElement === bar.input) bar.input.blur(); S.box.focus({ preventScroll: true }); tray.hidden = true; if (busy) { w.onBusy && w.onBusy('tap'); return; } const [x, y] = S.toWorld(e); if (o.onTap && o.onTap(x, y, e)) return; const p = people.filter(q => q !== me).find(q => Math.abs(q.x - x) < 10 && y < q.y + 4 && y > q.y - 20); calmLegs();
-      if (p) { walkTo(p.x, p.y + 14, () => { if (Math.hypot(p.x - me.x, p.y - me.y) < 40) talk(p); }); return; } const s = spots.filter(q => Math.hypot(q.x - x, q.y - 10 - y) < (q.low ? 14 : 26)).sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0]; if (s) { walkTo(s.x, s.y, () => s.run()); return; } walkTo(x, y); puff('ring', x, y);
+      if (p && o.talk) { walkTo(p.x, p.y + 14, () => { if (Math.hypot(p.x - me.x, p.y - me.y) < 40) talk(p); }); return; } const s = spots.filter(q => Math.hypot(q.x - x, q.y - 10 - y) < (q.low ? 14 : 26)).sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0]; if (s) { walkTo(s.x, s.y, () => s.run()); return; } walkTo(x, y); puff('ring', x, y);
     }
   });
   S.box.addEventListener('wheel', e => { if (e.ctrlKey || Math.abs(e.deltaY) < 2) { if (!e.ctrlKey) return; } e.preventDefault(); S.zoomBy(e.deltaY < 0 ? 1.08 : 0.926); }, { passive: false });
@@ -215,7 +215,7 @@ function makePlace(o) {
   function step(dt) {
     t = 8 + Math.floor(now / 125); pad.poll(); const [dx, dy] = free() ? pad.dir : [0, 0], hands = !!(dx || dy);
     if (hands) { stand(); me.path = []; me.then = null; calmLegs(); if (!going) { going = true; tell('걸으면'); } stillAt = now; } else if (going && now - stillAt > 900) { going = false; tell('멈추면'); }
-    runNow = hands && (pad.run || me.fast > now); const speed = SPEED * (runNow ? 1.62 : 1) * (w.pace || 1), [mx, my] = glide.to(dx, dy, speed, dt); if (mx || my) { const went = moveBy(me, mx, my, dt, hands ? [dx, dy] : null); if (went < Math.hypot(mx, my) * 0.1) glide.stop(); if (runNow && went > 0.4 && now - (me.dust || 0) > 130) { me.dust = now; puff('dust', me.x - Math.sign(dx) * 5, me.y, { ms: 420 }); } }
+    runNow = hands && !o.noRun && (pad.run || me.fast > now); const speed = SPEED * (runNow ? 1.62 : 1) * (w.pace || 1), [mx, my] = glide.to(dx, dy, speed, dt); if (mx || my) { const went = moveBy(me, mx, my, dt, hands ? [dx, dy] : null); if (went < Math.hypot(mx, my) * 0.1) glide.stop(); if (runNow && went > 0.4 && now - (me.dust || 0) > 130) { me.dust = now; puff('dust', me.x - Math.sign(dx) * 5, me.y, { ms: 420 }); } }
     if (lanes.length && free()) doLanes(dt, hands); if (me.path.length && free() && !hands) { follow(me, SPEED * (me.fast > now ? 1.6 : 1.12), dt); if (!me.path.length && me.then) { const f = me.then; me.then = null; f(); } }
     for (const p of people) {
       if (p === me) continue; if (p.type === 'live') { trace(p, dt); continue; } if (w.talking === p || now < p.until) continue; if (p.path.length) { follow(p, p.pace || 34, dt); continue; } if (o.roam && o.roam(p, dt)) continue;
@@ -226,7 +226,7 @@ function makePlace(o) {
     /* 때가 되면 하기 */
     if (script) { for (const e of script.every) if (now >= e.at) { e.at = now + e.ms; hand(script, e.f, [], true); if (!script) break; } } if (script && script.on.만나면) for (const p of people) { if (p === me) continue; const d = Math.hypot(p.x - me.x, p.y - me.y), m = metAt.get(p) || 0; if (d < 44 && now - m > 9000) { metAt.set(p, now); tell('만나면', p.name); } else if (d < 60 && m) metAt.set(p, Math.max(m, now - 6000)); }
     /* 가장 가까운 것 하나에 이름표를 띄운다 */
-    let found = null, most = 1e9; if (free()) { for (const s of spots) { const d = Math.hypot(s.x - me.x, s.y - me.y) + (s.low ? 6 : 0); if (d < s.r + (s.low ? 6 : 0) && d < most) { most = d; found = s; } } for (const p of people) { if (p === me) continue; const d = Math.hypot(p.x - me.x, p.y - me.y) - 12; if (d < 14 && d < most) { most = d; found = p.spot ||= { get x() { return p.x; }, get y() { return p.y; }, get label() { return p.label || `${p.name}에게 말 걸기`; }, run: () => talk(p), p }; } } }
+    let found = null, most = 1e9; if (free()) { for (const s of spots) { const d = Math.hypot(s.x - me.x, s.y - me.y) + (s.low ? 6 : 0); if (d < s.r + (s.low ? 6 : 0) && d < most) { most = d; found = s; } } if (o.talk) for (const p of people) { if (p === me) continue; const d = Math.hypot(p.x - me.x, p.y - me.y) - 12; if (d < 14 && d < most) { most = d; found = p.spot ||= { get x() { return p.x; }, get y() { return p.y; }, get label() { return p.label || `${p.name}에게 말 걸기`; }, run: () => talk(p), p }; } } }
     const word = found ? found.label : ''; if (found !== near || word !== w.word) { near = found; w.word = word; hud(); } else if ((now < me.until && /sit|swing/.test(me.act)) !== w.sat) { w.sat = !w.sat; hud(); }
     o.onStep && o.onStep(dt); share();
   }
@@ -256,8 +256,8 @@ function makePlace(o) {
   const w = {
     o, S, me, people, spots, land, parts, log, pad, bar, tray, hop, JOB, person, remove, rename, speak, gesture, mood, at, walkTo, moveBy, stand, jump, talk, act, hud, share, puff, spray, closest, byName, arrive, gone, tell, halt, feel, join, folk, pose, room: null, talking: null, busyLabel: '', word: '', sat: false,
     get now() { return now; }, get t() { return t; }, get left() { return left; }, get near() { return near; }, get queue() { return lanes.flat(); }, set queue(v) { lanes = []; lane(v); }, lane, calmLegs, get busy() { return busy; }, set busy(v) { busy = v; hud(); }, get script() { return script; }, run: bar.run, shake(ms = 300) { shake = now + ms; }, get running() { return runNow; },
-    enter() { Touch.show(); S.fit(); S.box.focus({ preventScroll: true }); raf = requestAnimationFrame(loop); hud(); join(); bar.auto(); },
-    leave() { left = true; if (room) room.leave(); room = w.room = null; Net.close(); document.removeEventListener('visibilitychange', away); removeEventListener('pagehide', bye); cancelAnimationFrame(raf); leaveMark(); pad.stop(); S.stop(); Bubble.shut(); }
+    enter() { Touch.show(); S.fit(); S.box.focus({ preventScroll: true }); raf = requestAnimationFrame(loop); hud(); join(); if (!o.nobar) bar.auto(); },
+    leave() { left = true; if (room && !o.link) room.leave(); room = w.room = null; Net.close(); document.removeEventListener('visibilitychange', away); removeEventListener('pagehide', bye); cancelAnimationFrame(raf); leaveMark(); pad.stop(); S.stop(); Bubble.shut(); }
   };
   return w;
 }

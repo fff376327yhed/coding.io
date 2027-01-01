@@ -14260,7 +14260,7 @@ function roomDialog(no, r, info) {
    Backup  이 브라우저 안의 복사본. 사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사한다
    Vault   원하는 사람만 서버에도 보관한다. saves/{되찾기 코드}에 들어가고, 코드를 모르면 찾을 수도 읽을 수도 없다
    ═══════════════════════════════════════════════════════════ */
-const BUILD = 'bf69847d3e', UA = navigator.userAgent;
+const BUILD = '321a851612', UA = navigator.userAgent;
 /* 사파리는 한동안 안 들어온 사이트의 저장 공간을 통째로 비우기도 한다. 홈 화면에 추가해서 쓰면 괜찮다 */
 const WIPES = /Version\/[\d.]+.*Safari\//.test(UA) && !/Android|Chrom/.test(UA) && !navigator.standalone;
 const Backup = (() => {
@@ -15295,7 +15295,7 @@ const PlazaMap = (() => {
    ═══════════════════════════════════════════════════════════ */
 const Sky = (() => {
   /* [시각, 덮는 색, 얼마나 어두운지] 사이는 부드럽게 잇는다 */
-  const DAY = [[0, '#727bbd', 1], [4.6, '#7780c2', 1], [6, '#d3a9c4', 0.45], [7.4, '#ffe9d6', 0.08], [8.4, '#ffffff', 0], [16.2, '#ffffff', 0], [17.4, '#ffe0b8', 0.1], [18.4, '#f2b295', 0.4], [19.4, '#8f83c2', 0.8], [20.6, '#7b83c4', 1], [24, '#727bbd', 1]];
+  const DAY = [[0, '#727bbd', 1], [4.6, '#7780c2', 1], [6, '#d3a9c4', 0.45], [7.4, '#ffe9d6', 0.08], [8.4, '#ffffff', 0], [16.2, '#ffffff', 0], [17.4, '#fff0e0', 0.1], [18.4, '#f4cdbf', 0.4], [19.4, '#8f83c2', 0.8], [20.6, '#7b83c4', 1], [24, '#727bbd', 1]];
   let fixed = null; const hour = () => { if (fixed !== null) return fixed; const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   const at = (x = hour()) => { let i = 1; while (DAY[i][0] < x) i++; const [a, p, u] = DAY[i - 1], [b, q, v] = DAY[i], k = (x - a) / (b - a); return { color: Paint.mix(p, q, k), dark: u + (v - u) * k }; };
   const glow = new Map();
@@ -15404,10 +15404,10 @@ function makePlace(o) {
   function start(R) { stand(); lanes = lanes.filter(l => l.by); if (R.live) lanes = []; lane(R.acts); if (R.live) { script = R; R.every.forEach(e => { e.at = now + e.ms; }); } bar.live(); if (R.acts.length || R.live) o.onCode && o.onCode(R); Store.attend(); }
 
   /* ── 가까이 가면 할 수 있는 일 ── */
-  function act(how) { if (busy) { w.onBusy && w.onBusy(how); return; } if (/sit|swing/.test(me.act) && now < me.until) { stand(); return; } if (near) { Touch.buzz(); near.run(); return; } if (how !== 'Enter' && how !== 'KeyE') jump(); }
+  function act(how) { if (busy) { w.onBusy && w.onBusy(how); return; } if (/sit|swing/.test(me.act) && now < me.until) { stand(); return; } if (near) { Touch.buzz(); near.run(); return; } if (o.onIdle) { o.onIdle(how); return; } if (how !== 'Enter' && how !== 'KeyE') jump(); }
   function hud() {
     const sit = /sit|swing/.test(me.act) && now < me.until, text = busy ? w.busyLabel || '' : sit ? '일어나기' : near ? near.label : ''; prompt.hidden = !near || sit || Touch.on || !free(); if (!prompt.hidden) prompt.replaceChildren(h('kbd', {}, 'E'), near.label);
-    pad.act.textContent = text || '점프'; pad.act.classList.toggle('idle', !text); pad.act.hidden = !!busy && !text;
+    pad.act.textContent = text || o.idle || '점프'; pad.act.classList.toggle('idle', !text); pad.act.hidden = !!busy && !text;
   }
   function talk(p) { if (o.talk) { calmLegs(); me.path = []; glide.stop(); p.path = []; p.dir = Folk.face(me.x - p.x, me.y - p.y); me.dir = Folk.face(p.x - me.x, p.y - me.y); o.talk(p); } }
 
@@ -15430,11 +15430,11 @@ function makePlace(o) {
   function trace(p, dt) { const b = p.buf, when = now - 230; while (b.length > 1 && b[1].t <= when) b.shift(); if (!b.length) return; const a = b[0], c = b[1]; let x = a.x, y = a.y, d = a.d; if (c && when > a.t) { const k = clamp((when - a.t) / Math.max(1, c.t - a.t), 0, 1); x += (c.x - a.x) * k; y += (c.y - a.y) * k; d = c.d; } const went = Math.hypot(x - p.x, y - p.y); p.x = x; p.y = y; p.dir = d; if (went > 0.05) { p.walk += Math.max(went / SPEED * 1000, dt * 0.5); p.moved = now; p.run = !!(c && c.run); } }
   let trying = false;
   async function join() {
-    if (left || document.hidden || room || trying || !o.room) return; trying = true; const ok = await Live.ready(); trying = false; if (left || document.hidden) return;
+    if (left || document.hidden || room || trying || !(o.room || o.link)) return; /* 놀이방처럼 이미 들어가 있는 방 */ if (o.link) { room = w.room = o.link; room.move(me.x, me.y, me.dir); return; } trying = true; const ok = await Live.ready(); trying = false; if (left || document.hidden) return;
     if (ok) { const code = o.room(); if (!code) return; let first = true; room = w.room = Live.join(code, { come: v => arrive(v, first), gone, thing: (k, v, by, when) => w.onThing && w.onThing(k, v, by, when), lost: () => { room = w.room = null; } }); setTimeout(() => { first = false; }, 1500); room.move(me.x, me.y, me.dir); w.onRoom && w.onRoom(room); crowd(); }
     else if (o.old && Plaza.who()) Net.open(meet).then(on => { if (on && !left) Net.move(me.x, me.y, me.dir); });
   }
-  const away = () => { if (document.hidden) { Net.close(); return; } join(); }, bye = () => { Net.close(true); if (room) room.leave(true); };
+  const away = () => { if (document.hidden) { Net.close(); return; } join(); }, bye = () => { if (o.link) return; Net.close(true); if (room) room.leave(true); };
   document.addEventListener('visibilitychange', away); addEventListener('pagehide', bye); const crowd = () => { o.onCrowd && o.onCrowd(people.filter(p => p.type === 'live').length, people.filter(p => p.type === 'ghost').length); };
 
   /* ── 코드 칸 ── */
@@ -15481,11 +15481,11 @@ function makePlace(o) {
   const EYE = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M9 9v2M15 9v2M8 15h8"/></svg>', pic = s => { const q = document.createElement('template'); q.innerHTML = s; return q.content.firstChild; };
   const pad = makePad({
     zone: S.c, from: () => S.toBox(me.x, me.y - 6), onAct: act, more: [...(o.more || []), ['표정과 몸짓', pic(EYE), () => trayOpen()]],
-    onKey: (k, e) => { if (k === 'move') { tray.hidden = true; return; } if (k === 'jump') { jump(); return; } const c = /^(?:Key|Digit)(\w)$/.exec(k), own = c && script && script.keys[c[1].toLowerCase()]; if (own) { e.preventDefault(); hand(script, own); return; } if (k === 'KeyT' || k === 'Slash') { e.preventDefault(); bar.input.focus(); } else if (k === 'KeyQ') trayOpen(); else if (/^Digit[1-8]$/.test(k)) feel(Say.EMOTES[+k.slice(5) - 1]); else if (k === 'Escape') tray.hidden = true; else o.onKey && o.onKey(k, e); },
+    onKey: (k, e) => { if (k === 'move') { tray.hidden = true; return; } if (k === 'jump') { jump(); return; } const c = /^(?:Key|Digit)(\w)$/.exec(k), own = c && script && script.keys[c[1].toLowerCase()]; if (own) { e.preventDefault(); hand(script, own); return; } if ((k === 'KeyT' || k === 'Slash') && !o.nobar) { e.preventDefault(); bar.input.focus(); } else if (k === 'KeyQ') trayOpen(); else if (/^Digit[1-8]$/.test(k)) feel(Say.EMOTES[+k.slice(5) - 1]); else if (k === 'Escape') tray.hidden = true; else if (o.onKey) o.onKey && o.onKey(k, e); },
     /* 땅을 누르면 걸어가고, 사람이나 물건을 누르면 가서 말을 건다 */
     onTap: e => {
       if (document.activeElement === bar.input) bar.input.blur(); S.box.focus({ preventScroll: true }); tray.hidden = true; if (busy) { w.onBusy && w.onBusy('tap'); return; } const [x, y] = S.toWorld(e); if (o.onTap && o.onTap(x, y, e)) return; const p = people.filter(q => q !== me).find(q => Math.abs(q.x - x) < 10 && y < q.y + 4 && y > q.y - 20); calmLegs();
-      if (p) { walkTo(p.x, p.y + 14, () => { if (Math.hypot(p.x - me.x, p.y - me.y) < 40) talk(p); }); return; } const s = spots.filter(q => Math.hypot(q.x - x, q.y - 10 - y) < (q.low ? 14 : 26)).sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0]; if (s) { walkTo(s.x, s.y, () => s.run()); return; } walkTo(x, y); puff('ring', x, y);
+      if (p && o.talk) { walkTo(p.x, p.y + 14, () => { if (Math.hypot(p.x - me.x, p.y - me.y) < 40) talk(p); }); return; } const s = spots.filter(q => Math.hypot(q.x - x, q.y - 10 - y) < (q.low ? 14 : 26)).sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0]; if (s) { walkTo(s.x, s.y, () => s.run()); return; } walkTo(x, y); puff('ring', x, y);
     }
   });
   S.box.addEventListener('wheel', e => { if (e.ctrlKey || Math.abs(e.deltaY) < 2) { if (!e.ctrlKey) return; } e.preventDefault(); S.zoomBy(e.deltaY < 0 ? 1.08 : 0.926); }, { passive: false });
@@ -15504,7 +15504,7 @@ function makePlace(o) {
   function step(dt) {
     t = 8 + Math.floor(now / 125); pad.poll(); const [dx, dy] = free() ? pad.dir : [0, 0], hands = !!(dx || dy);
     if (hands) { stand(); me.path = []; me.then = null; calmLegs(); if (!going) { going = true; tell('걸으면'); } stillAt = now; } else if (going && now - stillAt > 900) { going = false; tell('멈추면'); }
-    runNow = hands && (pad.run || me.fast > now); const speed = SPEED * (runNow ? 1.62 : 1) * (w.pace || 1), [mx, my] = glide.to(dx, dy, speed, dt); if (mx || my) { const went = moveBy(me, mx, my, dt, hands ? [dx, dy] : null); if (went < Math.hypot(mx, my) * 0.1) glide.stop(); if (runNow && went > 0.4 && now - (me.dust || 0) > 130) { me.dust = now; puff('dust', me.x - Math.sign(dx) * 5, me.y, { ms: 420 }); } }
+    runNow = hands && !o.noRun && (pad.run || me.fast > now); const speed = SPEED * (runNow ? 1.62 : 1) * (w.pace || 1), [mx, my] = glide.to(dx, dy, speed, dt); if (mx || my) { const went = moveBy(me, mx, my, dt, hands ? [dx, dy] : null); if (went < Math.hypot(mx, my) * 0.1) glide.stop(); if (runNow && went > 0.4 && now - (me.dust || 0) > 130) { me.dust = now; puff('dust', me.x - Math.sign(dx) * 5, me.y, { ms: 420 }); } }
     if (lanes.length && free()) doLanes(dt, hands); if (me.path.length && free() && !hands) { follow(me, SPEED * (me.fast > now ? 1.6 : 1.12), dt); if (!me.path.length && me.then) { const f = me.then; me.then = null; f(); } }
     for (const p of people) {
       if (p === me) continue; if (p.type === 'live') { trace(p, dt); continue; } if (w.talking === p || now < p.until) continue; if (p.path.length) { follow(p, p.pace || 34, dt); continue; } if (o.roam && o.roam(p, dt)) continue;
@@ -15515,7 +15515,7 @@ function makePlace(o) {
     /* 때가 되면 하기 */
     if (script) { for (const e of script.every) if (now >= e.at) { e.at = now + e.ms; hand(script, e.f, [], true); if (!script) break; } } if (script && script.on.만나면) for (const p of people) { if (p === me) continue; const d = Math.hypot(p.x - me.x, p.y - me.y), m = metAt.get(p) || 0; if (d < 44 && now - m > 9000) { metAt.set(p, now); tell('만나면', p.name); } else if (d < 60 && m) metAt.set(p, Math.max(m, now - 6000)); }
     /* 가장 가까운 것 하나에 이름표를 띄운다 */
-    let found = null, most = 1e9; if (free()) { for (const s of spots) { const d = Math.hypot(s.x - me.x, s.y - me.y) + (s.low ? 6 : 0); if (d < s.r + (s.low ? 6 : 0) && d < most) { most = d; found = s; } } for (const p of people) { if (p === me) continue; const d = Math.hypot(p.x - me.x, p.y - me.y) - 12; if (d < 14 && d < most) { most = d; found = p.spot ||= { get x() { return p.x; }, get y() { return p.y; }, get label() { return p.label || `${p.name}에게 말 걸기`; }, run: () => talk(p), p }; } } }
+    let found = null, most = 1e9; if (free()) { for (const s of spots) { const d = Math.hypot(s.x - me.x, s.y - me.y) + (s.low ? 6 : 0); if (d < s.r + (s.low ? 6 : 0) && d < most) { most = d; found = s; } } if (o.talk) for (const p of people) { if (p === me) continue; const d = Math.hypot(p.x - me.x, p.y - me.y) - 12; if (d < 14 && d < most) { most = d; found = p.spot ||= { get x() { return p.x; }, get y() { return p.y; }, get label() { return p.label || `${p.name}에게 말 걸기`; }, run: () => talk(p), p }; } } }
     const word = found ? found.label : ''; if (found !== near || word !== w.word) { near = found; w.word = word; hud(); } else if ((now < me.until && /sit|swing/.test(me.act)) !== w.sat) { w.sat = !w.sat; hud(); }
     o.onStep && o.onStep(dt); share();
   }
@@ -15545,8 +15545,8 @@ function makePlace(o) {
   const w = {
     o, S, me, people, spots, land, parts, log, pad, bar, tray, hop, JOB, person, remove, rename, speak, gesture, mood, at, walkTo, moveBy, stand, jump, talk, act, hud, share, puff, spray, closest, byName, arrive, gone, tell, halt, feel, join, folk, pose, room: null, talking: null, busyLabel: '', word: '', sat: false,
     get now() { return now; }, get t() { return t; }, get left() { return left; }, get near() { return near; }, get queue() { return lanes.flat(); }, set queue(v) { lanes = []; lane(v); }, lane, calmLegs, get busy() { return busy; }, set busy(v) { busy = v; hud(); }, get script() { return script; }, run: bar.run, shake(ms = 300) { shake = now + ms; }, get running() { return runNow; },
-    enter() { Touch.show(); S.fit(); S.box.focus({ preventScroll: true }); raf = requestAnimationFrame(loop); hud(); join(); bar.auto(); },
-    leave() { left = true; if (room) room.leave(); room = w.room = null; Net.close(); document.removeEventListener('visibilitychange', away); removeEventListener('pagehide', bye); cancelAnimationFrame(raf); leaveMark(); pad.stop(); S.stop(); Bubble.shut(); }
+    enter() { Touch.show(); S.fit(); S.box.focus({ preventScroll: true }); raf = requestAnimationFrame(loop); hud(); join(); if (!o.nobar) bar.auto(); },
+    leave() { left = true; if (room && !o.link) room.leave(); room = w.room = null; Net.close(); document.removeEventListener('visibilitychange', away); removeEventListener('pagehide', bye); cancelAnimationFrame(raf); leaveMark(); pad.stop(); S.stop(); Bubble.shut(); }
   };
   return w;
 }
@@ -15766,14 +15766,16 @@ const Net = (() => {
      live/{방}/o/{이름}  같이 쓰는 물건 { v 값, by 마지막으로 만진 사람, t }   방: p1~p6 광장, g번호 정원, t다섯 글자 놀이방
      mail/{받는 이}/{보낸 이}  친구 신청, 초대, 인사, 선물
    쓸 때마다 keys/{번호}에 내 열쇠를 함께 보내서 나라는 것을 보인다. 데이터베이스 규칙이 옛것이면 조용히 물러나고 광장은 net.js로 잇는다
+   규칙이 '지금 막 보낸 열쇠'를 보기 때문에 끊길 때 할 일(onDisconnect)을 서버에 맡겨 둘 수 없다. 그래서 창을 닫는 순간 따로 한 통 보내고,
+   그것도 못 하고 사라진 사람은 t가 오래된 것으로 안다 (STALE)
    ═══════════════════════════════════════════════════════════ */
 const LIVE_URL = TOWN_URL, LIVE_SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 /* Firebase 콘솔의 웹 앱 설정. apiKey는 비밀번호가 아니라 사이트마다 공개되는 이름표다. 비어 있으면 구글 로그인 단추가 나오지 않는다 */
 const FIREBASE = { apiKey: 'AIzaSyCKmW-F7JJdaJiTBm1MOFRrgUAzZ7Vtds0', authDomain: 'coding-577c0.firebaseapp.com', projectId: 'coding-577c0', appId: '1:460070983370:web:2123b4c9ed79271e058633' };
 
 const Live = (() => {
-  const NO = 'chagok.nolive', NOW = { '.sv': 'timestamp' }, GAP = 110, BEAT = 45000, STALE = 130000, NAP = 180000, KINDS = new Set(Town.ANIMALS.map(a => a[0]));
-  let S = null, app = null, db = null, state = 'off', up = false, skew = 0, all = {}, spot = { w: '', r: '' }, room = null, beat = 0, nap = 0, soon = 0, ears = new Set(), waits = [], post0 = null, offMail = null, away = false, other = false;
+  const NO = 'chagok.nolive', NOW = { '.sv': 'timestamp' }, GAP = 110, BEAT = 25000, STALE = 70000, NAP = 180000, KINDS = new Set(Town.ANIMALS.map(a => a[0]));
+  let S = null, app = null, db = null, state = 'off', up = false, skew = 0, all = {}, spot = { w: '', r: '' }, room = null, beat = 0, nap = 0, soon = 0, hailed = 0, ears = new Set(), waits = [], post0 = null, offMail = null, away = false, other = false;
   const tell = k => ears.forEach(f => f(k)), num = (v, a, b) => clamp(Math.round(Number(v)) || 0, a, b), time = () => Date.now() + skew;
 
   /* ── 나 ── 이름을 정하지 않은 사람에게는 귀여운 이름을 붙여 준다 */
@@ -15784,7 +15786,7 @@ const Live = (() => {
   }
   const nameOf = m => m.name || m.guest || '새 이웃', card = () => { const m = me(); return { n: nameOf(m), a: m.animal || 'beaver', f: Store.count(), l: Look.code() }; };
   const neat = (id, v) => ({ id, n: Town.soft(String(v.n ?? '').slice(0, 10)).trim() || '이웃', a: KINDS.has(v.a) ? v.a : 'cat', f: num(v.f, 0, FLOORS.length), l: Look.read(v.l), t: Number(v.t) || 0 });
-  const fresh = v => v && typeof v === 'object' && time() - (Number(v.t) || 0) < STALE, hidden = id => !!(Store.d.hide || {})[id];
+  const fresh = (v, old = STALE) => v && typeof v === 'object' && time() - (Number(v.t) || 0) < old, hidden = id => !!(Store.d.hide || {})[id];
 
   /* ── 보내기: 모아 두었다가 한 번에. 같은 slot은 나중 것만 보낸다 ── */
   let queue = [], flying = 0, sentAt = 0, timer = 0;
@@ -15812,7 +15814,7 @@ const Live = (() => {
   /* ── 접속 알리기 ── */
   const quiet = () => !!Store.d.set.hush;
   async function announce() {
-    clearTimeout(soon); soon = 0; if (!up) return; const id = me().id;
+    clearTimeout(soon); soon = 0; if (!up || other) return; hailed = Date.now(); const id = me().id;
     try { await post({ ['online/' + id]: quiet() ? null : { ...card(), w: away ? 'away' : spot.w, r: spot.r, s: String(Store.d.me.word || '').slice(0, 24), t: NOW } }, 'online'); if (state !== 'on') { state = 'on'; try { localStorage.removeItem(NO); } catch { /* 막힌 곳 */ } waits.splice(0).forEach(f => f(true)); tell('state'); } }
     catch (e) { if (/PERMISSION/i.test(e.code || e.message || '') && state !== 'on') deny(); }
   }
@@ -15820,49 +15822,53 @@ const Live = (() => {
   /* 데이터베이스 규칙이 아직 옛것: 10분 뒤에 들어올 때 다시 해 본다 */
   function deny() { state = 'no'; try { localStorage.setItem(NO, String(Date.now())); } catch { /* 막힌 곳 */ } if (S) S.goOffline(db); queue = []; waits.splice(0).forEach(f => f(false)); tell('state'); }
   function onUp(v) {
-    const was = up; up = !!v; if (!up) { if (was) tell('state'); return; } const m = me(), key = { ['keys/' + m.id]: { s: m.key, t: NOW } };
-    S.onDisconnect(S.ref(db)).update({ ...key, ['online/' + m.id]: null, ...(room ? { [`live/${room.code}/m/${m.id}`]: null } : {}) }).catch(() => {});
-    announce(); if (room) room.enter(); pump();
+    const was = up; up = !!v; if (!up) { if (was) tell('state'); return; } announce(); if (room) room.enter(); pump();
+  }
+  /* 창이 닫힐 때: 웹소켓으로 보낸 것은 버려지므로 따로 한 통 보낸다 */
+  function farewell() {
+    if (!S || state !== 'on') return; const m = me(), text = JSON.stringify({ ['keys/' + m.id]: { s: m.key, t: NOW }, ['online/' + m.id]: null, ...(room ? { [`live/${room.code}/m/${m.id}`]: null } : {}) }), url = `${LIVE_URL}/.json?x-http-method-override=PATCH&print=silent`;
+    try { if (navigator.sendBeacon(url, new Blob([text], { type: 'text/plain' }))) return; } catch { /* 아래로 */ } fetch(url, { method: 'POST', body: text, keepalive: true }).catch(() => {});
   }
 
   async function start() {
     if (!Town.on || S || state !== 'off') return; try { if (Date.now() - Number(localStorage.getItem(NO) || 0) < 600000) { state = 'no'; tell('state'); return; } } catch { /* 막힌 곳 */ } state = 'wait';
     try { const [A, D] = await Promise.all([import(LIVE_SDK + 'firebase-app.js'), import(LIVE_SDK + 'firebase-database.js')]); app = A.initializeApp({ ...FIREBASE, apiKey: FIREBASE.apiKey || undefined, databaseURL: LIVE_URL }); db = D.getDatabase(app); S = D; if (wire) wire.postMessage('me'); } catch { state = 'no'; waits.splice(0).forEach(f => f(false)); tell('state'); return; }
     S.onValue(S.ref(db, '.info/serverTimeOffset'), s => { skew = Number(s.val()) || 0; }); S.onValue(S.ref(db, '.info/connected'), s => onUp(s.val()));
-    const set = s => { all[s.key] = s.val(); tell('online'); }, bad = () => deny(); S.onChildAdded(S.ref(db, 'online'), set, bad); S.onChildChanged(S.ref(db, 'online'), set, () => {}); S.onChildRemoved(S.ref(db, 'online'), s => { delete all[s.key]; tell('online'); }, () => {});
+    const set = s => { all[s.key] = s.val(); tell('online'); }, bad = () => deny(); S.onChildAdded(S.ref(db, 'online'), set, bad); S.onChildChanged(S.ref(db, 'online'), set, () => {}); S.onChildRemoved(S.ref(db, 'online'), s => { delete all[s.key]; tell('online'); /* 다른 창이 나가면서 내 것까지 지웠으면 다시 알린다 */ if (s.key === me().id && up && state === 'on' && !other && !quiet() && !document.hidden && Date.now() - hailed > 4000) change(); }, () => {});
     const box = S.ref(db, 'mail/' + me().id), got = s => { const v = s.val(); if (v && typeof v === 'object') People.receive(s.key, v); }; S.onChildAdded(box, got, () => {}); S.onChildChanged(box, got, () => {});
     beat = setInterval(() => { if (!up || state !== 'on') return; if (!quiet()) send({ [`online/${me().id}/t`]: NOW }, 'online'); tell('online'); sweep(); }, BEAT);
     setTimeout(() => { if (state === 'wait') waits.splice(0).forEach(f => f(false)); }, 9000);
   }
   /* 인사도 없이 사라진 사람의 자리는 누구나 치울 수 있다 (규칙이 90초 지난 것만 허락한다) */
-  function sweep() { const old = Object.entries(all).find(([, v]) => v && time() - (Number(v.t) || 0) > STALE + 20000); if (old && Math.random() < 0.4) send({ ['online/' + old[0]]: null }); if (room) room.sweep(); }
+  function sweep() { const old = Object.entries(all).find(([, v]) => v && time() - (Number(v.t) || 0) > STALE + 30000); if (old && Math.random() < 0.4) send({ ['online/' + old[0]]: null }); }
 
   /* ── 자리 비움: 다른 창을 보면 표시만 바꾸고, 오래 안 돌아오면 연결을 놓는다. 창을 두 개 열면 나중 것만 잇는다 ── */
-  const rest = () => { if (S && state !== 'no') S.goOffline(db); }, back = () => { if (S && state !== 'no' && !document.hidden && !other) S.goOnline(db); };
-  addEventListener('visibilitychange', () => { clearTimeout(nap); if (!S) return; if (document.hidden) { nap = setTimeout(() => { if (!document.hidden) return; away = true; announce(); nap = setTimeout(rest, NAP); }, 15000); } else { other = false; if (wire) wire.postMessage('me'); back(); if (away) { away = false; change(); } } });
-  addEventListener('pagehide', rest); addEventListener('pageshow', e => { if (e.persisted) back(); });
-  let wire = null; try { wire = new BroadcastChannel('chagok.live'); wire.onmessage = () => { if (!S || other) return; other = true; rest(); tell('state'); }; } catch { /* 창이 하나뿐인 곳 */ }
-  addEventListener('focus', () => { if (other && !document.hidden) { other = false; if (wire) wire.postMessage('me'); back(); } });
+  const rest = () => { if (S && state !== 'no') S.goOffline(db); }, bye = () => { farewell(); rest(); }, back = () => { if (S && state !== 'no' && !document.hidden && !other) S.goOnline(db); };
+  addEventListener('visibilitychange', () => { clearTimeout(nap); if (!S) return; if (document.hidden) { nap = setTimeout(() => { if (!document.hidden) return; away = true; announce(); nap = setTimeout(bye, NAP); }, 15000); } else { other = false; if (wire) wire.postMessage('me'); back(); if (away) { away = false; change(); } } });
+  addEventListener('pagehide', bye); addEventListener('pageshow', e => { if (e.persisted) back(); });
+  let wire = null; try { wire = new BroadcastChannel('chagok.live'); wire.onmessage = () => { if (!S || other) return; other = true; if (room) send({ [`live/${room.code}/m/${me().id}`]: null }, 'seat'); setTimeout(() => { if (other) rest(); }, 400); tell('state'); }; } catch { /* 창이 하나뿐인 곳 */ }
+  addEventListener('focus', () => { if (other && !document.hidden) { other = false; if (wire) wire.postMessage('me'); back(); if (up) { change(); if (room) room.enter(); } } });
 
   /* ── 방 ── on: { come(사람, 처음인지), gone(번호), thing(이름, 값, 누가, 언제), lost() } */
-  function join(code, on = {}) {
-    if (room) room.leave(); const base = `live/${code}`, id = me().id, seat = `${base}/m/${id}`, offs = [], my = { p: '', s: '', e: '', k: 0, g: '', j: Math.round(time()) }; let sent = 0, again = 0, open = true;
-    const many = () => [...R.m.values()].filter(v => fresh(v)).length, save = o => { sent = Date.now(); send(Object.fromEntries([...Object.entries(o).map(([k, v]) => [`${seat}/${k}`, v]), [seat + '/t', NOW]]), 'seat').then(ok => { if (!ok && open && up && !again) again = setTimeout(() => { again = 0; R.enter(); }, 700); }); };
+  function join(code, on = {}, { beat: pace = 22000, old = STALE } = {}) {
+    if (room) room.leave(); const base = `live/${code}`, id = me().id, seat = `${base}/m/${id}`, offs = [], my = { p: '', s: '', e: '', k: 0, g: '', j: Math.round(time()) }; let sent = 0, again = 0, tries = 0, open = true; const sit = ms => { if (again || !open || !up || other || tries > 5) return; tries++; again = setTimeout(() => { again = 0; R.enter(); }, ms * tries); }, gone = new Map(), pulse = setInterval(() => R.sweep(), Math.min(2500, pace / 3));
+    const many = () => [...R.m.values()].filter(v => fresh(v, old)).length, save = o => { sent = Date.now(); send(Object.fromEntries([...Object.entries(o).map(([k, v]) => [`${seat}/${k}`, v]), [seat + '/t', NOW]]), 'seat').then(ok => { if (!ok) sit(700); else tries = 0; }); };
     const R = room = {
       code, my, m: new Map(), o: new Map(), get open() { return open; }, get size() { return many() + 1; },
-      enter() { if (!open) return; sent = Date.now(); const m = me(); S.onDisconnect(S.ref(db)).update({ ['keys/' + m.id]: { s: m.key, t: NOW }, [seat]: null }).catch(() => {}); send({ [seat]: { ...card(), ...my, t: NOW } }, 'seat'); },
+      enter() { if (!open || other) return; sent = Date.now(); send({ [seat]: { ...card(), ...my, t: NOW } }, 'seat'); },
       /* 사람이 많으면 조금 천천히 알린다 */
       move(x, y, d = 0, run = 0) { const p = [Math.round(x * 2) / 2, Math.round(y * 2) / 2, d, run].join(); if (p === my.p) return; const gap = many() > 8 ? 300 : many() > 3 ? 190 : 120; if (Date.now() - sent < gap) { R.late ||= setTimeout(() => { R.late = 0; if (open && R.next) { const n = R.next; R.next = null; R.move(...n); } }, gap); R.next = [x, y, d, run]; return; } R.next = null; my.p = p; save({ p }); },
       act({ s = '', e = '' }) { my.s = String(s).slice(0, 60); my.e = String(e).slice(0, 200); my.k++; save({ s: my.s, e: my.e, k: my.k }); },
       game(v) { const g = typeof v === 'string' ? v : JSON.stringify(v); if (g === my.g || g.length > 2000) return; my.g = g; save({ g }); },
       dress() { save(card()); },
       put: (key, v) => send({ [`${base}/o/${key}`]: { v: typeof v === 'string' ? v : JSON.stringify(v), by: id, t: NOW } }, 'o.' + key), drop: key => send({ [`${base}/o/${key}`]: null }),
-      sweep() { if (up && Date.now() - sent > 20000) save({}); for (const [k, v] of R.m) if (!fresh(v)) { R.m.delete(k); on.gone && on.gone(k); if (Math.random() < 0.4) send({ [`${base}/m/${k}`]: null }); } },
-      leave(fast) { if (!open) return; open = false; offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); }
+      /* 살아 있다고 알리고, 소식이 끊긴 사람을 내보낸다 */
+      sweep() { if (up && Date.now() - sent > pace) save({}); for (const [k, v] of R.m) if (!fresh(v, old)) { R.m.delete(k); gone.set(k, v); on.gone && on.gone(k); } for (const [k, v] of gone) if (time() - v.t > 95000) { gone.delete(k); if (up && Math.random() < 0.5) send({ [`${base}/m/${k}`]: null }); } },
+      leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); }
     };
-    const seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id || hidden(s.key)) return; if (!fresh(v)) return; const was = R.m.get(s.key), [x, y, d, run] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; R.m.set(s.key, o); on.come && on.come(o, !was); };
-    const lost = () => { if (open) { open = false; offs.forEach(f => f()); if (room === R) room = null; on.lost && on.lost(); } }, M = S.ref(db, base + '/m'), O = S.ref(db, base + '/o'), thing = s => { const v = s.val(); if (!v || typeof v !== 'object') return; const o = { v: String(v.v ?? ''), by: String(v.by || ''), t: Number(v.t) || 0 }; R.o.set(s.key, o); on.thing && on.thing(s.key, o.v, o.by, o.t); };
-    offs.push(S.onChildAdded(M, seatOf, lost), S.onChildChanged(M, seatOf, () => {}), S.onChildRemoved(M, s => { if (R.m.delete(s.key)) on.gone && on.gone(s.key); }, () => {}), S.onChildAdded(O, thing, () => {}), S.onChildChanged(O, thing, () => {}), S.onChildRemoved(O, s => { R.o.delete(s.key); on.thing && on.thing(s.key, '', '', 0); }, () => {}));
+    const seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id || hidden(s.key)) return; if (!fresh(v, old)) { if (Number(v.t)) gone.set(s.key, v); return; } gone.delete(s.key); const was = R.m.get(s.key), [x, y, d, run] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; R.m.set(s.key, o); on.come && on.come(o, !was); };
+    const lost = () => { if (open) { open = false; clearInterval(pulse); offs.forEach(f => f()); if (room === R) room = null; on.lost && on.lost(); } }, M = S.ref(db, base + '/m'), O = S.ref(db, base + '/o'), thing = s => { const v = s.val(); if (!v || typeof v !== 'object') return; const o = { v: String(v.v ?? ''), by: String(v.by || ''), t: Number(v.t) || 0 }; R.o.set(s.key, o); on.thing && on.thing(s.key, o.v, o.by, o.t); };
+    offs.push(S.onChildAdded(M, seatOf, lost), S.onChildChanged(M, seatOf, () => {}), S.onChildRemoved(M, s => { if (s.key === id) { /* 다른 창이 내 자리를 치웠으면 다시 앉는다 */ sit(500); return; } gone.delete(s.key); if (R.m.delete(s.key)) on.gone && on.gone(s.key); }, () => {}), S.onChildAdded(O, thing, () => {}), S.onChildChanged(O, thing, () => {}), S.onChildRemoved(O, s => { R.o.delete(s.key); on.thing && on.thing(s.key, '', '', 0); }, () => {}));
     spot.r = code; change(); if (up) R.enter(); return R;
   }
 
@@ -16147,23 +16153,32 @@ const Toys = (() => {
   const SPAN = 600000, LONG = 90000, FEST = ['star', 'chest', 'bugs', 'dance', 'balloon'], NAME = { star: '별똥별이 떨어져요', chest: '보물 상자가 숨었어요', bugs: '벌레 소동이 났어요', dance: '춤판이 벌어졌어요', balloon: '풍선 비가 내려요' }, HOW = { star: '떨어진 별 조각 위로 걸어가면 주워요', chest: '돌아다니며 찾아보세요. 가까워지면 반짝여요', bugs: '달아나는 벌레를 몸으로 잡아요. 다 같이 열두 마리!', dance: '무대 앞에서 춤을 춰 보세요', balloon: '풍선 밑에서 점프하면 터져요' };
   const fest = (T = Live.time()) => { const n = Math.floor(T / SPAN), r = seeded(n * 7919 + 13), kind = FEST[Math.floor(r() * FEST.length)]; return { n, kind, at: n * SPAN, left: n * SPAN + LONG - T, r }; }, nextFest = (T = Live.time()) => (Math.floor(T / SPAN) + 1) * SPAN - T;
 
-  function attach(w, map) {
-    const { me, people, S, land, at } = w, shots = [], rockets = [], banner = h('div', { class: 'fest px', role: 'status', hidden: true }); let last = -1e9, ev = null, roast = null, flash = 0, hits = 0; const P = Plaza, W = map.land.W, H = map.land.H;
-    /* ── 던지기 ── */
-    function aim(name) { const list = people.filter(p => p !== me && (!name || p.name === name)).map(p => [Math.hypot(p.x - me.x, p.y - me.y), p]).sort((a, b) => a[0] - b[0]), v = [[0, 1], [0, -1], [-1, 0], [1, 0]][me.dir]; if (name) return list[0] && list[0][0] < 260 ? [list[0][1].x, list[0][1].y] : null; const hit = list.find(([d, p]) => d < 150 && d > 6 && ((p.x - me.x) * v[0] + (p.y - me.y) * v[1]) / d > 0.72); return hit ? [hit[1].x, hit[1].y] : [me.x + v[0] * 96, me.y + v[1] * 96]; }
-    function shoot(p, kind, tx, ty) { const d = Math.hypot(tx - p.x, ty - p.y), k = Math.min(1, 200 / (d || 1)); shots.push({ by: p, kind, x0: p.x, y0: p.y, x1: p.x + (tx - p.x) * k, y1: p.y + (ty - p.y) * k, at: w.now, ms: 260 + Math.min(d, 200) * 2.1 }); if (S.sees(p.x, p.y, 20)) Sound.tap(); }
-    function toss(kind = DEF, name = '') { if (w.now - last < 420) return; const to = aim(name); if (!to) { w.speak(me, `${name}님이 가까이에 없어요.`, 1600); return; } last = w.now; w.stand(); if (!name && to[0] !== me.x) me.dir = Folk.face(to[0] - me.x, to[1] - me.y); shoot(me, kind, ...to); w.share({ e: `toss:${KINDS.indexOf(kind)},${Math.round(to[0])},${Math.round(to[1])}` }); Touch.buzz(); P.did('toss'); }
+  /* 던지고, 날아가고, 맞는 일. 맞았는지는 맞은 사람의 화면이 정한다 */
+  function thrower(w, { walls = [], onToss = () => {}, struck = () => {}, far = 200, wait = 420, onMe = null, can = () => true } = {}) {
+    const { me, people, S } = w, shots = []; let last = -1e9;
+    function aim(name) { const list = people.filter(p => p !== me && !p.out && (!name || p.name === name)).map(p => [Math.hypot(p.x - me.x, p.y - me.y), p]).sort((a, b) => a[0] - b[0]), v = [[0, 1], [0, -1], [-1, 0], [1, 0]][me.dir]; if (name) return list[0] && list[0][0] < 260 ? [list[0][1].x, list[0][1].y] : null; const hit = list.find(([d, p]) => d < far * 0.8 && d > 6 && ((p.x - me.x) * v[0] + (p.y - me.y) * v[1]) / d > 0.62); return hit ? [hit[1].x, hit[1].y] : [me.x + v[0] * 96, me.y + v[1] * 96]; }
+    function shoot(p, kind, tx, ty) { const d = Math.hypot(tx - p.x, ty - p.y), k = Math.min(1, far / (d || 1)); shots.push({ by: p, kind, x0: p.x, y0: p.y, x1: p.x + (tx - p.x) * k, y1: p.y + (ty - p.y) * k, at: w.now, ms: 260 + Math.min(d, far) * 2.1 }); if (S.sees(p.x, p.y, 20)) Sound.tap(); }
+    function toss(kind = DEF, name = '') { if (w.now - last < wait || !can()) return; const to = aim(name); if (!to) { w.speak(me, `${name}님이 가까이에 없어요.`, 1600); return; } last = w.now; w.stand(); me.dir = Folk.face(to[0] - me.x, to[1] - me.y, me.dir); shoot(me, kind, ...to); w.share({ e: `toss:${KINDS.indexOf(kind)},${Math.round(to[0])},${Math.round(to[1])}` }); Touch.buzz(); onToss(); }
     function splat(x, y, kind, loud) { w.spray(x, y - 5, TOSS[kind].c, 12); if (loud && S.sees(x, y, 10)) Sound.pop(); }
-    function struck(q, s) {
-      splat(q.x, q.y, s.kind, true); if (q === me) { w.gesture(me, 'ouch', 420); w.mood(me, '느낌표'); w.share({ e: 'ouch' }); w.tell('맞으면', s.by.name); Touch.buzz(25); return; }
-      if (q.type === 'npc') { w.gesture(q, 'ouch', 420); if (s.by === me) { hits++; if (Math.random() < 0.8) setTimeout(() => { if (w.left || w.talking === q) return; w.speak(q, dice.pick(TOSS[s.kind].say), 1700); if (Math.random() < 0.62) setTimeout(() => { if (!w.left && Math.hypot(q.x - me.x, q.y - me.y) < 200) { q.dir = Folk.face(me.x - q.x, me.y - q.y); shoot(q, s.kind, me.x + (Math.random() - 0.5) * 26, me.y + (Math.random() - 0.5) * 20); } }, 500); else w.mood(q, '하트'); }, 260); } }
-    }
-    const walls = map.land.walls || [];
-    function fly() { for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i], k = (w.now - s.at) / s.ms, x = s.x0 + (s.x1 - s.x0) * k, y = s.y0 + (s.y1 - s.y0) * k, z = Math.sin(Math.min(1, k) * Math.PI) * 15 + 8 * (1 - k); s.x = x; s.y = y; s.z = z; if (k >= 1) { splat(s.x1, s.y1, s.kind, true); shots.splice(i, 1); continue; } if (k > 0.12 && z < 15 && walls.some(([a, b, c, d]) => x > a && x < a + c && y > b - 4 && y < b + d + 4)) { splat(x, y, s.kind, true); shots.splice(i, 1); continue; } const q = k > 0.15 && people.find(p => p !== s.by && Math.abs(p.x - x) < 8 && Math.abs(p.y - y) < 8 && z < 20 && !(p.act === 'jump' && w.now < p.until)); if (q) { struck(q, s); shots.splice(i, 1); } } }
+    function hit(q, s) { splat(q.x, q.y, s.kind, true); if (q === me) { if (onMe && !onMe(s)) return; w.gesture(me, 'ouch', 420); w.mood(me, '느낌표'); w.share({ e: 'ouch' }); w.tell('맞으면', s.by.name); Touch.buzz(25); return; } struck(q, s); }
+    return {
+      shots, shoot, toss, get ready() { return clamp((w.now - last) / wait, 0, 1); },
+      fly() { for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i], k = (w.now - s.at) / s.ms, x = s.x0 + (s.x1 - s.x0) * k, y = s.y0 + (s.y1 - s.y0) * k, z = Math.sin(Math.min(1, k) * Math.PI) * 15 + 8 * (1 - k); s.x = x; s.y = y; s.z = z; if (k >= 1) { splat(s.x1, s.y1, s.kind, true); shots.splice(i, 1); continue; } if (k > 0.12 && z < 15 && walls.some(([a, b, c, d]) => x > a && x < a + c && y > b - 4 && y < b + d + 4)) { splat(x, y, s.kind, true); shots.splice(i, 1); continue; } const q = k > 0.15 && people.find(p => p !== s.by && !p.out && Math.abs(p.x - x) < 8 && Math.abs(p.y - y) < 8 && z < 20 && !(p.act === 'jump' && w.now < p.until)); if (q) { hit(q, s); shots.splice(i, 1); } } },
+      draw(g, b) { for (const s of shots) { const q = S.q, X = Math.round(s.x * q) / q, Y = Math.round((s.y - s.z) * q) / q, c = TOSS[s.kind].c; if (!Number.isFinite(X)) continue; b.a(0.25, () => b.r(s.x - 2, s.y, 4, 1, '#14162e')); g.fillStyle = c[1]; g.fillRect(X - 2, Y - 3, 5, 5); g.fillRect(X - 3, Y - 2, 7, 3); g.fillStyle = c[0]; g.fillRect(X - 2, Y - 2, 3, 2); } },
+      heard(p, e) { const m = /^toss:(\d),(-?\d+),(-?\d+)$/.exec(e); if (!m) return false; shoot(p, KINDS[m[1]] || DEF, +m[2], +m[3]); return true; }
+    };
+  }
+
+  function attach(w, map) {
+    const { me, people, S, land, at } = w, rockets = [], banner = h('div', { class: 'fest px', role: 'status', hidden: true }); let ev = null, roast = null, flash = 0, hits = 0; const P = Plaza, W = map.land.W, H = map.land.H;
+    /* ── 던지기 ── */
+    const arm = thrower(w, { walls: map.land.walls || [], onToss: () => P.did('toss'), struck(q, s) {
+      if (q.type === 'npc') { w.gesture(q, 'ouch', 420); if (s.by === me) { hits++; if (Math.random() < 0.8) setTimeout(() => { if (w.left || w.talking === q) return; w.speak(q, dice.pick(TOSS[s.kind].say), 1700); if (Math.random() < 0.62) setTimeout(() => { if (!w.left && Math.hypot(q.x - me.x, q.y - me.y) < 200) { q.dir = Folk.face(me.x - q.x, me.y - q.y); arm.shoot(q, s.kind, me.x + (Math.random() - 0.5) * 26, me.y + (Math.random() - 0.5) * 20); } }, 500); else w.mood(q, '하트'); }, 260); } }
+    } }), { toss } = arm;
     /* ── 폭죽 ── */
     function launch(x, y, c, s) { rockets.push({ x, y: y - 6, c, s: BOOM[SHAPES[s]] ? BOOM[SHAPES[s]]() : BOOM.동그라미(), at: w.now, top: 96 + (x * 7 + y) % 26 }); if (rockets.length > 14) rockets.shift(); if (S.sees(x, y, 60)) { Sound.met(6); setTimeout(() => !w.left && Sound.thud(), 820); } people.forEach(p => { if (p.type === 'npc' && Math.hypot(p.x - x, p.y - y) < 130 && !p.path.length) { p.dir = Folk.face(x - p.x, y - p.y); setTimeout(() => !w.left && w.mood(p, '별'), 900); } }); }
     const RAIN = ['#e5533f', '#f79448', '#ffd44d', '#5bd17a', '#58a8ff', '#b48cff'];
-    function shine(g, b, dark = 1) { for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i], a = w.now - r.at, up = Math.min(1, a / 820), Y = r.y - r.top * (1 - (1 - up) ** 2); if (a > 2500) { rockets.splice(i, 1); continue; } if (a < 820) { b.r(r.x, Y, 2, 4, '#fff6c9'); for (let k = 1; k < 6; k++) b.a(0.6 - k * 0.1, () => b.r(r.x + (k % 2), Y + 3 + k * 3, 1, 2, '#ffb13d')); continue; } const k = (a - 820) / 1680, R = 42 * (1 - (1 - Math.min(1, k * 1.5)) ** 3), f = 1 - k; if (k < 0.12) b.a(0.5, () => b.disc(r.x, Y, 10, '#fff6c9')); r.s.forEach(([x, y], j) => { const c = r.c === 'rain' ? RAIN[j % 6] : r.c, px = r.x + x * R, py = Y + y * R + k * k * 26; b.a(f, () => b.r(px, py, 2, 2, j % 4 === 0 ? '#ffffff' : c)); if (k < 0.6) b.a(f * 0.4, () => b.r(r.x + x * R * 0.8, Y + y * R * 0.8 + k * k * 18, 1, 1, c)); }); g.globalCompositeOperation = 'lighter'; Sky.light(g, r.x, Y, 80, r.c === 'rain' ? '#8a7a50' : Paint.mix(r.c, '#000000', 0.5), f * (0.12 + dark * 0.68)); g.globalCompositeOperation = 'source-over'; } for (const s of shots) { const q = S.q, X = Math.round(s.x * q) / q, Y = Math.round((s.y - s.z) * q) / q, c = TOSS[s.kind].c; b.a(0.25, () => b.r(s.x - 2, s.y, 4, 1, '#14162e')); g.fillStyle = c[1]; g.fillRect(X - 2, Y - 3, 5, 5); g.fillRect(X - 3, Y - 2, 7, 3); g.fillStyle = c[0]; g.fillRect(X - 2, Y - 2, 3, 2); } if (flash > w.now) b.a((flash - w.now) / 260, () => b.r(S.x - 2, S.y - 2, S.w + 4, S.h + 4, '#ffffff')); if (ev) ev.top && ev.top(g, b); }
+    function shine(g, b, dark = 1) { for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i], a = w.now - r.at, up = Math.min(1, a / 820), Y = r.y - r.top * (1 - (1 - up) ** 2); if (a > 2500) { rockets.splice(i, 1); continue; } if (a < 820) { b.r(r.x, Y, 2, 4, '#fff6c9'); for (let k = 1; k < 6; k++) b.a(0.6 - k * 0.1, () => b.r(r.x + (k % 2), Y + 3 + k * 3, 1, 2, '#ffb13d')); continue; } const k = (a - 820) / 1680, R = 42 * (1 - (1 - Math.min(1, k * 1.5)) ** 3), f = 1 - k; if (k < 0.12) b.a(0.5, () => b.disc(r.x, Y, 10, '#fff6c9')); r.s.forEach(([x, y], j) => { const c = r.c === 'rain' ? RAIN[j % 6] : r.c, px = r.x + x * R, py = Y + y * R + k * k * 26; b.a(f, () => b.r(px, py, 2, 2, j % 4 === 0 ? '#ffffff' : c)); if (k < 0.6) b.a(f * 0.4, () => b.r(r.x + x * R * 0.8, Y + y * R * 0.8 + k * k * 18, 1, 1, c)); }); g.globalCompositeOperation = 'lighter'; Sky.light(g, r.x, Y, 80, r.c === 'rain' ? '#8a7a50' : Paint.mix(r.c, '#000000', 0.5), f * (0.12 + dark * 0.68)); g.globalCompositeOperation = 'source-over'; } arm.draw(g, b); if (flash > w.now) b.a((flash - w.now) / 260, () => b.r(S.x - 2, S.y - 2, S.w + 4, S.h + 4, '#ffffff')); if (ev) ev.top && ev.top(g, b); }
 
     /* ── 사진 ── */
     function photo() {
@@ -16220,13 +16235,13 @@ const Toys = (() => {
     /* ── 코드에서 부른 일 ── */
     w.jobs = { ...(w.jobs || {}), toss: (a, k, n) => { toss(k, n); return 440; }, firework: (a, c, s) => { w.share({ e: `fw:${c === 'rain' ? 'rain' : c.slice(1)},${s},${Math.round(me.x)},${Math.round(me.y)}` }); launch(me.x + 12, me.y, c, s); P.did('firework'); return 420; }, paint: (a, list) => { Wall.paint(list); P.did('paint'); return 30; }, photo: () => { photo(); return 0; } };
     const busyWas = w.onBusy; w.onBusy = how => { if (roast) { endRoast(); return; } if (w.busy === 'photo') return; if (busyWas) busyWas(how); };
-    w.onShare = (p, e) => { let m = /^toss:(\d),(-?\d+),(-?\d+)$/.exec(e); if (m) { shoot(p, KINDS[m[1]] || DEF, +m[2], +m[3]); return; } m = /^fw:(rain|[0-9a-f]{6}),(\d),(\d+),(\d+)$/.exec(e); if (m && m[2] < SHAPES.length) { launch(+m[3] + 12, +m[4], m[1] === 'rain' ? 'rain' : '#' + m[1], +m[2]); return; } if (e === 'ouch') w.gesture(p, 'ouch', 420); };
+    w.onShare = (p, e) => { if (arm.heard(p, e)) return; const m = /^fw:(rain|[0-9a-f]{6}),(\d),(\d+),(\d+)$/.exec(e); if (m && m[2] < SHAPES.length) { launch(+m[3] + 12, +m[4], m[1] === 'rain' ? 'rain' : '#' + m[1], +m[2]); return; } if (e === 'ouch') w.gesture(p, 'ouch', 420); };
     const thing = w.onThing; w.onThing = (k, v, by, when) => { const m = /^bug(\d+)$/.exec(k); if (m) { if (ev && ev.kind === 'bugs' && v === String(ev.n) && ev.things[m[1]] && !ev.things[m[1]].got) { const q = ev.things[m[1]]; q.got = true; w.spray(q.x, q.y - 6, ['#9a79d6', '#ffd44d'], 8); } return; } if (thing) thing(k, v, by, when); };
     const watch = () => { Wall.watch(); Beds.watch(); }, hear = Live.hear(k => { if (k === 'state') watch(); }); watch();
 
     return {
-      banner, toss, photo, launch, shots, rockets, get fest() { return ev; }, get roast() { return roast; }, get hits() { return hits; },
-      step(dt) { fly(); party(dt); if (roast && w.now - roast.at > roast.done + 3200) endRoast(); }, shine,
+      banner, toss, photo, launch, shots: arm.shots, rockets, get fest() { return ev; }, get roast() { return roast; }, get hits() { return hits; },
+      step(dt) { arm.fly(); party(dt); if (roast && w.now - roast.at > roast.done + 3200) endRoast(); }, shine,
       under(g, b) { SLOTS.forEach((_, i) => plot(b, g, i, w.t + i * 3)); void b; }, list: partyDraw,
       /* 벽화는 담장 위에 그린다 (담장 그림이 놓인 다음) */
       wall: g => g.drawImage(Wall.pic, 790, 33, 192, 80),
@@ -16234,7 +16249,7 @@ const Toys = (() => {
       leave() { hear(); Wall.stop(); Beds.stop(); }
     };
   }
-  return { TOSS, KINDS, DEF, SHAPES, HELP, Wall, Beds, SLOTS, grow, words, attach, fest, nextFest, NAME, WW, WH, week, wallDialog };
+  return { TOSS, KINDS, DEF, SHAPES, HELP, Wall, Beds, SLOTS, grow, words, attach, thrower, fest, nextFest, NAME, WW, WH, week, wallDialog };
 })();
 </script>
 <script>
