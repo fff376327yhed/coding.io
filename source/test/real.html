@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>실제 서버 확인</title>
+<style>body { font: 14px/1.6 monospace; margin: 24px; white-space: pre-wrap }</style></head>
+<body><div id="o">시작</div>
+<script type="module">
+/* 만드는 사람이 실제 서버에서 연결이 끊길 때의 일을 확인하는 화면. 임시 번호로 쓰고 끝나면 지운다 */
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import * as D from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
+const DB = 'https://coding-577c0-default-rtdb.firebaseio.com', NOW = { '.sv': 'timestamp' }, out = document.getElementById('o'), log = s => { out.textContent += '\n' + s; }, nap = ms => new Promise(f => setTimeout(f, ms));
+const code = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''), peek = p => fetch(`${DB}/${p}.json?x=${Math.random()}`).then(r => r.text());
+let n = 0; const open = () => D.getDatabase(initializeApp({ databaseURL: DB }, 'a' + n++));
+const won = (p, t) => p.then(() => log(`   ${t}: 됨`), e => log(`   ${t}: 막힘 ${e.code || e.message}`));
+async function one(name, arm) {
+  const db = open(), id = code(16), key = code(32), K = { [`keys/${id}`]: { s: key, t: NOW } }, root = D.ref(db), put = o => D.update(root, { ...K, ...o }); log(`\n■ ${name}`);
+  await won(put({ [`online/${id}`]: { n: '확인', a: 'cat', f: 1, t: NOW } }), '들어가기'); await won(arm({ db, id, key, K, root }), '떠날 때 할 일 맡기기'); await nap(600); D.goOffline(db); await nap(2500); log(`   끊긴 뒤: ${await peek('online/' + id)}`);
+  D.goOnline(db); await won(put({ [`online/${id}`]: null }), '치우기');
+}
+const ref = (db, p) => D.ref(db, p), bye = (db, p) => D.onDisconnect(ref(db, p));
+try {
+  await one('1. 맨 위에서 한 번에 (지금 방식)', ({ db, id, K }) => bye(db, '/').update({ ...K, [`online/${id}`]: null }));
+  await one('2. 열쇠 쓰기, 지우기를 따로', async ({ db, id, key }) => { await bye(db, `keys/${id}`).set({ s: key, t: NOW }); await bye(db, `online/${id}`).remove(); });
+  await one('3. 열쇠 없이 지우기만', ({ db, id }) => bye(db, `online/${id}`).remove());
+  await one('4. 지우지 않고 바꾸기', ({ db, id, K }) => bye(db, '/').update({ ...K, [`online/${id}`]: { n: '떠남', a: 'cat', f: 1, t: NOW } }));
+  await one('5. 가지에서 한 번에', ({ db, id, key }) => bye(db, '/').update({ [`keys/${id}/s`]: key, [`keys/${id}/t`]: NOW, [`online/${id}`]: null }));
+  await one('6. 떠나기 바로 전에 보내기', async ({ db, id, K, root }) => { setTimeout(() => { D.update(root, { ...K, [`online/${id}`]: null }).catch(() => {}); D.goOffline(db); }, 590); });
+} catch (e) { log('멈춤: ' + e.message); }
+log('\n끝');
+</script></body></html>
