@@ -19,7 +19,7 @@ const Sky = (() => {
 const Say = (() => {
   const EMOTES = ['하트', '별', '음표', '꽃', '느낌표', '점점점', '졸음', '물방울'], NOTES = ['도', '레', '미', '파', '솔', '라', '시', '높은도'];
   /* 남에게 보이는 말은 나쁜 말, 전화번호, 주소를 가린다 */
-  const clean = (t, n = 40) => Town.soft(String(t ?? '').replace(/\s+/g, ' ').trim()).replace(/(https?:\/\/|www\.)\S+/gi, '(주소)').replace(/[\d０-９][\d０-９\s.\-]{6,}[\d０-９]/g, '(번호)').replace(/\S+@\S+/g, '(주소)').slice(0, n);
+  const mask = t => Town.soft(t).replace(/(https?:\/\/|www\.)[^\s"'`]+/gi, '(주소)').replace(/[\d０-９][\d０-９\s.\-]{6,}[\d０-９]/g, '(번호)').replace(/[^\s"'`]+@[^\s"'`]+/g, '(주소)'), clean = (t, n = 40) => mask(String(t ?? '').replace(/\s+/g, ' ').trim()).slice(0, n);
   const WHEN = { 만나면: '누가 가까이 오면. 이름을 받아요', 말하면: '둘레의 누가 말하면. 이름과 말을 받아요', 맞으면: '던진 것에 맞으면. 던진 사람을 받아요', 점프하면: '내가 점프하면', 걸으면: '내가 걷기 시작하면', 멈추면: '내가 걷다가 서면', 인사하면: '누가 손을 흔들면. 이름을 받아요' };
   /* 내가 만든 명령: 어느 코드 칸에서든 불러 쓸 수 있다 */
   const Spell = { get src() { return (Store.d.spell || {}).c || ''; }, set(c) { Store.d.spell = { c: String(c).slice(0, 6000), t: Date.now() }; Store.save(); }, names(src = Spell.src) { try { return window.acorn.parse(src, { ecmaVersion: 2022 }).body.flatMap(n => n.type === 'FunctionDeclaration' ? [[n.id.name, n.params.map(p => p.name || '')]] : n.type === 'VariableDeclaration' ? n.declarations.filter(d => d.init && /Function/.test(d.init.type)).map(d => [d.id.name, d.init.params.map(p => p.name || '')]) : []); } catch { return []; } } };
@@ -61,7 +61,7 @@ const Say = (() => {
     ['알아보기', [['near("나비")', '가까이 있으면 true. 괄호를 비우면 가장 가까운 이름'], ['people()', '둘레에 있는 이름들 (배열)'], ['distance("곰보")', '몇 걸음 떨어져 있는지'], ['x()', '지금 자리의 가로. 세로는 y()'], ['hour()', '지금 몇 시인지'], ['random(1, 6)', '1부터 6까지 아무 숫자'], ['pick("빵", "떡")', '아무거나 하나']]],
     ['계속 돌아가게 하기', [['when("만나면", (name) => {\n  say(name + " 안녕!");\n});', Object.entries(WHEN).map(([k, v]) => `${k}: ${v}`).join(' / ')], ['every(3, () => {\n  jump();\n});', '3초마다 하기'], ['button("춤", () => {\n  dance();\n});', '화면에 내 단추 만들기'], ['key("g", () => {\n  emote("별");\n});', '글쇠에 할 일 넣기'], ['stop();', '돌아가던 것을 모두 멈추기']]]
   ];
-  return { EMOTES, NOTES, WHEN, HELP, Spell, clean, program };
+  return { EMOTES, NOTES, WHEN, HELP, Spell, mask, clean, program };
 })();
 
 /* 배열로 그린 작은 그림을 사람 머리 위에 띄운다 */
@@ -70,7 +70,7 @@ const artPic = (() => { const cache = new Map(); return code => { if (cache.has(
 /* ── 걸어 다니는 곳 하나 ──
    o: { W, H, land, start, bg(), sky, label, title, kind, room(), places, extra, help, chips, things(), under(), list(), over(), lights(), onStep(), onAct(), onTap(), talk(p), menu, tint, noFight } */
 function makePlace(o) {
-  const SPEED = 84, TILE = 16, { DOWN, UP, LEFT, RIGHT } = Folk, land = o.land, S = makeStage(o.W, o.H, { zoom: true, ...(o.stage || {}) }), glide = makeGlide(), D = () => window.devicePixelRatio || 1;
+  const SPEED = 84, TILE = 16, { DOWN, UP, LEFT, RIGHT } = Folk, land = o.land, S = makeStage(o.W, o.H + (o.foot || 0), { zoom: true, ...(o.stage || {}) }), glide = makeGlide(), D = () => window.devicePixelRatio || 1;
   const tags = h('div', { class: 'tags', 'aria-hidden': 'true' }), prompt = h('button', { class: 'prompt px', type: 'button', hidden: true, tabindex: '-1', onclick: () => act('button') }), people = [], spots = [], hop = new Map(), parts = [], log = [];
   let raf = 0, last = 0, t = 8, now = 0, left = false, lanes = [], near = null, busy = '', script = null, shake = 0, runNow = false, room = null, metAt = new Map(), stillAt = 0, going = false;
 
@@ -243,14 +243,14 @@ function makePlace(o) {
     if (now < p.emoteUntil) { const k = (p.emoteUntil - now) / 2200, up = Math.round((1 - k) * 6); if (p.emote.startsWith('art:')) { const c = artPic(p.emote.slice(4)); b.a(Math.min(1, k * 3), () => g.drawImage(c, Math.round(p.x - c.width / 2), Math.round(p.y) - 20 - c.height - up)); } else b.a(Math.min(1, k * 3), () => b.emo(p.emote, Math.round(p.x) - 3, Math.round(p.y) - (p.look && p.look.hat ? 33 : 26) - up)); }
   }
   function draw(dt) {
-    const [vx, vy] = glide.v, sh = shake > now ? (Math.floor(now / 34) % 2 ? 2 : -2) : 0; S.look(me.x + vx * 0.16, me.y - 10 + vy * 0.12, dt); const g = S.begin(o.sky || '#2e7439', sh), X = S.x, Y = S.y, b = Art.brush(g, t), list = []; g.drawImage(o.bg(), 0, 0); const show = (x, y, r) => S.sees(x, y, r);
+    const [vx, vy] = glide.v, sh = shake > now ? (Math.floor(now / 34) % 2 ? 2 : -2) : 0; const cam = o.camera && o.camera(); if (cam) S.look(cam[0], cam[1], dt, 60); else S.look(me.x + vx * 0.16, me.y - 10 + vy * 0.12, dt); const g = S.begin(o.sky || '#2e7439', sh), X = S.x, Y = S.y, b = Art.brush(g, t), list = []; g.drawImage(o.bg(), 0, 0); const show = (x, y, r) => S.sees(x, y, r);
     for (let i = parts.length - 1; i >= 0; i--) if (now - parts[i].at > parts[i].ms) parts.splice(i, 1);
     o.under && o.under(g, b); for (const p of parts) if (/dust|ring|step|trail/.test(p.k) && show(p.x, p.y, 20)) PUFF[p.k](b, p, (now - p.at) / p.ms);
     for (const T of o.things()) { if (T.x > X + S.w || T.x + T.w < X || T.y > Y + S.h || T.y + T.h < Y) continue; T.paint(t); const up = hop.has(T) ? Math.max(0, Math.sin(Math.min(1, (now - hop.get(T)) / 260) * Math.PI) * 4) : 0; list.push([T.base, () => { const hide = T.tall && me.y < T.base && me.y > T.y + 14 && Math.abs(me.x - T.cx) < T.w / 2 - 4; if (hide) g.globalAlpha = 0.45; g.drawImage(T.c, Math.round(T.x), Math.round(T.y - up)); g.globalAlpha = 1; if (T.warm > now) b.glow(T.cx, T.base - 10, 22 + t % 3, '#ffb13d', 0.16); }]); }
     for (const p of people) { if (!show(p.x, p.y, 60)) continue; list.push([p.y, () => { folk(g, b, p); o.onFolk && o.onFolk(g, b, p); }]); if (p.look && p.look.pet && p.petAt) list.push([p.petAt.y, () => { g.save(); g.translate(Math.round(p.petAt.x * S.q) / S.q, Math.round(p.petAt.y * S.q) / S.q); Look.pet(g, p.look, 0, 0, t + Math.round(p.hx || 0), p.petAt.flip, p.petAt.on); g.restore(); }]); }
     o.list && o.list(list, g, b); list.sort((a, c) => a[0] - c[0]).forEach(x => x[1]()); for (const p of parts) if (p.k === 'bit') PUFF.bit(b, p, (now - p.at) / p.ms); o.over && o.over(g, b);
     /* 시간에 맞춰 어둡게 덮고 불빛 자리만 밝힌다 */
-    const sky = o.inside ? { color: '#ffffff', dark: 0 } : Sky.at(); if (sky.color !== '#ffffff') { g.globalCompositeOperation = 'multiply'; g.fillStyle = sky.color; g.fillRect(X - 2, Y - 2, S.w + 4, S.h + 4); g.globalCompositeOperation = 'source-over'; }
+    const sky = o.inside ? { color: '#ffffff', dark: 0 } : Sky.at(o.hour ? o.hour() : undefined); if (sky.color !== '#ffffff') { g.globalCompositeOperation = 'multiply'; g.fillStyle = sky.color; g.fillRect(X - 2, Y - 2, S.w + 4, S.h + 4); g.globalCompositeOperation = 'source-over'; }
     if (sky.dark > 0.3) { g.globalCompositeOperation = 'lighter'; const a = clamp((sky.dark - 0.3) / 0.5, 0, 1); for (const [x, y, r, c] of o.lights ? o.lights() : []) if (show(x, y, r)) Sky.light(g, x, y, r, c, a); for (const p of people) { const c = Look.light(p.look); if (c && show(p.x, p.y, 60)) Sky.light(g, p.x + [0, 0, -16, 16][p.dir], p.y - 8 + [12, -12, 0, 0][p.dir], 58, '#a8853c', a); } Sky.light(g, me.x, me.y - 8, 36, '#6a5630', a); g.globalCompositeOperation = 'source-over'; } o.shine && o.shine(g, b, sky.dark);
     g.setTransform(1, 0, 0, 1, 0, 0); const d = D(), px = v => Math.round(v * d) / d, hatUp = { 마법사모자: 9, 고깔모자: 6, 요리사모자: 6, 토끼귀: 5, 우주헬멧: 4 };
     for (const p of people) { const see = show(p.x, p.y, 30) && !p.hush; p.tag.hidden = !see; if (!see) continue; const v = pose(p), tall = p.look ? (p.look.hat ? 5 + (hatUp[p.look.hat] || 0) : 0) + (p.look.hand && Look.HANDS[p.look.hand].over ? 5 : 0) + (p.look.art ? p.look.art.split('/').length - 2 : 0) : 0, [x, y] = S.toBox(p.x, p.y - 17 - tall - (v.up || 0)); p.tag.style.transform = `translate(${px(x)}px, ${px(y)}px) translate(-50%, -100%)`; p.tag.style.zIndex = Math.round(p.y); const q = p.tag.querySelector('.talk'); if (q && now > p.sayUntil) q.remove(); }

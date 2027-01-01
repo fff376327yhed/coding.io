@@ -25,7 +25,7 @@ const Town = (() => {
   }
 
   /* ── 받은 것 다듬기: 남이 쓴 값이므로 크기와 종류를 믿지 않는다 ── */
-  const neat = (id, v) => ({ id, n: soft(String(v.n ?? '').slice(0, 10)).trim() || '이름 없는 이웃', a: KINDS.has(v.a) ? v.a : 'cat', f: int(v.f, FLOORS.length), q: int(v.q, 999), g: int(v.g, 99), d: int(v.d, 9999), p: int(v.p, MISSIONS), t: Number(v.t) || 0 });
+  const neat = (id, v) => ({ id, n: soft(String(v.n ?? '').slice(0, 10)).trim() || '이름 없는 이웃', a: KINDS.has(v.a) ? v.a : 'cat', f: int(v.f, FLOORS.length), q: int(v.q, 999), g: int(v.g, 99), d: int(v.d, 9999), p: int(v.p, MISSIONS), t: Number(v.t) || 0, l: Look.read(v.l), y: int(v.y, 999) });
   const CAP = { n: 24, h: 9, count: 8, water: 24 }, flat = v => typeof v === 'string' || typeof v === 'number' ? soft(String(v).slice(0, 80)) : '';
   const SHAPE = { num: 'n h count water total price coin temp sum rings', rows: 'lines rows cs did fish outs notes items line a b', dots: 'hs hits', flags: 'on', bool: 'rain umb fan zzz open card finger alarm rare lit go fire done' }, shapeOf = {};
   for (const [k, names] of Object.entries(SHAPE)) names.split(' ').forEach(n => { shapeOf[n] = k; });
@@ -42,7 +42,7 @@ const Town = (() => {
   }
   /* ── 보낼 것 싸기 ── */
   const passed = () => FLOORS.reduce((a, F) => a + (Store.floor(F.id) ? F.steps.length : Math.min(Store.d.at[F.id] || 0, F.steps.length)), 0);
-  const mine = () => ({ n: Store.d.me.name, a: Store.d.me.animal, f: Store.count(), q: Store.solved(), g: FLOORS.filter(F => (Store.floor(F.id) || {}).gold).length, d: Store.d.days.length, p: passed() });
+  const mine = () => ({ n: Store.d.me.name, a: Store.d.me.animal, f: Store.count(), q: Store.solved(), g: FLOORS.filter(F => (Store.floor(F.id) || {}).gold).length, d: Store.d.days.length, p: passed(), /* 차림새와 정원 물건 수는 새 규칙을 켠 서버만 받는다 */ ...(Live.on ? { l: Look.code().slice(0, 400), y: Math.min(999, (((Store.d.garden || {}).v || {}).i || []).length) } : {}) });
   const hex = c => { const m = /^rgba?\((\d+), (\d+), (\d+)/.exec(c); return m ? '#' + m.slice(1, 4).map(x => (+x).toString(16).padStart(2, '0')).join('') : String(c).slice(0, 24); }, r2 = x => Math.round(x * 100) / 100;
   const ROOM_MAX = 39500;
   function pack() {
@@ -178,7 +178,7 @@ function visitView(id) {
       h('div', { class: 'way' }, h('p', {}, h('b', {}, done >= N ? `${N}층 완공` : `${done}층까지 올렸어요`), done < N ? h('span', {}, `${next}층 ${FLOORS[next - 1].name} 짓는 중`) : ''), h('progress', { max: MISSIONS, value: info.p, 'aria-label': `미션 ${MISSIONS}개 중 ${info.p}개` }), h('p', { class: 'small' }, `미션 ${MISSIONS}개 중 ${info.p}개 통과 (${Math.round(info.p / MISSIONS * 100)}%)`)),
       h('dl', { class: 'nums more' }, [['푼 의뢰', `${info.q}개`], ['금별 층', `${info.g}개`], ['출근한 날', `${info.d}일`], ['받은 꽃', `${Object.keys(flowers).length}송이`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
       self ? h('div', { class: 'go' }, shareButton(id), h('button', { class: 'btn plain small px', onclick: () => joinDialog(() => go('town')) }, '이름과 동물 바꾸기')) : h('div', { class: 'gift' }, h('p', { class: 'label' }, '꽃 놓고 가기'), pots, say),
-      h('div', { class: 'go' }, to && to.id !== id ? h('button', { class: 'btn px', onclick: () => go('visit-' + to.id) }, `다음 집, ${to.n}`) : '', h('button', { class: 'btn plain px', onclick: () => go('town') }, '마을로')),
+      h('div', { class: 'go' }, to && to.id !== id ? h('button', { class: 'btn px', onclick: () => go('visit-' + to.id) }, `다음 집, ${to.n}`) : '', h('button', { class: 'btn plain px', onclick: () => go(self ? 'garden' : 'garden-' + id) }, self ? '내 정원' : '정원 구경'), h('button', { class: 'btn plain px', onclick: () => go('town') }, '마을로')),
       self ? '' : h('button', { class: 'link more', type: 'button', onclick: () => { Town.hide(id); go('town'); toast(h('b', {}, '이 이웃을 가렸어요'), h('span', {}, '내 화면의 마을에는 더 나오지 않아요')); } }, '이 이웃 안 보기'));
     box.replaceChildren(T.view, side); T.toGround(); bed(); if (!self) award('visit');
     /* 잠깐 마당을 보여 준 다음 꼭대기까지 올라가며 구경시켜 준다 */

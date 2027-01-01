@@ -30,9 +30,10 @@ const Deco = (() => {
   /* ── 이름 찾기: 비슷한 이름이 있으면 알려 준다 ── */
   const ALIAS = { 크리스마스트리: '트리', 티비: '텔레비전', 티브이: '텔레비전', TV: '텔레비전', tv: '텔레비전', 시계: '벽시계', 램프: '스탠드', 조명: '스탠드', 전등: '스탠드', 전구: '전구줄', 깃발: '깃발줄', 그림: '액자', 책꽂이: '책장', 카펫: '러그', 매트: '러그', 난로: '벽난로', 오리: '고무오리', 태양: '해', 해님: '해', 달님: '달', UFO: '유에프오', ufo: '유에프오', 벚꽃: '벚나무', 빵: '식빵', 위더로즈: '위더장미', 동상: '비버동상', 돌: '바위', 보석: '다이아몬드' };
   const jamo = s => s.normalize('NFD'), near = (word, list) => { let best = '', d = 99; for (const w of list) { const x = Engine.distance(jamo(word), jamo(w)); if (x < d) { d = x; best = w; } } return d <= Math.max(2, jamo(word).length * 0.45) ? best : ''; };
-  function item(v) {
+  /* any: 남의 정원 코드처럼, 보는 사람이 아직 못 얻은 물건도 그대로 보여 줄 때 */
+  function item(v, any) {
     const s = String(v ?? '').replace(/\s+/g, ''), k = Items.get(s) ? s : ALIAS[s]; if (!k) { const n = v === undefined ? '' : near(s, Items.names); throw oops(v === undefined ? '무엇을 놓을지 이름이 빠졌어요.' : `없는 물건이에요. [[${v}]]`, n ? `혹시 이거였나요? [["${n}"]]` : '아래 물건 상자에 있는 이름을 그대로 써 보세요.'); }
-    if (!Items.free(k)) throw oops(`[[${k}]]${World.josa(k, '은', '는')} 아직 쓸 수 없어요.`, Items.get(k).lock[0]); return k;
+    if (!any && !Items.free(k)) throw oops(`[[${k}]]${World.josa(k, '은', '는')} 아직 쓸 수 없어요.`, Items.get(k).lock[0]); return k;
   }
   const animal = v => { const s = String(v ?? '').replace(/\s+/g, ''), k = s === '비버' || s === 'beaver' ? 'beaver' : Art.KIND[s] || (Art.BODY[s] ? s : ''); if (k) return k; throw oops(`부를 수 없는 이름이에요. [[${v}]]`, `${Object.keys(Art.KIND).filter(x => x !== '개').join(', ')}, 비버 중에서 골라 보세요.`); };
   const PATTERN = ['민무늬', '줄무늬', '점무늬', '체크', '벽돌', '별무늬', '하트무늬', '물결', '나무', '타일'];
@@ -164,6 +165,6 @@ const Deco = (() => {
     else { if (o.w) D.w = [P(A(o.w)[0]), C(A(o.w)[1]), C(A(o.w)[2])]; if (o.f) D.f = [C(A(o.f)[0]), P(A(o.f)[1])]; if (o.e) D.e = 1; if (o.k) D.k = N(o.k, 0, 0.85); }
     return blank(D) ? null : D;
   }
-  return { MAX, WIDE, TALL, PATTERN, SKY, WEATHER, DOT, run, Edit, tidy, blank, color, trio, mix, light, paper, ground, paint, yardPaint, things, at, poke, jamo, near, tools };
+  return { MAX, WIDE, TALL, PATTERN, SKY, WEATHER, DOT, item, run, Edit, tidy, blank, color, trio, mix, light, paper, ground, paint, yardPaint, things, at, poke, jamo, near, tools };
 })();
 if (typeof module !== 'undefined') module.exports = Deco;

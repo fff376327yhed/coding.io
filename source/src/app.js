@@ -346,6 +346,9 @@ const BADGES = [
   ['party', '신나는 한 판', '같이 놀기에서 한 판을 마쳤어요', '공'],
   ['together', '여럿이서', '다른 사람과 같은 방에서 놀았어요', '사과'],
   ['partywin', '오늘의 1등', '다른 사람과 놀아서 1등을 했어요', '별'],
+  ['garden', '정원사', '내 정원에 물건을 스무 개 넘게 놓았어요', '화분'],
+  ['gardencode', '살아 있는 정원', '정원 코드로 물건을 움직였어요', '전구'],
+  ['gardenvisit', '정원 나들이', '다른 사람의 정원을 구경했어요', '우산'],
   ['login', '내 자리', '구글 계정으로 로그인했어요', '열쇠'],
   ['rewind', '시간 여행자', '되감기 막대를 30번 움직였어요', '물고기', s => [s.stats.rewind, 30]],
   ['shop', '작업실 단골', '작업실에서 코드를 10번 실행했어요', '선물', s => [s.stats.shop, 10]],
@@ -1152,6 +1155,7 @@ function render() {
   else if (/^maze(-\d+)?$/.test(key)) view = mazeView(+key.slice(5) || 0);
   else if (/^arcade(-\w+)?$/.test(key)) view = arcadeView(key.slice(7));
   else if (/^play(-t[a-z0-9]{5}|-solo)?$/.test(key)) view = playView(key.slice(5));
+  else if (/^garden(-[a-z0-9]{16})?$/.test(key)) view = gardenView(key.slice(7));
   else if (key === 'town' && Town.on) view = townView();
   else if (/^visit-[a-z0-9]{16}$/.test(key) && Town.on) view = visitView(key.slice(6));
   else if (key === 'cards') view = cardsView();
