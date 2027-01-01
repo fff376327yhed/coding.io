@@ -14218,7 +14218,7 @@ function roomDialog(no, r, info) {
    Backup  이 브라우저 안의 복사본. 사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사한다
    Vault   원하는 사람만 서버에도 보관한다. saves/{되찾기 코드}에 들어가고, 코드를 모르면 찾을 수도 읽을 수도 없다
    ═══════════════════════════════════════════════════════════ */
-const BUILD = '6ad4e6e5b6', UA = navigator.userAgent;
+const BUILD = 'ebecd9e798', UA = navigator.userAgent;
 /* 사파리는 한동안 안 들어온 사이트의 저장 공간을 통째로 비우기도 한다. 홈 화면에 추가해서 쓰면 괜찮다 */
 const WIPES = /Version\/[\d.]+.*Safari\//.test(UA) && !/Android|Chrom/.test(UA) && !navigator.standalone;
 const Backup = (() => {
@@ -15927,7 +15927,7 @@ const People = (() => {
   const news = () => Object.keys(asks).length + (Store.d.set.unread || 0);
   let drawn = '';
   function draw(force) {
-    const n = Live.people().length; if (btn && btn.isConnected !== false) { btn.replaceChildren(dot(Live.on), h('b', {}, Live.on ? String(n + (Store.d.set.hush ? 0 : 1)) : '–'), h('span', {}, '온라인'), news() ? h('u', {}, String(news())) : ''); btn.setAttribute('aria-label', `지금 온라인 ${n + 1}명${news() ? `, 새 알림 ${news()}개` : ''}`); btn.title = '지금 온라인'; }
+    const n = Live.people().length; if (btn) { btn.replaceChildren(dot(Live.on), h('b', {}, Live.on ? String(n + (Store.d.set.hush ? 0 : 1)) : '–'), h('span', {}, '온라인'), news() ? h('u', {}, String(news())) : ''); btn.setAttribute('aria-label', `지금 온라인 ${n + 1}명${news() ? `, 새 알림 ${news()}개` : ''}`); btn.title = '지금 온라인'; }
     if (corner) corner(); if (!panel) return; const sig = JSON.stringify([tab, Live.state, Live.on, Live.other, Live.people().map(p => [p.id, p.n, p.a, p.w, p.s, p.f]), pals(), Object.keys(asks), NOTE().length, Store.d.set.hush, Store.d.me && [Store.d.me.name, Store.d.me.animal], Look.code()]); if (sig === drawn && !force) return; drawn = sig; const keep = panel.querySelector('.body').scrollTop, typing = panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text'; if (typing) return;
     const seg = h('div', { class: 'seg', role: 'tablist' }, [['on', `온라인 ${n + 1}`], ['pal', `친구 ${count() || ''}`], ['note', `알림 ${news() || ''}`]].map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), 'aria-pressed': String(tab === k), onclick: () => { tab = k; Sound.tap(); draw(true); } }, t.trim())));
     const body = h('div', { class: 'body' }, (tab === 'pal' ? palTab : tab === 'note' ? noteTab : onlineTab)(), Login.box()); panel.replaceChildren(h('header', {}, h('h2', {}, '사람들'), h('button', { class: 'icon', type: 'button', 'aria-label': '닫기', onclick: shut }, '×')), seg, body); body.scrollTop = keep;
