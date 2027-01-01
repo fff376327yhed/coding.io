@@ -19,7 +19,7 @@ const Town = (() => {
   async function call(path, body) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000), text = body && JSON.stringify(body);
     try {
-      const r = await fetch(`${TOWN_URL}/${path}`, { signal: stop.signal, ...(body ? { method: 'PATCH', body: text, keepalive: text.length < 15000 } : {}) });
+      const r = await fetch(`${TOWN_URL}/${path}`, { signal: stop.signal, ...(body ? { method: 'PATCH', body: text, keepalive: new Blob([text]).size < 60000 } : {}) });
       if (!r.ok) throw Object.assign(new Error('town'), { status: r.status }); return r.status === 204 ? null : await r.json();
     } finally { clearTimeout(t); }
   }
@@ -36,18 +36,22 @@ const Town = (() => {
   }));
   const pixels = s => s && Array.isArray(s.items) ? { bg: String(s.bg || '').slice(0, 24), items: s.items.slice(0, 60).filter(Array.isArray).map(r => [String(r[0]).slice(0, 1), ...[1, 2, 3, 4].map(i => clamp(Number(r[i]) || 0, -1, 2)), String(r[5] ?? '').slice(0, 24)]) } : undefined;
   function unpack(text) {
-    let o = null; try { o = JSON.parse(text); } catch { /* 깨진 값 */ } const { s = {}, q = {}, g = [] } = o && typeof o === 'object' ? o : {}, gold = new Set(Array.isArray(g) ? g : []);
-    return FLOORS.map((F, i) => s && s[F.id] && typeof s[F.id] === 'object' ? { s: F.web ? { shot: pixels(s[F.id].shot) } : tidy(s[F.id]), gold: gold.has(i + 1), lit: (REQUESTS[F.id] || []).map((x, k) => k < int((q || {})[F.id], 9)) } : null);
+    let o = null; try { o = JSON.parse(text); } catch { /* 깨진 값 */ } const { s = {}, q = {}, g = [], d = {}, y = null } = o && typeof o === 'object' ? o : {}, gold = new Set(Array.isArray(g) ? g : []);
+    const rec = FLOORS.map((F, i) => s && s[F.id] && typeof s[F.id] === 'object' ? { s: F.web ? { shot: pixels(s[F.id].shot) } : tidy(s[F.id]), gold: gold.has(i + 1), lit: (REQUESTS[F.id] || []).map((x, k) => k < int((q || {})[F.id], 9)), d: Deco.tidy((d || {})[F.id]) } : null);
+    return { rec, out: Deco.tidy(y, true) };
   }
   /* ── 보낼 것 싸기 ── */
   const passed = () => FLOORS.reduce((a, F) => a + (Store.floor(F.id) ? F.steps.length : Math.min(Store.d.at[F.id] || 0, F.steps.length)), 0);
   const mine = () => ({ n: Store.d.me.name, a: Store.d.me.animal, f: Store.count(), q: Store.solved(), g: FLOORS.filter(F => (Store.floor(F.id) || {}).gold).length, d: Store.d.days.length, p: passed() });
   const hex = c => { const m = /^rgba?\((\d+), (\d+), (\d+)/.exec(c); return m ? '#' + m.slice(1, 4).map(x => (+x).toString(16).padStart(2, '0')).join('') : String(c).slice(0, 24); }, r2 = x => Math.round(x * 100) / 100;
+  const ROOM_MAX = 39500;
   function pack() {
-    for (const most of [44, 28, 16, 8]) {
+    const decos = Object.entries(Store.d.deco || {}).filter(([id, v]) => v && v.D && (id === 'out' || Store.floor(id))).map(([id, v]) => [id, v.D, JSON.stringify(v.D).length]).sort((a, b) => a[2] - b[2]); let drop = 0;
+    for (const most of [44, 44, 44, 28, 28, 16, 8]) {
       const s = {}, q = {}, g = [];
       FLOORS.forEach((F, i) => { const r = Store.floor(F.id); if (!r) return; const sh = F.web && r.s && r.s.shot; s[F.id] = F.web ? (sh ? { shot: { bg: hex(sh.bg), items: sh.items.slice(0, most).map(([k, x, y, w, hh, v]) => [k, r2(x), r2(y), r2(w), r2(hh), hex(v)]) } } : {}) : tidy(r.s || {}); const n = lampsOf(F).filter(Boolean).length; if (n) q[F.id] = n; if (r.gold) g.push(i + 1); });
-      const text = JSON.stringify({ s, q, g }); if (text.length <= 39500) return text;
+      const kept = decos.slice(0, Math.ceil(decos.length * (1 - drop))), d = Object.fromEntries(kept.filter(([id]) => id !== 'out').map(([id, D]) => [id, D])), y = (kept.find(([id]) => id === 'out') || [])[1];
+      const text = JSON.stringify({ s, q, g, ...(Object.keys(d).length ? { d } : {}), ...(y ? { y } : {}) }); if (text.length <= ROOM_MAX) return text; drop += 0.17;
     }
     return '{}';
   }
@@ -66,13 +70,13 @@ const Town = (() => {
   addEventListener('visibilitychange', () => { if (document.hidden && timer) push(); });
 
   return {
-    on, ANIMALS, me, soft, pack, call, code, print, cached: () => list,
+    on, ANIMALS, me, soft, tidy, pack, call, code, print, cached: () => list,
     later() { if (!on || !me() || busy) return; clearTimeout(timer); timer = setTimeout(push, 5000); },
     async list(force) {
       if (!force && Date.now() - listAt < 20000) return list;
       const o = await call('towers.json?orderBy=%22t%22&limitToLast=100'); list = Object.entries(o || {}).filter(([id, v]) => v && typeof v === 'object' && !(Store.d.hide || {})[id]).map(([id, v]) => neat(id, v)); listAt = Date.now(); return list;
     },
-    async visit(id) { const [t, rooms, fl] = await Promise.all([call(`towers/${id}.json`), call(`rooms/${id}.json`), call(`flowers/${id}.json`)]); return t ? { info: neat(id, t), rec: unpack(rooms), flowers: Object.fromEntries(Object.entries(fl || {}).map(([k, v]) => [k, int(v, 9) || 1])) } : null; },
+    async visit(id) { const [t, rooms, fl] = await Promise.all([call(`towers/${id}.json`), call(`rooms/${id}.json`), call(`flowers/${id}.json`)]); return t ? { info: neat(id, t), ...unpack(rooms), flowers: Object.fromEntries(Object.entries(fl || {}).map(([k, v]) => [k, int(v, 9) || 1])) } : null; },
     async join(name, animal) { const old = Store.d.me; Store.d.me = { ...(old || { id: code(16), key: code(32) }), name, animal, on: true }; try { await push(true); listAt = 0; } catch (e) { Store.d.me = old; throw e; } Store.save(); },
     async leave() { const m = me(); await send({ ['towers/' + m.id]: null, ['rooms/' + m.id]: null }); m.on = false; m.sent = ''; roomSent = ''; list = list.filter(x => x.id !== m.id); listAt = 0; Store.save(); },
     async give(id, k) { await send({ [`flowers/${id}/${me().id}`]: k }); },
@@ -149,14 +153,14 @@ function joinDialog(done = () => {}) {
 }
 
 /* ── 이웃의 탑 구경하기 ── */
-const FLOWER_NAME = ['튤립', '해바라기', '들국화', '제비꽃', '벚꽃'];
+const FLOWER_NAME = ['튤립', '해바라기', '들국화', '제비꽃', '벚꽃', '위더장미'];
 function visitView(id) {
   const box = h('div', { class: 'home' }, h('div', { class: 'scene-box going' }, h('p', { role: 'status' }, '이웃집에 가는 중이에요…'))); let T = null, gone = false, tour = 0;
   const lost = (...kids) => box.replaceChildren(h('div', { class: 'scene-box going' }, h('div', {}, ...kids, h('button', { class: 'btn px', onclick: () => go('town') }, '마을로 돌아가기'))));
   Town.visit(id).then(v => {
     if (gone) return; if (!v) { lost(h('p', {}, '이 탑은 이제 마을에 없어요.')); return; }
-    const { info, rec, flowers } = v, m = Town.me(), self = !!m && m.id === id, done = rec.filter(Boolean).length, i = rec.findIndex(r => !r), next = i < 0 ? FLOORS.length + 1 : i + 1, N = FLOORS.length;
-    T = towerScene({ rec, next, label: `${info.n}의 탑`, host: info.a, tap: no => roomDialog(no, rec[no - 1], info), foot: `${info.n}의 마당이에요. 이웃이 놓고 간 꽃 ${Object.keys(flowers).length}송이가 피어 있어요.`, rideText: '1층부터 올라가며 구경하기' });
+    const { info, rec, out, flowers } = v, m = Town.me(), self = !!m && m.id === id, done = rec.filter(Boolean).length, i = rec.findIndex(r => !r), next = i < 0 ? FLOORS.length + 1 : i + 1, N = FLOORS.length;
+    T = towerScene({ rec, out, next, label: `${info.n}의 탑`, host: info.a, tap: no => roomDialog(no, rec[no - 1], info), foot: `${info.n}의 마당이에요. 이웃이 놓고 간 꽃 ${Object.keys(flowers).length}송이가 피어 있어요.`, rideText: '1층부터 올라가며 구경하기' });
     const foot = T.view.querySelector('.soil'), bed = () => { const l = Object.values(flowers); T.plant(l); foot.textContent = l.length ? `${info.n}의 마당에 이웃이 놓고 간 꽃 ${l.length}송이가 피어 있어요.` : `${info.n}의 마당이에요. 아직 꽃이 없어요.`; };
     const say = h('p', { 'aria-live': 'polite', class: 'gave' }, m && flowers[m.id] ? '내가 놓은 꽃이 피어 있어요. 다른 꽃을 누르면 바뀌고, 같은 꽃을 누르면 거둬요.' : ''); let busy = false;
     const pots = h('div', { class: 'pots', role: 'group', 'aria-label': '꽃 고르기' }, FLOWER_NAME.map((t, k) => { const c = canvas(9, 11); Art.flower(c, k + 1); return h('button', { type: 'button', 'aria-label': t, title: t, 'aria-pressed': String(!!m && flowers[m.id] === k + 1), onclick: e => give(k + 1, e.currentTarget) }, c); }));
@@ -182,8 +186,9 @@ function visitView(id) {
 }
 /* 이웃의 방을 크게 보고 내 방과 견주어 본다 */
 function roomDialog(no, r, info) {
-  const F = FLOORS[no - 1], my = Store.floor(F.id), a = roomCanvas(F, r.s, r.lit), b = my && Town.me()?.id !== info.id ? roomCanvas(F, my.s) : null;
-  const d = dialog(h('h2', {}, `${no}층 ${F.name}`), h('p', { class: 'label' }, `${info.n}의 방`), a.c, b ? h('p', { class: 'label' }, '내 방') : '', b ? b.c : '', h('p', {}, my ? `${F.topic}에서 배운 것으로 꾸미는 방이에요.` : `${F.topic}에서 배우는 것으로 꾸미는 방이에요. 나도 여기까지 올라가면 지을 수 있어요.`),
-    h('div', { class: 'go' }, my ? h('button', { class: 'btn px', onclick: () => { d.close(); go('floor-' + no); } }, '내 방 다시 꾸미기') : '', h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기')));
-  const off = Ticker.add(t => { a.draw(t); if (b) b.draw(t); }); d.off = off;
+  const F = FLOORS[no - 1], my = Store.floor(F.id), st = { t: 0 }, a = roomCanvas(F, r.s, r.lit, { deco: r.d, st }), b = my && Town.me()?.id !== info.id ? roomCanvas(F, my.s, null, { deco: decoOf(F.id) }) : null;
+  const d = dialog(h('h2', {}, `${no}층 ${F.name}`), h('p', { class: 'label' }, `${info.n}의 방`), a.c, r.d ? h('p', { class: 'hint-line' }, '꾸민 물건과 주민을 눌러 보세요.') : '', b ? h('p', { class: 'label' }, '내 방') : '', b ? b.c : '', h('p', {}, my ? `${F.topic}에서 배운 것으로 꾸미는 방이에요.` : `${F.topic}에서 배우는 것으로 꾸미는 방이에요. 나도 여기까지 올라가면 지을 수 있어요.`),
+    h('div', { class: 'go' }, my ? h('button', { class: 'btn px', onclick: () => { d.close(); go('room-' + no + '-deco'); } }, '내 방 꾸미기') : '', h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기')));
+  a.c.style.cursor = 'pointer'; a.c.addEventListener('click', e => { const q = a.c.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * Art.W, y = (e.clientY - q.top) / q.height * Art.H, i = r.d ? Deco.at(st, x, y) : -1; if (i >= 0) { Bubble.show(e.clientX, e.clientY - 24, Deco.poke(r.d, st, i, st.t)); return; } const p = (st.pals || []).find(([m, n]) => x >= m - 2 && x < m + 14 && y >= n - 6 && y < n + 16); if (p) { Sound.met(dice.int(0, 4)); Bubble.show(e.clientX, e.clientY - 24, dice.pick(CHAT[whoOf(F)[0]] || CHAT.cat)); } });
+  const off = Ticker.add(t => { st.t = t; a.draw(t); if (b) b.draw(t); }); d.off = () => { off(); Bubble.shut(); };
 }

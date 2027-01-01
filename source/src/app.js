@@ -54,7 +54,7 @@ const dice = { int: (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick:
 /* ── 저장: 이 브라우저 + (가능하면) 로그인한 계정 ── */
 const Store = (() => {
   const KEY = 'chagok.v1', DAY = 864e5, GAPS = [1, 3, 7, 14, 30, 60];
-  const blank = () => ({ v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, mod: {}, seen: {}, asks: {}, badges: {}, days: [], stats: { runs: 0, errors: 0, fixed: 0, lines: 0, guess: 0, guessBest: 0, repaired: 0, shop: 0, rewind: 0 }, set: { sound: true, music: true, vol: 50, slow: false, open: false, talk: 0 } });
+  const blank = () => ({ v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, mod: {}, seen: {}, asks: {}, mine: {}, deco: {}, best: {}, duel: {}, rev: {}, badges: {}, days: [], stats: { runs: 0, errors: 0, fixed: 0, lines: 0, guess: 0, guessBest: 0, repaired: 0, shop: 0, rewind: 0 }, set: { sound: true, music: true, vol: 50, slow: false, open: false, talk: 0 } });
   let d = blank(), drafts = {}, cloud = null, ready = false, busy = false, dirty = false, timer = 0;
   const watchers = new Set();
 
@@ -72,6 +72,12 @@ const Store = (() => {
     for (const id of Object.keys(b.seen || {})) r.seen[id] = 1;
     r.asks ||= {};
     for (const [id, m] of Object.entries(b.asks || {})) { const t = r.asks[id] ||= {}; for (const [i, v] of Object.entries(m)) t[i] = Math.max(t[i] || 0, v); }
+    /* 방 꾸미기와 고친 코드는 나중 것, 미니게임은 높은 점수, 싸움은 이긴 것을 모두, 복습은 많이 한 날을 남긴다 */
+    for (const k of ['mine', 'deco']) for (const [id, v] of Object.entries(b[k] || {})) { const m = (r[k] ||= {})[id]; if (v && (!m || (v.t || 0) > (m.t || 0))) r[k][id] = v; }
+    for (const [id, v] of Object.entries(r.mine || {})) { const from = v.t === ((b.mine || {})[id] || {}).t ? b : a, f = (from.floors || {})[id]; if (v.c != null && f && f.s && r.floors[id]) r.floors[id] = { ...r.floors[id], s: f.s }; } /* 고친 코드와 방의 모습은 같은 쪽 것으로 */
+    for (const [id, v] of Object.entries(b.best || {})) (r.best ||= {})[id] = Math.max(r.best[id] || 0, v || 0);
+    { const x = b.duel || {}, y = r.duel ||= {}; if (x.c != null && (y.c == null || (x.t || 0) > (y.t || 0))) { y.c = x.c; y.t = x.t; } y.win = { ...x.win, ...y.win }; y.n = Math.max(y.n || 0, x.n || 0); }
+    for (const [k, v] of Object.entries(b.rev || {})) { const m = (r.rev ||= {})[k]; if (!m || (v && v.n || 0) > (m.n || 0)) r.rev[k] = v; }
     for (const [id, t] of Object.entries(b.badges || {})) r.badges[id] = Math.min(r.badges[id] || Infinity, t);
     for (const [k, v] of Object.entries(b.stats || {})) r.stats[k] = Math.max(r.stats[k] || 0, v || 0);
     r.days = [...new Set([...r.days, ...(b.days || [])])].sort().slice(-120);
@@ -82,7 +88,7 @@ const Store = (() => {
   let held = false;
   function put(k, v) { if (held) return; for (;;) try { localStorage.setItem(k, v); return; } catch (e) { if (!/quota/i.test(e.name + e.message) || !Backup.shrink()) return; } }
   function local() { put(KEY, JSON.stringify(d)); }
-  function save() { local(); Town.later(); Vault.later(); dirty = true; clearTimeout(timer); timer = setTimeout(push, 1500); }
+  function save() { local(); SaveMark.hit(); Town.later(); Vault.later(); dirty = true; clearTimeout(timer); timer = setTimeout(push, 1500); }
   async function push() {
     if (!cloud || !ready || busy || !dirty) return;
     busy = true; dirty = false;
@@ -113,7 +119,7 @@ const Store = (() => {
       connect();
     },
     onChange: f => watchers.add(f),
-    draft(k, v) { if (v === undefined) return drafts[k]; if (v === null) delete drafts[k]; else drafts[k] = v; put(KEY + '.draft', JSON.stringify(drafts)); },
+    draft(k, v) { if (v === undefined) return drafts[k]; if (v === null) delete drafts[k]; else drafts[k] = v; put(KEY + '.draft', JSON.stringify(drafts)); SaveMark.hit(); Vault.later(); },
     floor: id => d.floors[id],
     /* 의뢰: 0 안 함, 1 정답 봄, 2 힌트 봄, 3 혼자 해결 */
     asks: id => (d.asks || {})[id] || {},
@@ -132,10 +138,10 @@ const Store = (() => {
     finish(F, lines) {
       const old = d.floors[F.id];
       d.floors[F.id] = { ...(old || { box: 0, due: Date.now() + GAPS[0] * DAY }), t: Date.now(), gold: !!(old && old.gold) || !d.seen[F.id], s: d.keep[F.id] || {}, lines };
-      save();
+      if ((d.mine || {})[F.id]) d.mine[F.id] = { c: null, t: Date.now() }; /* 미션을 다시 깨면 그 코드로 새로 짓는다 */ save();
     },
     review(id, ok) { const f = d.floors[id]; f.box = ok ? Math.min((f.box || 0) + 1, GAPS.length - 1) : Math.max((f.box || 0) - 1, 0); f.due = Date.now() + GAPS[ok ? f.box : 0] * DAY; if (ok) d.stats.repaired++; save(); },
-    reset() { Backup.make('before'); const e = d.epoch + 1, { set, me, hide } = d; d = blank(); d.epoch = e; if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
+    reset() { Backup.make('before'); Vault.forget(); const e = d.epoch + 1, { set, me, hide } = d; d = blank(); d.epoch = e; if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
     out: () => 'CHAGOK1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))),
     paste(text) { const t = text.trim().replace(/\s+/g, ''); if (!t.startsWith('CHAGOK1.')) return false; try { Backup.make('before'); d = merge(d, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(8)), c => c.charCodeAt(0))))); save(); return true; } catch { return false; } }
   };
@@ -273,6 +279,8 @@ const Sound = (() => {
     tap: () => tone(330, 0, 0.05, 'square', 0.025),
     met: i => tone(P(3 + i % 5), 0, 0.14, 'triangle', 0.09),
     brick: () => { tone(180, 0, 0.12, 'square', 0.05, 90); noise(0, 0.1, 0.25); [0, 2, 3, 5].forEach((k, i) => tone(P(k), 0.1 + i * 0.07, 0.2, 'triangle', 0.08)); },
+    pluck: i => { tone(P(i), 0, 0.3, 'triangle', 0.1); tone(P(i) * 2, 0, 0.12, 'square', 0.01); },
+    pop: () => { tone(520, 0, 0.07, 'square', 0.05, 140); noise(0, 0.06, 0.3); },
     oops: () => { tone(230, 0, 0.14, 'triangle', 0.07, 170); tone(170, 0.12, 0.2, 'triangle', 0.06, 130); },
     thud: () => { tone(95, 0, 0.35, 'sine', 0.35, 38); noise(0, 0.35, 0.7); },
     fanfare: () => { Music.hush(2200); [[0, 0], [2, 0.1], [3, 0.2], [5, 0.32], [3, 0.46], [5, 0.56], [7, 0.7]].forEach(([k, t]) => { tone(P(k), t, 0.26, 'square', 0.035); tone(P(k) / 2, t, 0.26, 'triangle', 0.06); }); },
@@ -587,15 +595,15 @@ function soundButton() {
 }
 function drawBar(route, lesson) {
   const bar = $('#bar');
-  if (lesson) { bar.replaceChildren(h('a', { class: 'icon', href: '#', 'aria-label': '탑으로 돌아가기', title: '탑으로' }, svg('back')), h('div', { class: 'where' }, h('b', {}, `${lesson.no}층 ${lesson.F.name}`), h('span', {}, lesson.topic || lesson.F.topic)), lesson.bricks, soundButton()); return; }
+  if (lesson) { bar.replaceChildren(h('a', { class: 'icon', href: '#', 'aria-label': '탑으로 돌아가기', title: '탑으로' }, svg('back')), h('div', { class: 'where' }, h('b', {}, `${lesson.no}층 ${lesson.F.name}`), h('span', {}, lesson.topic || lesson.F.topic)), lesson.bricks, SaveMark.el(), soundButton()); return; }
   bar.replaceChildren(h('a', { class: 'brand', href: '#', 'aria-label': '차곡차곡 자바스크립트 첫 화면' }, svg('brand'), h('span', {}, '차곡차곡')),
-    h('nav', { 'aria-label': '화면 고르기' }, TABS.filter(([k]) => k !== 'town' || Town.on).map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), soundButton(), h('claude-share', {}));
+    h('nav', { 'aria-label': '화면 고르기' }, TABS.filter(([k]) => k !== 'town' || Town.on).map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), SaveMark.el(), soundButton(), h('claude-share', {}));
 }
 
 /* ── 첫 화면: 탑 ── */
 const go = k => { if (location.hash.slice(1) === k) render(); else location.hash = k; };
-function roomCanvas(F, state, lit) {
-  const c = canvas(Art.W, Art.H), paint = (s, t, party) => Art.room(c, F.room, F.zone, F.web ? { ...s, deco: F.deco, who: whoOf(F)[0] } : s, t, { seed: floorNo(F), party });
+function roomCanvas(F, state, lit, { deco = null, out = () => null, st } = {}) {
+  const c = canvas(Art.W, Art.H), paint = (s, t, party) => Art.room(c, F.room, F.zone, F.web ? { ...s, deco: F.deco, who: whoOf(F)[0] } : s, t, { seed: floorNo(F), party, deco, out: out(), st });
   return { c, draw: (t, party) => { try { paint(state || {}, t, party); } catch { state = {}; paint(state, t, party); } Art.lamps(c, lit || lampsOf(F), t); } };
 }
 const lampsOf = F => (REQUESTS[F.id] || []).map((q, i) => !!Store.asks(F.id)[i]);
@@ -603,7 +611,8 @@ const whoOf = F => F.who || ['beaver', '비버 반장'];
 
 /* 탑 한 채와 그 둘레: 하늘, 마당, 산책하는 주민, 층 눈금. 내 탑과 이웃의 탑이 같이 쓴다
    rec[i] = i + 1층의 { s, gold, lit } 또는 null, next = 공사 중인 층 번호 */
-function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, siteText = '공사 중', cracked = new Set(), host = 'beaver', foot = '', rideText = '1층부터 올라가며 보기' }) {
+function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, siteText = '공사 중', cracked = new Set(), host = 'beaver', foot = '', rideText = '1층부터 올라가며 보기', out = null, st = { t: 0 } }) {
+  const brick = no => { const b = out && out.b, c = b && (b[no] || b[0]); return c ? Deco.trio(c) : null; }, bands = [];
   const N = FLOORS.length, draws = [], tower = h('div', { class: 'tower' }), spots = Array(N + 1).fill(null), done = rec.filter(Boolean).length;
   /* 아직 짓지 않은 층은 청사진으로 */
   const later = FLOORS.filter((F, i) => !rec[i] && i + 1 !== next);
@@ -624,13 +633,14 @@ function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, site
       tower.append(cr, spots[no] = site = h(onSite ? 'button' : 'div', { class: 'floor site', onclick: onSite, 'aria-label': `${no}층 ${F.name} ${siteText}` }, st, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, h('span', {}, siteText))));
       draws.push(t => { Art.crane(cr, t); Art.site(st, F.zone, t); });
     } else if (r) {
-      const { c, draw } = roomCanvas(F, r.s, r.lit), bad = cracked.has(F.id);
+      const { c, draw } = roomCanvas(F, r.s, r.lit, { deco: r.d, out: () => brick(no) }), bad = cracked.has(F.id);
       const b = h('button', { class: 'floor', style: `--band:${BAND[F.zone]}`, onclick: () => tap(no), 'aria-label': `${no}층 ${F.name} 자세히 보기${bad ? ', 금이 감' : ''}` }, c, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, r.gold ? h('i', { class: 'gold', title: '정답을 보지 않고 완공' }) : null, h('span', {}, bad ? '금이 갔어요' : F.topic)));
       const w = { on: false, t: 8, joy: 0, draw: t => { w.t = t; draw(t, t < w.joy); if (bad) Art.crack(c, no); } };
-      b.addEventListener('pointerenter', () => { w.joy = w.t + 12; }); spots[no] = b;
+      b.addEventListener('pointerenter', () => { w.joy = w.t + 12; }); spots[no] = b; bands.push([no, b, F]);
       watch.set(b, w); io.observe(b); draws.push(t => { w.t = t; if (w.on) w.draw(t); }); tower.append(b);
     }
   }
+  const props = canvas(440, 86, { class: 'props' }), paintYard = () => { if (out) Deco.yardPaint(props, out, st.t, st); };
   const land = canvas(440, 86, { class: 'land' }); draws.push(t => (t % 8 === 0 || !land.dataset.ok) && (land.dataset.ok = 1, Art.ground(land, t, night(), SEASON)));
   /* 탑 앞을 산책하는 주민들. 누르면 좋아한다 */
   const kinds = [...new Set([host, ...FLOORS.filter((F, i) => rec[i]).reverse().map(F => whoOf(F)[0])])].slice(0, 7), walk = canvas(440, 32, { class: 'walk' });
@@ -639,35 +649,52 @@ function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, site
   draws.push(t => { walkT = t; Art.stroll(walk, t, pals); });
   /* 이웃이 놓고 간 꽃 */
   const bed = canvas(440, 24, { class: 'bed' }); let flowers = []; draws.push(t => t % 4 === 0 && flowers.length && Art.flowers(bed, flowers, t));
-  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, walk, bed), h('footer', { class: 'soil' }, foot));
+  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, props, walk, bed), h('footer', { class: 'soil' }, foot));
   const bits = [['cloud', 12, '7%', 1], ['cloud', 30, '70%', 1], ['bird', 9, '0', 2], ['bird', 24, '0', 2], ['bird', 41, '0', 2], ['cloud', 48, '12%', 1], ['balloon', 58, '80%'], ['cloud', 66, '64%', 1], ['plane', 74, '8%', 1], ['star', 86, '14%'], ['star', 91, '82%'], ['satellite', 94, '74%'], ['star', 97, '30%'], ['moon', 98, '9%']];
   bits.forEach(([name, up, x, drift], i) => { const c = name === 'bird' ? canvas(9, 6, { class: 'air fly' }) : canvas(1, 1, { class: 'air' + (drift ? ' drift' : '') }); if (name === 'bird') { draws.push(t => Art.bird(c, t + i * 2)); c.style.setProperty('--w', `${-i * 7}s`); } else Art.floating(c, name); c.style.cssText += `;left:${x};bottom:${up}%;width:${c.width * (name === 'moon' ? 6 : 4)}px`; sky.insertBefore(c, tower); });
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'region', 'aria-label': label }, sky);
   const rail = makeRail(scene, { spots, built: [false, ...rec.map(Boolean)], next: next <= N ? next : 0, titles: ['', ...FLOORS.map(F => F.name)] });
   const ride = () => rail.ride(Math.min(next, N));
-  const view = h('div', { class: 'scene-box' }, scene, rail.el, done > 2 ? h('button', { class: 'ride', type: 'button', 'aria-label': rideText, title: rideText, onclick: () => { Sound.met(2); ride(); } }, svg('play'), h('span', {}, rideText)) : ''), calmDown = weatherOn(view, () => tower.offsetWidth);
+  const view = h('div', { class: 'scene-box' }, scene, rail.el, done > 2 ? h('button', { class: 'ride', type: 'button', 'aria-label': rideText, title: rideText, onclick: () => { Sound.met(2); ride(); } }, svg('play'), h('span', {}, rideText)) : ''), calmDown = weatherOn(view, () => tower.offsetWidth, () => out && out.wt);
+  /* 꾸민 배경: 하늘색, 벽돌 색, 마당의 물건, 하늘에 띄운 것 */
+  let flies = []; const yardSeen = new IntersectionObserver(es => es.forEach(e => { props.seen = e.isIntersecting; })); yardSeen.observe(props);
+  function place() { if (!flies.length) return; const k = tower.offsetWidth / Art.W, y0 = sky.getBoundingClientRect().top; for (const f of flies) { const s = spots[f.no] || site || tower, r = s.getBoundingClientRect(); f.c.style.width = f.c.width * k + 'px'; f.c.style.top = r.top - y0 + r.height / 2 - f.c.height * k / 2 + 'px'; f.c.style.left = `calc(50% + ${(f.x - f.c.width / 2) * k}px)`; } }
+  function dress(D) {
+    out = D && !Deco.blank(D) ? D : null; sky.style.background = out && out.s ? `linear-gradient(to bottom, ${out.s[0]}, ${out.s[1]})` : ''; props.hidden = !out; props.getContext('2d').clearRect(0, 0, 440, 86); paintYard();
+    for (const [no, b, F] of bands) { const c = brick(no), m = c && Deco.mix(c[0], '#1a1426', 0.3); b.style.setProperty('--band', m || BAND[F.zone]); b.classList.toggle('pale', !!m && Deco.light(m) > 0.5); } watch.forEach(w => { if (w.on) w.draw(w.t); });
+    flies.forEach(f => f.c.remove()); flies = (out ? out.L : []).map((e, i) => e[0] === 'f' && Items.get(e[1]) ? { i, x: e[2], no: clamp(Math.round(e[3]), 1, N), o: Items.get(e[1]) } : null).filter(Boolean).map(f => { f.c = canvas(f.o.w + 6, f.o.h + 30, { class: 'air fly-thing' }); f.c.addEventListener('click', ev => { const say = Deco.poke(out, st, f.i, st.t); Bubble.show(ev.clientX, ev.clientY - 20, say); Fx.burst([ev.clientX, ev.clientY], 5, ['별']); }); sky.insertBefore(f.c, tower); return f; }); place(); drawFlies(st.t);
+  }
+  const drawFlies = t => flies.forEach(f => { const g = f.c.getContext('2d'); g.clearRect(0, 0, f.c.width, f.c.height); f.o.draw(Art.brush(g, t), 3, 8, t + f.i * 5, (st.n || {})[f.i] || 0); });
+  draws.push(t => { st.t = t; if (out && props.seen !== false && out.L.some(e => e[0] !== 'f')) paintYard(); if (flies.length) drawFlies(t); });
+  /* 마당의 물건을 누르면 반응한다 (탑의 1층보다 먼저 받는다) */
+  scene.addEventListener('click', e => { if (!out || props.classList.contains('edit')) return; const r = props.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom) return; const i = Deco.at(st, (e.clientX - r.left) / r.width * 440, (e.clientY - r.top) / r.height * 86); if (i < 0) return; e.stopPropagation(); e.preventDefault(); const say = Deco.poke(out, st, i, st.t), b = st.box[i]; Bubble.show(r.left + (b[0] + b[2] / 2) / 440 * r.width, r.top + b[1] / 86 * r.height, say); paintYard(); }, true);
+  const fitFlies = new ResizeObserver(place); fitFlies.observe(sky); dress(out);
   const off = Ticker.add(t => draws.forEach(f => f(t)));
   return {
-    view, scene, tower, rail, ride, plant(list) { flowers = list; Art.flowers(bed, flowers, walkT); }, cheer() { watch.forEach(w => { if (w.on) w.joy = w.t + 30; }); pals.forEach(p => { p.joy = walkT + 30; }); },
+    view, scene, tower, rail, ride, props, dress, paintYard, plant(list) { flowers = list; Art.flowers(bed, flowers, walkT); }, cheer() { watch.forEach(w => { if (w.on) w.joy = w.t + 30; }); pals.forEach(p => { p.joy = walkT + 30; }); },
     toSite() { const s = site || tower.querySelector('.floor'); if (next <= 2) scene.scrollTop = scene.scrollHeight; else if (s) { const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.42; } rail.start(); },
     toGround() { scene.scrollTop = scene.scrollHeight; rail.start(); },
-    stop() { off(); io.disconnect(); rail.stop(); calmDown(); }
+    toFloor(no) { const s = spots[no]; if (!s) { this.toSite(); return; } const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.3; rail.start(); },
+    stop() { off(); yardSeen.disconnect(); fitFlies.disconnect(); Bubble.shut(); io.disconnect(); rail.stop(); calmDown(); }
   };
 }
-function towerView() {
-  const next = Store.next(), done = Store.count(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, open = Store.d.set.open;
-  const T = towerScene({
-    rec: FLOORS.map(F => { const r = Store.floor(F.id); return r ? { s: r.s, gold: r.gold } : null; }), next, label: '내가 쌓은 탑', cracked: due, tap: no => floorDialog(no),
+function myTower(more = {}) {
+  const next = Store.next(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, open = Store.d.set.open;
+  return towerScene({
+    rec: FLOORS.map(F => { const r = Store.floor(F.id); return r ? { s: r.s, gold: r.gold, d: decoOf(F.id) } : null; }), out: decoOf('out'), next, label: '내가 쌓은 탑', cracked: due, tap: no => go('room-' + no),
     onSite: () => go('floor-' + next), onGhost: open ? no => go('floor-' + no) : null, siteText: next <= N && Store.d.at[FLOORS[next - 1].id] ? '이어서 짓기' : '공사 시작',
-    foot: `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`
-  }), { scene } = T;
+    foot: `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`, ...more
+  });
+}
+function towerView() {
+  const next = Store.next(), done = Store.count(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, T = myTower(), { scene } = T;
 
   /* 옆 안내판 */
   const F = FLOORS[next - 1], start = !done && !(Store.d.at.f01 > 0), at = F ? Store.d.at[F.id] || 0 : 0;
   const side = h('aside', { class: 'side' });
   if (start) side.classList.add('first');
   if (start) side.append(h('div', { class: 'hello' }, h('h1', {}, '차곡차곡 자바스크립트'), h('p', {}, '자바스크립트를 처음부터 한 층씩 배워요. 미션을 통과하면 내가 쓴 코드가 이 탑의 새 층이 돼요.'), h('p', { class: 'more' }, `모두 ${N}층, 미션 ${MISSIONS}개예요. 한 층에 5분에서 10분쯤 걸리고, 꼭대기에서는 진짜 웹사이트를 만들어요.`)),
-    h('div', { class: 'rule' }, h('p', { class: 'label' }, '이 탑의 규칙은 하나예요'), h('p', {}, h('b', {}, '외우지 않아요. '), '언제 쓰는지만 알면 돼요. 모양은 카드에서 꺼내 보면서 쓰면 되니까요.')),
+    h('div', { class: 'rule' }, h('p', { class: 'label' }, '이 탑의 규칙은 하나예요'), h('p', {}, h('b', {}, '외우지 않아요. '), '언제 쓰는지만 알면 돼요. 모양은 카드에서 꺼내 보면서 쓰면 되니까요.'), h('p', { class: 'small-print more' }, '내 기록은 이 브라우저와 서버에 저절로 저장돼요. 기록 탭에서 끌 수 있어요.')),
     h('div', { class: 'ease' }, h('p', { class: 'label' }, '설명을 얼마나 쉽게 할까요?'), Guide.picker(() => {}, { say: true })),
     h('div', { class: 'next solo' }, h('button', { class: 'btn px', onclick: () => go('floor-1') }, '첫 삽 뜨기')));
   else if (F) side.append(h('div', { class: 'hello more' }, h('h1', {}, done ? `${done}층까지 올렸어요` : '첫 층을 짓는 중'), h('p', {}, `지금 직급은 ${Store.rank()}. ${F.zone + 1}구역을 마치면 ${ZONES[F.zone].to} 올라가요.`)),
@@ -676,6 +703,7 @@ function towerView() {
   const wait = Store.waiting();
   if (wait.length) { const [W0] = wait[wait.length - 1]; side.append(h('div', { class: 'crack orders px' }, h('div', {}, h('p', { class: 'label' }, `기다리는 의뢰 ${wait.length}개`), h('p', { class: 'more' }, `${josaOf(whoOf(W0)[1])} 부탁할 게 있대요. 빈 화면에서 처음부터 직접 쓰는 문제예요.`)), h('button', { class: 'btn plain small px', onclick: () => go(wait.length > 3 ? 'asks' : 'ask-' + floorNo(W0)) }, '의뢰 보기'))); }
   if (due.size) side.append(h('div', { class: 'crack px' }, h('div', {}, h('p', { class: 'label' }, `금이 간 층 ${due.size}개`), h('p', { class: 'more' }, '배운 지 좀 된 층이에요. 짧은 문제를 풀면 튼튼해져요.')), h('button', { class: 'btn plain small px', onclick: () => go('check') }, '안전 점검')));
+  if (done) side.append(h('div', { class: 'crack paint-card px' }, h('div', {}, h('p', { class: 'label' }, '내 탑 꾸미기'), h('p', { class: 'more' }, '지은 층을 누르면 내 코드를 고치고 방을 꾸밀 수 있어요. 빵 개수도 벽 색도 마음대로요.')), h('button', { class: 'btn plain small px', onclick: () => go('yard') }, '배경 꾸미기')));
   if (Town.on && done && !Town.me()) side.append(h('div', { class: 'crack lots px more' }, h('div', {}, h('p', { class: 'label' }, '마을에 이웃이 모이고 있어요'), h('p', {}, '다른 사람이 꾸민 탑을 구경하고, 내 탑도 세워 보세요.')), h('button', { class: 'btn plain small px', onclick: () => go('town') }, '마을 가기')));
   if (!start) {
     const s = Store.d.stats, on = new Set(Store.d.days), now = new Date(), mon = (now.getDay() + 6) % 7;
@@ -685,7 +713,7 @@ function towerView() {
   /* 안내판 위에서 굴린 휠도 탑을 움직인다 */
   side.addEventListener('wheel', e => { if (side.scrollHeight <= side.clientHeight + 2) scene.scrollTop += e.deltaY; }, { passive: true });
   let gone = false; Town.myBed(list => { if (!gone) T.plant(list); }, () => { if (!gone) T.cheer(); });
-  return { el: h('div', { class: 'home' }, T.view, side), enter() { T.toSite(); vaultCard(side); }, leave() { gone = true; T.stop(); } };
+  return { el: h('div', { class: 'home' }, T.view, side), enter() { if (lastRoom) { T.toFloor(lastRoom); lastRoom = 0; } else T.toSite(); linkCard(side); }, leave() { gone = true; T.stop(); } };
 }
 
 const josaOf = name => name + World.josa(name, '이', '가');
@@ -697,20 +725,6 @@ function dialog(...kids) {
   d.addEventListener('close', () => { d.off && d.off(); d.remove(); });
   document.body.append(d); d.showModal(); return d;
 }
-function floorDialog(no) {
-  const F = FLOORS[no - 1], rec = Store.floor(F.id), codes = Store.d.code[F.id] || {}, keep = F.steps.findIndex(s => s.keep), src = codes[keep] || codes[F.steps.length - 1] || '';
-  const { c, draw } = roomCanvas(F, rec.s); let song = null;
-  const site = F.web && codes[keep] ? h('div', { class: 'glass mini' }) : null, page = site && Web.open({ ...F.steps[keep].files, ...codes[keep] }, { title: '내가 만든 페이지' }, () => {}); if (site) site.append(page.el);
-  const d = dialog(h('h2', {}, `${no}층 ${F.name}`), c, site ? h('p', { class: 'label' }, '이 층에서 만든 내 페이지') : null, site, !F.web && src ? h('p', { class: 'label' }, '이 층을 지은 내 코드') : null, !F.web && src ? paper(src) : null,
-    h('div', { class: 'go' },
-      F.music ? h('button', { class: 'btn px', onclick: () => { clearInterval(song); let i = -1; const ns = rec.s.notes || []; Music.hush(ns.length * 250 + 900); song = setInterval(() => { i++; rec.s.at = i < ns.length ? i : null; if (i >= ns.length) { clearInterval(song); return; } Sound.note(ns[i]); }, 250); } }, '내 곡 듣기') : null,
-      F.id === 'f30' ? h('button', { class: 'btn px', onclick: () => { d.close(); go('game'); } }, '게임하기') : null,
-      REQUESTS[F.id] ? h('button', { class: `btn px ${F.music || F.id === 'f30' ? 'plain' : ''}`, onclick: () => { d.close(); go('ask-' + no); } }, `의뢰 ${Object.keys(Store.asks(F.id)).length} / ${REQUESTS[F.id].length}`) : null,
-      h('button', { class: 'btn plain px', onclick: () => { d.close(); go('floor-' + no); } }, '미션 다시 보기'),
-      h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기')));
-  const off = Ticker.add(draw); d.off = () => { off(); clearInterval(song); delete rec.s.at; if (page) page.close(); };
-}
-
 /* ── 미션 화면 ── */
 /* ask면 미션 대신 주민 의뢰를 푼다. 의뢰는 순서 없이 아무거나 풀 수 있고, 코드는 층 코드와 따로 저장한다 */
 function lessonView(no, ask, pickOne) {
@@ -1113,11 +1127,14 @@ function render() {
   if (finale.close) { finale.close(); finale.close = null; }
   document.querySelectorAll('dialog').forEach(d => d.close()); Guide.shut();
   if (view && view.leave) view.leave();
+  const back = /^#back-([a-z0-9]{40})$/.exec(location.hash); if (back) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => backDialog(back[1]), 300); }
   const key = location.hash.slice(1), m = /^floor-(\d+)$/.exec(key), no = m ? +m[1] : 0;
   const a = /^ask-(\d+)(?:-(\d+))?$/.exec(key), askNo = a ? +a[1] : 0, AF = FLOORS[askNo - 1];
-  const proj = /^studio-(\w+)$/.exec(key);
+  const proj = /^studio-(\w+)$/.exec(key), rm = /^room-(\d+)(-deco)?$/.exec(key);
   if (no >= 1 && no <= FLOORS.length && Store.canOpen(no)) view = (FLOORS[no - 1].web ? webView : lessonView)(no);
   else if (AF && REQUESTS[AF.id] && (Store.floor(AF.id) || Store.d.set.open)) view = (AF.web ? webView : lessonView)(askNo, true, a[2] && REQUESTS[AF.id][a[2] - 1] ? a[2] - 1 : undefined);
+  else if (rm && Store.floor((FLOORS[rm[1] - 1] || {}).id)) view = roomView(+rm[1], rm[2] ? 'deco' : 'code');
+  else if (key === 'yard') view = yardView();
   else if (key === 'asks') view = asksView();
   else if (key === 'town' && Town.on) view = townView();
   else if (/^visit-[a-z0-9]{16}$/.test(key) && Town.on) view = visitView(key.slice(6));
@@ -1142,7 +1159,7 @@ function start(saved) {
   Store.onChange(() => { if (view && !view.bar && !document.querySelector('dialog[open], .fin')) render(); });
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  render(); Vault.later(); if (Store.count()) Backup.stay();
+  render(); Vault.later(1500); Vault.sync(); if (Store.count()) Backup.stay();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ d: Store.d, drafts: Store.drafts }));

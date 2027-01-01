@@ -1,0 +1,17 @@
+/* 안전 모드: 남의 코드가 바깥(window, Function)에 닿거나 화면을 멈추지 못해야 한다 */
+globalThis.acorn = require('acorn'); const Engine = require('../src/engine.js'); let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log(c ? '통과' : '✗ 실패', m); };
+globalThis.LEAK = 0; const run = (src, o) => Engine.run(src, { safe: true, maxTrace: 0, maxSteps: 4000, maxMs: 300, globals: ({ emit, stop }) => ({ hit: (...a) => emit('hit', a), halt: () => stop(), me: Object.freeze({ hp: 50 }) }), ...o });
+/* 되는 것 */
+let R = run('const list = [3, 1, 2]; let sum = 0; for (const x of list) { sum += x; } function f(a) { if (a > 5) { return "크다"; } return "작다"; } hit(f(sum), me.hp, Math.max(1, 2), list.includes(2), `${sum}점`);'); ok(!R.error && JSON.stringify(R.events[0].args) === '["크다",50,2,true,"6점"]', '보통 코드는 그대로 돈다 ' + (R.error ? R.error.ko : ''));
+R = run('let i = 0; while (true) { i++; if (i === 3) { halt(); } } hit(1);'); ok(R.stopped && !R.events.length && R.error.kind === 'stop', '바깥 함수가 멈추면 끝난다');
+R = run('const o = { a: 1 }; o.b = 2; const a = [1]; a.push(5); a[3] = 9; hit(o.a + o.b, a.length, a.map((x) => x * 2)[1]);'); ok(!R.error && JSON.stringify(R.events[0].args) === '[3,4,10]', '객체와 배열');
+/* 막혀야 하는 것 */
+const ESC = ['const { constructor: C } = () => {}; JSON.parse(\'"LEAK=1"\', C)();', '(() => {}).constructor("LEAK=1")();', '[].constructor.constructor("LEAK=1")();', 'const k = "constr" + "uctor"; hit([][k], "a"[k], ({})[k], me[k], hit[k]);', 'hit(Math.floor.constructor);', 'this.LEAK = 1;', 'class A {} ; hit(A);', 'new Array(5);', 'window.LEAK = 1;', 'globalThis.LEAK = 1;', 'document.title = "x";', 'console.log(1);', 'JSON.stringify({});', 'Object.keys({});', 'setTimeout(() => {}, 1);', 'fetch("/x");', 'const a = []; a["__proto__"] = null;', 'const o = {}; o["__proto__"] = { x: 1 }; hit(o.x);', 'me.hp = 999; hit(me.hp);', '/a+/.test("aaa");', 'const [a] = [1];', 'function f({ a }) {}', 'try { halt(); } catch (e) { hit(1); }', '`${[[1]]}`.length; [[1]].join();'];
+for (const src of ESC) { const r = run(src), args = r.events.flatMap(e => e.args); ok(!globalThis.LEAK && !args.some(a => typeof a === 'function' || a === 999 || a === 1 && /__proto__|catch/.test(src)) && (r.error || args.every(a => a === undefined || a === 50)), '막음: ' + src.slice(0, 64)); }
+/* 멈추게 하는 것 */
+const HANG = ['while (true) {}', 'let s = "a"; while (true) { s = s + s; }', 'let a = [1, 2, 3]; while (true) { a = a.concat(a); }', 'let a = [1, 2, 3, 4, 5, 6, 7, 8, 9]; for (let i = 0; i < 40; i++) { a = [a, a, a, a, a, a, a, a, a]; } hit(`${a}`, a + "x", a == "y");', 'function f() { return f(); } f();', 'let a = []; for (;;) { a.push(a); }'];
+for (const src of HANG) { const t = Date.now(), r = run(src), ms = Date.now() - t; ok(ms < 900 && (r.error || src.includes('hit')), `안 멈춤 ${ms}ms: ${src.slice(0, 56)}`); }
+/* 우리말 에러와 줄 번호 */
+R = Engine.run('let x = 1;\nput("선인쟝");', { globals: () => ({ put: n => { throw Object.assign(new Error('x'), { ko: `없는 물건이에요. [[${n}]]`, tip: '선인장' }); } }) }); ok(R.error.line === 2 && /없는 물건/.test(R.error.ko), '바깥 함수의 우리말 에러');
+R = Engine.run('for (let i = 0; i < 3; i++) {\n  put("별", i * 10);\n}\nput("달", 5);', { globals: ({ emit }) => ({ put: (...a) => emit('put', a) }) }); ok(R.events.length === 4 && R.events[0].node === R.events[2].node && R.events[3].node.arguments[1].value === 5 && R.events[3].line === 4, '놓은 줄과 자리를 안다');
+console.log('안전 모드 문제', bad); if (bad) process.exit(1);

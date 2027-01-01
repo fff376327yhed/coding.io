@@ -132,9 +132,10 @@ const Art = (() => {
   }
 
   /* 방의 뼈대 */
-  function shell(g, z) {
+  function shell(g, z, D) {
     const p = ZONE[z], { r, a } = g;
-    if (z === 5) return roof(g);
+    if (D && (D.w || D.e)) { Deco.paper(g, 0, 0, W, FLOOR, D.w || ['민무늬', z === 5 ? '#26346e' : p.wall, p.line]); a(0.10, () => r(0, 0, W, 3, '#1a1426')); if (D.w || z !== 5) { const b = D.w ? Deco.mix(D.w[1], '#1a1426', 0.35) : p.base; r(0, FLOOR - 3, W, 3, b); a(0.35, () => r(0, FLOOR - 3, W, 1, '#fff')); } Deco.ground(g, FLOOR, 6, D.f || [p.floor[0], '나무']); return; }
+    if (z === 5) { roof(g); if (D && D.f) Deco.ground(g, FLOOR, 6, D.f); return; }
     r(0, 0, W, FLOOR, p.wall);
     if (z === 0) for (let x = 8; x < W; x += 10) r(x, 0, 3, FLOOR, p.line);
     if (z === 1) for (let y = 4; y < FLOOR; y += 8) for (let x = 6 + (y / 4 % 4 ? 5 : 0); x < W; x += 10) { r(x, y, 2, 2, p.line); }
@@ -149,6 +150,7 @@ const Art = (() => {
     r(0, FLOOR - 3, W, 3, p.base); a(0.35, () => r(0, FLOOR - 3, W, 1, '#fff'));
     r(0, FLOOR, W, 6, p.floor[0]); r(0, FLOOR, W, 1, p.floor[2]); r(0, FLOOR + 3, W, 1, p.floor[1]);
     for (let x = 13; x < W; x += 29) { r(x, FLOOR + 1, 1, 2, p.floor[1]); r(x + 13, FLOOR + 4, 1, 2, p.floor[1]); }
+    if (D && D.f) Deco.ground(g, FLOOR, 6, D.f);
   }
   function roof(g) {
     const { r, a, t } = g, sky = ['#1c2760', '#22306c', '#2a3b7c', '#36498c', '#475a9b'];
@@ -159,8 +161,8 @@ const Art = (() => {
     for (let x = 4; x < W; x += 12) r(x, FLOOR - 9, 2, 9, '#8b93ad'); r(0, FLOOR - 10, W, 2, '#aab1c7'); r(0, FLOOR - 5, W, 1, '#8b93ad');
     const p = ZONE[5]; r(0, FLOOR, W, 6, p.floor[0]); r(0, FLOOR, W, 1, p.floor[2]); for (let x = 20; x < W; x += 30) r(x, FLOOR + 1, 1, 5, p.floor[1]);
   }
-  function frame(g, z) {
-    const o = ZONE[z].out, { r } = g;
+  function frame(g, z, out) {
+    const o = out || ZONE[z].out, { r } = g;
     r(0, 56, W, 4, o[0]); r(0, 56, W, 1, o[2]); r(0, 59, W, 1, o[1]);
     if (z !== 5) { r(0, 0, 4, 56, o[0]); r(0, 0, 1, 56, o[2]); r(3, 0, 1, 56, o[1]); r(W - 4, 0, 4, 56, o[0]); r(W - 4, 0, 1, 56, o[2]); r(W - 1, 0, 1, 56, o[1]); }
   }
@@ -243,7 +245,7 @@ const Art = (() => {
     },
     radio(g, s) {
       const { r, box, say, who, t, disc } = g, on = !!s.text;
-      for (let y = 4; y < 46; y += 7) for (let x = 6; x < 156; x += 7) { r(x, y, 5, 5, '#e9b687'); r(x, y, 5, 1, '#f3c89e'); r(x, y + 4, 5, 1, '#d79f6d'); }
+      if (!g.bare) for (let y = 4; y < 46; y += 7) for (let x = 6; x < 156; x += 7) { r(x, y, 5, 5, '#e9b687'); r(x, y, 5, 1, '#f3c89e'); r(x, y + 4, 5, 1, '#d79f6d'); }
       box(10, 5, 42, 16, on ? ['#e5533f', '#b93a2b', '#ff9a86'] : DARK); g.txt('방송중', 10, 7, on ? '#fff' : '#6b6a88', { align: 'center', w: 42 });
       who('rabbit', 20, 26);
       box(8, 38, 46, 12, WOOD); r(8, 38, 46, 2, '#e2b07c'); r(38, 30, 1, 8, K); r(36, 24, 5, 7, '#4b4a66'); r(36, 24, 5, 1, '#8c9bb4'); r(37, 26, 3, 1, '#8c9bb4'); r(37, 28, 3, 1, '#8c9bb4');
@@ -299,7 +301,7 @@ const Art = (() => {
     },
     vault(g, s) {
       const { r, box, disc, who, t, a, line } = g;
-      for (let x = 4; x < 156; x += 19) { r(x, 0, 18, 47, '#8fa3ae'); r(x, 0, 18, 1, '#aebfc8'); r(x + 17, 0, 1, 47, '#6f848f'); r(x + 2, 3, 1, 1, '#5b6f7a'); r(x + 14, 3, 1, 1, '#5b6f7a'); r(x + 2, 42, 1, 1, '#5b6f7a'); r(x + 14, 42, 1, 1, '#5b6f7a'); }
+      if (!g.bare) for (let x = 4; x < 156; x += 19) { r(x, 0, 18, 47, '#8fa3ae'); r(x, 0, 18, 1, '#aebfc8'); r(x + 17, 0, 1, 47, '#6f848f'); r(x + 2, 3, 1, 1, '#5b6f7a'); r(x + 14, 3, 1, 1, '#5b6f7a'); r(x + 2, 42, 1, 1, '#5b6f7a'); r(x + 14, 42, 1, 1, '#5b6f7a'); }
       disc(88, 25, 23, '#55666f'); disc(88, 25, 21, '#3a4750');
       if (s.open) {
         disc(88, 25, 19, '#1d1b2a');
@@ -327,7 +329,7 @@ const Art = (() => {
     },
     windows(g, s) {
       const { r, box, a, t } = g;
-      r(4, 0, 152, 47, '#eab44c'); for (let y = 0; y < 47; y += 6) for (let x = (y / 6 % 2) * 6 + 4; x < 156; x += 12) { r(x, y, 11, 5, '#f3c566'); r(x, y, 11, 1, '#f9d684'); }
+      r(4, 0, 152, 47, '#eab44c'); if (!g.bare) for (let y = 0; y < 47; y += 6) for (let x = (y / 6 % 2) * 6 + 4; x < 156; x += 12) { r(x, y, 11, 5, '#f3c566'); r(x, y, 11, 1, '#f9d684'); }
       for (let i = 0; i < 12; i++) {
         const x = 12 + (i % 6) * 23.5, y = 3 + Math.floor(i / 6) * 22;
         if (i >= (s.n || 0)) { a(0.25, () => { r(x, y, 18, 1, '#8a5b10'); r(x, y + 18, 18, 1, '#8a5b10'); r(x, y, 1, 18, '#8a5b10'); r(x + 17, y, 1, 18, '#8a5b10'); }); continue; }
@@ -496,10 +498,16 @@ const Art = (() => {
     const c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
     c.globalAlpha = 1; c.clearRect(0, 0, W, H);
-    const g = brush(c, t, fx);
-    shell(g, zone);
-    try { (ROOM[id] || (() => {}))(g, state || {}); } catch (e) { if (typeof console !== 'undefined') console.warn('room', id, e); }
-    frame(g, zone);
+    const g = brush(c, t, fx), D = fx.deco;
+    shell(g, zone, D);
+    if (!D || !D.e) {
+      const was = g.r; if (D && D.w) { g.bare = true; g.r = (x, y, w, h, col) => { if (c.globalAlpha === 1 && ((w >= 140 && h >= 12 && y < 46) || (y === 0 && h >= 45))) return; was(x, y, w, h, col); }; }
+      try { (ROOM[id] || (() => {}))(g, state || {}); } catch (e) { if (typeof console !== 'undefined') console.warn('room', id, e); }
+      g.r = was;
+    }
+    const pals = g.spots.length; if (D) Deco.paint(g, D, t, fx.st || {});
+    frame(g, zone, fx.out);
+    g.spots.length = Math.min(pals, g.spots.length); if (fx.st) fx.st.pals = g.spots.map(s => [...s]);
     feelings(g, t, fx);
   }
   /* 주민들의 기분: 가끔 말풍선이 뜨고, 잔치일 때는 하트가 솟는다 */
@@ -622,10 +630,11 @@ const Art = (() => {
     [['..ppp..', '.pcccp.', '.pcccp.', '.pcccp.', '..ppp..', '...s...', '.l.s...', '.lls.l.', '...sl..'], '#ffd400', '#8a5332'],
     [['...p...', '.ppppp.', '..pcp..', '.ppppp.', '...p...', '...s...', '.l.s.l.', '..lsl..', '...s...'], '#ffffff', '#ffc400'],
     [['.......', '.pp.pp.', '.ppppp.', '..pcp..', '..p.p..', '...s...', '...s.l.', '.l.sl..', '..ls...'], '#a98af0', '#ffe27a'],
-    [['.pp.pp.', '.ppppp.', '..pcp..', '.ppppp.', '.pp.pp.', '...s...', '.l.s...', '..lsl..', '...s...'], '#f6a6bb', '#e5533f']
-  ];
-  const petal = (g, k, x, y) => { const [rows, p, c] = FLOWER[(k - 1) % FLOWER.length] || FLOWER[0]; g.map(rows, x, y, { p, c, s: '#2f7a3a', l: '#4fa85a' }); };
-  function flower(canvas, k) { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); petal(brush(c), k, 1, 1); }
+    [['.pp.pp.', '.ppppp.', '..pcp..', '.ppppp.', '.pp.pp.', '...s...', '.l.s...', '..lsl..', '...s...'], '#f6a6bb', '#e5533f'],
+    [['..ppp..', '.pcpcp.', '.ppcpp.', '.pcppp.', '..ppp..', '...s...', '.l.s...', '.ll.s..', '...s.l.'], '#25212e', '#5a4d68', '#3c4433', '#56603f']
+  ], WITHER = 6;
+  const petal = (g, k, x, y) => { const [rows, p, c, s = '#2f7a3a', l = '#4fa85a'] = FLOWER[(k - 1) % FLOWER.length] || FLOWER[0]; g.map(rows, x, y, { p, c, s, l }); if (k === WITHER) for (let i = 0; i < 3; i++) { const u = (g.t + i * 7 + x) % 21; g.a(0.8 - u / 27, () => g.r(x + 1 + (i * 3 + (u >> 2)) % 6, y - u * 0.55, 1, 1, i % 2 ? '#1b1822' : '#77638c')); } };
+  function flower(canvas, k, t = 0) { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); petal(brush(c, t), k, 1, 1); }
   /* 마당 앞줄에 가운데부터 바깥으로 심는다 */
   function flowers(canvas, list, t = 0) {
     const c = canvas.getContext('2d'), mid = canvas.width / 2; c.clearRect(0, 0, canvas.width, canvas.height); const g = brush(c, t);
@@ -681,11 +690,15 @@ const Art = (() => {
   function weather(canvas, t, season, night, hole = 0) {
     const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height; c.clearRect(0, 0, w, h); const g = brush(c, t), { r, a } = g, n = Math.min(70, Math.round(w * h / 420)), mod = (v, m) => ((v % m) + m) % m;
     for (let i = 0; i < n; i++) {
+      if (season === '없음') return;
       const s = 0.6 + (i % 4) * 0.28, sway = Math.sin((t + i * 13) / (9 + i % 5)) * (3 + i % 3), x = mod(i * 71.7 + sway + t * 0.15, w), y = mod(i * 37.3 + t * s, h + 8) - 4; if (Math.abs(x - w / 2) < hole / 2 && i % 7) continue;
-      if (season === '겨울') r(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, '#ffffff');
-      else if (season === '봄') { if (i % 2) continue; r(x, y, 2, 1, i % 4 ? '#f9bccb' : '#ffffff'); if ((t + i) % 6 < 3) r(x, y + 1, 1, 1, '#f6a6bb'); }
-      else if (season === '가을') { if (i % 3) continue; const col = ['#f79448', '#e5533f', '#ffd44d'][i % 9 / 3 | 0]; r(x, y, 2, (t + i) % 6 < 3 ? 2 : 1, col); }
-      else if (night) { if (i % 3) continue; const on = Math.sin((t + i * 17) / 7); if (on > 0) a(on, () => { r(x, h - mod(i * 29 + t * 0.2, h * 0.7), 1, 1, '#f4ff9a'); }); }
+      if (season === '비') { const yy = mod(i * 37.3 + t * (5 + i % 3), h + 8) - 4; r(x - yy * 0.06, yy, 1, 4, i % 3 ? '#a9d4f2' : '#d6ecfa'); }
+      else if (season === '별똥별') { if (i % 9) { if (i % 2 && (t + i * 5) % 30 > 4) r(mod(i * 53.3, w), mod(i * 29.1, h * 0.8), 1, 1, '#fff6c9'); continue; } const u = (t * 2 + i * 23) % 90; if (u < 26) for (let k = 0; k < 9; k++) a(1 - k / 9, () => r(mod(i * 71, w) + 40 - u * 2 + k, mod(i * 31, h * 0.5) + u + k * -0.5, 2, 1, k ? '#ffe9a0' : '#ffffff')); }
+      else if (season === '비눗방울') { if (i % 3) continue; const q = 2 + i % 3, yy = h - mod(i * 41 + t * s, h + 10), c2 = ['#bfe7ff', '#f9c6dd', '#d5f6ec'][i % 9 / 3 | 0]; a(0.75, () => { for (let k = 0; k < 12; k++) r(x + Math.cos(k * 0.524) * q, yy + Math.sin(k * 0.524) * q, 1, 1, c2); r(x - 1, yy - 1, 1, 1, '#ffffff'); }); }
+      else if (season === '겨울' || season === '눈') r(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, '#ffffff');
+      else if (season === '봄' || season === '꽃잎') { if (i % 2) continue; r(x, y, 2, 1, i % 4 ? '#f9bccb' : '#ffffff'); if ((t + i) % 6 < 3) r(x, y + 1, 1, 1, '#f6a6bb'); }
+      else if (season === '가을' || season === '낙엽') { if (i % 3) continue; const col = ['#f79448', '#e5533f', '#ffd44d'][i % 9 / 3 | 0]; r(x, y, 2, (t + i) % 6 < 3 ? 2 : 1, col); }
+      else if (night || season === '반딧불') { if (i % 3) continue; const on = Math.sin((t + i * 17) / 7); if (on > 0) a(on, () => { r(x, h - mod(i * 29 + t * 0.2, h * 0.7), 1, 1, '#f4ff9a'); }); }
       else { if (i % 4) continue; a(0.85, () => { r(x, h - y, 1, 1, '#ffffff'); r(x + 1, h - y - 1, 1, 1, '#ffffff'); }); }
     }
   }

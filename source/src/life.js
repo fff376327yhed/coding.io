@@ -33,10 +33,10 @@ const Fx = (() => {
 /* ── 계절: 겨울 눈, 봄 꽃잎, 여름 반딧불, 가을 낙엽 ── */
 const SEASON = (['겨울', '겨울', '봄', '봄', '봄', '여름', '여름', '여름', '가을', '가을', '가을', '겨울'])[new Date().getMonth()];
 /* hole: 탑이 선 자리의 폭. 그 앞에는 조금만 흩날려서 방이 잘 보인다 */
-function weatherOn(box, hole = () => 0) {
+function weatherOn(box, hole = () => 0, kind = () => '') {
   const c = canvas(10, 10, { class: 'weather' }); box.append(c);
   const fit = () => { c.width = Math.max(20, Math.ceil(box.clientWidth / 4)); c.height = Math.max(20, Math.ceil(box.clientHeight / 4)); }, ro = new ResizeObserver(fit); ro.observe(box); fit();
-  const off = Ticker.add(t => Art.weather(c, t, SEASON, night(), hole() / 4));
+  const off = Ticker.add(t => Art.weather(c, t, kind() || SEASON, night(), hole() / 4));
   return () => { off(); ro.disconnect(); };
 }
 

@@ -122,7 +122,7 @@ const Engine = (() => {
 
   /* ── 실행 ── */
   function run(src, opts = {}) {
-    const { set = {}, globals, random, maxSteps = 20000, maxTrace = 700, maxMs = 1500, timers, onLog } = opts;
+    const { set = {}, globals, random, maxSteps = 20000, maxTrace = 700, maxMs = 1500, timers, onLog, safe = false } = opts;
     const outs = [], events = [], trace = [];
     const R = { ok: true, error: null, outs, events, trace, src, ast: null, vars: {}, fnCalls: {}, steps: 0 };
     let steps = 0, depth = 0, t0 = performance.now(), here = null;
@@ -160,9 +160,11 @@ const Engine = (() => {
       if (outs.length > 2000) { const e = new Halt('flood'); meta.set(e, { node: loopNode || here, kind: 'loop' }); throw e; }
       onLog && onLog(o);
     };
-    const emit = (name, args) => { events.push({ name, args, line: here ? here.loc.start.line : 0 }); };
+    const emit = (name, args) => { events.push({ name, args, line: here ? here.loc.start.line : 0, node: here }); };
+    /* 바깥에서 준 함수가 실행을 여기서 끝낸다 (사용자 코드의 try로 잡을 수 없다) */
+    const stop = () => { R.stopped = true; const e = new Halt('stop'); meta.set(e, { node: here, kind: 'stop' }); throw e; };
     const con = { log: log('log'), info: log('log'), debug: log('log'), warn: log('warn'), error: log('err'), table: log('log'), clear() { outs.length = 0; } };
-    const world = {
+    const world = safe ? { Math: SAFE_MATH(random), undefined, NaN, Infinity, ...(globals ? globals({ emit, log: con.log, stop }) : {}) } : {
       console: con, Math: random ? Object.create(Math, { random: { value: random } }) : Math, JSON, Number, String, Boolean, Array, Object, Date, Map, Set, RegExp, Symbol, BigInt,
       Error, TypeError, RangeError, ReferenceError, SyntaxError,
       parseInt, parseFloat, isNaN, isFinite, NaN, Infinity, undefined,
@@ -172,7 +174,7 @@ const Engine = (() => {
       setInterval: (f, ms = 0, ...a) => timers ? timers.set(() => R.fire(f, a), +ms || 0, true) : 0,
       clearTimeout: id => { timers && timers.clear(id); },
       clearInterval: id => { timers && timers.clear(id); },
-      ...(globals ? globals({ emit, log: con.log }) : {})
+      ...(globals ? globals({ emit, log: con.log, stop }) : {})
     };
     for (const k of Object.keys(world)) root.add(k, 'builtin', world[k]);
     const top = new Scope(root, '', false);
@@ -216,7 +218,7 @@ const Engine = (() => {
         }
       } finally { if (depth > 0) depth--; }
     }
-    const short = v => { const t = fmt(v, false); return t.length > 42 ? t.slice(0, 41) + '…' : t; };
+    const short = v => { if (!maxTrace) return ''; const t = fmt(v, false); return t.length > 42 ? t.slice(0, 41) + '…' : t; };
 
     /* 이름 묶기 (구조 분해 포함) */
     function bind(pat, v, scope, kind, assign) {
@@ -280,6 +282,7 @@ const Engine = (() => {
     const text = n => src.slice(n.start, n.end);
     /* 조건식에 실제 값을 끼워 넣어 보여 준다: score >= 60 → 75 >= 60 */
     function filled(node, scope) {
+      if (!maxTrace) return '';
       const edits = [];
       const visit = n => {
         if (!n) return;
@@ -480,6 +483,7 @@ const Engine = (() => {
     const keyOfMember = (n, scope) => n.computed ? ev(n.property, scope) : n.property.name;
     function getProp(o, k, node) {
       if (o == null) throw fail(TypeError, `Cannot read properties of ${o} (reading '${String(k)}')`, node, 'nullprop', { v: o, prop: String(k), obj: node.object });
+      if (safe) return safeProp(o, k);
       const v = o[k];
       if (v === Function || k === '__proto__' || (k === 'constructor' && isFn(o))) throw fail(TypeError, `${String(k)} is blocked here`, node, 'blocked');
       return v;
@@ -494,6 +498,7 @@ const Engine = (() => {
       } else if (left.type === 'MemberExpression') {
         const o = ev(left.object, scope), k = keyOfMember(left, scope);
         if (o == null) throw fail(TypeError, `Cannot set properties of ${o} (setting '${String(k)}')`, left, 'nullprop', { v: o, prop: String(k), obj: left.object });
+        if (safe && !(Array.isArray(o) ? Number.isInteger(k) && k >= 0 && k < 2000 : typeof o === 'object' && !isFn(o) && !/^(__proto__|constructor|prototype)$/.test(String(k)))) throw fail(TypeError, `${String(k)} is blocked here`, left, 'blocked');
         try { o[k] = v; } catch (e) { if (!meta.has(e)) meta.set(e, { node: left, kind: 'native' }); throw e; }
       } else bind(left, v, scope, 'let', true);
       return v;
@@ -505,6 +510,10 @@ const Engine = (() => {
       '&': (a, b) => a & b, '|': (a, b) => a | b, '^': (a, b) => a ^ b, '<<': (a, b) => a << b, '>>': (a, b) => a >> b, '>>>': (a, b) => a >>> b,
       in: (a, b) => a in b, instanceof: (a, b) => a instanceof b
     };
+    /* 안전 모드: 묶음을 글자로 바꾸다가 멈추는 일, 글자나 묶음이 끝없이 커지는 일을 막는다 */
+    const flat = v => v !== null && /object|function/.test(typeof v) ? '…' : v;
+    const small = (v, node) => { if ((typeof v === 'string' || Array.isArray(v)) && v.length > 4000) throw fail(RangeError, 'too big', node, 'big'); return v; };
+    const safeBin = (node, a, b) => { const op = node.operator; if (/^[!=]==?$/.test(op)) return op[0] === '!' ? a !== b : a === b; if (/^(in|instanceof)$/.test(op)) throw fail(SyntaxError, op, node, 'unsupported', { what: op }); return small(bin[op](flat(a), flat(b)), node); };
     const args = (list, scope) => { const r = []; for (const a of list) a.type === 'SpreadElement' ? r.push(...ev(a.argument, scope)) : r.push(ev(a, scope)); return r; };
     const evNamed = (n, scope, name) => /Function|ClassExpression/.test(n.type) && name && !n.id ? (n.type === 'ClassExpression' ? makeClass({ ...n, id: { type: 'Identifier', name } }, scope) : makeFn(n, scope, name)) : ev(n, scope);
 
@@ -512,7 +521,7 @@ const Engine = (() => {
       switch (node.type) {
         case 'Literal': return node.regex ? new RegExp(node.regex.pattern, node.regex.flags) : node.value;
         case 'Identifier': return lookup(node, scope).v;
-        case 'TemplateLiteral': { let s = node.quasis[0].value.cooked; node.expressions.forEach((e, i) => { const v = ev(e, scope); s += (v && typeof v === 'object' && !(v instanceof Date) ? (Array.isArray(v) ? String(v) : fmt(v)) : String(v)) + node.quasis[i + 1].value.cooked; }); return s; }
+        case 'TemplateLiteral': { let s = node.quasis[0].value.cooked; node.expressions.forEach((e, i) => { const v = safe ? flat(ev(e, scope)) : ev(e, scope); s += (v && typeof v === 'object' && !(v instanceof Date) ? (Array.isArray(v) ? String(v) : fmt(v)) : String(v)) + node.quasis[i + 1].value.cooked; }); return s; }
         case 'ThisExpression': return thisOf(scope);
         case 'ArrayExpression': { const r = []; for (const e of node.elements) !e ? r.length++ : e.type === 'SpreadElement' ? r.push(...ev(e.argument, scope)) : r.push(ev(e, scope)); return r; }
         case 'ObjectExpression': {
@@ -544,7 +553,7 @@ const Engine = (() => {
         }
         case 'BinaryExpression': {
           const a = ev(node.left, scope), b = ev(node.right, scope);
-          try { return bin[node.operator](a, b); } catch (e) { if (!meta.has(e)) meta.set(e, { node, kind: 'native' }); throw e; }
+          try { return safe ? safeBin(node, a, b) : bin[node.operator](a, b); } catch (e) { if (!meta.has(e)) meta.set(e, { node, kind: 'native' }); throw e; }
         }
         case 'LogicalExpression': {
           const a = ev(node.left, scope);
@@ -555,7 +564,7 @@ const Engine = (() => {
           if (op === '=') return assignTo(left, evNamed(node.right, scope, left.name), scope);
           const a = ev(left, scope);
           if (op === '&&=' || op === '||=' || op === '??=') { if (op === '&&=' ? !a : op === '||=' ? a : a != null) return a; return assignTo(left, ev(node.right, scope), scope); }
-          return assignTo(left, bin[op.slice(0, -1)](a, ev(node.right, scope)), scope);
+          return assignTo(left, safe ? safeBin({ ...node, operator: op.slice(0, -1) }, a, ev(node.right, scope)) : bin[op.slice(0, -1)](a, ev(node.right, scope)), scope);
         }
         case 'ConditionalExpression': { const v = ev(node.test, scope); return ev(v ? node.consequent : node.alternate, scope); }
         case 'SequenceExpression': { let v; for (const e of node.expressions) v = ev(e, scope); return v; }
@@ -609,6 +618,7 @@ const Engine = (() => {
       }
       if (f === Function) throw fail(TypeError, 'Function is blocked here', node, 'blocked');
       tick(node);
+      if (safe) { try { return small(Reflect.apply(f, self, a), node); } catch (e) { if (!(e instanceof Halt) && !meta.has(e)) meta.set(e, { node, kind: 'native' }); throw e; } }
       try { return Reflect.apply(f, self, a); }
       catch (e) { if (!(e instanceof Halt) && !meta.has(e)) meta.set(e, { node, kind: 'native' }); throw e; }
     }
@@ -627,6 +637,7 @@ const Engine = (() => {
     /* 시작 */
     try {
       R.ast = acorn.parse(src, { ecmaVersion: 2022, locations: true });
+      if (safe) vet(R.ast);
       hoist(R.ast.body, top);
       for (const st of R.ast.body) exec(st, top);
     } catch (e) {
@@ -641,6 +652,29 @@ const Engine = (() => {
     return R;
   }
   const closures = new WeakMap();
+
+  /* ── 안전 모드: 다른 사람이 쓴 코드를 내 화면에서 돌릴 때 ──
+     정해진 문법만 받고, 값의 속성은 목록에 있는 것만 꺼내 준다. constructor처럼 바깥으로 나가는 길이 없다 */
+  const SAFE_NODE = new Set('Program ExpressionStatement BlockStatement EmptyStatement VariableDeclaration VariableDeclarator Identifier Literal TemplateLiteral TemplateElement BinaryExpression LogicalExpression UnaryExpression UpdateExpression AssignmentExpression ConditionalExpression CallExpression MemberExpression ArrayExpression ObjectExpression Property FunctionDeclaration FunctionExpression ArrowFunctionExpression ReturnStatement IfStatement ForStatement WhileStatement DoWhileStatement ForOfStatement BreakStatement ContinueStatement SwitchStatement SwitchCase'.split(' '));
+  const SAFE_KEY = new Set('length push pop shift unshift includes indexOf slice concat reverse map filter find some every forEach reduce at toUpperCase toLowerCase charAt trim startsWith endsWith split'.split(' '));
+  function vet(ast) {
+    const no = (n, what) => { throw fail(SyntaxError, n.type, n, 'unsupported', { what }); }, id = (n, x) => { if (x && x.type !== 'Identifier') no(x, '묶음 풀기'); };
+    walk(ast, n => {
+      if (!SAFE_NODE.has(n.type)) no(n, { ClassDeclaration: 'class', NewExpression: 'new', ThisExpression: 'this', TryStatement: 'try', SpreadElement: '...' }[n.type] || '이 문법');
+      if (n.type === 'Literal' && (n.regex || n.bigint)) no(n, '이 값'); if (n.async || n.generator) no(n, 'async 함수');
+      if (n.type === 'UnaryExpression' && !/^(-|\+|!|typeof)$/.test(n.operator)) no(n, n.operator);
+      if (n.type === 'Property' && (n.computed || n.kind !== 'init')) no(n, '이 모양의 객체');
+      if (n.type === 'VariableDeclarator') id(n, n.id); if (n.params) n.params.forEach(p => id(n, p));
+      if (n.type === 'ForOfStatement') id(n, n.left.type === 'VariableDeclaration' ? n.left.declarations[0].id : n.left);
+      if (n.type === 'AssignmentExpression' && !/^(Identifier|MemberExpression)$/.test(n.left.type)) no(n, '묶음 풀기');
+    });
+  }
+  function safeProp(o, k) {
+    if (Array.isArray(o) || typeof o === 'string') return Number.isInteger(k) || /^\d+$/.test(String(flatKey(k))) ? o[k] : SAFE_KEY.has(k) ? o[k] : undefined;
+    return o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, flatKey(k)) ? o[flatKey(k)] : undefined;
+  }
+  const flatKey = k => typeof k === 'string' || typeof k === 'number' ? k : '';
+  const SAFE_MATH = random => Object.freeze({ floor: Math.floor, ceil: Math.ceil, round: Math.round, abs: Math.abs, min: Math.min, max: Math.max, sqrt: Math.sqrt, PI: Math.PI, random: random || Math.random });
 
   /* ═══ 에러를 한국어로 풀어 주기 ═══ */
   const HANGUL = /[가-힣ㄱ-ㅎㅏ-ㅣ]/;
@@ -670,9 +704,12 @@ const Engine = (() => {
     if (!m && e instanceof SyntaxError) return explainSyntax(e, src);
     const line = m && m.node && m.node.loc ? m.node.loc.start.line : 1;
     const out = (ko, tip, raw, name) => ({ name: name || (names[e.name] ? e.name : 'Error'), raw: raw || e.message, ko, tip, line, kind: m ? m.kind : 'native' });
+    if (e && e.ko) return out(e.ko, e.tip || '');
     if (!m) return out('실행하다가 문제가 생겼어요.', '이 줄의 값을 하나씩 출력해서 확인해 보세요.');
     switch (m.kind) {
       case 'loop': return out('끝나지 않는 반복이라서 안전장치가 멈췄어요.', '반복 조건이 언젠가 false가 되는지 보세요. 진짜 브라우저였다면 탭이 멈췄을 거예요.', '무한 반복', '멈춤');
+      case 'stop': return out('여기서 멈췄어요.', '');
+      case 'big': return out('글자나 묶음이 너무 커졌어요.', '반복하면서 계속 이어 붙이고 있지 않은지 보세요.');
       case 'stack': return out('함수가 자기 자신을 끝없이 부르고 있어요.', '멈추는 조건을 먼저 확인하고 return 하세요.', 'Maximum call stack size exceeded', 'RangeError');
       case 'undef': case 'undefset': {
         const n = m.name;

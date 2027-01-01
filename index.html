@@ -805,6 +805,93 @@ body:has(.shop) #toast { left: auto; right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .drop::before { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 420px) { #bar .brand { display: none; } #bar nav { flex: 1; margin: 0; } #bar nav a { flex: 1 1 auto; padding: 0 2px; } }
+
+/* ── 내 방: 코드 고치기와 꾸미기 ── */
+.rooms { height: 100%; display: grid; grid-template-columns: minmax(0, 7fr) minmax(400px, 5fr); background: var(--inset); }
+.room-left { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: thin; }
+.room-stage { position: sticky; top: 0; z-index: 3; flex: none; background: #2b2a3d; }
+.room-stage > canvas { width: 100%; max-width: 980px; margin: 0 auto; cursor: pointer; }
+.rooms[data-tab="deco"] .room-stage > canvas { touch-action: none; cursor: grab; }
+.rooms[data-tab="deco"] .room-stage > canvas:active { cursor: grabbing; }
+.room-under { padding: 18px 22px 40px; display: grid; align-content: start; gap: 14px; }
+.room-right { min-height: 0; overflow-y: auto; background: var(--panel); padding: 22px 24px 56px; display: flex; flex-direction: column; gap: 18px; scrollbar-width: thin; }
+.room-right header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.room-right header .seg { grid-column: 1 / -1; }
+.room-right header .seg button { flex: 1; }
+.room-right h1 { font-size: 24px; }
+.room-right header p { font-size: 15px; color: var(--soft); }
+.room-steps { display: flex; }
+.room-steps .icon:disabled { opacity: 0.3; cursor: default; }
+.room-desk, .deco-desk, .free-web { display: grid; gap: 12px; align-content: start; }
+.room-desk .code-host { max-height: 420px; }
+.room-desk .glass { height: 260px; }
+.seg.small button { min-height: 40px; padding: 0 12px; font-size: 15px; }
+.saved { font-size: 14px; color: var(--soft); }
+.tweak { background: light-dark(#fff3b8, #4a4420); padding: 14px 18px 16px; display: grid; gap: 8px; }
+.tweak .seg button { background: light-dark(#fffdf6, #2f2b16); }
+.room-under .go .btn { flex: 0 1 auto; }
+.hint-line { font-size: 15px; color: var(--soft); }
+.tray { position: absolute; z-index: 7; bottom: 12px; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 16px; background: #2b2a3d; color: #fffdf6; font-size: 15px; white-space: nowrap; box-shadow: 0 0 0 2px #ffd400; }
+.tray button { min-height: 40px; padding: 0 12px; color: #ffdf5c; font-weight: 700; }
+.palette { display: grid; gap: 10px; }
+.palette-top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.stuff { display: grid; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); gap: 6px; }
+.stuff > .seg { grid-column: 1 / -1; }
+.stuff-one { display: grid; justify-items: center; align-content: end; gap: 8px; min-height: 92px; padding: 10px 4px 8px; background: var(--panel); font-size: 14px; line-height: 1.3; }
+.palette .stuff-one:hover { background: light-dark(#fff3b8, #1b5361); }
+.stuff-one:hover canvas { animation: bob 0.5s steps(2) infinite; }
+.stuff-one.locked canvas { filter: brightness(0.25) opacity(0.45); }
+.stuff-one.locked span::before { content: "잠김 "; color: var(--soft); }
+.chip-color { display: block; width: 40px; height: 32px; box-shadow: inset 0 0 0 2px rgb(43 42 61 / 0.22); }
+.chip-color.tall { width: 46px; height: 44px; }
+.chip-color.none { background: linear-gradient(135deg, transparent 46%, var(--bad) 46% 54%, transparent 54%); }
+.deco-help { display: grid; gap: 8px; padding: 12px 14px 16px; }
+.deco-help li { display: grid; gap: 2px; font-size: 15px; }
+.deco-help button { justify-self: start; text-align: start; min-height: 32px; }
+.deco-help button:hover code { background: var(--yellow); color: #2b2a3d; }
+.deco-help span { color: var(--soft); }
+.bubble { position: fixed; z-index: 45; inset: auto; margin: 0; border: 0; overflow: visible; width: max-content; max-width: min(280px, calc(100vw - 24px)); padding: 9px 15px 10px; background: #fffdf6; color: #2b2a3d; font-weight: 600; font-size: 16px; line-height: 1.45; box-shadow: 0 0 0 3px #2b2a3d; pointer-events: none; animation: note 0.16s; }
+.bubble::after { content: ""; position: absolute; left: calc(var(--tip, 50%) - 7px); bottom: -10px; width: 14px; height: 10px; background: #2b2a3d; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+canvas.dots { width: 100%; max-width: 560px; touch-action: none; cursor: crosshair; }
+.inks { display: flex; flex-wrap: wrap; gap: 6px; }
+.inks button { width: 40px; height: 40px; box-shadow: inset 0 0 0 2px rgb(43 42 61 / 0.25); font-size: 14px; }
+.inks button:last-child { width: auto; padding: 0 12px; background: var(--inset); }
+.inks button[aria-pressed="true"] { box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 6px #fffdf6; }
+.props { position: absolute; left: 0; top: 0; width: 100%; z-index: 2; pointer-events: none; }
+.props.edit { pointer-events: auto; touch-action: none; cursor: grab; }
+.props.edit ~ .walk { pointer-events: none; }
+.fly-thing { cursor: pointer; }
+.floor.pale .band { color: #2b2a3d; }
+.yard .room-left { overflow: hidden; }
+.yard-stage { flex: 1; min-height: 0; }
+.yard-stage .scene-box { height: 100%; }
+.yard .stuff { max-height: 340px; overflow-y: auto; scrollbar-width: thin; }
+.yard .stuff-one { background: var(--inset); }
+@media (max-width: 1100px) and (min-width: 861px) { .rooms { grid-template-columns: minmax(0, 1fr) minmax(360px, 1fr); } }
+@media (max-width: 860px) {
+  .rooms { display: flex; flex-direction: column; overflow-y: auto; background: var(--panel); }
+  .room-left, .room-right { display: contents; }
+  .room-stage { order: 1; }
+  .room-right header { order: 2; padding: 14px 18px 0; }
+  .room-desk { order: 3; padding: 14px 18px 20px; }
+  .room-under { order: 4; padding: 14px 18px 48px; background: var(--inset); }
+  .rooms[data-tab="deco"] .room-under { order: 3; padding-bottom: 20px; }
+  .rooms[data-tab="deco"] .room-desk { order: 4; padding-bottom: 56px; }
+  .rooms.yard .room-left { display: flex; order: 1; flex: none; height: 44vh; position: sticky; top: 0; z-index: 4; }
+  .stuff { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); max-height: 264px; overflow-y: auto; }
+  .palette-top .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -18px; padding-inline: 18px; }
+  .palette-top .seg button { flex: none; }
+  .stuff > .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .stuff > .seg button { flex: none; }
+}
+/* 저장 표시 */
+.save-mark { display: flex; align-items: center; gap: 6px; flex: none; min-height: 44px; padding: 0 8px; font-size: 14px; color: var(--soft); text-decoration: none; white-space: nowrap; }
+.save-mark:hover { color: var(--ink); }
+.save-mark i { width: 9px; height: 9px; background: #3fae6a; }
+.save-mark.busy i { background: var(--yellow-d); animation: blink 0.6s steps(2) infinite; }
+.small-print { margin-top: 10px; font-size: 14px; color: var(--soft); }
+.paint-card { background: light-dark(#ece5fb, #35305a); }
+@media (max-width: 860px) { .save-mark { display: none; } }
 </style>
 </head>
 <body>
@@ -7185,7 +7272,7 @@ const Engine = (() => {
 
   /* ── 실행 ── */
   function run(src, opts = {}) {
-    const { set = {}, globals, random, maxSteps = 20000, maxTrace = 700, maxMs = 1500, timers, onLog } = opts;
+    const { set = {}, globals, random, maxSteps = 20000, maxTrace = 700, maxMs = 1500, timers, onLog, safe = false } = opts;
     const outs = [], events = [], trace = [];
     const R = { ok: true, error: null, outs, events, trace, src, ast: null, vars: {}, fnCalls: {}, steps: 0 };
     let steps = 0, depth = 0, t0 = performance.now(), here = null;
@@ -7223,9 +7310,11 @@ const Engine = (() => {
       if (outs.length > 2000) { const e = new Halt('flood'); meta.set(e, { node: loopNode || here, kind: 'loop' }); throw e; }
       onLog && onLog(o);
     };
-    const emit = (name, args) => { events.push({ name, args, line: here ? here.loc.start.line : 0 }); };
+    const emit = (name, args) => { events.push({ name, args, line: here ? here.loc.start.line : 0, node: here }); };
+    /* 바깥에서 준 함수가 실행을 여기서 끝낸다 (사용자 코드의 try로 잡을 수 없다) */
+    const stop = () => { R.stopped = true; const e = new Halt('stop'); meta.set(e, { node: here, kind: 'stop' }); throw e; };
     const con = { log: log('log'), info: log('log'), debug: log('log'), warn: log('warn'), error: log('err'), table: log('log'), clear() { outs.length = 0; } };
-    const world = {
+    const world = safe ? { Math: SAFE_MATH(random), undefined, NaN, Infinity, ...(globals ? globals({ emit, log: con.log, stop }) : {}) } : {
       console: con, Math: random ? Object.create(Math, { random: { value: random } }) : Math, JSON, Number, String, Boolean, Array, Object, Date, Map, Set, RegExp, Symbol, BigInt,
       Error, TypeError, RangeError, ReferenceError, SyntaxError,
       parseInt, parseFloat, isNaN, isFinite, NaN, Infinity, undefined,
@@ -7235,7 +7324,7 @@ const Engine = (() => {
       setInterval: (f, ms = 0, ...a) => timers ? timers.set(() => R.fire(f, a), +ms || 0, true) : 0,
       clearTimeout: id => { timers && timers.clear(id); },
       clearInterval: id => { timers && timers.clear(id); },
-      ...(globals ? globals({ emit, log: con.log }) : {})
+      ...(globals ? globals({ emit, log: con.log, stop }) : {})
     };
     for (const k of Object.keys(world)) root.add(k, 'builtin', world[k]);
     const top = new Scope(root, '', false);
@@ -7279,7 +7368,7 @@ const Engine = (() => {
         }
       } finally { if (depth > 0) depth--; }
     }
-    const short = v => { const t = fmt(v, false); return t.length > 42 ? t.slice(0, 41) + '…' : t; };
+    const short = v => { if (!maxTrace) return ''; const t = fmt(v, false); return t.length > 42 ? t.slice(0, 41) + '…' : t; };
 
     /* 이름 묶기 (구조 분해 포함) */
     function bind(pat, v, scope, kind, assign) {
@@ -7343,6 +7432,7 @@ const Engine = (() => {
     const text = n => src.slice(n.start, n.end);
     /* 조건식에 실제 값을 끼워 넣어 보여 준다: score >= 60 → 75 >= 60 */
     function filled(node, scope) {
+      if (!maxTrace) return '';
       const edits = [];
       const visit = n => {
         if (!n) return;
@@ -7543,6 +7633,7 @@ const Engine = (() => {
     const keyOfMember = (n, scope) => n.computed ? ev(n.property, scope) : n.property.name;
     function getProp(o, k, node) {
       if (o == null) throw fail(TypeError, `Cannot read properties of ${o} (reading '${String(k)}')`, node, 'nullprop', { v: o, prop: String(k), obj: node.object });
+      if (safe) return safeProp(o, k);
       const v = o[k];
       if (v === Function || k === '__proto__' || (k === 'constructor' && isFn(o))) throw fail(TypeError, `${String(k)} is blocked here`, node, 'blocked');
       return v;
@@ -7557,6 +7648,7 @@ const Engine = (() => {
       } else if (left.type === 'MemberExpression') {
         const o = ev(left.object, scope), k = keyOfMember(left, scope);
         if (o == null) throw fail(TypeError, `Cannot set properties of ${o} (setting '${String(k)}')`, left, 'nullprop', { v: o, prop: String(k), obj: left.object });
+        if (safe && !(Array.isArray(o) ? Number.isInteger(k) && k >= 0 && k < 2000 : typeof o === 'object' && !isFn(o) && !/^(__proto__|constructor|prototype)$/.test(String(k)))) throw fail(TypeError, `${String(k)} is blocked here`, left, 'blocked');
         try { o[k] = v; } catch (e) { if (!meta.has(e)) meta.set(e, { node: left, kind: 'native' }); throw e; }
       } else bind(left, v, scope, 'let', true);
       return v;
@@ -7568,6 +7660,10 @@ const Engine = (() => {
       '&': (a, b) => a & b, '|': (a, b) => a | b, '^': (a, b) => a ^ b, '<<': (a, b) => a << b, '>>': (a, b) => a >> b, '>>>': (a, b) => a >>> b,
       in: (a, b) => a in b, instanceof: (a, b) => a instanceof b
     };
+    /* 안전 모드: 묶음을 글자로 바꾸다가 멈추는 일, 글자나 묶음이 끝없이 커지는 일을 막는다 */
+    const flat = v => v !== null && /object|function/.test(typeof v) ? '…' : v;
+    const small = (v, node) => { if ((typeof v === 'string' || Array.isArray(v)) && v.length > 4000) throw fail(RangeError, 'too big', node, 'big'); return v; };
+    const safeBin = (node, a, b) => { const op = node.operator; if (/^[!=]==?$/.test(op)) return op[0] === '!' ? a !== b : a === b; if (/^(in|instanceof)$/.test(op)) throw fail(SyntaxError, op, node, 'unsupported', { what: op }); return small(bin[op](flat(a), flat(b)), node); };
     const args = (list, scope) => { const r = []; for (const a of list) a.type === 'SpreadElement' ? r.push(...ev(a.argument, scope)) : r.push(ev(a, scope)); return r; };
     const evNamed = (n, scope, name) => /Function|ClassExpression/.test(n.type) && name && !n.id ? (n.type === 'ClassExpression' ? makeClass({ ...n, id: { type: 'Identifier', name } }, scope) : makeFn(n, scope, name)) : ev(n, scope);
 
@@ -7575,7 +7671,7 @@ const Engine = (() => {
       switch (node.type) {
         case 'Literal': return node.regex ? new RegExp(node.regex.pattern, node.regex.flags) : node.value;
         case 'Identifier': return lookup(node, scope).v;
-        case 'TemplateLiteral': { let s = node.quasis[0].value.cooked; node.expressions.forEach((e, i) => { const v = ev(e, scope); s += (v && typeof v === 'object' && !(v instanceof Date) ? (Array.isArray(v) ? String(v) : fmt(v)) : String(v)) + node.quasis[i + 1].value.cooked; }); return s; }
+        case 'TemplateLiteral': { let s = node.quasis[0].value.cooked; node.expressions.forEach((e, i) => { const v = safe ? flat(ev(e, scope)) : ev(e, scope); s += (v && typeof v === 'object' && !(v instanceof Date) ? (Array.isArray(v) ? String(v) : fmt(v)) : String(v)) + node.quasis[i + 1].value.cooked; }); return s; }
         case 'ThisExpression': return thisOf(scope);
         case 'ArrayExpression': { const r = []; for (const e of node.elements) !e ? r.length++ : e.type === 'SpreadElement' ? r.push(...ev(e.argument, scope)) : r.push(ev(e, scope)); return r; }
         case 'ObjectExpression': {
@@ -7607,7 +7703,7 @@ const Engine = (() => {
         }
         case 'BinaryExpression': {
           const a = ev(node.left, scope), b = ev(node.right, scope);
-          try { return bin[node.operator](a, b); } catch (e) { if (!meta.has(e)) meta.set(e, { node, kind: 'native' }); throw e; }
+          try { return safe ? safeBin(node, a, b) : bin[node.operator](a, b); } catch (e) { if (!meta.has(e)) meta.set(e, { node, kind: 'native' }); throw e; }
         }
         case 'LogicalExpression': {
           const a = ev(node.left, scope);
@@ -7618,7 +7714,7 @@ const Engine = (() => {
           if (op === '=') return assignTo(left, evNamed(node.right, scope, left.name), scope);
           const a = ev(left, scope);
           if (op === '&&=' || op === '||=' || op === '??=') { if (op === '&&=' ? !a : op === '||=' ? a : a != null) return a; return assignTo(left, ev(node.right, scope), scope); }
-          return assignTo(left, bin[op.slice(0, -1)](a, ev(node.right, scope)), scope);
+          return assignTo(left, safe ? safeBin({ ...node, operator: op.slice(0, -1) }, a, ev(node.right, scope)) : bin[op.slice(0, -1)](a, ev(node.right, scope)), scope);
         }
         case 'ConditionalExpression': { const v = ev(node.test, scope); return ev(v ? node.consequent : node.alternate, scope); }
         case 'SequenceExpression': { let v; for (const e of node.expressions) v = ev(e, scope); return v; }
@@ -7672,6 +7768,7 @@ const Engine = (() => {
       }
       if (f === Function) throw fail(TypeError, 'Function is blocked here', node, 'blocked');
       tick(node);
+      if (safe) { try { return small(Reflect.apply(f, self, a), node); } catch (e) { if (!(e instanceof Halt) && !meta.has(e)) meta.set(e, { node, kind: 'native' }); throw e; } }
       try { return Reflect.apply(f, self, a); }
       catch (e) { if (!(e instanceof Halt) && !meta.has(e)) meta.set(e, { node, kind: 'native' }); throw e; }
     }
@@ -7690,6 +7787,7 @@ const Engine = (() => {
     /* 시작 */
     try {
       R.ast = acorn.parse(src, { ecmaVersion: 2022, locations: true });
+      if (safe) vet(R.ast);
       hoist(R.ast.body, top);
       for (const st of R.ast.body) exec(st, top);
     } catch (e) {
@@ -7704,6 +7802,29 @@ const Engine = (() => {
     return R;
   }
   const closures = new WeakMap();
+
+  /* ── 안전 모드: 다른 사람이 쓴 코드를 내 화면에서 돌릴 때 ──
+     정해진 문법만 받고, 값의 속성은 목록에 있는 것만 꺼내 준다. constructor처럼 바깥으로 나가는 길이 없다 */
+  const SAFE_NODE = new Set('Program ExpressionStatement BlockStatement EmptyStatement VariableDeclaration VariableDeclarator Identifier Literal TemplateLiteral TemplateElement BinaryExpression LogicalExpression UnaryExpression UpdateExpression AssignmentExpression ConditionalExpression CallExpression MemberExpression ArrayExpression ObjectExpression Property FunctionDeclaration FunctionExpression ArrowFunctionExpression ReturnStatement IfStatement ForStatement WhileStatement DoWhileStatement ForOfStatement BreakStatement ContinueStatement SwitchStatement SwitchCase'.split(' '));
+  const SAFE_KEY = new Set('length push pop shift unshift includes indexOf slice concat reverse map filter find some every forEach reduce at toUpperCase toLowerCase charAt trim startsWith endsWith split'.split(' '));
+  function vet(ast) {
+    const no = (n, what) => { throw fail(SyntaxError, n.type, n, 'unsupported', { what }); }, id = (n, x) => { if (x && x.type !== 'Identifier') no(x, '묶음 풀기'); };
+    walk(ast, n => {
+      if (!SAFE_NODE.has(n.type)) no(n, { ClassDeclaration: 'class', NewExpression: 'new', ThisExpression: 'this', TryStatement: 'try', SpreadElement: '...' }[n.type] || '이 문법');
+      if (n.type === 'Literal' && (n.regex || n.bigint)) no(n, '이 값'); if (n.async || n.generator) no(n, 'async 함수');
+      if (n.type === 'UnaryExpression' && !/^(-|\+|!|typeof)$/.test(n.operator)) no(n, n.operator);
+      if (n.type === 'Property' && (n.computed || n.kind !== 'init')) no(n, '이 모양의 객체');
+      if (n.type === 'VariableDeclarator') id(n, n.id); if (n.params) n.params.forEach(p => id(n, p));
+      if (n.type === 'ForOfStatement') id(n, n.left.type === 'VariableDeclaration' ? n.left.declarations[0].id : n.left);
+      if (n.type === 'AssignmentExpression' && !/^(Identifier|MemberExpression)$/.test(n.left.type)) no(n, '묶음 풀기');
+    });
+  }
+  function safeProp(o, k) {
+    if (Array.isArray(o) || typeof o === 'string') return Number.isInteger(k) || /^\d+$/.test(String(flatKey(k))) ? o[k] : SAFE_KEY.has(k) ? o[k] : undefined;
+    return o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, flatKey(k)) ? o[flatKey(k)] : undefined;
+  }
+  const flatKey = k => typeof k === 'string' || typeof k === 'number' ? k : '';
+  const SAFE_MATH = random => Object.freeze({ floor: Math.floor, ceil: Math.ceil, round: Math.round, abs: Math.abs, min: Math.min, max: Math.max, sqrt: Math.sqrt, PI: Math.PI, random: random || Math.random });
 
   /* ═══ 에러를 한국어로 풀어 주기 ═══ */
   const HANGUL = /[가-힣ㄱ-ㅎㅏ-ㅣ]/;
@@ -7733,9 +7854,12 @@ const Engine = (() => {
     if (!m && e instanceof SyntaxError) return explainSyntax(e, src);
     const line = m && m.node && m.node.loc ? m.node.loc.start.line : 1;
     const out = (ko, tip, raw, name) => ({ name: name || (names[e.name] ? e.name : 'Error'), raw: raw || e.message, ko, tip, line, kind: m ? m.kind : 'native' });
+    if (e && e.ko) return out(e.ko, e.tip || '');
     if (!m) return out('실행하다가 문제가 생겼어요.', '이 줄의 값을 하나씩 출력해서 확인해 보세요.');
     switch (m.kind) {
       case 'loop': return out('끝나지 않는 반복이라서 안전장치가 멈췄어요.', '반복 조건이 언젠가 false가 되는지 보세요. 진짜 브라우저였다면 탭이 멈췄을 거예요.', '무한 반복', '멈춤');
+      case 'stop': return out('여기서 멈췄어요.', '');
+      case 'big': return out('글자나 묶음이 너무 커졌어요.', '반복하면서 계속 이어 붙이고 있지 않은지 보세요.');
       case 'stack': return out('함수가 자기 자신을 끝없이 부르고 있어요.', '멈추는 조건을 먼저 확인하고 return 하세요.', 'Maximum call stack size exceeded', 'RangeError');
       case 'undef': case 'undefset': {
         const n = m.name;
@@ -12209,9 +12333,10 @@ const Art = (() => {
   }
 
   /* 방의 뼈대 */
-  function shell(g, z) {
+  function shell(g, z, D) {
     const p = ZONE[z], { r, a } = g;
-    if (z === 5) return roof(g);
+    if (D && (D.w || D.e)) { Deco.paper(g, 0, 0, W, FLOOR, D.w || ['민무늬', z === 5 ? '#26346e' : p.wall, p.line]); a(0.10, () => r(0, 0, W, 3, '#1a1426')); if (D.w || z !== 5) { const b = D.w ? Deco.mix(D.w[1], '#1a1426', 0.35) : p.base; r(0, FLOOR - 3, W, 3, b); a(0.35, () => r(0, FLOOR - 3, W, 1, '#fff')); } Deco.ground(g, FLOOR, 6, D.f || [p.floor[0], '나무']); return; }
+    if (z === 5) { roof(g); if (D && D.f) Deco.ground(g, FLOOR, 6, D.f); return; }
     r(0, 0, W, FLOOR, p.wall);
     if (z === 0) for (let x = 8; x < W; x += 10) r(x, 0, 3, FLOOR, p.line);
     if (z === 1) for (let y = 4; y < FLOOR; y += 8) for (let x = 6 + (y / 4 % 4 ? 5 : 0); x < W; x += 10) { r(x, y, 2, 2, p.line); }
@@ -12226,6 +12351,7 @@ const Art = (() => {
     r(0, FLOOR - 3, W, 3, p.base); a(0.35, () => r(0, FLOOR - 3, W, 1, '#fff'));
     r(0, FLOOR, W, 6, p.floor[0]); r(0, FLOOR, W, 1, p.floor[2]); r(0, FLOOR + 3, W, 1, p.floor[1]);
     for (let x = 13; x < W; x += 29) { r(x, FLOOR + 1, 1, 2, p.floor[1]); r(x + 13, FLOOR + 4, 1, 2, p.floor[1]); }
+    if (D && D.f) Deco.ground(g, FLOOR, 6, D.f);
   }
   function roof(g) {
     const { r, a, t } = g, sky = ['#1c2760', '#22306c', '#2a3b7c', '#36498c', '#475a9b'];
@@ -12236,8 +12362,8 @@ const Art = (() => {
     for (let x = 4; x < W; x += 12) r(x, FLOOR - 9, 2, 9, '#8b93ad'); r(0, FLOOR - 10, W, 2, '#aab1c7'); r(0, FLOOR - 5, W, 1, '#8b93ad');
     const p = ZONE[5]; r(0, FLOOR, W, 6, p.floor[0]); r(0, FLOOR, W, 1, p.floor[2]); for (let x = 20; x < W; x += 30) r(x, FLOOR + 1, 1, 5, p.floor[1]);
   }
-  function frame(g, z) {
-    const o = ZONE[z].out, { r } = g;
+  function frame(g, z, out) {
+    const o = out || ZONE[z].out, { r } = g;
     r(0, 56, W, 4, o[0]); r(0, 56, W, 1, o[2]); r(0, 59, W, 1, o[1]);
     if (z !== 5) { r(0, 0, 4, 56, o[0]); r(0, 0, 1, 56, o[2]); r(3, 0, 1, 56, o[1]); r(W - 4, 0, 4, 56, o[0]); r(W - 4, 0, 1, 56, o[2]); r(W - 1, 0, 1, 56, o[1]); }
   }
@@ -12320,7 +12446,7 @@ const Art = (() => {
     },
     radio(g, s) {
       const { r, box, say, who, t, disc } = g, on = !!s.text;
-      for (let y = 4; y < 46; y += 7) for (let x = 6; x < 156; x += 7) { r(x, y, 5, 5, '#e9b687'); r(x, y, 5, 1, '#f3c89e'); r(x, y + 4, 5, 1, '#d79f6d'); }
+      if (!g.bare) for (let y = 4; y < 46; y += 7) for (let x = 6; x < 156; x += 7) { r(x, y, 5, 5, '#e9b687'); r(x, y, 5, 1, '#f3c89e'); r(x, y + 4, 5, 1, '#d79f6d'); }
       box(10, 5, 42, 16, on ? ['#e5533f', '#b93a2b', '#ff9a86'] : DARK); g.txt('방송중', 10, 7, on ? '#fff' : '#6b6a88', { align: 'center', w: 42 });
       who('rabbit', 20, 26);
       box(8, 38, 46, 12, WOOD); r(8, 38, 46, 2, '#e2b07c'); r(38, 30, 1, 8, K); r(36, 24, 5, 7, '#4b4a66'); r(36, 24, 5, 1, '#8c9bb4'); r(37, 26, 3, 1, '#8c9bb4'); r(37, 28, 3, 1, '#8c9bb4');
@@ -12376,7 +12502,7 @@ const Art = (() => {
     },
     vault(g, s) {
       const { r, box, disc, who, t, a, line } = g;
-      for (let x = 4; x < 156; x += 19) { r(x, 0, 18, 47, '#8fa3ae'); r(x, 0, 18, 1, '#aebfc8'); r(x + 17, 0, 1, 47, '#6f848f'); r(x + 2, 3, 1, 1, '#5b6f7a'); r(x + 14, 3, 1, 1, '#5b6f7a'); r(x + 2, 42, 1, 1, '#5b6f7a'); r(x + 14, 42, 1, 1, '#5b6f7a'); }
+      if (!g.bare) for (let x = 4; x < 156; x += 19) { r(x, 0, 18, 47, '#8fa3ae'); r(x, 0, 18, 1, '#aebfc8'); r(x + 17, 0, 1, 47, '#6f848f'); r(x + 2, 3, 1, 1, '#5b6f7a'); r(x + 14, 3, 1, 1, '#5b6f7a'); r(x + 2, 42, 1, 1, '#5b6f7a'); r(x + 14, 42, 1, 1, '#5b6f7a'); }
       disc(88, 25, 23, '#55666f'); disc(88, 25, 21, '#3a4750');
       if (s.open) {
         disc(88, 25, 19, '#1d1b2a');
@@ -12404,7 +12530,7 @@ const Art = (() => {
     },
     windows(g, s) {
       const { r, box, a, t } = g;
-      r(4, 0, 152, 47, '#eab44c'); for (let y = 0; y < 47; y += 6) for (let x = (y / 6 % 2) * 6 + 4; x < 156; x += 12) { r(x, y, 11, 5, '#f3c566'); r(x, y, 11, 1, '#f9d684'); }
+      r(4, 0, 152, 47, '#eab44c'); if (!g.bare) for (let y = 0; y < 47; y += 6) for (let x = (y / 6 % 2) * 6 + 4; x < 156; x += 12) { r(x, y, 11, 5, '#f3c566'); r(x, y, 11, 1, '#f9d684'); }
       for (let i = 0; i < 12; i++) {
         const x = 12 + (i % 6) * 23.5, y = 3 + Math.floor(i / 6) * 22;
         if (i >= (s.n || 0)) { a(0.25, () => { r(x, y, 18, 1, '#8a5b10'); r(x, y + 18, 18, 1, '#8a5b10'); r(x, y, 1, 18, '#8a5b10'); r(x + 17, y, 1, 18, '#8a5b10'); }); continue; }
@@ -12573,10 +12699,16 @@ const Art = (() => {
     const c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
     c.globalAlpha = 1; c.clearRect(0, 0, W, H);
-    const g = brush(c, t, fx);
-    shell(g, zone);
-    try { (ROOM[id] || (() => {}))(g, state || {}); } catch (e) { if (typeof console !== 'undefined') console.warn('room', id, e); }
-    frame(g, zone);
+    const g = brush(c, t, fx), D = fx.deco;
+    shell(g, zone, D);
+    if (!D || !D.e) {
+      const was = g.r; if (D && D.w) { g.bare = true; g.r = (x, y, w, h, col) => { if (c.globalAlpha === 1 && ((w >= 140 && h >= 12 && y < 46) || (y === 0 && h >= 45))) return; was(x, y, w, h, col); }; }
+      try { (ROOM[id] || (() => {}))(g, state || {}); } catch (e) { if (typeof console !== 'undefined') console.warn('room', id, e); }
+      g.r = was;
+    }
+    const pals = g.spots.length; if (D) Deco.paint(g, D, t, fx.st || {});
+    frame(g, zone, fx.out);
+    g.spots.length = Math.min(pals, g.spots.length); if (fx.st) fx.st.pals = g.spots.map(s => [...s]);
     feelings(g, t, fx);
   }
   /* 주민들의 기분: 가끔 말풍선이 뜨고, 잔치일 때는 하트가 솟는다 */
@@ -12699,10 +12831,11 @@ const Art = (() => {
     [['..ppp..', '.pcccp.', '.pcccp.', '.pcccp.', '..ppp..', '...s...', '.l.s...', '.lls.l.', '...sl..'], '#ffd400', '#8a5332'],
     [['...p...', '.ppppp.', '..pcp..', '.ppppp.', '...p...', '...s...', '.l.s.l.', '..lsl..', '...s...'], '#ffffff', '#ffc400'],
     [['.......', '.pp.pp.', '.ppppp.', '..pcp..', '..p.p..', '...s...', '...s.l.', '.l.sl..', '..ls...'], '#a98af0', '#ffe27a'],
-    [['.pp.pp.', '.ppppp.', '..pcp..', '.ppppp.', '.pp.pp.', '...s...', '.l.s...', '..lsl..', '...s...'], '#f6a6bb', '#e5533f']
-  ];
-  const petal = (g, k, x, y) => { const [rows, p, c] = FLOWER[(k - 1) % FLOWER.length] || FLOWER[0]; g.map(rows, x, y, { p, c, s: '#2f7a3a', l: '#4fa85a' }); };
-  function flower(canvas, k) { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); petal(brush(c), k, 1, 1); }
+    [['.pp.pp.', '.ppppp.', '..pcp..', '.ppppp.', '.pp.pp.', '...s...', '.l.s...', '..lsl..', '...s...'], '#f6a6bb', '#e5533f'],
+    [['..ppp..', '.pcpcp.', '.ppcpp.', '.pcppp.', '..ppp..', '...s...', '.l.s...', '.ll.s..', '...s.l.'], '#25212e', '#5a4d68', '#3c4433', '#56603f']
+  ], WITHER = 6;
+  const petal = (g, k, x, y) => { const [rows, p, c, s = '#2f7a3a', l = '#4fa85a'] = FLOWER[(k - 1) % FLOWER.length] || FLOWER[0]; g.map(rows, x, y, { p, c, s, l }); if (k === WITHER) for (let i = 0; i < 3; i++) { const u = (g.t + i * 7 + x) % 21; g.a(0.8 - u / 27, () => g.r(x + 1 + (i * 3 + (u >> 2)) % 6, y - u * 0.55, 1, 1, i % 2 ? '#1b1822' : '#77638c')); } };
+  function flower(canvas, k, t = 0) { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); petal(brush(c, t), k, 1, 1); }
   /* 마당 앞줄에 가운데부터 바깥으로 심는다 */
   function flowers(canvas, list, t = 0) {
     const c = canvas.getContext('2d'), mid = canvas.width / 2; c.clearRect(0, 0, canvas.width, canvas.height); const g = brush(c, t);
@@ -12758,11 +12891,15 @@ const Art = (() => {
   function weather(canvas, t, season, night, hole = 0) {
     const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height; c.clearRect(0, 0, w, h); const g = brush(c, t), { r, a } = g, n = Math.min(70, Math.round(w * h / 420)), mod = (v, m) => ((v % m) + m) % m;
     for (let i = 0; i < n; i++) {
+      if (season === '없음') return;
       const s = 0.6 + (i % 4) * 0.28, sway = Math.sin((t + i * 13) / (9 + i % 5)) * (3 + i % 3), x = mod(i * 71.7 + sway + t * 0.15, w), y = mod(i * 37.3 + t * s, h + 8) - 4; if (Math.abs(x - w / 2) < hole / 2 && i % 7) continue;
-      if (season === '겨울') r(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, '#ffffff');
-      else if (season === '봄') { if (i % 2) continue; r(x, y, 2, 1, i % 4 ? '#f9bccb' : '#ffffff'); if ((t + i) % 6 < 3) r(x, y + 1, 1, 1, '#f6a6bb'); }
-      else if (season === '가을') { if (i % 3) continue; const col = ['#f79448', '#e5533f', '#ffd44d'][i % 9 / 3 | 0]; r(x, y, 2, (t + i) % 6 < 3 ? 2 : 1, col); }
-      else if (night) { if (i % 3) continue; const on = Math.sin((t + i * 17) / 7); if (on > 0) a(on, () => { r(x, h - mod(i * 29 + t * 0.2, h * 0.7), 1, 1, '#f4ff9a'); }); }
+      if (season === '비') { const yy = mod(i * 37.3 + t * (5 + i % 3), h + 8) - 4; r(x - yy * 0.06, yy, 1, 4, i % 3 ? '#a9d4f2' : '#d6ecfa'); }
+      else if (season === '별똥별') { if (i % 9) { if (i % 2 && (t + i * 5) % 30 > 4) r(mod(i * 53.3, w), mod(i * 29.1, h * 0.8), 1, 1, '#fff6c9'); continue; } const u = (t * 2 + i * 23) % 90; if (u < 26) for (let k = 0; k < 9; k++) a(1 - k / 9, () => r(mod(i * 71, w) + 40 - u * 2 + k, mod(i * 31, h * 0.5) + u + k * -0.5, 2, 1, k ? '#ffe9a0' : '#ffffff')); }
+      else if (season === '비눗방울') { if (i % 3) continue; const q = 2 + i % 3, yy = h - mod(i * 41 + t * s, h + 10), c2 = ['#bfe7ff', '#f9c6dd', '#d5f6ec'][i % 9 / 3 | 0]; a(0.75, () => { for (let k = 0; k < 12; k++) r(x + Math.cos(k * 0.524) * q, yy + Math.sin(k * 0.524) * q, 1, 1, c2); r(x - 1, yy - 1, 1, 1, '#ffffff'); }); }
+      else if (season === '겨울' || season === '눈') r(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, '#ffffff');
+      else if (season === '봄' || season === '꽃잎') { if (i % 2) continue; r(x, y, 2, 1, i % 4 ? '#f9bccb' : '#ffffff'); if ((t + i) % 6 < 3) r(x, y + 1, 1, 1, '#f6a6bb'); }
+      else if (season === '가을' || season === '낙엽') { if (i % 3) continue; const col = ['#f79448', '#e5533f', '#ffd44d'][i % 9 / 3 | 0]; r(x, y, 2, (t + i) % 6 < 3 ? 2 : 1, col); }
+      else if (night || season === '반딧불') { if (i % 3) continue; const on = Math.sin((t + i * 17) / 7); if (on > 0) a(on, () => { r(x, h - mod(i * 29 + t * 0.2, h * 0.7), 1, 1, '#f4ff9a'); }); }
       else { if (i % 4) continue; a(0.85, () => { r(x, h - y, 1, 1, '#ffffff'); r(x + 1, h - y - 1, 1, 1, '#ffffff'); }); }
     }
   }
@@ -12781,6 +12918,313 @@ const Art = (() => {
 
   void DIGIT;
   return { W, H, ZONE, room, resident, lamps, pictures, site, crack, face, beaver, brush, crane, ground, flower, flowers, FLOWERS: FLOWER.length, mini, miniHeight, plot, bird, stroll, weather, lift, firework, emote, floating, ICON, BODY, KIND };
+})();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   4-2. 꾸미기 물건
+   draw(g, x, y, t, n): (x, y)는 그림의 왼쪽 위, t는 1초에 8씩 늘어나는 시계, n은 눌린 횟수
+   on이 있으면 누를 때마다 켜지고 꺼진다 (on: 처음에 켜져 있는지)
+   ═══════════════════════════════════════════════════════════ */
+const Items = (() => {
+  const K = '#2b2a3d', WH = '#fffdf6', WOOD = ['#a9693f', '#7f4a2b', '#cf9058'], RED = ['#e5533f', '#b93a2b', '#f58474'], BLUE = ['#3f7fd9', '#2a5cad', '#7aabf0'], GREEN = ['#5bb35a', '#3d8c44', '#8fd384'], YEL = ['#ffd44d', '#e0a51e', '#fff2a8'], PINK = ['#f6a6bb', '#dd7f99', '#fccbd7'], STEEL = ['#8c9bb4', '#66748f', '#c9d6e8'], DARK = ['#35344b', '#242338', '#4b4a66'], PAPER = ['#fffaf0', '#dcd3c1', '#ffffff'], STONE = ['#a7adb8', '#7f8797', '#c8cdd6'], POT = ['#e07a4a', '#b9572f', '#f2a277'];
+  const LIST = {}, KINDS = ['가구', '벽', '식물', '음식', '장난감', '야외', '하늘', '특별'];
+  const add = (kind, name, w, h, draw, o = {}) => { LIST[name] = { name, kind, w, h, draw, ...o }; };
+  const lit = (o, n) => (o ? 1 : 0) ^ (n % 2), legs = (g, x, y, w, h) => { g.r(x + 1, y, 2, h, WOOD[1]); g.r(x + w - 3, y, 2, h, WOOD[1]); };
+  const pot = (g, x, y, w = 9) => { g.r(x, y, w, 2, POT[2]); g.r(x + 1, y + 2, w - 2, 5, POT[0]); g.r(x + w - 3, y + 2, 2, 5, POT[1]); };
+  const fire = (g, x, y, t, big) => { const f = t % 3; g.glow(x + 4, y + 4, big ? 12 : 8, '#ffb13d', 0.22); g.r(x + 1, y + 3, 7, 5, '#ff7a3c'); g.r(x + 2, y + 1 + (f === 1), 5, 6, '#ff9a3d'); g.r(x + 3 + (f === 2), y - 1 + f, 3, 7, '#ffd44d'); g.r(x + 4, y + 4, 2, 4, '#fff6c9'); };
+  const note = (g, x, y, t, n) => { if (n && t % 16 < 12) g.emo('음표', x + (t % 4 < 2 ? 0 : 1), y - 8 - (t % 16 >> 2)); };
+  const FL = (rows, ink) => (g, x, y) => g.map(rows, x, y, ink);
+
+  /* ── 가구 ── */
+  add('가구', '의자', 10, 15, (g, x, y) => { g.box(x + 1, y, 8, 9, WOOD); g.r(x + 3, y + 2, 1, 6, WOOD[1]); g.r(x + 6, y + 2, 1, 6, WOOD[1]); legs(g, x, y + 11, 10, 4); g.box(x, y + 9, 10, 3, WOOD); });
+  add('가구', '책상', 28, 14, (g, x, y) => { legs(g, x, y + 3, 28, 11); g.box(x + 16, y + 3, 10, 7, WOOD); g.r(x + 20, y + 6, 2, 1, YEL[0]); g.box(x, y, 28, 3, WOOD); });
+  add('가구', '탁자', 22, 10, (g, x, y) => { legs(g, x, y + 3, 22, 7); g.box(x, y, 22, 3, WOOD); });
+  add('가구', '소파', 34, 15, (g, x, y, t, n) => { const c = [RED, BLUE, GREEN, PINK][n % 4]; g.box(x + 3, y, 28, 10, c); g.r(x + 17, y + 1, 1, 7, c[1]); g.r(x + 2, y + 13, 3, 2, K); g.r(x + 29, y + 13, 3, 2, K); g.box(x + 4, y + 8, 26, 5, [c[2], c[0], c[2]]); g.box(x, y + 4, 5, 9, c); g.box(x + 29, y + 4, 5, 9, c); });
+  add('가구', '침대', 38, 18, (g, x, y, t, n) => { const c = [BLUE, PINK, GREEN, YEL][n % 4]; g.box(x, y, 4, 18, WOOD); g.r(x + 4, y + 14, 31, 2, WOOD[1]); g.box(x + 4, y + 8, 31, 6, PAPER); g.r(x + 5, y + 5, 8, 4, '#ffffff'); g.r(x + 5, y + 8, 8, 1, '#dcd3c1'); g.box(x + 14, y + 7, 21, 7, c); for (let i = 0; i < 4; i++) g.r(x + 17 + i * 5, y + 8, 2, 5, c[2]); g.box(x + 34, y + 6, 4, 12, WOOD); });
+  add('가구', '책장', 24, 33, (g, x, y) => { g.box(x, y, 24, 33, WOOD); const cs = ['#e5533f', '#3f7fd9', '#ffd44d', '#5bb35a', '#9a79d6', '#f79448', '#f6a6bb']; for (let j = 0; j < 4; j++) { g.r(x + 2, y + 2 + j * 8, 20, 6, '#5b3020'); for (let i = 0; i < 7; i++) { if ((i * 3 + j) % 8 === 5) continue; const hh = 4 + (i * 5 + j * 3) % 3; g.r(x + 2 + i * 3 - (i > 5 ? 1 : 0), y + 8 + j * 8 - hh, 2, hh, cs[(i + j * 2) % 7]); } } });
+  add('가구', '옷장', 21, 33, (g, x, y, t, n) => { g.box(x, y, 21, 33, WOOD); if (n % 2) { g.r(x + 2, y + 2, 17, 28, '#4a2a1a'); g.r(x + 2, y + 4, 17, 1, STEEL[2]); ['#e5533f', '#84c9f2', '#ffd44d', '#5bb35a'].forEach((c, i) => { g.r(x + 3 + i * 4, y + 5, 3, 12 + (i % 2) * 4, c); g.r(x + 4 + i * 4, y + 4, 1, 1, '#fff'); }); } else { g.r(x + 10, y + 2, 1, 29, WOOD[1]); g.r(x + 3, y + 4, 6, 11, WOOD[2]); g.r(x + 12, y + 4, 6, 11, WOOD[2]); g.r(x + 8, y + 17, 1, 3, YEL[0]); g.r(x + 12, y + 17, 1, 3, YEL[0]); } });
+  add('가구', '스탠드', 11, 26, (g, x, y, t, n) => { const on = lit(1, n); g.r(x + 5, y + 8, 1, 16, STEEL[1]); g.r(x + 2, y + 24, 7, 2, STEEL[1]); if (on) { g.glow(x + 5, y + 7, 11, '#fff2a8', 0.3); g.a(0.18, () => { for (let i = 0; i < 14; i++) g.r(x + 1 - (i >> 1), y + 9 + i, 9 + (i >> 1) * 2, 1, '#fff2a8'); }); } for (let j = 0; j < 8; j++) g.r(x + 3 - (j >> 1), y + j, 5 + (j >> 1) * 2, 1, on ? '#ffe27a' : '#c8b486'); g.r(x, y + 8, 11, 1, on ? '#fff6c9' : '#a8946a'); }, { on: true, lamp: [5, 8, 26] });
+  add('가구', '텔레비전', 26, 21, (g, x, y, t, n) => { g.line(x + 12, y + 3, x + 7, y, STEEL[1]); g.line(x + 13, y + 3, x + 18, y, STEEL[1]); g.box(x, y + 3, 26, 15, DARK); g.r(x + 5, y + 18, 3, 3, DARK[1]); g.r(x + 18, y + 18, 3, 3, DARK[1]); const c = n % 4; if (!c) { g.r(x + 2, y + 5, 19, 11, '#20384a'); g.r(x + 3, y + 6, 4, 1, '#4a6a80'); } if (c === 1) { g.r(x + 2, y + 5, 19, 11, '#84c9f2'); g.r(x + 2, y + 13, 19, 3, '#5bb35a'); g.disc(x + 7 + t % 9, y + 10, 2, '#ffd44d'); } if (c === 2) ['#fffdf6', '#ffd44d', '#84c9f2', '#5bb35a', '#f6a6bb', '#e5533f'].forEach((k, i) => g.r(x + 2 + i * 3, y + 5, i > 4 ? 4 : 3, 11, k)); if (c === 3) { g.r(x + 2, y + 5, 19, 11, '#2a5cad'); g.disc(x + 7, y + 9, 2, '#ffd44d'); for (let i = 0; i < 3; i++) g.r(x + 13 + i * 2, y + 9 + (t + i) % 5, 1, 2, '#bfe7ff'); g.r(x + 11, y + 7, 8, 2, '#fff'); } g.r(x + 22, y + 6, 2, 2, c ? '#7df09a' : '#e5533f'); g.r(x + 22, y + 10, 2, 1, STEEL[0]); }, { lamp: [12, 10, 14], lampOn: n => n % 4 });
+  add('가구', '냉장고', 15, 29, (g, x, y, t, n) => { g.box(x, y, 15, 29, ['#e8eef4', '#b9c6da', '#ffffff']); if (n % 2) { g.r(x + 2, y + 2, 11, 24, '#fff6c9'); for (const k of [8, 15, 21]) g.r(x + 2, y + k, 11, 1, '#b9c6da'); g.r(x + 3, y + 5, 3, 3, '#e5533f'); g.r(x + 8, y + 4, 2, 4, '#5bb35a'); g.r(x + 4, y + 11, 6, 4, '#ffd44d'); g.r(x + 3, y + 18, 3, 3, '#f79448'); g.r(x + 8, y + 17, 3, 4, '#84c9f2'); } else { g.r(x + 1, y + 10, 13, 1, '#b9c6da'); g.r(x + 2, y + 4, 1, 4, STEEL[1]); g.r(x + 2, y + 13, 1, 7, STEEL[1]); g.r(x + 8, y + 14, 4, 4, '#ffd44d'); g.r(x + 9, y + 15, 2, 1, K); } });
+  add('가구', '피아노', 32, 22, (g, x, y, t, n) => { g.box(x, y, 32, 17, DARK); g.r(x + 8, y + 3, 16, 6, PAPER[0]); for (let i = 0; i < 3; i++) g.r(x + 10, y + 4 + i * 2, 12, 1, '#c3b9a4'); g.r(x + 1, y + 12, 30, 4, WH); for (let i = 0; i < 15; i++) { g.r(x + 2 + i * 2, y + 15, 1, 1, '#c9c3bb'); if (i % 7 !== 2 && i % 7 !== 6) g.r(x + 2 + i * 2, y + 12, 1, 2, K); } g.r(x + 1, y + 17, 3, 5, DARK[1]); g.r(x + 28, y + 17, 3, 5, DARK[1]); note(g, x + 12, y, t, n); }, { tune: [0, 2, 4, 2] });
+  add('가구', '기타', 10, 25, (g, x, y, t, n) => { g.r(x + 3, y, 4, 3, WOOD[1]); g.r(x + 4, y + 3, 2, 10, '#5b3426'); g.disc(x + 4, y + 14, 3, '#e08a3c'); g.disc(x + 4, y + 20, 4, '#e08a3c'); g.r(x + 1, y + 12, 2, 2, '#ffb26b'); g.disc(x + 4, y + 17, 1, K); g.r(x + 2, y + 21, 5, 1, WOOD[1]); g.r(x + 4, y + 3, 1, 18, '#f7f1e2'); note(g, x + 2, y + 2, t, n); }, { tune: [0, 1, 3] });
+  add('가구', '컴퓨터', 21, 18, (g, x, y, t, n) => { g.box(x, y, 21, 13, DARK); g.r(x + 2, y + 2, 17, 9, n % 2 ? '#1d1b2a' : '#16448f'); if (n % 2) { g.r(x + 4 + t % 12, y + 7, 2, 2, '#7df09a'); g.r(x + 9, y + 4, 1, 1, '#ffd44d'); g.r(x + 15, y + 5, 1, 1, '#ffd44d'); } else { const k = (t >> 2) % 5; for (let i = 0; i < 4; i++) if (i <= k) g.r(x + 3 + (i % 2) * 2, y + 3 + i * 2, 5 + (i * 5) % 7, 1, ['#ffdf5c', '#bfe7ff', '#ffc1cf', '#a5f0c9'][i]); } g.r(x + 9, y + 13, 3, 2, STEEL[1]); g.r(x + 2, y + 15, 17, 3, '#c9d0dc'); g.r(x + 3, y + 16, 15, 1, '#8f98ab'); }, { lamp: [10, 6, 10], lampOn: () => 1 });
+  add('가구', '선풍기', 13, 23, (g, x, y, t, n) => { const on = lit(1, n); g.r(x + 6, y + 12, 1, 9, STEEL[1]); g.r(x + 3, y + 21, 7, 2, STEEL[1]); g.disc(x + 6, y + 6, 6, '#dfe7f2'); g.disc(x + 6, y + 6, 5, '#b4e1fa'); const k = on ? t * 0.9 : 0; for (let i = 0; i < 3; i++) g.line(x + 6, y + 6, x + 6 + Math.cos(k + i * 2.1) * 4, y + 6 + Math.sin(k + i * 2.1) * 4, '#3f7fd9'); g.r(x + 6, y + 6, 1, 1, K); if (on) g.a(0.7, () => { for (let i = 0; i < 2; i++) g.r(x - 4 - (t * 2 + i * 7) % 12, y + 3 + i * 5, 5, 1, '#ffffff'); }); }, { on: true });
+  add('가구', '벽난로', 30, 27, (g, x, y, t, n) => { g.box(x, y + 3, 30, 24, ['#b5563f', '#8a3b2a', '#d27a62']); for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) g.r(x + 1 + i * 6 + (j % 2) * 3, y + 8 + j * 4, 1, 3, '#8a3b2a'); g.box(x - 1, y, 32, 4, WOOD); g.r(x + 7, y + 11, 16, 16, '#1d1b2a'); g.r(x + 9, y + 24, 12, 3, WOOD[1]); if (lit(1, n)) fire(g, x + 11, y + 17, t, true); g.r(x + 4, y - 4, 2, 4, WH); g.r(x + 22, y - 5, 4, 5, '#84c9f2'); }, { on: true, lamp: [15, 19, 30] });
+  add('가구', '어항', 17, 15, (g, x, y, t, n) => { g.r(x + 1, y + 2, 15, 12, '#dff5f8'); g.r(x + 1, y + 4, 15, 10, '#7cc9ef'); g.r(x + 1, y + 12, 15, 2, '#f0d49a'); g.r(x, y + 1, 17, 1, '#b9d8e2'); g.r(x, y + 14, 17, 1, '#b9d8e2'); g.r(x + 12, y + 8 + (t >> 2) % 2, 1, 5, '#3d8c44'); const u = (t + n * 9) % 22, fx = u < 11 ? u : 22 - u, back = u >= 11; g.r(x + 2 + fx * 0.8, y + 7 + (t >> 3) % 2, 4, 2, '#f79448'); g.r(x + 2 + fx * 0.8 + (back ? 4 : -1), y + 7 + (t >> 3) % 2, 1, 2, '#ffb26b'); g.r(x + 4, y + 11 - t % 7, 1, 1, '#fff'); });
+  add('가구', '전화기', 13, 10, (g, x, y, t, n) => { const s = n && t % 4 < 2 ? 1 : 0; g.r(x + 1, y + 5, 11, 5, RED[0]); g.r(x + 1, y + 9, 11, 1, RED[1]); g.disc(x + 6, y + 6, 2, WH); g.r(x + 6, y + 6, 1, 1, K); g.r(x + s, y + 1, 13, 3, RED[1]); g.r(x + s, y + 1, 3, 4, RED[1]); g.r(x + 10 + s, y + 1, 3, 4, RED[1]); g.r(x + 1 + s, y + 1, 11, 1, RED[2]); }, { tune: [5, 5, 5, 5] });
+  add('가구', '라디오', 17, 12, (g, x, y, t, n) => { g.line(x + 13, y + 2, x + 16, y - 3, STEEL[1]); g.box(x, y + 2, 17, 10, ['#3fae9f', '#1f8a80', '#7fd6bd']); g.disc(x + 5, y + 7, 3, '#145f58'); g.disc(x + 5, y + 7, 1 + (n && t % 4 < 2 ? 1 : 0), '#7fd6bd'); g.r(x + 10, y + 4, 5, 2, '#fff6c9'); g.r(x + 11, y + 8, 1, 2, WH); g.r(x + 13, y + 8, 1, 2, WH); note(g, x + 4, y + 2, t, n); }, { tune: [0, 2, 3, 5, 3] });
+  add('가구', '괘종시계', 13, 33, (g, x, y, t) => { const d = new Date(), a = (d.getHours() % 12 + d.getMinutes() / 60) * Math.PI / 6 - Math.PI / 2, b = d.getMinutes() * Math.PI / 30 - Math.PI / 2; g.box(x, y + 2, 13, 31, WOOD); g.r(x + 2, y, 9, 2, WOOD[1]); g.disc(x + 6, y + 8, 4, WH); g.line(x + 6, y + 8, x + 6 + Math.cos(a) * 2, y + 8 + Math.sin(a) * 2, K); g.line(x + 6, y + 8, x + 6 + Math.cos(b) * 3, y + 8 + Math.sin(b) * 3, '#e5533f'); g.r(x + 3, y + 15, 7, 15, '#5b3020'); const s = [0, 1, 1, 0, -1, -1][(t >> 1) % 6]; g.line(x + 6, y + 15, x + 6 + s, y + 25, YEL[0]); g.disc(x + 6 + s, y + 26, 1, YEL[0]); }, { tune: [5, 3, 4, 1] });
+  add('가구', '러그', 42, 3, (g, x, y, t, n) => { const c = [['#9a79d6', '#bfa6ec'], ['#e5533f', '#f58474'], ['#1f8a80', '#7fd6bd'], ['#ffd44d', '#fff2a8']][n % 4]; g.r(x, y, 42, 3, c[0]); g.r(x + 2, y + 1, 38, 1, c[1]); for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j += 2) g.r(x + i * 42 - (i ? 0 : 1), y + j, 1, 1, c[0]); });
+
+  /* ── 벽 ── y는 바닥에서부터 높이. 따로 적지 않으면 여기 적힌 높이에 걸린다 */
+  add('벽', '벽시계', 13, 13, (g, x, y) => { const d = new Date(), a = (d.getHours() % 12 + d.getMinutes() / 60) * Math.PI / 6 - Math.PI / 2, b = d.getMinutes() * Math.PI / 30 - Math.PI / 2; g.disc(x + 6, y + 6, 6, '#e5533f'); g.disc(x + 6, y + 6, 5, WH); for (const [i, j] of [[6, 2], [6, 10], [2, 6], [10, 6]]) g.r(x + i, y + j, 1, 1, '#8f98ab'); g.line(x + 6, y + 6, x + 6 + Math.cos(a) * 2.4, y + 6 + Math.sin(a) * 2.4, K); g.line(x + 6, y + 6, x + 6 + Math.cos(b) * 4, y + 6 + Math.sin(b) * 4, '#3f7fd9'); }, { y: 30, tune: [5, 3] });
+  add('벽', '액자', 21, 16, (g, x, y, t, n) => { g.box(x, y, 21, 16, WOOD); const c = n % 4; g.r(x + 2, y + 2, 17, 12, ['#84c9f2', '#1c2760', '#ffe9a0', '#a9ead7'][c]); if (c === 0) { g.r(x + 2, y + 10, 17, 4, '#5bb35a'); g.disc(x + 14, y + 5, 1, '#fff0a0'); g.r(x + 5, y + 7, 6, 4, '#3d8c44'); } if (c === 1) { for (let i = 0; i < 7; i++) g.r(x + 3 + (i * 7) % 15, y + 3 + (i * 5) % 9, 1, 1, '#fff6c9'); g.disc(x + 13, y + 6, 2, '#fff3c4'); } if (c === 2) g.icon('사과', x + 6, y + 3); if (c === 3) { g.disc(x + 10, y + 8, 4, '#ffd44d'); g.r(x + 8, y + 7, 1, 1, K); g.r(x + 12, y + 7, 1, 1, K); g.r(x + 9, y + 10, 3, 1, K); } }, { y: 26 });
+  add('벽', '창문', 26, 23, (g, x, y, t, n) => { const h = new Date().getHours(), dark = h < 6 || h > 18, dusk = h === 18 || h === 6; g.box(x + 1, y, 24, 22, PAPER); g.r(x + 3, y + 2, 20, 18, dark ? '#1c2760' : dusk ? '#f9a46b' : '#9fdcf6'); g.r(x + 3, y + 12, 20, 8, dark ? '#2a3b7c' : dusk ? '#ffd08a' : '#c9eefb'); if (dark) { for (let i = 0; i < 6; i++) if ((t + i * 5) % 30 > 3) g.r(x + 5 + (i * 7) % 16, y + 4 + (i * 5) % 12, 1, 1, '#fff6c9'); } else g.r(x + 5 + (t >> 3) % 10, y + 5, 6, 2, '#ffffff'); g.r(x + 12, y + 2, 2, 18, WH); g.r(x + 3, y + 10, 20, 1, WH); g.r(x, y + 21, 26, 2, '#e7dcc6'); if (n % 2) { g.r(x + 2, y + 1, 11, 20, RED[0]); g.r(x + 13, y + 1, 11, 20, RED[0]); for (let i = 0; i < 6; i++) g.r(x + 4 + i * 4, y + 1, 1, 20, RED[1]); } else { g.r(x + 1, y + 1, 4, 20, RED[0]); g.r(x + 21, y + 1, 4, 20, RED[0]); } g.r(x - 1, y - 1, 28, 2, WOOD[1]); }, { y: 20 });
+  add('벽', '거울', 13, 21, (g, x, y) => { g.box(x, y, 13, 21, YEL); g.r(x + 2, y + 2, 9, 17, '#cfeaf5'); g.a(0.8, () => { for (let i = 0; i < 6; i++) g.r(x + 3 + i, y + 9 - i, 2, 1, '#ffffff'); }); }, { y: 18 });
+  add('벽', '달력', 15, 16, (g, x, y) => { const d = String(new Date().getDate()); g.box(x, y, 15, 16, PAPER); g.r(x, y, 15, 5, RED[0]); g.r(x + 3, y - 1, 1, 3, K); g.r(x + 11, y - 1, 1, 3, K); g.num(d, x + 8 - d.length * 2, y + 8, K); }, { y: 26 });
+  add('벽', '포스터', 15, 20, (g, x, y, t, n) => { const c = [['#3f7fd9', '#ffd44d'], ['#e5533f', '#fffdf6'], ['#1f8a80', '#f6a6bb'], ['#35344b', '#7df09a']][n % 4]; g.r(x, y, 15, 20, c[0]); g.r(x, y, 15, 1, '#fff'); g.disc(x + 7, y + 8, 4, c[1]); g.r(x + 3, y + 15, 9, 1, '#fff'); g.r(x + 5, y + 17, 5, 1, '#fff'); g.r(x + 6, y - 1, 3, 2, '#d9c38a'); }, { y: 22 });
+  add('벽', '선반', 28, 4, (g, x, y) => { g.box(x, y, 28, 2, WOOD); g.r(x + 3, y + 2, 2, 2, WOOD[1]); g.r(x + 23, y + 2, 2, 2, WOOD[1]); }, { y: 22 });
+  add('벽', '깃발줄', 56, 10, (g, x, y, t) => { const cs = ['#e5533f', '#ffd44d', '#5bb35a', '#3f7fd9', '#f6a6bb', '#f79448', '#9a79d6']; for (let i = 0; i < 56; i++) g.r(x + i, y + Math.round(Math.sin(i / 55 * Math.PI) * 3), 1, 1, '#8a6a55'); cs.forEach((c, i) => { const a = x + 2 + i * 8, b = y + 1 + Math.round(Math.sin((i * 8 + 4) / 55 * Math.PI) * 3), s = (t >> 2) + i & 1; for (let j = 0; j < 5; j++) g.r(a + j / 2 + (j > 2 ? s : 0), b + j, 6 - j, 1, c); }); }, { y: 36 });
+  add('벽', '전구줄', 66, 10, (g, x, y, t, n) => { const on = lit(1, n), cs = ['#ffe27a', '#ff9ab0', '#8fe0ff', '#a5f0c9']; for (let i = 0; i < 66; i++) g.r(x + i, y + Math.round(Math.abs(Math.sin(i / 22 * Math.PI)) * 3), 1, 1, '#4b4a66'); for (let i = 0; i < 9; i++) { const a = x + 3 + i * 7.3, b = y + 2 + Math.round(Math.abs(Math.sin((3 + i * 7.3) / 22 * Math.PI)) * 3), c = cs[i % 4], up = on && (t + i * 3) % 11 > 1; if (up) g.glow(a + 1, b + 2, 5, c, 0.3); g.r(a, b, 2, 1, '#4b4a66'); g.r(a, b + 1, 2, 3, up ? c : '#8f98ab'); } }, { y: 38, on: true, lamp: [33, 5, 34] });
+  add('벽', '풍경종', 8, 15, (g, x, y, t, n) => { const s = n && t % 8 < 6 ? [0, 1, 0, -1][(t >> 1) % 4] : 0; g.r(x + 1, y, 6, 1, WOOD[1]); g.disc(x + 3, y + 3, 2, '#84c9f2'); g.r(x + 1, y + 4, 6, 1, '#b4e1fa'); g.line(x + 3, y + 5, x + 3 + s, y + 9, '#8f98ab'); g.r(x + 1 + s, y + 9, 5, 6, '#fff6c9'); g.r(x + 2 + s, y + 11, 3, 1, '#e5533f'); }, { y: 32, tune: [6, 8, 5, 7] });
+  add('벽', '네온하트', 17, 15, (g, x, y, t, n) => { const on = lit(1, n), c = on ? (t % 23 < 1 ? '#b04a68' : '#ff8fb5') : '#6b5a6c'; if (on) g.glow(x + 8, y + 7, 9, '#ff8fb5', 0.26); const o = [[3, 0, 4], [10, 0, 4], [1, 1, 2], [7, 1, 3], [14, 1, 2], [0, 2, 2], [8, 2, 1], [15, 2, 2]]; o.forEach(([a, b, w]) => g.r(x + a, y + b, w, 1, c)); for (let j = 3; j < 7; j++) { g.r(x, y + j, 1, 1, c); g.r(x + 16, y + j, 1, 1, c); } for (let j = 0; j < 8; j++) { g.r(x + 1 + j, y + 7 + j, 2, 1, c); g.r(x + 14 - j, y + 7 + j, 2, 1, c); } }, { y: 24, on: true, lamp: [8, 7, 18] });
+
+  /* ── 식물 ── */
+  add('식물', '선인장', 11, 16, (g, x, y) => { g.r(x + 4, y, 4, 9, GREEN[0]); g.r(x + 4, y, 1, 9, GREEN[2]); g.r(x + 7, y, 1, 9, GREEN[1]); g.r(x + 1, y + 2, 2, 4, GREEN[0]); g.r(x + 1, y + 5, 3, 2, GREEN[0]); g.r(x + 9, y + 1, 2, 3, GREEN[0]); g.r(x + 8, y + 3, 3, 2, GREEN[0]); g.r(x + 5, y - 1, 2, 1, PINK[0]); for (const [a, b] of [[5, 3], [6, 6], [2, 3], [9, 2]]) g.r(x + a, y + b, 1, 1, '#e6f4b8'); pot(g, x + 1, y + 9); }, { say: '따가워요!' });
+  add('식물', '화분', 10, 18, (g, x, y) => { [[4, 2, 2, 9], [1, 4, 3, 3], [6, 5, 3, 3], [0, 7, 3, 2], [7, 8, 2, 2], [3, 0, 3, 3]].forEach(([a, b, w, h], i) => g.r(x + a, y + b, w, h, i % 2 ? GREEN[0] : GREEN[1])); pot(g, x, y + 11); });
+  add('식물', '몬스테라', 19, 23, (g, x, y, t) => { const s = (t >> 3) % 2; g.r(x + 9, y + 8, 1, 9, GREEN[1]); g.line(x + 9, y + 13, x + 4, y + 7, GREEN[1]); g.line(x + 9, y + 12, x + 15, y + 6, GREEN[1]); for (const [a, b, q] of [[9, 4, 4], [4 - s, 7, 3], [15 + s, 6, 3], [5, 12, 2], [14, 12, 2]]) { g.disc(x + a, y + b, q, GREEN[0]); g.r(x + a, y + b - q, 1, q * 2, GREEN[2]); g.r(x + a - q + 1, y + b, 1, 1, GREEN[1]); g.r(x + a + q - 1, y + b + 1, 1, 1, GREEN[1]); } pot(g, x + 5, y + 16); });
+  const stem = { s: '#2f7a3a', l: '#4fa85a' };
+  add('식물', '튤립', 7, 9, FL(['.p.p.p.', '.ppppp.', '.ppppp.', '..ppp..', '...s...', '.l.s.l.', '.lls.l.', '..lsl..', '...s...'], { ...stem, p: '#e5533f' }));
+  add('식물', '장미', 7, 10, FL(['..ppp..', '.ppcpp.', '.pcpcp.', '.pppcp.', '..ppp..', '...s...', '.l.s...', '.lls.l.', '...sll.', '...s...'], { ...stem, p: '#d93a4f', c: '#a31f38' }));
+  add('식물', '해바라기', 11, 21, (g, x, y, t) => { const s = (t >> 3) % 3 - 1; g.r(x + 5, y + 8, 1, 13, '#2f7a3a'); g.r(x + 2, y + 14, 3, 2, '#4fa85a'); g.r(x + 6, y + 12, 3, 2, '#4fa85a'); g.disc(x + 5 + s, y + 4, 4, '#ffd400'); g.r(x + 1 + s, y, 1, 1, '#ffd400'); g.r(x + 9 + s, y, 1, 1, '#ffd400'); g.disc(x + 5 + s, y + 4, 2, '#8a5332'); });
+  add('식물', '위더장미', 9, 14, (g, x, y, t) => { g.map(['..ppppp..', '.ppcpcpp.', '.pcpppcp.', '.ppcmcpp.', '..pcccp..', '...ppp...', '....s....', '.l..s....', '.ll.s..l.', '..lls.ll.', '....sll..', '....s....', '....s....', '...sss...'], x, y, { p: '#25212e', c: '#4b4157', m: '#7d6a8f', s: '#3c4433', l: '#56603f' }); for (let i = 0; i < 4; i++) { const u = (t + i * 5) % 20; g.a(0.75 - u / 28, () => g.r(x + 1 + (i * 3 + (u >> 3)) % 8, y + 2 - u / 2, 1, 1, i % 2 ? '#1b1822' : '#6a5a7c')); } }, { say: '시들시들… 검은 꽃잎이 흩날려요.' });
+  const tree = (c, extra) => (g, x, y, t) => { g.r(x + 11, y + 20, 4, 16, '#7a4629'); g.r(x + 11, y + 20, 1, 16, '#9a6038'); g.disc(x + 13, y + 9, 9, c[1]); g.disc(x + 7, y + 14, 7, c[0]); g.disc(x + 19, y + 14, 6, c[1]); g.disc(x + 13, y + 8, 7, c[0]); g.disc(x + 10, y + 6, 3, c[2]); if (extra) extra(g, x, y, t); };
+  add('식물', '나무', 26, 36, tree(['#4fa85a', '#35803f', '#7cc46a'], (g, x, y) => { for (const [a, b] of [[7, 13], [18, 11], [13, 5]]) { g.r(x + a, y + b, 2, 2, '#e5533f'); } }));
+  add('식물', '벚나무', 26, 36, tree(['#f9bccb', '#ee90a8', '#ffe3ea'], (g, x, y, t) => { for (let i = 0; i < 4; i++) g.r(x + 2 + (i * 7 + (t >> 1)) % 24, y + 16 + (t + i * 6) % 20, 1, 1, '#f9bccb'); }));
+  add('식물', '단풍나무', 26, 36, tree(['#f09a45', '#c8692a', '#ffc46b'], (g, x, y, t) => { for (let i = 0; i < 3; i++) g.r(x + 2 + (i * 9 + (t >> 2)) % 24, y + 16 + (t + i * 8) % 20, 2, 1, '#e5533f'); }));
+  add('식물', '트리', 21, 33, (g, x, y, t, n) => { g.r(x + 9, y + 27, 3, 6, '#7a4629'); for (let k = 0; k < 3; k++) for (let j = 0; j < 9; j++) g.r(x + 10 - j - (k ? 1 : 0), y + 4 + k * 8 + j, 1 + j * 2 + (k ? 2 : 0), 1, j > 7 ? '#2b6a33' : '#3d8c44'); g.emo('별', x + 7, y - 2); const on = lit(1, n), cs = ['#ffe27a', '#ff6a55', '#8fe0ff', '#ff9ab0']; for (const [i, [a, b]] of [[10, 9], [7, 12], [13, 13], [6, 18], [11, 19], [15, 20], [4, 27], [9, 26], [14, 27], [17, 28]].entries()) { const up = on && (t + i * 3) % 9 > 1; if (up) g.glow(x + a, y + b, 3, cs[i % 4], 0.3); g.r(x + a, y + b, 2, 2, up ? cs[i % 4] : '#2b6a33'); } }, { on: true, lamp: [10, 16, 18] });
+  add('식물', '버섯', 11, 10, (g, x, y) => { g.r(x + 4, y + 5, 4, 5, '#fff3dc'); g.r(x + 7, y + 5, 1, 5, '#dccdb0'); for (let j = 0; j < 5; j++) g.r(x + 3 - j + (j > 3 ? 1 : 0), y + j, 5 + j * 2 - (j > 3 ? 2 : 0), 1, '#e5533f'); g.r(x + 3, y + 2, 2, 2, '#fff'); g.r(x + 7, y + 3, 2, 1, '#fff'); });
+  add('식물', '호박', 14, 11, (g, x, y, t, n) => { const on = n % 2; if (on) g.glow(x + 7, y + 6, 8, '#ffb13d', 0.3); g.r(x + 6, y, 2, 3, '#3d8c44'); g.disc(x + 7, y + 6, 4, '#f79448'); g.disc(x + 3, y + 6, 3, '#f08030'); g.disc(x + 10, y + 6, 3, '#f08030'); g.r(x + 7, y + 2, 1, 8, '#d57128'); if (on) { g.r(x + 3, y + 5, 2, 2, '#fff2a8'); g.r(x + 9, y + 5, 2, 2, '#fff2a8'); g.r(x + 4, y + 8, 6, 1, '#fff2a8'); } }, { lamp: [7, 6, 14], lampOn: n => n % 2 });
+  add('식물', '덤불', 20, 10, (g, x, y) => { g.disc(x + 5, y + 6, 4, GREEN[1]); g.disc(x + 14, y + 6, 4, GREEN[1]); g.disc(x + 9, y + 5, 5, GREEN[0]); g.r(x + 1, y + 8, 18, 2, GREEN[1]); for (const [a, b] of [[7, 3], [12, 5], [4, 6], [15, 5]]) g.r(x + a, y + b, 2, 1, GREEN[2]); });
+
+  /* ── 음식 ── */
+  add('음식', '케이크', 16, 15, (g, x, y, t, n) => { const on = lit(1, n); g.r(x + 1, y + 6, 14, 8, '#f8d7a3'); g.r(x + 1, y + 6, 14, 3, '#fffdf6'); for (let i = 0; i < 5; i++) g.r(x + 2 + i * 3, y + 9, 2, 1, '#fffdf6'); g.r(x + 1, y + 11, 14, 1, '#f48fa5'); for (const a of [3, 7, 11]) { g.r(x + a, y + 4, 2, 2, '#e5533f'); } for (const a of [5, 9]) { g.r(x + a, y + 2, 1, 4, '#84c9f2'); if (on && t % 5) { g.r(x + a, y, 1, 2, '#ffb13d'); g.glow(x + a, y, 3, '#fff2a8', 0.3); } } g.r(x, y + 14, 16, 1, '#c9d0dc'); }, { on: true, lamp: [7, 1, 12], tune: [0, 0, 1, 0, 3, 2] });
+  add('음식', '피자', 16, 7, (g, x, y) => { g.r(x + 1, y + 2, 14, 3, '#f5c567'); g.r(x, y + 3, 16, 2, '#d8934a'); g.r(x + 3, y, 11, 2, '#f8d98a'); for (const a of [4, 8, 12]) g.r(x + a, y + 1, 2, 2, '#e5533f'); g.r(x + 7, y + 3, 1, 1, '#5bb35a'); g.r(x, y + 5, 16, 2, '#c9d0dc'); });
+  add('음식', '라면', 14, 12, (g, x, y, t) => { g.r(x + 1, y + 4, 12, 2, '#ffd98a'); for (let i = 0; i < 5; i++) g.r(x + 2 + i * 2, y + 3, 1, 2, '#f5b84a'); g.r(x + 8, y + 2, 4, 3, '#fffdf6'); g.r(x + 9, y + 3, 2, 1, '#ffb13d'); g.r(x, y + 5, 14, 2, '#e5533f'); g.r(x + 1, y + 7, 12, 3, '#e5533f'); g.r(x + 3, y + 10, 8, 2, '#b93a2b'); g.a(0.7, () => { g.r(x + 4, y - 1 - t % 4, 1, 3, '#fff'); g.r(x + 8, y - 2 - (t + 2) % 4, 1, 3, '#fff'); }); });
+  add('음식', '햄버거', 13, 11, (g, x, y) => { g.r(x + 2, y, 9, 1, '#f0b25f'); g.r(x + 1, y + 1, 11, 3, '#e09a45'); g.r(x + 4, y + 1, 1, 1, '#fff3dc'); g.r(x + 8, y + 2, 1, 1, '#fff3dc'); g.r(x, y + 4, 13, 1, '#5bb35a'); g.r(x + 1, y + 5, 11, 2, '#7a4629'); g.r(x + 1, y + 7, 11, 1, '#ffd44d'); g.r(x + 9, y + 8, 2, 1, '#ffd44d'); g.r(x + 1, y + 8, 11, 3, '#e09a45'); g.r(x + 9, y + 8, 2, 1, '#ffd44d'); });
+  add('음식', '아이스크림', 9, 15, (g, x, y, t, n) => { const c = [['#f6a6bb', '#fccbd7'], ['#a9ead7', '#d5f6ec'], ['#7a4629', '#a06a42'], ['#fff3c4', '#ffffff']][n % 4]; g.disc(x + 4, y + 3, 3, c[0]); g.r(x + 2, y + 1, 2, 2, c[1]); g.r(x + 1, y + 6, 7, 1, c[0]); for (let j = 0; j < 8; j++) g.r(x + 1 + (j >> 1), y + 7 + j, Math.max(1, 7 - (j >> 1) * 2), 1, j % 2 ? '#d8934a' : '#eab676'); });
+  add('음식', '수박', 15, 9, (g, x, y) => { for (let j = 0; j < 8; j++) g.r(x + j, y + j, 15 - j * 2, 1, j > 5 ? '#3d8c44' : j > 4 ? '#d9f2dc' : '#e5533f'); g.r(x, y, 15, 1, '#f58474'); for (const [a, b] of [[4, 2], [7, 3], [10, 2], [7, 1]]) g.r(x + a, y + b, 1, 1, K); });
+  add('음식', '도넛', 11, 11, (g, x, y, t, n) => { const c = ['#f48fa5', '#7a4629', '#84c9f2', '#fff3c4'][n % 4]; g.disc(x + 5, y + 5, 5, '#e0a763'); g.disc(x + 5, y + 5, 4, c); g.disc(x + 5, y + 5, 1, '#8a5332'); for (const [i, [a, b]] of [[3, 2], [7, 2], [2, 5], [8, 6], [4, 8], [7, 8]].entries()) g.r(x + a, y + b, 1, 1, ['#ffd44d', '#5bb35a', '#fff'][i % 3]); });
+  add('음식', '붕어빵', 14, 8, FL(['....tttt......', '..tttttttt..tt', '.tktTttttttttt', 'ttttTtnttntttn', 'ttttttnttntttn', '.nttttttttnttn', '..nnttttnn..nn', '....nnnn......'], { k: K, t: '#eab676', T: '#f8d7a3', n: '#a9693f' }));
+  add('음식', '식빵', 11, 11, (g, x, y) => { g.r(x, y + 1, 11, 4, '#c98f5a'); g.r(x + 1, y, 9, 1, '#c98f5a'); g.r(x + 1, y + 5, 9, 6, '#c98f5a'); g.r(x + 1, y + 1, 9, 4, '#f8d7a3'); g.r(x + 2, y + 5, 7, 5, '#f8d7a3'); g.r(x + 3, y + 3, 1, 1, K); g.r(x + 7, y + 3, 1, 1, K); g.r(x + 4, y + 6, 3, 1, '#a9693f'); });
+
+  /* ── 장난감 ── */
+  add('장난감', '곰인형', 14, 15, (g, x, y) => { g.disc(x + 2, y + 2, 2, '#c98f5a'); g.disc(x + 11, y + 2, 2, '#c98f5a'); g.disc(x + 7, y + 5, 4, '#c98f5a'); g.r(x + 5, y + 4, 1, 1, K); g.r(x + 9, y + 4, 1, 1, K); g.r(x + 6, y + 6, 3, 2, '#f8d7a3'); g.r(x + 7, y + 6, 1, 1, K); g.disc(x + 7, y + 11, 3, '#c98f5a'); g.r(x + 6, y + 10, 3, 3, '#f8d7a3'); g.r(x + 2, y + 9, 3, 3, '#a06a42'); g.r(x + 10, y + 9, 3, 3, '#a06a42'); g.r(x + 3, y + 13, 3, 2, '#a06a42'); g.r(x + 9, y + 13, 3, 2, '#a06a42'); g.r(x + 5, y + 9, 5, 1, '#e5533f'); }, { tune: [4, 6] });
+  add('장난감', '로봇', 16, 20, (g, x, y, t, n) => { const d = n ? [0, 1, 0, -1][(t >> 1) % 4] : 0; g.r(x + 7, y, 1, 3, K); g.r(x + 6, y, 3, 1, n && t % 4 < 2 ? '#ff6a55' : '#b93a2b'); g.box(x + 3 + d, y + 3, 10, 7, ['#e8eef7', '#b3c0d4', '#ffffff']); g.r(x + 5 + d, y + 5, 2, 2, '#3f7fd9'); g.r(x + 9 + d, y + 5, 2, 2, '#3f7fd9'); g.r(x + 6 + d, y + 8, 4, 1, K); g.box(x + 3, y + 11, 10, 6, BLUE); g.r(x + 6, y + 13, 4, 2, YEL[0]); g.r(x + 1, y + 11 + d, 2, 5, '#b3c0d4'); g.r(x + 13, y + 11 - d, 2, 5, '#b3c0d4'); g.r(x + 4, y + 17, 3, 3, K); g.r(x + 9, y + 17, 3, 3, K); }, { tune: [7, 5, 7, 8] });
+  add('장난감', '풍선', 10, 22, (g, x, y, t, n) => { const s = [0, 1, 1, 0][(t >> 2) % 4], c = ['#e5533f', '#ffd44d', '#3f7fd9', '#5bb35a', '#f6a6bb'][n % 5]; g.disc(x + 4 + s, y + 4, 4, c); g.r(x + 2 + s, y + 2, 2, 2, '#ffffff'); g.r(x + 4 + s, y + 9, 1, 1, c); g.line(x + 4 + s, y + 10, x + 4, y + 21, '#8a6a55'); }, { pop: true });
+  add('장난감', '공', 9, 9, (g, x, y) => g.icon('공', x, y), { bounce: true });
+  add('장난감', '게임기', 17, 10, (g, x, y, t, n) => { g.box(x, y, 17, 10, ['#9a79d6', '#7656b1', '#bfa6ec']); g.r(x + 5, y + 2, 7, 6, n % 2 ? '#7df09a' : '#20384a'); if (n % 2) g.r(x + 6 + t % 5, y + 4, 2, 2, '#20384a'); g.r(x + 2, y + 3, 1, 3, K); g.r(x + 1, y + 4, 3, 1, K); g.r(x + 13, y + 3, 2, 2, '#e5533f'); g.r(x + 14, y + 6, 2, 2, '#ffd44d'); }, { tune: [3, 5, 7] });
+  add('장난감', '기차', 34, 13, (g, x, y, t, n) => { const d = n % 2 ? [0, 1, 2, 3, 2, 1][(t >> 1) % 6] : 0; g.r(x, y + 12, 34, 1, '#8a6a55'); const a = x + d; g.r(a + 22, y + 1, 3, 4, K); g.box(a + 18, y + 4, 11, 6, RED); g.box(a + 14, y, 6, 10, RED); g.r(a + 15, y + 2, 3, 3, '#bfe9fb'); g.box(a + 2, y + 4, 10, 6, BLUE); g.r(a + 12, y + 8, 2, 1, K); for (const w of [4, 9, 16, 21, 26]) g.disc(a + w, y + 10, 1, K); if (n % 2) g.a(0.8, () => { g.disc(a + 21 - t % 5, y - 2 - t % 5, 1 + (t % 5 >> 1), '#e8eef7'); }); }, { tune: [7, 7] });
+  add('장난감', '블록', 18, 15, (g, x, y) => { g.box(x, y + 7, 8, 8, RED); g.box(x + 9, y + 7, 8, 8, BLUE); g.box(x + 4, y, 8, 8, YEL); g.r(x + 2, y + 10, 4, 1, '#fff'); g.r(x + 12, y + 9, 2, 4, '#fff'); g.r(x + 6, y + 3, 4, 2, '#fff'); });
+  add('장난감', '고무오리', 13, 11, (g, x, y, t, n) => { const u = n && t % 6 < 3 ? 1 : 0; g.disc(x + 4, y + 3 - u, 3, YEL[0]); g.r(x, y + 3 - u, 2, 2, '#f58a2c'); g.r(x + 3, y + 2 - u, 1, 1, K); g.r(x + 2, y + 6, 10, 4, YEL[0]); g.r(x + 3, y + 10, 8, 1, YEL[1]); g.r(x + 11, y + 4, 2, 3, YEL[0]); g.r(x + 6, y + 7, 4, 2, YEL[1]); }, { tune: [6, 4] });
+  add('장난감', '선물', 13, 13, (g, x, y, t, n) => { const on = n % 2; g.box(x, y + 5, 13, 8, ['#84c9f2', '#5ca8d8', '#b4e1fa']); g.r(x + 5, y + 5, 3, 8, PINK[1]); const u = on ? 4 : 0; g.box(x - 1, y + 3 - u, 15, 3, ['#84c9f2', '#5ca8d8', '#b4e1fa']); g.r(x + 5, y + 3 - u, 3, 3, PINK[1]); g.r(x + 3, y + 1 - u, 3, 2, PINK[0]); g.r(x + 7, y + 1 - u, 3, 2, PINK[0]); if (on) for (let i = 0; i < 4; i++) g.r(x + 2 + i * 3, y - 3 - (t + i * 3) % 6, 2, 2, ['#ffd44d', '#e5533f', '#5bb35a', '#9a79d6'][i]); }, { tune: [3, 5, 7, 8] });
+  add('장난감', '팽이', 10, 11, (g, x, y, t, n) => { const k = n % 2 ? t % 3 : 0; g.r(x + 4, y, 2, 3, WOOD[1]); for (let j = 0; j < 4; j++) g.r(x + j * 0.6, y + 3 + j, 10 - j * 1.2, 1, ['#e5533f', '#ffd44d', '#3f7fd9'][(j + k) % 3]); for (let j = 0; j < 4; j++) g.r(x + 2 + j, y + 7 + j, 6 - j * 2, 1, ['#3f7fd9', '#e5533f', '#ffd44d'][(j + k) % 3]); });
+  add('장난감', '눈사람', 15, 20, (g, x, y) => { g.disc(x + 7, y + 14, 5, '#ffffff'); g.disc(x + 7, y + 6, 4, '#ffffff'); g.r(x + 3, y + 18, 9, 1, '#dfeaf5'); g.r(x + 5, y + 5, 1, 1, K); g.r(x + 9, y + 5, 1, 1, K); g.r(x + 7, y + 7, 4, 1, '#f79448'); g.r(x + 3, y + 9, 9, 2, '#e5533f'); g.r(x + 10, y + 10, 2, 4, '#e5533f'); g.r(x + 7, y + 13, 1, 1, K); g.r(x + 7, y + 16, 1, 1, K); g.line(x + 2, y + 13, x - 1, y + 10, '#7a4629'); g.r(x + 4, y + 1, 7, 2, K); g.r(x + 5, y - 2, 5, 3, K); });
+
+  /* ── 야외 ── */
+  add('야외', '벤치', 28, 12, (g, x, y) => { g.r(x + 1, y, 26, 2, WOOD[0]); g.r(x + 1, y + 3, 26, 2, WOOD[0]); g.r(x + 1, y, 26, 1, WOOD[2]); g.r(x + 1, y + 3, 26, 1, WOOD[2]); g.box(x, y + 6, 28, 3, WOOD); for (const a of [3, 23]) { g.r(x + a, y, 1, 7, STEEL[1]); g.r(x + a, y + 9, 2, 3, STEEL[1]); } });
+  add('야외', '가로등', 10, 37, (g, x, y, t, n) => { const on = lit(1, n); g.r(x + 4, y + 7, 2, 28, '#4b4a66'); g.r(x + 2, y + 35, 6, 2, '#35344b'); g.r(x + 1, y, 8, 3, '#35344b'); g.r(x + 2, y + 3, 6, 4, on ? '#fff2a8' : '#9a97b5'); if (on) g.glow(x + 5, y + 5, 10, '#ffe9a0', 0.24); }, { on: true, lamp: [5, 5, 30] });
+  add('야외', '우체통', 11, 18, (g, x, y, t, n) => { g.r(x + 4, y + 11, 3, 7, '#8c2a1e'); g.r(x + 1, y, 9, 2, RED[2]); g.box(x, y + 1, 11, 11, RED); g.r(x + 2, y + 4, 7, 2, '#5b1a12'); g.r(x + 3, y + 8, 5, 2, '#fffdf6'); if (n % 2) { g.r(x + 3, y + 1 - t % 3, 5, 4, '#fffdf6'); g.line(x + 3, y + 1 - t % 3, x + 5, y + 3 - t % 3, '#c3b9a4'); } }, { tune: [2, 5] });
+  add('야외', '분수', 38, 25, (g, x, y, t) => { g.r(x + 1, y + 18, 36, 6, STONE[0]); g.r(x + 1, y + 18, 36, 1, STONE[2]); g.r(x + 1, y + 23, 36, 2, STONE[1]); g.r(x + 3, y + 17, 32, 2, '#84c9f2'); g.r(x + 17, y + 8, 4, 10, STONE[0]); g.r(x + 11, y + 8, 16, 3, STONE[0]); g.r(x + 11, y + 8, 16, 1, '#84c9f2'); for (let i = 0; i < 5; i++) { const u = (t + i * 2) % 8; g.r(x + 18 + (i % 2), y + 7 - u, 1, 2, '#dff5ff'); } for (let i = 0; i < 8; i++) { const u = (t + i * 3) % 9, s = i % 2 ? 1 : -1; g.r(x + 19 + s * (5 + u * 0.6 + (i >> 1)), y + 9 + u, 1, 2, '#dff5ff'); } });
+  add('야외', '텐트', 36, 22, (g, x, y, t, n) => { for (let j = 0; j < 20; j++) { const w = 2 + j * 0.85; g.r(x + 18 - w, y + 2 + j, w * 2, 1, j % 6 < 3 ? '#f79448' : '#ffb26b'); } for (let j = 0; j < 14; j++) { const w = 0.5 + j * 0.42; g.r(x + 18 - w, y + 8 + j, w * 2, 1, n % 2 ? '#fff2a8' : '#5b3426'); } g.r(x + 17, y, 2, 3, WOOD[1]); g.line(x + 1, y + 21, x + 6, y + 16, '#8a6a55'); g.line(x + 35, y + 21, x + 30, y + 16, '#8a6a55'); }, { lamp: [18, 14, 18], lampOn: n => n % 2 });
+  add('야외', '모닥불', 17, 15, (g, x, y, t, n) => { g.line(x + 1, y + 13, x + 15, y + 10, WOOD[1]); g.line(x + 1, y + 10, x + 15, y + 13, WOOD[0]); g.line(x + 1, y + 14, x + 15, y + 11, WOOD[1]); if (lit(1, n)) { fire(g, x + 4, y + 3, t, true); g.r(x + 3 + (t * 3) % 11, y - t % 6, 1, 1, '#ffd44d'); } else g.a(0.6, () => g.r(x + 8, y + 5 - t % 5, 1, 4, '#c8cdd6')); }, { on: true, lamp: [8, 8, 30] });
+  add('야외', '그네', 30, 29, (g, x, y, t, n) => { const s = n ? Math.sin(t / 4) * 4 : 0; g.r(x, y, 30, 2, WOOD[0]); g.line(x + 2, y + 2, x, y + 28, WOOD[1]); g.line(x + 27, y + 2, x + 29, y + 28, WOOD[1]); g.line(x + 9, y + 2, x + 9 + s, y + 20, '#8a6a55'); g.line(x + 20, y + 2, x + 20 + s, y + 20, '#8a6a55'); g.r(x + 7 + s, y + 20, 16, 2, RED[0]); });
+  add('야외', '울타리', 28, 11, (g, x, y) => { for (let i = 0; i < 5; i++) { g.r(x + 1 + i * 6, y + 1, 3, 10, '#fffdf6'); g.r(x + 2 + i * 6, y, 1, 1, '#fffdf6'); g.r(x + 3 + i * 6, y + 1, 1, 10, '#d9d2c3'); } g.r(x, y + 3, 28, 2, '#fffdf6'); g.r(x, y + 7, 28, 2, '#fffdf6'); g.r(x, y + 9, 28, 1, '#d9d2c3'); });
+  add('야외', '바위', 16, 10, (g, x, y) => { g.r(x + 3, y, 9, 2, STONE[2]); g.r(x + 1, y + 2, 13, 4, STONE[0]); g.r(x, y + 5, 16, 5, STONE[0]); g.r(x + 1, y + 8, 15, 2, STONE[1]); g.r(x + 4, y + 2, 3, 2, STONE[2]); g.r(x + 10, y + 5, 3, 1, STONE[1]); });
+  add('야외', '표지판', 24, 18, (g, x, y) => { g.r(x + 11, y + 11, 3, 7, WOOD[1]); g.box(x, y, 24, 12, WOOD); for (const [a, w] of [[3, 15], [5, 11], [4, 13]].entries()) g.r(x + w[0], y + 3 + a * 3, w[1], 1, '#5b3426'); }, { sign: true });
+  add('야외', '파라솔', 32, 29, (g, x, y) => { g.r(x + 15, y + 9, 2, 20, '#c9d0dc'); for (let j = 0; j < 10; j++) { const w = Math.round(Math.sqrt(100 - (9 - j) ** 2) * 1.6); for (let i = -w; i < w; i++) g.r(x + 16 + i, y + j, 1, 1, Math.floor((i + 40) / Math.max(2, w / 3)) % 2 ? '#fffdf6' : '#e5533f'); } });
+  add('야외', '자전거', 26, 16, (g, x, y, t, n) => { for (const a of [5, 20]) { g.disc(x + a, y + 10, 5, K); g.disc(x + a, y + 10, 4, '#dfeaf5'); const k = n % 2 ? t * 0.7 : 0; g.line(x + a - Math.cos(k) * 4, y + 10 - Math.sin(k) * 4, x + a + Math.cos(k) * 4, y + 10 + Math.sin(k) * 4, '#8f98ab'); } g.line(x + 5, y + 10, x + 10, y + 4, '#e5533f'); g.line(x + 10, y + 4, x + 18, y + 4, '#e5533f'); g.line(x + 18, y + 4, x + 12, y + 10, '#e5533f'); g.line(x + 12, y + 10, x + 5, y + 10, '#e5533f'); g.line(x + 17, y + 1, x + 20, y + 10, '#e5533f'); g.r(x + 8, y + 2, 5, 2, K); g.r(x + 15, y, 5, 1, K); }, { tune: [7, 8] });
+  add('야외', '연못', 42, 8, (g, x, y, t) => { g.r(x + 5, y, 32, 1, '#b4e1fa'); g.r(x + 2, y + 1, 38, 2, '#84c9f2'); g.r(x, y + 3, 42, 3, '#62b8e6'); g.r(x + 3, y + 6, 36, 2, '#4a9fd0'); for (let i = 0; i < 3; i++) g.r(x + 6 + (i * 13 + (t >> 2)) % 30, y + 2 + i * 2, 4, 1, '#dff5ff'); g.r(x + 27, y + 2, 5, 2, '#5bb35a'); g.r(x + 29, y + 1, 2, 1, '#f6a6bb'); });
+  add('야외', '개집', 22, 19, (g, x, y) => { g.box(x + 2, y + 7, 18, 12, ['#c98f5a', '#9c683b', '#e2b07c']); for (let j = 0; j < 8; j++) g.r(x + 10 - j * 1.4, y + j, 2 + j * 2.8, 1, j > 6 ? '#8c2a1e' : '#e5533f'); g.disc(x + 11, y + 13, 3, '#3a2218'); g.r(x + 8, y + 13, 7, 6, '#3a2218'); g.r(x + 8, y + 8, 6, 2, '#fffdf6'); });
+  add('야외', '징검돌', 36, 3, (g, x, y) => { for (let i = 0; i < 4; i++) { g.r(x + i * 9, y, 7, 2, '#e9dcc0'); g.r(x + i * 9, y + 2, 7, 1, '#cdbb97'); } });
+
+  /* ── 하늘 ── */
+  add('하늘', '구름', 18, 7, (g, x, y, t) => { const d = Math.round(Math.sin(t / 22) * 2); g.map(['....wwwww.........', '..wwwwwwwww.ww....', '.wwwwwwwwwwwwwww..', 'wwwwwwwwwwwwwwwwww', '.ssssssssssssssss.'], x + d, y + 1, { w: '#ffffff', s: '#dcecf5' }); }, { y: 34 });
+  add('하늘', '해', 17, 17, (g, x, y, t) => { const k = (t >> 2) % 2; g.glow(x + 8, y + 8, 8, '#fff2a8', 0.25); g.disc(x + 8, y + 8, 4, '#ffd44d'); g.disc(x + 7, y + 7, 2, '#fff2a8'); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.r(x + 8 + Math.cos(a) * (6 + k), y + 8 + Math.sin(a) * (6 + k), i % 2 ? 1 : 2, i % 2 ? 1 : 2, '#ffb13d'); } }, { y: 31 });
+  add('하늘', '달', 12, 12, (g, x, y) => g.map(['....mmmm....', '..mmmmmmmm..', '.mmmmmMMmmm.', '.mmMMmMMmmm.', 'mmmMMmmmmmmm', 'mmmmmmmmMmmm', 'mmmmmmmmmmmm', 'mmMmmmmMMmmm', '.mmmmmmMMmm.', '.mmmMmmmmmm.', '..mmmmmmmm..', '....mmmm....'], x, y, { m: '#fff3c4', M: '#e6d39a' }), { y: 34, lamp: [6, 6, 16], lampOn: () => 1 });
+  add('하늘', '별', 5, 5, (g, x, y, t) => { const b = (t + x * 3) % 17 > 2; g.map(b ? ['..w..', '..w..', 'wwwww', '..w..', '..w..'] : ['.....', '..w..', '.www.', '..w..', '.....'], x, y, { w: '#ffe98a' }); }, { y: 40, lamp: [2, 2, 5], lampOn: () => 1 });
+  add('하늘', '무지개', 46, 24, (g, x, y) => { ['#e5533f', '#f79448', '#ffd44d', '#5bb35a', '#3f7fd9', '#9a79d6'].forEach((c, i) => { const R = 23 - i * 2; for (let a = -R; a <= R; a++) { const b = Math.sqrt(R * R - a * a); g.r(x + 23 + a, y + 23 - b, 1, 2, c); } for (let b = 0; b < R; b++) { const a = Math.sqrt(R * R - b * b); g.r(x + 23 - a, y + 23 - b, 2, 1, c); g.r(x + 22 + a, y + 23 - b, 2, 1, c); } }); }, { y: 22 });
+  add('하늘', '열기구', 14, 21, (g, x, y, t) => { const d = Math.round(Math.sin(t / 10) * 1.4); g.disc(x + 6, y + 6 + d, 6, '#e5533f'); g.r(x + 5, y + d, 3, 13, '#ffe9a0'); g.r(x + 2, y + 2 + d, 1, 9, '#b93a2b'); g.r(x + 10, y + 2 + d, 1, 9, '#b93a2b'); g.line(x + 3, y + 12 + d, x + 4, y + 16 + d, '#8a6a55'); g.line(x + 10, y + 12 + d, x + 9, y + 16 + d, '#8a6a55'); g.box(x + 4, y + 16 + d, 6, 4, WOOD); }, { y: 26 });
+  add('하늘', '비행기', 18, 9, (g, x, y, t) => g.map(['............w.....', 'r..........ww.....', 'rr.wwwwwwwwwwwww..', 'wwwwwbwbwbwbwwwww.', '.ssswwwwwwwsssss..', '......sss.........', '.......sss........'], x, y + 1 + (t >> 3) % 2, { w: '#ffffff', r: '#e5533f', b: '#5ca8d8', s: '#c9d0dc' }), { y: 36 });
+  add('하늘', '유에프오', 22, 11, (g, x, y, t, n) => { const d = (t >> 2) % 2; g.disc(x + 10, y + 4 + d, 4, '#bff0ff'); g.r(x + 9, y + 2 + d, 1, 1, K); g.r(x + 12, y + 2 + d, 1, 1, K); g.r(x + 1, y + 5 + d, 19, 3, STEEL[0]); g.r(x + 3, y + 4 + d, 15, 1, STEEL[2]); g.r(x + 5, y + 8 + d, 11, 1, STEEL[1]); for (let i = 0; i < 5; i++) g.r(x + 3 + i * 4, y + 6 + d, 1, 1, (t + i) % 3 ? '#ffe27a' : '#ff6a55'); if (n % 2) g.a(0.3, () => { for (let j = 0; j < 22; j++) g.r(x + 7 - j * 0.25, y + 9 + d + j, 8 + j * 0.5, 1, '#c8ff9a'); }); }, { y: 34, lamp: [10, 12, 14], lampOn: n => n % 2, tune: [8, 9, 8, 9] });
+  add('하늘', '연', 13, 22, (g, x, y, t) => { const s = Math.round(Math.sin(t / 5)); for (let j = 0; j < 11; j++) { const w = j < 6 ? j : 10 - j; g.r(x + 6 - w, y + j, w, 1, j % 2 ? '#e5533f' : '#f58474'); g.r(x + 6, y + j, w + 1, 1, j % 2 ? '#3f7fd9' : '#7aabf0'); } for (let j = 0; j < 11; j++) g.r(x + 6 + Math.round(Math.sin(j / 2 + t / 4) * 1.5), y + 11 + j, 1, 1, j % 4 === 0 ? '#ffd44d' : '#8a6a55'); void s; }, { y: 24 });
+  add('하늘', '하트', 7, 7, (g, x, y, t) => g.emo('하트', x, y - ((t >> 1) % 4 === 0 ? 1 : 0)), { y: 30 });
+  add('하늘', '음표', 7, 7, (g, x, y, t) => g.emo('음표', x + ((t >> 2) % 2), y), { y: 30, tune: [3] });
+
+  /* ── 특별: 무언가를 해내면 쓸 수 있다 ── */
+  add('특별', '비버동상', 20, 29, (g, x, y) => { g.box(x, y + 22, 20, 7, STONE); g.r(x + 4, y + 25, 12, 1, STONE[1]); const c = ['#d9a520', '#a87a10', '#ffe27a']; g.disc(x + 9, y + 6, 6, c[0]); g.r(x + 4, y + 2, 11, 3, c[2]); g.r(x + 3, y + 5, 13, 1, c[1]); g.r(x + 6, y + 7, 1, 2, c[1]); g.r(x + 12, y + 7, 1, 2, c[1]); g.r(x + 8, y + 10, 3, 2, c[2]); g.r(x + 4, y + 12, 11, 10, c[0]); g.r(x + 6, y + 14, 7, 7, c[2]); g.r(x + 15, y + 16, 4, 5, c[1]); }, { lock: ['30층까지 지으면 쓸 수 있어요.', () => Store.count() >= 30] });
+  add('특별', '다이아몬드', 15, 13, (g, x, y, t) => { for (let j = 0; j < 4; j++) g.r(x + 3 - j, y + j, 9 + j * 2, 1, j % 2 ? '#8fe0ff' : '#c9f3ff'); for (let j = 0; j < 8; j++) g.r(x + j, y + 4 + j, 15 - j * 2, 1, j % 2 ? '#62c4ee' : '#8fe0ff'); g.r(x + 5, y + 1, 1, 9, '#ffffff'); g.r(x + 9, y + 2, 1, 7, '#4aa9d8'); if (t % 12 < 4) g.icon('반짝', x + 9, y - 2); }, { lock: ['45층을 모두 지으면 쓸 수 있어요.', () => Store.count() >= FLOORS.length] });
+  add('특별', '트로피', 15, 18, (g, x, y, t) => { g.r(x + 3, y, 9, 8, YEL[0]); g.r(x + 3, y, 2, 8, YEL[2]); g.r(x + 4, y + 8, 7, 2, YEL[1]); g.r(x + 1, y + 1, 2, 5, YEL[1]); g.r(x + 12, y + 1, 2, 5, YEL[1]); g.r(x + 6, y + 10, 3, 4, YEL[1]); g.box(x + 3, y + 14, 9, 4, WOOD); g.r(x + 6, y + 3, 3, 3, '#fffdf6'); if (t % 16 < 4) g.icon('반짝', x + 9, y - 1); }, { lock: ['버그 대왕을 이기면 쓸 수 있어요.', () => !!((Store.d.duel || {}).win || {}).m10], tune: [3, 5, 7, 10] });
+  add('특별', '왕관', 15, 10, (g, x, y, t) => { for (const a of [0, 6, 12]) { g.r(x + a, y + 1, 3, 5, YEL[0]); g.r(x + a + 1, y, 1, 1, '#e5533f'); } g.r(x + 3, y + 4, 9, 3, YEL[0]); g.r(x, y + 6, 15, 4, YEL[0]); g.r(x, y + 9, 15, 1, YEL[1]); g.r(x + 3, y + 7, 2, 1, '#3f7fd9'); g.r(x + 7, y + 7, 2, 1, '#e5533f'); g.r(x + 11, y + 7, 2, 1, '#5bb35a'); if (t % 20 < 4) g.icon('반짝', x + 10, y - 3); }, { lock: ['업적을 20개 받으면 쓸 수 있어요.', () => Object.keys(Store.d.badges).length >= 20] });
+  add('특별', '보물상자', 19, 15, (g, x, y, t, n) => { const on = n % 2; if (on) { g.glow(x + 9, y + 5, 9, '#ffe27a', 0.3); g.box(x, y, 19, 5, WOOD); g.r(x + 2, y + 5, 15, 3, '#ffd44d'); for (let i = 0; i < 4; i++) g.r(x + 3 + i * 4, y + 4 - (t + i) % 3, 2, 2, '#fff2a8'); } else { g.box(x, y + 2, 19, 6, WOOD); } g.box(x, y + 7, 19, 8, WOOD); g.r(x + 3, y + 7, 2, 8, YEL[1]); g.r(x + 14, y + 7, 2, 8, YEL[1]); g.r(x + 8, y + 7, 3, 4, YEL[0]); g.r(x + 9, y + 9, 1, 1, K); }, { lock: ['광장의 코드 미로를 끝까지 가면 쓸 수 있어요.', () => ((Store.d.best || {}).maze || 0) >= 12], lamp: [9, 5, 16], lampOn: n => n % 2, tune: [3, 5, 7, 8] });
+  add('특별', '유령', 14, 17, (g, x, y, t) => { const d = [0, 1, 2, 1][(t >> 2) % 4]; g.a(0.88, () => { g.disc(x + 6, y + 5 + d, 5, '#ffffff'); g.r(x + 1, y + 6 + d, 11, 7, '#ffffff'); for (let i = 0; i < 3; i++) g.r(x + 1 + i * 4, y + 13 + d, 3, 1 + (t + i) % 2, '#ffffff'); }); g.r(x + 4, y + 5 + d, 2, 3, K); g.r(x + 8, y + 5 + d, 2, 3, K); g.r(x + 6, y + 9 + d, 2, 2, K); }, { y: 8, say: '와아! 놀랐죠?', lock: ['버그 술래잡기에서 60초를 버티면 쓸 수 있어요.', () => ((Store.d.best || {}).tag || 0) >= 60], tune: [2, 1, 0] });
+
+  const names = Object.keys(LIST);
+  /* 작은 그림으로 보여 주기 */
+  const thumb = (name, t = 8, n = 0) => { const o = LIST[name], c = canvas(o.w + 4, o.h + 4); o.draw(Art.brush(c.getContext('2d'), t), 2, 2, t, n); return c; };
+  return { LIST, KINDS, names, thumb, get: k => Object.prototype.hasOwnProperty.call(LIST, k) ? LIST[k] : null, free: k => !LIST[k].lock || LIST[k].lock[1](), isOn: (o, n) => o.lampOn ? !!o.lampOn(n) : 'on' in o ? !!lit(o.on, n) : false };
+})();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   4-3. 꾸미기 코드
+   방(room)이나 배경(yard)을 꾸미는 코드를 돌려서 그림 목록(D)으로 바꾼다.
+   저장하고 이웃에게 보내는 것은 D뿐이라서, 남의 코드를 내 화면에서 돌리는 일은 없다
+     D.L  놓은 차례대로 ['i', 물건, x, y, 말] ['r', x, y, 너비, 높이, 색] ['c', x, y, 반지름, 색] ['l', x, y, x, y, 색] ['t', 글자, x, y, 색] ['m', x, y, [도트 줄]] ['p', 동물, x, 말] ['f', 물건, x, 층, 말]
+     방:   w 벽 [무늬, 색, 색]  f 바닥 [색, 무늬]  e 원래 물건 치움  k 어두운 정도
+     배경: s 하늘 [위, 아래]  wt 날씨  b 벽돌 { 0: 모든 층, 3: 3층 }
+   자리: 방은 왼쪽 끝이 0, 배경은 탑 한가운데가 0. y는 둘 다 바닥에서부터의 높이
+   ═══════════════════════════════════════════════════════════ */
+const Deco = (() => {
+  const MAX = 160, WIDE = 152, TALL = 50, oops = (ko, tip = '') => Object.assign(new Error(ko), { ko, tip });
+
+  /* ── 색 ── */
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), to2 = v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+  const mix = (h, to, k) => { const a = rgb(h), b = rgb(to); return '#' + a.map((v, i) => to2(v + (b[i] - v) * k)).join(''); };
+  const light = h => { const [r, g, b] = rgb(h); return (r * 0.299 + g * 0.587 + b * 0.114) / 255; };
+  const trio = h => [h, mix(h, '#1a1426', 0.24), mix(h, '#ffffff', 0.32)];
+  let probe = null;
+  function hex(v) {
+    const s = String(v ?? '').trim(), m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s); if (m) return '#' + (m[1].length === 3 ? [...m[1]].map(c => c + c).join('') : m[1]).toLowerCase();
+    if (!/^[a-z]+$|^(rgb|hsl)a?\([\d\s.,%/-]+\)$/i.test(s) || typeof document === 'undefined') return null;
+    probe ||= canvas(1, 1).getContext('2d'); const put = base => { probe.fillStyle = base; probe.fillStyle = s; return probe.fillStyle; }, a = put('#010203'); if (a !== put('#040506')) return null;
+    const n = /^rgba?\((\d+), (\d+), (\d+)/.exec(a); return n ? '#' + n.slice(1, 4).map(to2).join('') : a;
+  }
+  const color = v => { const k = World.color(v); return k ? World.COLORS[k][0] : hex(v); };
+  const ink = v => { const c = color(v); if (c) return c; throw oops(v === undefined ? '색이 빠졌어요.' : `모르는 색이에요. [[${v}]]`, '빨강, 하늘, 분홍, 민트처럼 쓰거나 [[#ffcc00]] 같은 색 번호를 써 보세요.'); };
+  const num = (v, what) => { if (typeof v !== 'number' || !Number.isFinite(v)) throw oops(v === undefined ? `${what} 숫자가 빠졌어요.` : `${what}에는 숫자가 와야 해요. 지금 값: [[${Engine.fmt(v, false)}]]`, '따옴표 없이 숫자만 쓰거나, 숫자가 든 상자를 넣어 보세요.'); return Math.round(v * 10) / 10; };
+  const words = v => String(v).slice(0, 40);
+
+  /* ── 이름 찾기: 비슷한 이름이 있으면 알려 준다 ── */
+  const ALIAS = { 크리스마스트리: '트리', 티비: '텔레비전', 티브이: '텔레비전', TV: '텔레비전', tv: '텔레비전', 시계: '벽시계', 램프: '스탠드', 조명: '스탠드', 전등: '스탠드', 전구: '전구줄', 깃발: '깃발줄', 그림: '액자', 책꽂이: '책장', 카펫: '러그', 매트: '러그', 난로: '벽난로', 오리: '고무오리', 태양: '해', 해님: '해', 달님: '달', UFO: '유에프오', ufo: '유에프오', 벚꽃: '벚나무', 빵: '식빵', 위더로즈: '위더장미', 동상: '비버동상', 돌: '바위', 보석: '다이아몬드' };
+  const jamo = s => s.normalize('NFD'), near = (word, list) => { let best = '', d = 99; for (const w of list) { const x = Engine.distance(jamo(word), jamo(w)); if (x < d) { d = x; best = w; } } return d <= Math.max(2, jamo(word).length * 0.45) ? best : ''; };
+  function item(v) {
+    const s = String(v ?? '').replace(/\s+/g, ''), k = Items.get(s) ? s : ALIAS[s]; if (!k) { const n = v === undefined ? '' : near(s, Items.names); throw oops(v === undefined ? '무엇을 놓을지 이름이 빠졌어요.' : `없는 물건이에요. [[${v}]]`, n ? `혹시 이거였나요? [["${n}"]]` : '아래 물건 상자에 있는 이름을 그대로 써 보세요.'); }
+    if (!Items.free(k)) throw oops(`[[${k}]]${World.josa(k, '은', '는')} 아직 쓸 수 없어요.`, Items.get(k).lock[0]); return k;
+  }
+  const animal = v => { const s = String(v ?? '').replace(/\s+/g, ''), k = s === '비버' || s === 'beaver' ? 'beaver' : Art.KIND[s] || (Art.BODY[s] ? s : ''); if (k) return k; throw oops(`부를 수 없는 이름이에요. [[${v}]]`, `${Object.keys(Art.KIND).filter(x => x !== '개').join(', ')}, 비버 중에서 골라 보세요.`); };
+  const PATTERN = ['민무늬', '줄무늬', '점무늬', '체크', '벽돌', '별무늬', '하트무늬', '물결', '나무', '타일'];
+  const pattern = v => { const s = String(v).replace(/\s+/g, ''), k = PATTERN.find(p => p === s || p.replace('무늬', '') === s); if (k) return k; throw oops(`없는 무늬예요. [[${v}]]`, PATTERN.join(', ') + ' 중에서 골라 보세요.'); };
+  /* 도트 그림의 글자와 색. 점(.)이나 빈칸은 비워 둔 자리 */
+  const DOT = { r: '#e5533f', o: '#f79448', y: '#ffd44d', l: '#a5d65c', g: '#5bb35a', m: '#7fd6bd', c: '#84c9f2', b: '#3f7fd9', v: '#9a79d6', p: '#f6a6bb', n: '#a06a42', k: '#2b2a3d', s: '#a7adb8', w: '#fffdf6' };
+  const dots = rows => { if (typeof rows === 'string') rows = rows.split('\n'); if (!Array.isArray(rows)) throw oops('그림 줄이 빠졌어요.', '[[draw(60, 10, ["..r..", ".rrr.", "rrrrr"])]]처럼 한 줄씩 글자로 써 주세요.'); return rows.slice(0, 40).map(x => String(x).slice(0, 60)); };
+  const SKY = { 낮: ['#4f9fe2', '#c8ecfa'], 밤: ['#0b1030', '#2f4488'], 노을: ['#4b3a86', '#ffb07a'], 새벽: ['#2c3e7a', '#f6b6a8'], 오로라: ['#0a1830', '#2fae8f'], 우주: ['#05060f', '#33246e'], 솜사탕: ['#a9c8ff', '#ffd3e6'], 바다: ['#0f4c81', '#7fd6e8'], 숲: ['#2f7f6f', '#d5f0b8'], 불꽃: ['#3a0d1e', '#ff7a4d'] };
+  const WEATHER = ['눈', '비', '꽃잎', '낙엽', '반딧불', '별똥별', '비눗방울', '없음'];
+
+  /* ── 코드에서 부르는 함수 ── */
+  function tools(where, emit) {
+    const yard = where === 'yard'; let n = 0; const put = (...e) => { if (++n > MAX) throw oops('너무 많이 놓았어요.', `한 번에 ${MAX}개까지 놓을 수 있어요. 반복 횟수를 줄여 보세요.`); emit('add', e); };
+    const spot = (o, x, y) => [num(x, 'x(가로 자리)'), y === undefined ? o.y || 0 : num(y, 'y(높이)')], said = v => v === undefined ? [] : [words(v)];
+    const all = {
+      put: (name, x = yard ? 0 : 70, y, say) => { const k = item(name); put('i', k, ...spot(Items.get(k), x, y), ...said(say)); },
+      pet: (kind, x = yard ? 0 : 70, say) => put('p', animal(kind), num(x, 'x(가로 자리)'), ...said(say)),
+      rect: (x, y, w, h, c) => put('r', num(x, 'x'), num(y, 'y'), num(w, '너비'), num(h, '높이'), ink(c)), dot: (x, y, c) => put('r', num(x, 'x'), num(y, 'y'), 1, 1, ink(c)),
+      circle: (x, y, r, c) => put('c', num(x, 'x'), num(y, 'y'), num(r, '반지름'), ink(c)), line: (x1, y1, x2, y2, c) => put('l', num(x1, 'x1'), num(y1, 'y1'), num(x2, 'x2'), num(y2, 'y2'), ink(c)),
+      draw: (x, y, rows) => put('m', num(x, 'x(가로 자리)'), num(y, 'y(높이)'), dots(rows)),
+      write: (text, x, y, c = '#2b2a3d') => put('t', words(text), num(x, 'x'), num(y, 'y'), ink(c))
+    };
+    if (!yard) return { ...all,
+      wall: (c, p = '민무늬', c2) => { const a = ink(c); emit('set', ['w', [pattern(p), a, c2 === undefined ? mix(a, '#ffffff', 0.34) : ink(c2)]]); },
+      floor: (c, p = '나무') => emit('set', ['f', [ink(c), pattern(p)]]), empty: () => emit('set', ['e', 1]), dark: (v = 0.6) => emit('set', ['k', Math.max(0, Math.min(0.85, num(v, '어두운 정도')))]) };
+    return { ...all,
+      sky: (a, b) => { const p = SKY[String(a).replace(/\s+/g, '')]; emit('set', ['s', p && b === undefined ? p : [ink(a), ink(b === undefined ? a : b)]]); },
+      weather: v => { const k = String(v ?? '').replace(/\s+/g, ''); if (!WEATHER.includes(k)) throw oops(`없는 날씨예요. [[${v}]]`, WEATHER.join(', ') + ' 중에서 골라 보세요.'); emit('set', ['wt', k]); },
+      brick: (a, c) => { if (c === undefined) emit('brick', [0, ink(a)]); else { const no = num(a, '층'); if (no < 1 || no > FLOORS.length) throw oops(`[[${a}]]층은 없어요.`, `1층부터 ${FLOORS.length}층까지 있어요.`); emit('brick', [Math.round(no), ink(c)]); } },
+      fly: (name, x = 0, no = 3, say) => { const k = item(name); put('f', k, num(x, 'x(가로 자리)'), Math.max(1, Math.min(FLOORS.length, num(no, '층'))), ...said(say)); } };
+  }
+  /* 코드 → { D, error, from, outs }. from[i]는 D.L[i]를 놓은 자리(코드에서의 위치와 같은 줄이 놓은 횟수) */
+  function run(src, where = 'room') {
+    const R = Engine.run(src, { maxTrace: 0, maxSteps: 60000, maxMs: 700, globals: ({ emit }) => tools(where, emit) }), D = { L: [] }, from = [], many = new Map();
+    for (const e of R.events) { if (e.name === 'add') { D.L.push(e.args); from.push({ node: e.node, line: e.line }); many.set(e.node, (many.get(e.node) || 0) + 1); } else if (e.name === 'set') D[e.args[0]] = e.args[1]; else if (e.name === 'brick') (D.b ||= {})[e.args[0]] = e.args[1]; }
+    from.forEach(f => { f.many = many.get(f.node); }); return { D, error: R.error, from, outs: R.texts || [] };
+  }
+  const blank = D => !D || !(D.L && D.L.length) && !['w', 'f', 'e', 'k', 's', 'wt', 'b'].some(k => D[k]);
+
+  /* ── 코드 고치기: 마우스로 한 일이 코드에 그대로 적힌다 ── */
+  const isNum = n => !!n && (n.type === 'Literal' && typeof n.value === 'number' || n.type === 'UnaryExpression' && n.operator === '-' && n.argument.type === 'Literal' && typeof n.argument.value === 'number');
+  const Edit = {
+    /* i번째 물건을 (x, y)로. 반복문이나 계산으로 놓은 것이면 null */
+    move(src, f, x, y) {
+      const a = f && f.node && f.node.arguments; if (!a || f.many > 1 || a.slice(0, 3).some(n => n.type === 'SpreadElement')) return null; const ins = [];
+      const fn = src.slice(f.node.callee.start, f.node.callee.end), pet = fn === 'pet';
+      if (fn === 'draw') { if (!isNum(a[0]) || !isNum(a[1])) return null; return src.slice(0, a[0].start) + x + src.slice(a[0].end, a[1].start) + y + src.slice(a[1].end); } if (!/^(put|pet)$/.test(fn)) return null;
+      if (a[1]) { if (!isNum(a[1])) return null; ins.push([a[1].start, a[1].end, String(x)]); } else if (a[0]) ins.push([a[0].end, a[0].end, `, ${x}`]); else return null;
+      if (!pet) { if (a[2]) { if (!isNum(a[2])) return null; ins.push([a[2].start, a[2].end, String(y)]); } else ins.push([(a[1] || a[0]).end, (a[1] || a[0]).end, `, ${y}`]); }
+      return ins.reverse().reduce((s, [p, q, t]) => s.slice(0, p) + t + s.slice(q), src);
+    },
+    add: (src, line) => (src.trim() ? src.replace(/\s*$/, '\n') : '') + line + '\n',
+    drop(src, f) {
+      if (!f || !f.node || f.many > 1) return null; const from = src.lastIndexOf('\n', f.node.start - 1) + 1, end = src.indexOf('\n', f.node.end), to = end < 0 ? src.length : end + 1, text = src.slice(f.node.start, f.node.end);
+      return src.slice(from, to).trim().replace(/;$/, '') === text ? src.slice(0, from) + src.slice(to) : src.slice(0, f.node.start) + src.slice(f.node.end).replace(/^;/, '');
+    },
+    /* wall(...)처럼 한 번만 있으면 되는 줄: 있으면 바꾸고 없으면 맨 위에 넣는다 */
+    set(src, name, line) {
+      let hit = null; try { const ast = acorn.parse(src, { ecmaVersion: 2022 }); for (const n of ast.body) if (n.type === 'ExpressionStatement' && n.expression.type === 'CallExpression' && n.expression.callee.name === name) hit = n; } catch { return null; }
+      if (hit) return line ? src.slice(0, hit.start) + line + src.slice(hit.end) : src.slice(0, hit.start) + src.slice(hit.end).replace(/^\n/, ''); if (!line) return src;
+      const top = /^(?:\s*\/\/[^\n]*\n)*/.exec(src)[0]; return top + line + '\n' + src.slice(top.length);
+    }
+  };
+
+  /* ── 그리기 ── */
+  function paper(g, x0, y0, w, h, [kind, a, b]) {
+    const { r } = g, c = g.c; c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip(); r(x0, y0, w, h, a);
+    if (kind === '줄무늬') for (let x = x0 + 4; x < x0 + w; x += 10) r(x, y0, 4, h, b);
+    if (kind === '점무늬') for (let y = 3, k = 0; y < h; y += 7, k++) for (let x = (k % 2) * 6 + 3; x < w; x += 12) r(x0 + x, y0 + y, 2, 2, b);
+    if (kind === '체크') for (let y = 0; y < h; y += 10) for (let x = y % 20 ? 10 : 0; x < w; x += 20) r(x0 + x, y0 + y, 10, 10, b);
+    if (kind === '벽돌') for (let y = 0; y < h; y += 6) { r(x0, y0 + y + 5, w, 1, b); for (let x = (y / 6 % 2) * 7; x < w; x += 14) r(x0 + x, y0 + y, 1, 5, b); }
+    if (kind === '별무늬') for (let y = 2, k = 0; y < h; y += 11, k++) for (let x = (k % 2) * 9 + 3; x < w; x += 18) { r(x0 + x + 2, y0 + y, 1, 5, b); r(x0 + x, y0 + y + 2, 5, 1, b); r(x0 + x + 1, y0 + y + 1, 3, 3, b); }
+    if (kind === '하트무늬') for (let y = 2, k = 0; y < h; y += 11, k++) for (let x = (k % 2) * 9 + 3; x < w; x += 18) { r(x0 + x, y0 + y, 2, 2, b); r(x0 + x + 3, y0 + y, 2, 2, b); r(x0 + x, y0 + y + 1, 5, 2, b); r(x0 + x + 1, y0 + y + 3, 3, 1, b); r(x0 + x + 2, y0 + y + 4, 1, 1, b); }
+    if (kind === '물결') for (let y = 3; y < h; y += 8) for (let x = 0; x < w; x++) r(x0 + x, y0 + y + Math.round(Math.sin(x / 4) * 1.6), 1, 2, b);
+    if (kind === '나무') { for (let x = 0; x < w; x += 15) { r(x0 + x, y0, 1, h, b); r(x0 + x + 5, y0 + (x * 7) % Math.max(1, h), 1, 6, b); r(x0 + x + 10, y0 + (x * 11) % Math.max(1, h), 1, 4, b); } }
+    if (kind === '타일') { for (let y = 0; y < h; y += 8) r(x0, y0 + y, w, 1, b); for (let x = 0; x < w; x += 8) r(x0 + x, y0, 1, h, b); }
+    c.restore();
+  }
+  function ground(g, y, h, [c, kind]) {
+    const [m, d, l] = trio(c), { r } = g; r(0, y, 160, h, m); r(0, y, 160, 1, l);
+    if (kind === '체크' || kind === '타일') for (let x = 0; x < 160; x += 12) r(x, y + 1, 6, h - 1, d); else if (kind === '줄무늬') for (let x = 4; x < 160; x += 8) r(x, y + 1, 3, h - 1, d); else if (kind === '점무늬') for (let x = 4; x < 160; x += 9) r(x, y + 2 + (x % 2), 2, 2, l); else if (kind !== '민무늬') { r(0, y + 3, 160, 1, d); for (let x = 13; x < 160; x += 29) { r(x, y + 1, 1, 2, d); r(x + 13, y + 4, 1, 2, d); } }
+  }
+  const hopOf = age => age >= 0 && age < 7 ? [2, 4, 5, 4, 2, 1, 0][age] : 0;
+  /* ox: x가 0인 곳, oy: 바닥의 높이. st.n 눌린 횟수, st.hit 마지막으로 눌린 때, st.box 지금 그려진 자리 */
+  function things(g, D, t, st, ox, oy, mid) {
+    const { r, a } = g; st.box = [];
+    D.L.forEach((e, i) => {
+      const n = (st.n || {})[i] || 0, age = st.hit && i in st.hit ? t - st.hit[i] : 99, x = ox + e[1], y = oy - e[2];
+      if (e[0] === 'i') {
+        const o = Items.get(e[1]); if (!o) return; const X = Math.round(ox + e[2] - (mid ? o.w / 2 : 0)), Y = Math.round(oy - e[3] - o.h), up = o.bounce ? (age < 24 ? Math.round(Math.abs(Math.sin(age / 3.4)) * (16 - age * 0.66)) : 0) : hopOf(age); st.box[i] = [X, Y, o.w, o.h];
+        if (o.pop && age < 14) { if (age < 4) for (let k = 0; k < 8; k++) r(X + 4 + Math.cos(k * 0.785) * (3 + age * 2), Y + 5 + Math.sin(k * 0.785) * (3 + age * 2), 2, 2, '#ffd44d'); return; }
+        o.draw(g, X, Y - up, t + i * 3, n);
+      }
+      else if (e[0] === 'p') { const s = Math.sin((t + i * 47) / 21), px = Math.round(ox + e[2] - (mid ? 6 : 0) + s * 11), back = Math.cos((t + i * 47) / 21) < 0; st.box[i] = e[1] === 'beaver' ? [px, oy - 20, 18, 20] : [px, oy - 13, 12, 13]; if (e[1] === 'beaver') { g.shade(px + 2, oy, 16); Art.beaver(g, px, oy - 20, t, age < 14 ? 'happy' : 'idle'); } else g.who(e[1], px, oy - 13, { flip: back, hop: age < 14 }); if (age < 12) a(1 - age / 14, () => g.emo('하트', px + 3, oy - 22 - age)); }
+      else if (e[0] === 'r') r(x, y - e[4], e[3], e[4], e[5]);
+      else if (e[0] === 'c') g.disc(Math.round(x), Math.round(y), Math.min(80, Math.max(0, Math.round(e[3]))), e[4]);
+      else if (e[0] === 'l') g.line(x, y, ox + e[3], oy - e[4], e[5]);
+      else if (e[0] === 'm') { const w = Math.max(1, ...e[3].map(s => s.length)), X = Math.round(ox + e[1] - (mid ? w / 2 : 0)), Y = Math.round(oy - e[2] - e[3].length), up = hopOf(age); st.box[i] = [X, Y, w, e[3].length]; g.map(e[3], X, Y - up, DOT); }
+      else if (e[0] === 't') g.txt(e[1], Math.round(ox + e[2]), Math.round(oy - e[3]) - 12, e[4], { align: mid ? 'center' : 'left' });
+    });
+  }
+  /* 방 안. 어두우면 불 켜진 물건만 환하다 */
+  function paint(g, D, t, st = {}) {
+    things(g, D, t, st, 4, TALL, false); if (!D.k) return; const { r, a } = g; a(D.k, () => r(0, 0, 160, 56, '#0b0d26'));
+    D.L.forEach((e, i) => { const o = e[0] === 'i' && Items.get(e[1]), b = st.box[i], n = (st.n || {})[i] || 0; if (!o || !o.lamp || !b || !Items.isOn(o, n)) return; const [lx, ly, rad] = o.lamp; a(0.9, () => o.draw(g, b[0], b[1], t + i * 3, n)); g.glow(b[0] + lx, b[1] + ly, Math.round(rad * 1.1), '#ffe9a0', 0.1 + D.k * 0.1); });
+  }
+  /* 앞마당 (440×86) */
+  const yardPaint = (c, D, t, st = {}) => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); things(Art.brush(x, t), D, t, st, c.width / 2, 62, true); };
+  /* 그림 위의 한 점에 있는 물건 번호 (맨 위에 그려진 것부터) */
+  const at = (st, x, y) => { for (let i = (st.box || []).length - 1; i >= 0; i--) { const b = st.box[i]; if (!b) continue; const px = Math.max(0, (9 - b[2]) / 2), py = Math.max(0, (9 - b[3]) / 2); if (x >= b[0] - px && x < b[0] + b[2] + px && y >= b[1] - py && y < b[1] + b[3] + py) return i; }
+    /* 손가락은 굵으니까 조금 빗나가도 가장 가까운 것을 고른다 */
+    if (typeof coarse === 'undefined' || !coarse.matches) return -1; let best = -1, near = 4; (st.box || []).forEach((b, i) => { if (!b) return; const d = Math.max(b[0] - x, x - b[0] - b[2], b[1] - y, y - b[1] - b[3], 0); if (d <= near) { near = d; best = i; } }); return best; };
+
+  /* ── 누르면: 켜지고 꺼지거나, 뛰거나, 소리가 난다 ── */
+  function poke(D, st, i, t) {
+    const e = D.L[i]; (st.n ||= {})[i] = (st.n[i] || 0) + 1; (st.hit ||= {})[i] = t;
+    if (e[0] === 'p') { Sound.met(i % 5); return e[3] || ''; } if (e[0] === 'm') { Sound.tap(); return ''; }
+    const o = Items.get(e[1]); if (o.tune) o.tune.forEach((k, j) => setTimeout(() => Sound.pluck(k), j * 130)); else if (o.pop) Sound.pop(); else Sound.tap(); return (e[0] === 'f' ? e[4] : e[4]) || o.say || '';
+  }
+
+  /* ── 이웃에게서 받은 D 다듬기: 크기와 종류를 믿지 않는다 ── */
+  function tidy(o, yard) {
+    if (!o || typeof o !== 'object') return null; const C = v => /^#[0-9a-f]{6}$/i.test(v) ? v : '#8f98ab', N = (v, a = -400, b = 400) => clamp(Number(v) || 0, a, b), T = v => Town.soft(String(v ?? '').slice(0, 40)), said = v => v == null ? [] : [T(v)], it = k => typeof k === 'string' && Items.get(k), an = k => k === 'beaver' || Object.prototype.hasOwnProperty.call(Art.BODY, k);
+    const L = (Array.isArray(o.L) ? o.L : []).slice(0, MAX).map(e => { if (!Array.isArray(e)) return null; const [k, ...v] = e;
+      if (k === 'i' && it(v[0])) return ['i', v[0], N(v[1]), N(v[2]), ...said(v[3])]; if (k === 'f' && yard && it(v[0])) return ['f', v[0], N(v[1]), N(v[2], 1, 45), ...said(v[3])]; if (k === 'p' && an(v[0])) return ['p', v[0], N(v[1]), ...said(v[2])];
+      if (k === 'r') return ['r', N(v[0]), N(v[1]), N(v[2], 0, 440), N(v[3], 0, 440), C(v[4])]; if (k === 'c') return ['c', N(v[0]), N(v[1]), N(v[2], 0, 80), C(v[3])]; if (k === 'l') return ['l', N(v[0]), N(v[1]), N(v[2]), N(v[3]), C(v[4])]; if (k === 't') return ['t', T(v[0]), N(v[1]), N(v[2]), C(v[3])]; if (k === 'm' && Array.isArray(v[2])) return ['m', N(v[0]), N(v[1]), v[2].slice(0, 40).map(x => String(x).slice(0, 60))]; return null; }).filter(Boolean);
+    const D = { L }, P = v => PATTERN.includes(v) ? v : '민무늬', A = v => Array.isArray(v) ? v : [];
+    if (yard) { if (o.s) D.s = [C(A(o.s)[0]), C(A(o.s)[1])]; if (WEATHER.includes(o.wt)) D.wt = o.wt; if (o.b && typeof o.b === 'object') { D.b = {}; for (const [k, v] of Object.entries(o.b).slice(0, 46)) if (/^\d{1,2}$/.test(k)) D.b[k] = C(v); } }
+    else { if (o.w) D.w = [P(A(o.w)[0]), C(A(o.w)[1]), C(A(o.w)[2])]; if (o.f) D.f = [C(A(o.f)[0]), P(A(o.f)[1])]; if (o.e) D.e = 1; if (o.k) D.k = N(o.k, 0, 0.85); }
+    return blank(D) ? null : D;
+  }
+  return { MAX, WIDE, TALL, PATTERN, SKY, WEATHER, DOT, run, Edit, tidy, blank, color, trio, mix, light, paper, ground, paint, yardPaint, things, at, poke, jamo, near, tools };
 })();
 </script>
 <script>
@@ -12819,10 +13263,10 @@ const Fx = (() => {
 /* ── 계절: 겨울 눈, 봄 꽃잎, 여름 반딧불, 가을 낙엽 ── */
 const SEASON = (['겨울', '겨울', '봄', '봄', '봄', '여름', '여름', '여름', '가을', '가을', '가을', '겨울'])[new Date().getMonth()];
 /* hole: 탑이 선 자리의 폭. 그 앞에는 조금만 흩날려서 방이 잘 보인다 */
-function weatherOn(box, hole = () => 0) {
+function weatherOn(box, hole = () => 0, kind = () => '') {
   const c = canvas(10, 10, { class: 'weather' }); box.append(c);
   const fit = () => { c.width = Math.max(20, Math.ceil(box.clientWidth / 4)); c.height = Math.max(20, Math.ceil(box.clientHeight / 4)); }, ro = new ResizeObserver(fit); ro.observe(box); fit();
-  const off = Ticker.add(t => Art.weather(c, t, SEASON, night(), hole() / 4));
+  const off = Ticker.add(t => Art.weather(c, t, kind() || SEASON, night(), hole() / 4));
   return () => { off(); ro.disconnect(); };
 }
 
@@ -12963,7 +13407,7 @@ const Town = (() => {
   async function call(path, body) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000), text = body && JSON.stringify(body);
     try {
-      const r = await fetch(`${TOWN_URL}/${path}`, { signal: stop.signal, ...(body ? { method: 'PATCH', body: text, keepalive: text.length < 15000 } : {}) });
+      const r = await fetch(`${TOWN_URL}/${path}`, { signal: stop.signal, ...(body ? { method: 'PATCH', body: text, keepalive: new Blob([text]).size < 60000 } : {}) });
       if (!r.ok) throw Object.assign(new Error('town'), { status: r.status }); return r.status === 204 ? null : await r.json();
     } finally { clearTimeout(t); }
   }
@@ -12980,18 +13424,22 @@ const Town = (() => {
   }));
   const pixels = s => s && Array.isArray(s.items) ? { bg: String(s.bg || '').slice(0, 24), items: s.items.slice(0, 60).filter(Array.isArray).map(r => [String(r[0]).slice(0, 1), ...[1, 2, 3, 4].map(i => clamp(Number(r[i]) || 0, -1, 2)), String(r[5] ?? '').slice(0, 24)]) } : undefined;
   function unpack(text) {
-    let o = null; try { o = JSON.parse(text); } catch { /* 깨진 값 */ } const { s = {}, q = {}, g = [] } = o && typeof o === 'object' ? o : {}, gold = new Set(Array.isArray(g) ? g : []);
-    return FLOORS.map((F, i) => s && s[F.id] && typeof s[F.id] === 'object' ? { s: F.web ? { shot: pixels(s[F.id].shot) } : tidy(s[F.id]), gold: gold.has(i + 1), lit: (REQUESTS[F.id] || []).map((x, k) => k < int((q || {})[F.id], 9)) } : null);
+    let o = null; try { o = JSON.parse(text); } catch { /* 깨진 값 */ } const { s = {}, q = {}, g = [], d = {}, y = null } = o && typeof o === 'object' ? o : {}, gold = new Set(Array.isArray(g) ? g : []);
+    const rec = FLOORS.map((F, i) => s && s[F.id] && typeof s[F.id] === 'object' ? { s: F.web ? { shot: pixels(s[F.id].shot) } : tidy(s[F.id]), gold: gold.has(i + 1), lit: (REQUESTS[F.id] || []).map((x, k) => k < int((q || {})[F.id], 9)), d: Deco.tidy((d || {})[F.id]) } : null);
+    return { rec, out: Deco.tidy(y, true) };
   }
   /* ── 보낼 것 싸기 ── */
   const passed = () => FLOORS.reduce((a, F) => a + (Store.floor(F.id) ? F.steps.length : Math.min(Store.d.at[F.id] || 0, F.steps.length)), 0);
   const mine = () => ({ n: Store.d.me.name, a: Store.d.me.animal, f: Store.count(), q: Store.solved(), g: FLOORS.filter(F => (Store.floor(F.id) || {}).gold).length, d: Store.d.days.length, p: passed() });
   const hex = c => { const m = /^rgba?\((\d+), (\d+), (\d+)/.exec(c); return m ? '#' + m.slice(1, 4).map(x => (+x).toString(16).padStart(2, '0')).join('') : String(c).slice(0, 24); }, r2 = x => Math.round(x * 100) / 100;
+  const ROOM_MAX = 39500;
   function pack() {
-    for (const most of [44, 28, 16, 8]) {
+    const decos = Object.entries(Store.d.deco || {}).filter(([id, v]) => v && v.D && (id === 'out' || Store.floor(id))).map(([id, v]) => [id, v.D, JSON.stringify(v.D).length]).sort((a, b) => a[2] - b[2]); let drop = 0;
+    for (const most of [44, 44, 44, 28, 28, 16, 8]) {
       const s = {}, q = {}, g = [];
       FLOORS.forEach((F, i) => { const r = Store.floor(F.id); if (!r) return; const sh = F.web && r.s && r.s.shot; s[F.id] = F.web ? (sh ? { shot: { bg: hex(sh.bg), items: sh.items.slice(0, most).map(([k, x, y, w, hh, v]) => [k, r2(x), r2(y), r2(w), r2(hh), hex(v)]) } } : {}) : tidy(r.s || {}); const n = lampsOf(F).filter(Boolean).length; if (n) q[F.id] = n; if (r.gold) g.push(i + 1); });
-      const text = JSON.stringify({ s, q, g }); if (text.length <= 39500) return text;
+      const kept = decos.slice(0, Math.ceil(decos.length * (1 - drop))), d = Object.fromEntries(kept.filter(([id]) => id !== 'out').map(([id, D]) => [id, D])), y = (kept.find(([id]) => id === 'out') || [])[1];
+      const text = JSON.stringify({ s, q, g, ...(Object.keys(d).length ? { d } : {}), ...(y ? { y } : {}) }); if (text.length <= ROOM_MAX) return text; drop += 0.17;
     }
     return '{}';
   }
@@ -13010,13 +13458,13 @@ const Town = (() => {
   addEventListener('visibilitychange', () => { if (document.hidden && timer) push(); });
 
   return {
-    on, ANIMALS, me, soft, pack, call, code, print, cached: () => list,
+    on, ANIMALS, me, soft, tidy, pack, call, code, print, cached: () => list,
     later() { if (!on || !me() || busy) return; clearTimeout(timer); timer = setTimeout(push, 5000); },
     async list(force) {
       if (!force && Date.now() - listAt < 20000) return list;
       const o = await call('towers.json?orderBy=%22t%22&limitToLast=100'); list = Object.entries(o || {}).filter(([id, v]) => v && typeof v === 'object' && !(Store.d.hide || {})[id]).map(([id, v]) => neat(id, v)); listAt = Date.now(); return list;
     },
-    async visit(id) { const [t, rooms, fl] = await Promise.all([call(`towers/${id}.json`), call(`rooms/${id}.json`), call(`flowers/${id}.json`)]); return t ? { info: neat(id, t), rec: unpack(rooms), flowers: Object.fromEntries(Object.entries(fl || {}).map(([k, v]) => [k, int(v, 9) || 1])) } : null; },
+    async visit(id) { const [t, rooms, fl] = await Promise.all([call(`towers/${id}.json`), call(`rooms/${id}.json`), call(`flowers/${id}.json`)]); return t ? { info: neat(id, t), ...unpack(rooms), flowers: Object.fromEntries(Object.entries(fl || {}).map(([k, v]) => [k, int(v, 9) || 1])) } : null; },
     async join(name, animal) { const old = Store.d.me; Store.d.me = { ...(old || { id: code(16), key: code(32) }), name, animal, on: true }; try { await push(true); listAt = 0; } catch (e) { Store.d.me = old; throw e; } Store.save(); },
     async leave() { const m = me(); await send({ ['towers/' + m.id]: null, ['rooms/' + m.id]: null }); m.on = false; m.sent = ''; roomSent = ''; list = list.filter(x => x.id !== m.id); listAt = 0; Store.save(); },
     async give(id, k) { await send({ [`flowers/${id}/${me().id}`]: k }); },
@@ -13093,14 +13541,14 @@ function joinDialog(done = () => {}) {
 }
 
 /* ── 이웃의 탑 구경하기 ── */
-const FLOWER_NAME = ['튤립', '해바라기', '들국화', '제비꽃', '벚꽃'];
+const FLOWER_NAME = ['튤립', '해바라기', '들국화', '제비꽃', '벚꽃', '위더장미'];
 function visitView(id) {
   const box = h('div', { class: 'home' }, h('div', { class: 'scene-box going' }, h('p', { role: 'status' }, '이웃집에 가는 중이에요…'))); let T = null, gone = false, tour = 0;
   const lost = (...kids) => box.replaceChildren(h('div', { class: 'scene-box going' }, h('div', {}, ...kids, h('button', { class: 'btn px', onclick: () => go('town') }, '마을로 돌아가기'))));
   Town.visit(id).then(v => {
     if (gone) return; if (!v) { lost(h('p', {}, '이 탑은 이제 마을에 없어요.')); return; }
-    const { info, rec, flowers } = v, m = Town.me(), self = !!m && m.id === id, done = rec.filter(Boolean).length, i = rec.findIndex(r => !r), next = i < 0 ? FLOORS.length + 1 : i + 1, N = FLOORS.length;
-    T = towerScene({ rec, next, label: `${info.n}의 탑`, host: info.a, tap: no => roomDialog(no, rec[no - 1], info), foot: `${info.n}의 마당이에요. 이웃이 놓고 간 꽃 ${Object.keys(flowers).length}송이가 피어 있어요.`, rideText: '1층부터 올라가며 구경하기' });
+    const { info, rec, out, flowers } = v, m = Town.me(), self = !!m && m.id === id, done = rec.filter(Boolean).length, i = rec.findIndex(r => !r), next = i < 0 ? FLOORS.length + 1 : i + 1, N = FLOORS.length;
+    T = towerScene({ rec, out, next, label: `${info.n}의 탑`, host: info.a, tap: no => roomDialog(no, rec[no - 1], info), foot: `${info.n}의 마당이에요. 이웃이 놓고 간 꽃 ${Object.keys(flowers).length}송이가 피어 있어요.`, rideText: '1층부터 올라가며 구경하기' });
     const foot = T.view.querySelector('.soil'), bed = () => { const l = Object.values(flowers); T.plant(l); foot.textContent = l.length ? `${info.n}의 마당에 이웃이 놓고 간 꽃 ${l.length}송이가 피어 있어요.` : `${info.n}의 마당이에요. 아직 꽃이 없어요.`; };
     const say = h('p', { 'aria-live': 'polite', class: 'gave' }, m && flowers[m.id] ? '내가 놓은 꽃이 피어 있어요. 다른 꽃을 누르면 바뀌고, 같은 꽃을 누르면 거둬요.' : ''); let busy = false;
     const pots = h('div', { class: 'pots', role: 'group', 'aria-label': '꽃 고르기' }, FLOWER_NAME.map((t, k) => { const c = canvas(9, 11); Art.flower(c, k + 1); return h('button', { type: 'button', 'aria-label': t, title: t, 'aria-pressed': String(!!m && flowers[m.id] === k + 1), onclick: e => give(k + 1, e.currentTarget) }, c); }));
@@ -13126,10 +13574,11 @@ function visitView(id) {
 }
 /* 이웃의 방을 크게 보고 내 방과 견주어 본다 */
 function roomDialog(no, r, info) {
-  const F = FLOORS[no - 1], my = Store.floor(F.id), a = roomCanvas(F, r.s, r.lit), b = my && Town.me()?.id !== info.id ? roomCanvas(F, my.s) : null;
-  const d = dialog(h('h2', {}, `${no}층 ${F.name}`), h('p', { class: 'label' }, `${info.n}의 방`), a.c, b ? h('p', { class: 'label' }, '내 방') : '', b ? b.c : '', h('p', {}, my ? `${F.topic}에서 배운 것으로 꾸미는 방이에요.` : `${F.topic}에서 배우는 것으로 꾸미는 방이에요. 나도 여기까지 올라가면 지을 수 있어요.`),
-    h('div', { class: 'go' }, my ? h('button', { class: 'btn px', onclick: () => { d.close(); go('floor-' + no); } }, '내 방 다시 꾸미기') : '', h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기')));
-  const off = Ticker.add(t => { a.draw(t); if (b) b.draw(t); }); d.off = off;
+  const F = FLOORS[no - 1], my = Store.floor(F.id), st = { t: 0 }, a = roomCanvas(F, r.s, r.lit, { deco: r.d, st }), b = my && Town.me()?.id !== info.id ? roomCanvas(F, my.s, null, { deco: decoOf(F.id) }) : null;
+  const d = dialog(h('h2', {}, `${no}층 ${F.name}`), h('p', { class: 'label' }, `${info.n}의 방`), a.c, r.d ? h('p', { class: 'hint-line' }, '꾸민 물건과 주민을 눌러 보세요.') : '', b ? h('p', { class: 'label' }, '내 방') : '', b ? b.c : '', h('p', {}, my ? `${F.topic}에서 배운 것으로 꾸미는 방이에요.` : `${F.topic}에서 배우는 것으로 꾸미는 방이에요. 나도 여기까지 올라가면 지을 수 있어요.`),
+    h('div', { class: 'go' }, my ? h('button', { class: 'btn px', onclick: () => { d.close(); go('room-' + no + '-deco'); } }, '내 방 꾸미기') : '', h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기')));
+  a.c.style.cursor = 'pointer'; a.c.addEventListener('click', e => { const q = a.c.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * Art.W, y = (e.clientY - q.top) / q.height * Art.H, i = r.d ? Deco.at(st, x, y) : -1; if (i >= 0) { Bubble.show(e.clientX, e.clientY - 24, Deco.poke(r.d, st, i, st.t)); return; } const p = (st.pals || []).find(([m, n]) => x >= m - 2 && x < m + 14 && y >= n - 6 && y < n + 16); if (p) { Sound.met(dice.int(0, 4)); Bubble.show(e.clientX, e.clientY - 24, dice.pick(CHAT[whoOf(F)[0]] || CHAT.cat)); } });
+  const off = Ticker.add(t => { st.t = t; a.draw(t); if (b) b.draw(t); }); d.off = () => { off(); Bubble.shut(); };
 }
 </script>
 <script>
@@ -13138,7 +13587,7 @@ function roomDialog(no, r, info) {
    Backup  이 브라우저 안의 복사본. 사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사한다
    Vault   원하는 사람만 서버에도 보관한다. saves/{되찾기 코드}에 들어가고, 코드를 모르면 찾을 수도 읽을 수도 없다
    ═══════════════════════════════════════════════════════════ */
-const BUILD = '12774ec61c', UA = navigator.userAgent;
+const BUILD = '57ab8777ed', UA = navigator.userAgent;
 /* 사파리는 한동안 안 들어온 사이트의 저장 공간을 통째로 비우기도 한다. 홈 화면에 추가해서 쓰면 괜찮다 */
 const WIPES = /Version\/[\d.]+.*Safari\//.test(UA) && !/Android|Chrom/.test(UA) && !navigator.standalone;
 const Backup = (() => {
@@ -13161,13 +13610,13 @@ const Backup = (() => {
     restore(b) {
       make('before'); const data = { ...b.data };
       /* 마을에 세운 탑의 열쇠는 잃어버리지 않게 넘겨준다 */
-      try { const o = JSON.parse(data[MAIN]); if (!o.me && Store.d.me) o.me = Store.d.me; if (!o.vault && Store.d.vault) o.vault = Store.d.vault; data[MAIN] = JSON.stringify(o); } catch { return false; }
+      try { const o = JSON.parse(data[MAIN]); if (!o.me && Store.d.me) o.me = Store.d.me; const v = o.vault || Store.d.vault; if (v) o.vault = { ...v, t: Date.now(), sent: '' }; /* 서버에 있는 나중 기록과 다시 합쳐지지 않게 */ data[MAIN] = JSON.stringify(o); } catch { return false; }
       for (const k of FROM) { if (data[k]) Store.put(k, data[k]); else localStorage.removeItem(k); }
       Store.hold(); /* 다시 열릴 때까지 지금 기록이 덮어쓰지 못하게 */ history.replaceState(null, '', location.pathname + location.search); location.reload(); return true;
     },
     /* 다른 곳에서 가져온 기록을 지금 기록에 합친다. 어느 쪽에서든 이룬 것은 잃지 않는다 */
-    join(data) {
-      let main; try { main = JSON.parse(data[MAIN]); } catch { return false; } if (!main || typeof main !== 'object' || !main.floors) return false; make('before'); Store.join(main);
+    join(data, quiet) {
+      let main; try { main = JSON.parse(data[MAIN]); } catch { return false; } if (!main || typeof main !== 'object' || !main.floors) return false; if (!quiet) make('before'); Store.join(main);
       try { for (const [k, v] of Object.entries(JSON.parse(data['chagok.v1.draft'] || '{}'))) if (Store.draft(k) === undefined) Store.draft(k, v); Shelf.join(JSON.parse(data['chagok.projects'] || '{}')); } catch { /* 쓰던 글과 프로젝트가 없거나 깨졌음 */ } return true;
     },
     file() { return JSON.stringify({ app: 'chagok', v: 1, t: Date.now(), data: raw() }); },
@@ -13175,9 +13624,11 @@ const Backup = (() => {
   };
 })();
 
+/* 서버 보관: 들어와서 무언가를 하면 저절로 시작된다. 되찾기 링크로 다른 기기에서 이어 할 수 있고, 기록 화면에서 끌 수 있다 */
 const Vault = (() => {
-  const GAP = 300000; let open = null, timer = 0, busy = false;
-  const mine = () => Store.d.vault && Store.d.vault.on ? Store.d.vault : null, show = k => k.match(/.{1,5}/g).join('-'), plainKey = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const GAP = 60000; let open = null, timer = 0, busy = false, met = null; const seen = new Set(), tell = () => seen.forEach(f => f());
+  const mine = () => !Store.d.set.novault && Store.d.vault && Store.d.vault.k ? Store.d.vault : null, show = k => k.match(/.{1,5}/g).join('-'), plainKey = t => (/back-([a-z0-9]{40})/.exec(String(t)) || [0, String(t).toLowerCase().replace(/[^a-z0-9]/g, '')])[1];
+  const worth = () => { const d = Store.d; return Object.keys(d.at).length + Object.keys(d.floors).length + (d.stats.runs || 0) > 0; }, link = k => (location.protocol === 'https:' ? location.href.split('#')[0].split('?')[0] : SITE_URL) + '#back-' + k;
   /* 서버에 보관할 자리가 열려 있는지 (데이터베이스 규칙에 saves가 있는지) */
   const NO = 'chagok.novault';
   async function ready(again) {
@@ -13185,17 +13636,33 @@ const Vault = (() => {
     try { await Town.call(`saves/${Town.code(40)}.json`); open = true; } catch (e) { if (!e || e.status !== 401) return false; open = false; try { localStorage.setItem(NO, String(Date.now())); } catch { /* 막힌 곳 */ } } return open;
   }
   function pack() { const data = Backup.raw(); for (const drop of ['', 'chagok.projects', 'chagok.v1.draft']) { if (drop) delete data[drop]; const t = JSON.stringify({ t: Date.now(), data }); if (t.length <= 290000) return t; } return ''; }
+  /* 기록이 그대로면 보내지 않는다 (보관한 때만 바뀐 것은 세지 않는다) */
+  const print = () => { const { 'chagok.v1': main, ...rest } = Backup.raw(); return Town.print(JSON.stringify([{ ...Store.d, vault: 0, me: { ...Store.d.me, sent: 0 } }, rest])); };
   async function push(force) {
-    const v = mine(); clearTimeout(timer); timer = 0; if (!v || busy) return; const text = pack(), { 'chagok.v1': main, ...rest } = Backup.raw(), sum = Town.print(JSON.stringify([{ ...Store.d, vault: 0 }, rest])); if (!text || (!force && v.sent === sum)) return; busy = true;
-    try { await Town.call('.json?print=silent', { ['saves/' + v.k]: text }); Object.assign(v, { t: Date.now(), sent: sum }); Store.keep(); } catch (e) { if (force) throw e; } finally { busy = false; }
+    const v = mine(); clearTimeout(timer); timer = 0; if (!v || busy) return; const same = () => !force && v.sent === print(); if (same()) { tell(); return; } busy = true; tell();
+    try { if (!force && !await ready()) return; if (!force && !await sync()) { if (!timer && v === mine()) timer = setTimeout(push, GAP); return; } if (same()) return; const sum = print(), text = pack(); if (!text) return; await Town.call('.json?print=silent', { ['saves/' + v.k]: text }); Object.assign(v, { t: Date.now(), sent: sum, on: true }); Store.keep(); if (!Store.d.set.vaultTold) { Store.d.set.vaultTold = true; Store.keep(); toast(h('b', {}, '기록을 서버에도 저장했어요'), h('span', {}, '이제부터 저절로 저장돼요. 기록 탭에서 볼 수 있어요')); } } catch (e) { if (force) throw e; } finally { busy = false; tell(); }
   }
+  function later(ms = 4000) { if (!mine() && !Store.d.set.novault && Town.on && worth()) { Store.d.vault = { k: Town.code(40), on: true }; Store.keep(); } const v = mine(); if (!v || timer || busy) return; timer = setTimeout(push, Math.max(ms, GAP - (Date.now() - (v.t || 0)))); }
+  /* 다른 기기에서 이 기록을 이어 했으면 그동안 늘어난 것을 가져와 합친다. 들어와서 처음 올리기 전에 한 번 한다 */
+  const sync = () => met ||= (async () => {
+    const v = mine(); if (!v || !v.t) return true;
+    try { const o = JSON.parse(await Town.call(`saves/${v.k}.json`) || 'null'); if (!o || !o.data || !(o.t > v.t + 2000)) return true; const before = Store.count(); if (Backup.join(o.data, true)) { v.t = o.t; if (Store.count() > before) toast(h('b', {}, '다른 기기에서 하던 기록을 가져왔어요'), h('span', {}, `${Store.count()}층까지 지은 기록이에요`)); if (!document.querySelector('dialog[open], .fin') && /^(#|)$/.test(location.hash)) render(); } return true; } catch { met = null; return false; }
+  })();
+  addEventListener('visibilitychange', () => { if (document.hidden && timer) push(); }); addEventListener('pagehide', () => { if (timer) push(); });
   return {
-    ready, mine, show,
-    later() { const v = mine(); if (!v || timer || busy) return; timer = setTimeout(push, Math.max(15000, GAP - (Date.now() - (v.t || 0)))); },
-    async start() { const old = Store.d.vault; Store.d.vault = { k: (old && old.k) || Town.code(40), on: true }; try { await push(true); } catch (e) { if (old) Store.d.vault = old; else delete Store.d.vault; throw e; } Store.save(); },
-    async stop() { const v = mine(); await Town.call('.json?print=silent', { ['saves/' + v.k]: null }); delete Store.d.vault; Store.save(); },
-    async fetch(key) { const k = plainKey(key); if (k.length !== 40) return false; const o = JSON.parse(await Town.call(`saves/${k}.json`) || 'null'); if (!o || !o.data || !Backup.join(o.data)) return false; Store.d.vault = { k, on: true }; Store.save(); return true; }
+    ready, mine, show, link, later, sync, get busy() { return busy; }, get waiting() { return !!timer; }, watch: f => { seen.add(f); return () => seen.delete(f); },
+    /* 처음부터 다시 할 때: 서버의 옛 기록은 지우고 다음부터 새 자리에 보관한다 */
+    forget() { const v = mine(); clearTimeout(timer); timer = 0; if (v && v.t) Town.call('.json?print=silent', { ['saves/' + v.k]: null }).catch(() => {}); },
+    async start() { Store.d.set.novault = false; if (!Store.d.vault) Store.d.vault = { k: Town.code(40), on: true }; await push(true); Store.save(); },
+    async stop() { const v = mine(); clearTimeout(timer); timer = 0; if (v) await Town.call('.json?print=silent', { ['saves/' + v.k]: null }); delete Store.d.vault; Store.d.set.novault = true; Store.save(); tell(); },
+    async fetch(key) { met = Promise.resolve(true); const k = plainKey(key); if (k.length !== 40) return false; const o = JSON.parse(await Town.call(`saves/${k}.json`) || 'null'); if (!o || !o.data || !Backup.join(o.data)) return false; Store.d.set.novault = false; Store.d.vault = { k, on: true, t: o.t }; Store.save(); return true; }
   };
+})();
+
+/* ── 윗줄의 저장 표시 ── */
+const SaveMark = (() => {
+  let el = null, timer = 0, busy = false; const draw = () => { if (!el) return; el.replaceChildren(h('i', {}), busy ? '저장 중' : '저장됨'); el.classList.toggle('busy', busy); const v = Vault.mine(); el.title = busy ? '저장하는 중이에요' : v && v.t ? `이 브라우저와 서버에 저장했어요. 서버에는 ${whenOf(v.t)}에 올렸어요` : '이 브라우저에 저장했어요'; };
+  return { hit() { if (!el) return; if (!busy) { busy = true; draw(); } clearTimeout(timer); timer = setTimeout(() => { busy = false; draw(); }, 700); }, el() { el = h('a', { class: 'save-mark', href: '#record', 'aria-label': '저절로 저장돼요. 기록 보기' }); busy = false; draw(); return el; } };
 })();
 
 /* ── 기록 화면의 백업 칸 ── */
@@ -13207,27 +13674,30 @@ function backupBox() {
     const all = Backup.list(); list.replaceChildren(...all.map(b => h('li', {}, h('div', {}, h('b', {}, whenOf(b.t)), h('span', {}, `${WHY[b.why] || ''}, ${Backup.floors(b)}층까지 지은 기록`)), h('button', { class: 'btn plain small px', type: 'button', onclick: () => ask(b) }, '이때로 되돌리기'))), all.length ? '' : h('li', {}, h('span', {}, '아직 복사해 둔 기록이 없어요. 내일 다시 열면 생겨요.')));
   }
   const ask = b => { const g = dialog(h('h2', {}, '이때로 되돌릴까요?'), h('p', {}, `${whenOf(b.t)} 기록으로 돌아가요. 지금 기록도 복사해 두니까 다시 돌아올 수 있어요.`), h('div', { class: 'go' }, h('button', { class: 'btn px', onclick: () => { if (!Backup.restore(b)) { g.close(); msg.textContent = '이 백업은 읽을 수 없어요.'; } } }, '되돌리기'), h('button', { class: 'btn plain px', onclick: () => g.close() }, '그만두기'))); };
+  const keepLink = async b => { const url = Vault.link(Vault.mine().k), was = b.textContent; Store.d.set.linkKept = true; Store.save(); try { await navigator.clipboard.writeText(url); b.textContent = '복사했어요'; } catch { dialog(h('h2', {}, '되찾기 링크'), h('p', { style: 'overflow-wrap:anywhere;user-select:all' }, url)); } setTimeout(() => { b.textContent = was; }, 2200); };
   async function drawCloud() {
-    if (!await Vault.ready(true)) { cloud.replaceChildren(); return; } const v = Vault.mine();
-    cloud.replaceChildren(h('p', { class: 'label' }, '서버에도 보관하기'), ...(v ? [h('p', {}, `${v.t ? whenOf(v.t) + '에 마지막으로 올렸어요. ' : ''}아래 코드를 적어 두면 브라우저 기록을 지우거나 기기를 바꿔도 되찾을 수 있어요.`), codeRow(v.k), h('button', { class: 'link', type: 'button', onclick: async e => { e.currentTarget.disabled = true; try { await Vault.stop(); msg.textContent = '서버에 있던 기록을 지웠어요. 이 브라우저의 기록은 그대로예요.'; } catch { msg.textContent = '지우지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } drawCloud(); } }, '서버에서 지우고 그만두기')]
-      : [h('p', {}, '지금은 이 브라우저에만 있어요. 서버에도 올려 두면 기기를 바꿔도 되찾을 수 있어요.'), h('div', { class: 'go' }, h('button', { class: 'btn small px', type: 'button', onclick: () => vaultDialog(drawCloud) }, '서버에 보관하기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => findDialog(render) }, '되찾기 코드 넣기'))]));
+    if (!await Vault.ready(true)) { cloud.replaceChildren(); return; } const v = Vault.mine(), off = Store.d.set.novault;
+    cloud.replaceChildren(h('p', { class: 'label' }, '서버 자동 저장'), ...(v ? [h('p', {}, v.t ? `켜져 있어요. ${whenOf(v.t)}에 마지막으로 저장했어요.` : '켜져 있어요. 곧 처음으로 저장해요.'), h('p', {}, '아래 링크를 열면 다른 기기에서도 이어서 할 수 있어요. 내 기록이 모두 들어 있으니 나만 가지고 있어야 해요.'),
+      h('div', { class: 'go' }, h('button', { class: 'btn small px', type: 'button', onclick: e => keepLink(e.currentTarget) }, '되찾기 링크 복사'), navigator.share ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => { Store.d.set.linkKept = true; Store.save(); navigator.share({ title: '차곡차곡 내 기록 되찾기', url: Vault.link(v.k) }).catch(() => {}); } }, '나에게 보내기') : '', h('button', { class: 'btn plain small px', type: 'button', onclick: () => findDialog(render) }, '다른 링크로 되찾기')),
+      h('button', { class: 'link', type: 'button', onclick: async e => { e.currentTarget.disabled = true; try { await Vault.stop(); msg.textContent = '서버에 있던 기록을 지웠어요. 이 브라우저의 기록은 그대로예요.'; } catch { msg.textContent = '지우지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } drawCloud(); } }, '서버에서 지우고 끄기')]
+      : [h('p', {}, off ? '꺼 두었어요. 지금은 이 브라우저에만 저장돼요.' : '미션을 하나 풀면 서버에도 저절로 저장돼요. 기기를 바꿔도 이어서 할 수 있어요.'), h('div', { class: 'go' }, off ? h('button', { class: 'btn small px', type: 'button', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await Vault.start(); msg.textContent = '다시 켰어요. 기록을 서버에 저장했어요.'; } catch { msg.textContent = '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; } drawCloud(); } }, '다시 켜기') : '', h('button', { class: 'btn plain small px', type: 'button', onclick: () => findDialog(render) }, '링크로 기록 되찾기'))]));
   }
   draw(); drawCloud();
-  return h('section', { class: 'backup' }, h('h2', {}, '기록 백업'), h('p', {}, '기록은 이 브라우저 안에 저장돼요. 날마다, 그리고 사이트가 바뀔 때마다 저절로 복사해 두니까 문제가 생기면 되돌릴 수 있어요.'), WIPES ? h('p', {}, '사파리는 일주일쯤 안 들어오면 이 안의 기록을 통째로 지우기도 해요. 서버에도 보관하거나 파일로 받아 두면 안전해요.') : '', list, h('div', { class: 'go' }, h('button', { class: 'btn plain small px', type: 'button', onclick: save }, '파일로 내려받기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => file.click() }, '파일에서 불러오기'), file), msg, cloud);
-}
-const codeRow = k => h('div', { class: 'vault-code' }, h('code', {}, Vault.show(k)), h('button', { class: 'btn plain small px', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(Vault.show(k)); b.textContent = '복사했어요'; } catch { b.textContent = '직접 적어 주세요'; } } }, '코드 복사'));
-function vaultDialog(done = () => {}) {
-  const note = h('div', { 'aria-live': 'polite' }), ok = h('button', { class: 'btn px', type: 'button', onclick: async () => { ok.disabled = true; note.replaceChildren(h('p', {}, '올리는 중이에요…')); try { await Vault.start(); d.close(); const g = dialog(h('h2', {}, '서버에 보관했어요'), h('p', {}, '이 코드가 있어야 되찾을 수 있어요. 적어 두거나 나에게 보내 두세요. 다른 사람에게는 알려 주지 마세요.'), codeRow(Store.d.vault.k), h('div', { class: 'go' }, h('button', { class: 'btn px', onclick: () => g.close() }, '적어 뒀어요'))); done(); } catch (e) { ok.disabled = false; note.replaceChildren(h('p', {}, '올리지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')); } } }, '보관하기');
-  const d = dialog(h('h2', {}, '내 기록을 서버에도 보관하기'), h('p', {}, '쌓은 층, 진행도, 내가 쓴 코드와 프로젝트를 올려 둬요. 앞으로 바뀐 기록도 저절로 올라가요.'), h('p', {}, '되찾기 코드를 가진 사람과 이 사이트를 운영하는 사람만 볼 수 있고, 언제든 지울 수 있어요.'), note, h('div', { class: 'go' }, ok, h('button', { class: 'btn plain px', onclick: () => d.close() }, '그만두기')));
+  return h('section', { class: 'backup' }, h('h2', {}, '기록 백업'), h('p', {}, '기록은 이 브라우저 안에 저장돼요. 날마다, 그리고 사이트가 바뀔 때마다 저절로 복사해 두니까 문제가 생기면 되돌릴 수 있어요.'), WIPES ? h('p', {}, '사파리는 일주일쯤 안 들어오면 이 안의 기록을 통째로 지우기도 해요. 아래 되찾기 링크를 나에게 보내 두면 언제든 되찾을 수 있어요.') : '', list, h('div', { class: 'go' }, h('button', { class: 'btn plain small px', type: 'button', onclick: save }, '파일로 내려받기'), h('button', { class: 'btn plain small px', type: 'button', onclick: () => file.click() }, '파일에서 불러오기'), file), msg, cloud);
 }
 function findDialog(done) {
-  const box = h('input', { type: 'text', id: 'vault-key', autocomplete: 'off', placeholder: '예: ab3cd-9fk2e-…' }), note = h('p', { role: 'status' });
-  const d = dialog(h('h2', {}, '되찾기 코드 넣기'), h('p', {}, '서버에 보관해 둔 기록을 가져와서 지금 기록에 합쳐요.'), h('label', { class: 'label', for: 'vault-key' }, '되찾기 코드'), box, note, h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: async e => { const b = e.currentTarget; b.disabled = true; note.textContent = '찾는 중이에요…'; try { if (await Vault.fetch(box.value)) { d.close(); toast(h('b', {}, '기록을 되찾았어요'), h('span', {}, `${Store.count()}층까지 지은 기록이에요`)); done(); return; } note.textContent = '그 코드로 보관한 기록이 없어요. 빠진 글자가 없는지 확인해 주세요.'; } catch { note.textContent = '가져오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; } b.disabled = false; } }, '되찾기'), h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기')));
+  const box = h('input', { type: 'text', id: 'vault-key', autocomplete: 'off', placeholder: '되찾기 링크나 코드' }), note = h('p', { role: 'status' });
+  const d = dialog(h('h2', {}, '기록 되찾기'), h('p', {}, '다른 기기에서 복사한 되찾기 링크를 붙여 넣으면, 그 기록을 지금 기록에 합쳐요.'), h('label', { class: 'label', for: 'vault-key' }, '되찾기 링크'), box, note, h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: async e => { const b = e.currentTarget; b.disabled = true; note.textContent = '찾는 중이에요…'; try { if (await Vault.fetch(box.value)) { d.close(); toast(h('b', {}, '기록을 되찾았어요'), h('span', {}, `${Store.count()}층까지 지은 기록이에요`)); done(); return; } note.textContent = '그 링크로 저장된 기록이 없어요. 빠진 글자가 없는지 확인해 주세요.'; } catch { note.textContent = '가져오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; } b.disabled = false; } }, '되찾기'), h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기')));
 }
-/* 이미 놀던 사람에게 한 번만 물어본다 */
-async function vaultCard(side) {
-  const set = Store.d.set; if (set.vaultAsked || Vault.mine() || Store.count() < 1 || !await Vault.ready() || !side.isConnected) return;
-  const done = () => { set.vaultAsked = true; Store.save(); card.remove(); }, card = h('div', { class: 'crack lots px' + (WIPES ? ' tall' : '') }, h('div', {}, h('p', { class: 'label' }, '내 기록을 서버에도 보관할까요?'), WIPES ? h('p', {}, '사파리는 일주일쯤 안 들어오면 기록을 지우기도 해요.') : h('p', { class: 'more' }, '지금은 이 브라우저에만 있어서 방문 기록을 지우면 사라질 수 있어요.')), h('div', { class: 'go' }, h('button', { class: 'btn small px', type: 'button', onclick: () => vaultDialog(done) }, '보관하기'), h('button', { class: 'btn plain small px', type: 'button', onclick: done }, '괜찮아요')));
+/* 되찾기 링크로 들어왔을 때 */
+function backDialog(k) {
+  const note = h('p', { role: 'status' }), b = h('button', { class: 'btn px', type: 'button', onclick: async () => { b.disabled = true; note.textContent = '가져오는 중이에요…'; try { if (await Vault.fetch(k)) { d.close(); toast(h('b', {}, '기록을 되찾았어요'), h('span', {}, `${Store.count()}층까지 지은 기록이에요`)); Sound.fanfare(); go(''); return; } note.textContent = '이 링크로 저장된 기록이 없어요.'; } catch { note.textContent = '가져오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; } b.disabled = false; } }, '이어서 하기');
+  const d = dialog(h('h2', {}, '저장해 둔 기록을 불러올까요?'), h('p', {}, Store.count() ? `이 기기에는 ${Store.count()}층까지 지은 기록이 있어요. 두 기록을 합치고, 어느 쪽에서든 이룬 것은 사라지지 않아요.` : '쌓은 층, 코드, 꾸민 방을 이 기기로 가져와요.'), note, h('div', { class: 'go' }, b, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '그만두기')));
+}
+/* 사파리는 저장 공간을 비우기도 해서, 되찾기 링크를 챙겨 두라고 한 번만 알려 준다 */
+function linkCard(side) {
+  const set = Store.d.set, v = Vault.mine(); if (!WIPES || set.linkKept || Store.count() < 1 || !v || !v.t) return; const done = () => { set.linkKept = true; Store.save(); card.remove(); };
+  const card = h('div', { class: 'crack lots px tall' }, h('div', {}, h('p', { class: 'label' }, '되찾기 링크를 챙겨 두세요'), h('p', {}, '사파리는 일주일쯤 안 들어오면 기록을 지우기도 해요. 링크가 있으면 언제든 되찾아요.')), h('div', { class: 'go' }, h('button', { class: 'btn small px', type: 'button', onclick: async e => { const url = Vault.link(v.k); if (navigator.share) { try { await navigator.share({ title: '차곡차곡 내 기록 되찾기', url }); done(); } catch { /* 그만둠 */ } return; } try { await navigator.clipboard.writeText(url); e.target.textContent = '복사했어요'; setTimeout(done, 1200); } catch { go('record'); } } }, '나에게 보내기'), h('button', { class: 'btn plain small px', type: 'button', onclick: done }, '괜찮아요')));
   const at = side.querySelector('.next'); if (at) at.after(card); else side.append(card);
 }
 </script>
@@ -13507,6 +13977,230 @@ function projectView(id) {
 </script>
 <script>
 /* ═══════════════════════════════════════════════════════════
+   5-6. 내 방
+   지은 층을 누르면 열린다. 그 층을 지은 내 코드를 미션 없이 고치고, 방과 배경을 코드나 마우스로 꾸민다.
+     Store.d.mine[층] = { c: 고친 코드(웹 층은 파일들), t }
+     Store.d.deco[층 또는 out] = { c: 꾸미기 코드, D: 그림 목록, t }
+   ═══════════════════════════════════════════════════════════ */
+const Free = (() => {
+  const at = F => F.steps.findIndex(s => s.keep), step = F => F.steps[at(F)];
+  /* 미션에서 통과한 코드. 기록이 없으면 정답 코드로 */
+  const first = F => { const c = (Store.d.code[F.id] || {})[at(F)]; return F.web ? { ...step(F).files, ...(c || step(F).answer) } : c ?? step(F).answer; };
+  const now = F => { const m = (Store.d.mine || {})[F.id]; return !m || m.c == null ? first(F) : F.web ? { ...step(F).files, ...m.c } : m.c; };
+  /* 코드를 돌려서 방에 그릴 값(s)을 얻는다. 시계와 단추가 있는 층은 다 눌러 본 모습으로 */
+  function build(F, code) {
+    const s = step(F), R = World.exec({ ...s, dom: s.dom || F.dom, music: F.music }, code, { maxTrace: 0 }); if (R.error) return { error: R.error, R };
+    if (F.id === 'f28') for (let i = 0; i < 3; i++) R.click('#bell'); else if (F.id !== 'f30') R.clock.tick(30000); if (R.error) return { error: R.error, R };
+    const S = { outs: R.outs.map(o => o.text), vals: R.outs.map(o => o.vals[0]), events: R.events, v: n => R.vars[n], dom: R.dom ? Object.fromEntries(Object.entries(R.dom.els).map(([id, e]) => [id, e.textContent])) : null };
+    const st = F.see(S); if (F.id === 'f28') Object.assign(st, { rings: 3, lit: true }); if (F.id === 'f30') st.done = true; return { s: Town.tidy(st), R, outs: S.outs };
+  }
+  function keep(F, c, s) { const f = Store.floor(F.id); (Store.d.mine ||= {})[F.id] = { c, t: Date.now() }; if (f) f.s = s; Store.save(); }
+  return { at, step, first, now, build, keep };
+})();
+const decoOf = id => ((Store.d.deco || {})[id] || {}).D || null;
+
+/* ── 방에서 무엇이 무엇을 바꾸는지, 바로 해 볼 만한 것 ── */
+const TWEAK = {
+  f01: ['출력한 첫 두 줄이 전광판에 나와요.', [['간판 바꾸기', 'console.log("비버 극장");\nconsole.log("오늘도 상영 중");']]],
+  f02: ['마지막에 출력한 숫자만큼 빵이 놓여요. 24개까지예요. 숫자 대신 글자를 출력하면 이름표가 돼요.', [['빵 10개', 'console.log(10);'], ['빵 가득', 'console.log(8 * 3);'], ['이름표 달기', 'console.log("오늘의 빵");']]],
+  f03: ['[[wall]]은 벽 색, [[cat]]은 고양이가 하는 말이에요.', [['민트 벽', 'let wall = "민트";\nlet cat = "야옹";'], ['보라 벽', 'let wall = "보라";\nlet cat = "졸려";']]],
+  f04: ['[[height]]는 화분의 키예요. 0에서 9까지 돼요. [[pot]]은 화분 색이에요.', [['끝까지 키우기', 'const pot = "하늘";\nlet height = 9;'], ['다시 새싹', 'const pot = "노랑";\nlet height = 1;']]],
+  f05: ['마지막에 출력한 글자를 토끼가 방송해요.', [['점심 방송', 'const menu = "떡볶이";\nconsole.log(`오늘 점심은 ${menu}!`);']]],
+  f06: ['[[menu]]는 메뉴 이름, [[count]]는 컵 개수(8까지), [[total]]은 칠판에 적히는 값이에요.', [['녹차 여덟 잔', 'const menu = "녹차";\nconst price = 3000;\nconst count = 8;\nconst total = price * count;']]],
+  f07: ['출력한 [[true]]만큼 등불이 켜져요. 앞에서부터 네 개예요.', [['가운데만', 'console.log(1 > 2);\nconsole.log(5 > 3);\nconsole.log(7 === 7);\nconsole.log(3 === 4);'], ['하나 걸러', 'console.log(true);\nconsole.log(false);\nconsole.log(true);\nconsole.log(false);']]],
+  f08: ['[["우산"]], [["선풍기"]], [["늦잠"]]이 든 글자를 출력하면 그것이 나와요. [[rain]]에 [[false]]를 담으면 비가 그쳐요.', [['맑은 날', 'const rain = false;\nconsole.log("선풍기 켜기");'], ['비 오는 날', 'const rain = true;\nconsole.log("우산 챙기기");\nconsole.log("늦잠 자기");']]],
+  f09: ['[["냉방"]]이나 [["난방"]]을 출력하면 바람이 바뀌고, [[temp]]는 온도계 숫자예요.', [['한겨울', 'const temp = -12;\nconsole.log("난방");'], ['한여름', 'const temp = 35;\nconsole.log("냉방");']]],
+  f10: ['[["열림"]]을 출력하면 금고가 열려요. [[card]], [[finger]], [[alarm]]은 벽에 달린 등이에요.', [['활짝 열기', 'const card = true;\nconst finger = true;\nconst alarm = false;\nconsole.log("열림");'], ['비상벨', 'const alarm = true;\nconsole.log("잠김");']]],
+  f11: ['[[coin]]은 넣은 돈, 마지막에 출력한 글자는 자판기가 하는 말이에요. [["콜라"]]나 [["사이다"]]를 출력하면 캔이 나와요.', [['콜라 뽑기', 'const coin = 5000;\nconsole.log("콜라");']]],
+  f12: ['출력한 줄 수만큼 창문이 생겨요. 12개까지예요.', [['창문 12개', 'for (let i = 0; i < 12; i++) {\n  console.log("창문");\n}']]],
+  f13: ['출력한 숫자가 차례대로 계단 높이가 돼요. 14칸까지, 높이는 10까지예요.', [['물결 계단', 'for (let i = 0; i < 14; i++) {\n  console.log(i % 4 + 2);\n}'], ['높은 산', 'for (let i = 1; i <= 10; i++) {\n  console.log(i);\n}']]],
+  f14: ['[[sum]]이 저금통에 모인 돈이에요.', [['부자 되기', 'let sum = 0;\nfor (let i = 1; i <= 100; i++) {\n  sum += i;\n}']]],
+  f15: ['[[water]]가 물 높이예요. 24까지 차고, 깊을수록 물고기가 늘어요.', [['가득 채우기', 'let water = 0;\nwhile (water < 24) {\n  water += 4;\n}'], ['물 빼기', 'let water = 5;']]],
+  f16: ['색 이름을 출력하면 전구가 하나씩 켜져요. 16개까지예요.', [['무지개', 'const colors = ["빨강", "주황", "노랑", "초록", "파랑", "남색", "보라"];\nfor (let i = 0; i < 14; i++) {\n  console.log(colors[i % 7]);\n}']]],
+  f17: ['여덟 줄까지, 한 줄에 스무 칸이에요. [[*]]는 노랑, [[#]]은 파랑, [[o]]는 분홍, [[+]]는 초록으로 빛나요.', [['하트', 'console.log("   ooo   ooo");\nconsole.log("  ooooo ooooo");\nconsole.log("  ooooooooooo");\nconsole.log("   ooooooooo");\nconsole.log("    ooooooo");\nconsole.log("     ooooo");\nconsole.log("      ooo");\nconsole.log("       o");'], ['물결', 'for (let y = 0; y < 8; y++) {\n  let line = "";\n  for (let x = 0; x < 20; x++) {\n    line += (x + y) % 5 === 0 ? "#" : " ";\n  }\n  console.log(line);\n}']]],
+  f18: ['마지막에 출력한 말을 로봇이 해요. [["왼쪽"]], [["오른쪽"]], [["빙글"]]은 몸짓도 해요. 많이 출력할수록 더 반짝여요.', [['인사하기', 'for (let i = 0; i < 12; i++) {\n  console.log("반가워");\n}']]],
+  f19: ['[["팥 붕어빵"]]처럼 출력하면 진열대에 올라가요. 12개까지예요. 팥, 슈크림, 고구마, 초코, 치즈, 말차, 딸기, 민트는 속 색이 달라요.', [['골고루 굽기', 'for (const f of ["팥", "슈크림", "고구마", "초코", "치즈", "딸기"]) {\n  console.log(`${f} 붕어빵`);\n  console.log(`${f} 붕어빵`);\n}']]],
+  f20: ['마지막 세 줄이 기계에서 나온 종이에 찍혀요.', [['제곱 계산', 'const square = (n) => n * n;\nconsole.log(square(7));\nconsole.log(square(8));\nconsole.log(square(9));']]],
+  f21: ['출력한 숫자(0에서 10)가 과녁에 꽂혀요. 마지막 여섯 발만 보여요.', [['모두 만점', 'for (let i = 0; i < 6; i++) {\n  console.log(10);\n}']]],
+  f22: ['[[play("도")]]로 음을 쌓아요. 도, 레, 미, 파, 솔, 라, 시, 높은도를 쓸 수 있고 64개까지예요.', [['오르락내리락', 'const up = ["도", "레", "미", "파", "솔", "라", "시", "높은도"];\nfor (const n of up) {\n  play(n);\n}\nfor (const n of up.reverse()) {\n  play(n);\n}']]],
+  f23: ['[[box]] 배열에 든 것이 사물함에 들어가요. 여덟 칸이에요. 모자, 장갑, 열쇠, 책, 사과, 물고기, 별, 공, 우산, 화분, 선물, 전구, 음표를 넣을 수 있어요.', [['별로 채우기', 'const box = [];\nfor (let i = 0; i < 8; i++) {\n  box.push("별");\n}']]],
+  f24: ['[[line]] 배열에 든 주민이 줄을 서요. 일곱까지예요.', [['일곱이 줄 서기', 'const line = ["토끼", "곰", "펭귄", "고양이", "여우", "오리", "돼지"];\nconsole.log("모두 타세요");']]],
+  f25: ['[[me]]의 [[name]], [[color]], [[hobby]]가 주민 카드에 적혀요.', [['카드 바꾸기', 'const me = {\n  name: "꼬마 비버",\n  color: "노랑",\n  hobby: "코딩"\n};']]],
+  f26: ['[[nums]]나 [[items]]가 왼쪽에, [[big]]이나 [[names]]가 오른쪽에 놓여요.', [['두 배 기계', 'const nums = [1, 2, 3, 4];\nconst big = nums.map((n) => n * 2);']]],
+  f27: ['[[prizes]]에 상품을 넣고 뽑아요. 돌릴 때마다 다른 것이 나와요.', [['무조건 대박', 'const result = { name: "황금 비버", rare: true };']]],
+  f28: ['벨을 세 번 누른 모습이 방에 남아요. [[sign]]에 적는 글자를 바꿔 보세요.', []],
+  f29: ['시간이 다 지난 모습이 방에 남아요. 숫자와 마지막 말을 바꿔 보세요.', []],
+  f30: ['이 코드가 옥상 오락실의 게임이 돼요. 점수나 값을 바꾸고 게임해 보세요.', []]
+};
+
+/* ── 어디서나 쓰는 말풍선: 화면의 한 점 위에 잠깐 뜬다 ── */
+const Bubble = (() => {
+  let el = null, timer = 0; const shut = () => { clearTimeout(timer); if (el) el.remove(); el = null; };
+  return { shut, show(x, y, text, ms = 2600) { shut(); if (!text) return; el = h('div', { class: 'bubble', role: 'status', popover: 'manual' }, String(text)); document.body.append(el); try { el.showPopover(); /* 열려 있는 창 위에도 보이게 */ } catch { el.removeAttribute('popover'); } const w = el.offsetWidth; el.style.left = clamp(x - w / 2, 8, innerWidth - w - 8) + 'px'; el.style.top = Math.max(60, y - el.offsetHeight - 10) + 'px'; el.style.setProperty('--tip', clamp(x - parseFloat(el.style.left), 14, w - 14) + 'px'); timer = setTimeout(shut, ms); } };
+})();
+const CHAT = { cat: ['야옹, 어서 와요.', '햇볕이 좋아요.', '상자는 언제나 옳아요.'], rabbit: ['깡총!', '당근 있어요?', '오늘도 한 층 올려요?'], bear: ['빵 냄새 좋죠?', '천천히 해요.', '꿀 먹고 할까요?'], dog: ['멍! 반가워요.', '같이 놀아요!', '집은 제가 지킬게요.'], fox: ['좋은 생각이 났어요.', '단풍 보러 갈래요?', '그 코드 멋져요.'], penguin: ['여기 좀 덥네요.', '미끄럼 탈래요?', '얼음 있어요?'], frog: ['개굴!', '비 오면 불러 줘요.', '폴짝!'], chick: ['삐약!', '저도 키 클 거예요.', '별 봤어요?'], duck: ['꽥!', '물놀이 가요.', '줄 맞춰 걸어요.'], pig: ['저금했어요?', '꿀맛이에요.', '조금만 더 먹고요.'], beaver: ['안전모 챙겼죠?', '벽돌 한 장부터예요.', '잘하고 있어요!'] };
+
+/* ── 지난 모습으로 돌아가기 ── */
+function makeHistory(now) { const list = [now]; let i = 0; return { push(v) { if (v === list[i]) return; list.splice(i + 1); list.push(v); if (list.length > 80) list.shift(); i = list.length - 1; }, back: () => i > 0 ? list[--i] : null, next: () => i < list.length - 1 ? list[++i] : null, get can() { return [i > 0, i < list.length - 1]; } }; }
+
+/* ── 꾸미기 상자: 누르면 코드에 한 줄이 생긴다 ── */
+function makePalette({ where, add, set, drop }) {
+  const yard = where === 'yard', grid = h('div', { class: 'stuff' }), groups = yard ? ['하늘색', '날씨', '벽돌', '야외', '식물', '장난감', '음식', '하늘', '특별', '주민'] : ['가구', '벽', '식물', '음식', '장난감', '야외', '하늘', '특별', '주민', '벽지', '바닥']; let now = groups[0], pat = '민무늬', fpat = '나무', zone = '모든 층';
+  const colors = Object.entries(World.COLORS).map(([k, c]) => [k, c[0]]), fitThumb = k => { if (k.tagName === 'CANVAS') { const z = Math.min(2, 76 / k.width, 62 / k.height); k.style.width = Math.round(k.width * z) + 'px'; k.style.height = 'auto'; } return k; }, tile = (label, kid, run, o = {}) => h('button', { type: 'button', class: 'stuff-one' + (o.lock ? ' locked' : ''), title: o.lock || label, 'aria-label': label + (o.lock ? ', ' + o.lock : ''), onclick: run }, fitThumb(kid), h('span', {}, label));
+  const swatch = (k, c, run) => tile(k, h('i', { class: 'chip-color', style: `background:${c}` }), run), picks = (list, cur, run) => h('div', { class: 'seg small' }, list.map(p => h('button', { type: 'button', 'aria-pressed': String(p === cur), onclick: () => { Sound.tap(); run(p); draw(); } }, p)));
+  function draw() {
+    [...seg.children].forEach(b => b.setAttribute('aria-pressed', String(b.textContent === now))); const out = [];
+    if (now === '주민') for (const [k, en] of Object.entries({ 비버: 'beaver', ...Art.KIND })) { if (k === '개') continue; out.push(tile(k, animalCanvas(en), () => add(`pet("${k}", ${yard ? dice.int(-80, 80) : dice.int(20, 120)});`))); }
+    else if (now === '벽지') { out.push(picks(Deco.PATTERN, pat, p => { pat = p; })); colors.forEach(([k, c]) => out.push(swatch(k, c, () => set('wall', pat === '민무늬' ? `wall("${k}");` : `wall("${k}", "${pat}");`)))); out.push(tile('원래 벽', h('i', { class: 'chip-color none' }), () => set('wall', '')), tile('원래 물건 치우기', Items.thumb('의자'), () => set('empty', 'empty();')), tile('다시 놓기', Items.thumb('책장'), () => set('empty', '')), tile('불 끄기', Items.thumb('달'), () => set('dark', 'dark(0.6);')), tile('불 켜기', Items.thumb('해'), () => set('dark', ''))); }
+    else if (now === '바닥') { out.push(picks(['나무', '체크', '줄무늬', '점무늬', '민무늬'], fpat, p => { fpat = p; })); colors.forEach(([k, c]) => out.push(swatch(k, c, () => set('floor', fpat === '나무' ? `floor("${k}");` : `floor("${k}", "${fpat}");`)))); out.push(tile('원래 바닥', h('i', { class: 'chip-color none' }), () => set('floor', ''))); }
+    else if (now === '하늘색') { for (const [k, [a, b]] of Object.entries(Deco.SKY)) out.push(tile(k, h('i', { class: 'chip-color tall', style: `background:linear-gradient(${a},${b})` }), () => set('sky', `sky("${k}");`))); out.push(tile('원래 하늘', h('i', { class: 'chip-color none' }), () => set('sky', ''))); }
+    else if (now === '날씨') { for (const k of Deco.WEATHER) { const c = canvas(30, 24), g = c.getContext('2d'); g.fillStyle = '#35598a'; g.fillRect(0, 0, 30, 24); for (const t of [4, 9, 31, 47, 66, 83, 101, 128]) { const top = canvas(30, 24); Art.weather(top, t, k, false); g.drawImage(top, (t * 7) % 9 - 4, (t * 5) % 7 - 3); } out.push(tile(k, c, () => set('weather', `weather("${k}");`))); } out.push(tile('계절대로', h('i', { class: 'chip-color none' }), () => set('weather', ''))); }
+    else if (now === '벽돌') { colors.forEach(([k, c]) => out.push(swatch(k, c, () => set('brick', `brick("${k}");`)))); out.push(tile('원래 벽돌', h('i', { class: 'chip-color none' }), () => set('brick', ''))); }
+    else for (const k of Items.names.filter(k => Items.LIST[k].kind === now)) { const o = Items.LIST[k], free = Items.free(k); out.push(tile(k, Items.thumb(k), () => { if (!free) { Sound.oops(); toast(h('b', {}, `${k}: 아직 잠겨 있어요`), h('span', {}, o.lock[0])); return; } const x = yard ? dice.int(-96, 96) : dice.int(6, Math.max(8, 146 - o.w)); add(yard && now === '하늘' ? `fly("${k}", ${dice.int(-110, 110)}, ${dice.int(2, Math.max(3, Math.min(9, Store.count() + 2)))});` : `put("${k}", ${x}, ${o.y && !yard ? o.y : 0});`); }, { lock: free ? '' : o.lock[0] })); }
+    grid.replaceChildren(...out);
+  }
+  const seg = h('div', { class: 'seg small', role: 'group', 'aria-label': '물건 종류' }, groups.map(k => h('button', { type: 'button', onclick: () => { now = k; Sound.tap(); draw(); grid.scrollTop = 0; } }, k)));
+  draw(); void zone; void drop;
+  return { el: h('section', { class: 'palette', 'aria-label': '꾸미기 상자' }, h('div', { class: 'palette-top' }, seg, h('button', { class: 'btn plain small px', type: 'button', onclick: () => dotDialog(rows => add(`draw(${yard ? 0 : 60}, ${yard ? 0 : 14}, [\n${rows.map(r => `  "${r}"`).join(',\n')}\n]);`)) }, '도트로 직접 그리기')), grid), draw };
+}
+
+/* ── 도트 그리기판: 그린 그림이 draw(...) 코드가 된다 ── */
+function dotDialog(done) {
+  const INKS = Object.entries(Deco.DOT), NAME = { r: '빨강', o: '주황', y: '노랑', l: '연두', g: '초록', m: '민트', c: '하늘', b: '파랑', v: '보라', p: '분홍', n: '갈색', k: '검정', s: '회색', w: '하양' }; let w = 16, hh = 12, ink = 'r', cells = [], down = false; const c = canvas(10, 10, { class: 'dots', 'aria-hidden': null, role: 'img', 'aria-label': '도트 그림판' });
+  const blank = () => { cells = Array.from({ length: hh }, () => Array(w).fill('.')); }, draw = () => { c.width = w * 10; c.height = hh * 10; const g = c.getContext('2d'); for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { g.fillStyle = Deco.DOT[cells[y][x]] || ((x + y) % 2 ? '#e6e0d2' : '#f5f1e6'); g.fillRect(x * 10, y * 10, 10, 10); } };
+  const paint = e => { const r = c.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * w), y = Math.floor((e.clientY - r.top) / r.height * hh); if (x < 0 || y < 0 || x >= w || y >= hh || cells[y][x] === ink) return; cells[y][x] = ink; draw(); };
+  c.addEventListener('pointerdown', e => { e.preventDefault(); down = true; c.setPointerCapture(e.pointerId); paint(e); }); c.addEventListener('pointermove', e => { if (down) paint(e); }); for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { down = false; });
+  const inks = h('div', { class: 'inks', role: 'group', 'aria-label': '색 고르기' }, [...INKS, ['.', '']].map(([k, v]) => h('button', { type: 'button', 'aria-pressed': String(k === ink), 'aria-label': k === '.' ? '지우개' : NAME[k], title: k === '.' ? '지우개' : `${NAME[k]} (${k})`, style: v ? `background:${v}` : '', onclick: e => { ink = k; [...inks.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); Sound.tap(); } }, k === '.' ? '지우개' : '')));
+  const sizes = h('div', { class: 'seg small' }, [[10, 10], [16, 12], [24, 18], [36, 24]].map(([a, b]) => h('button', { type: 'button', 'aria-pressed': String(a === w), onclick: e => { const old = cells; w = a; hh = b; blank(); old.forEach((r, y) => r.forEach((v, x) => { if (y < hh && x < w) cells[y][x] = v; })); [...sizes.children].forEach(x => x.setAttribute('aria-pressed', String(x === e.currentTarget))); draw(); } }, `${a}×${b}`)));
+  blank(); draw();
+  const d = dialog(h('h2', {}, '도트로 직접 그리기'), h('p', {}, '칸을 눌러 색을 칠하세요. 다 그리면 글자로 된 그림 코드가 생겨요.'), sizes, c, inks, h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: () => { let rows = cells.map(r => r.join('')); while (rows.length && !/[^.]/.test(rows[0])) rows.shift(); while (rows.length && !/[^.]/.test(rows[rows.length - 1])) rows.pop(); if (!rows.length) return; const a = Math.min(...rows.map(r => { const i = r.search(/[^.]/); return i < 0 ? 99 : i; })), b = Math.max(...rows.map(r => r.replace(/\.+$/, '').length)); d.close(); done(rows.map(r => r.slice(a, b))); } }, '꾸미기에 놓기'), h('button', { class: 'btn plain px', type: 'button', onclick: () => { blank(); draw(); } }, '다 지우기'), h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기')));
+}
+
+/* ── 꾸미기 코드에서 쓸 수 있는 말 ── */
+const DECO_HELP = {
+  room: [['put("의자", 20, 0);', '물건 놓기: 이름, 가로 자리(0~150), 바닥에서부터 높이'], ['put("표지판", 20, 0, "안녕");', '네 번째 글자는 누르면 하는 말'], ['pet("고양이", 60, "야옹");', '주민 데려오기'], ['wall("민트", "줄무늬");', '벽 색과 무늬: 줄무늬, 점무늬, 체크, 벽돌, 별무늬, 하트무늬, 물결, 나무, 타일'], ['floor("갈색", "체크");', '바닥 색과 무늬'], ['dark(0.6);', '불 끄기. 켜진 등만 환해져요'], ['empty();', '원래 있던 물건 치우기'], ['rect(10, 10, 30, 8, "빨강");', '네모: x, y, 너비, 높이, 색'], ['circle(80, 25, 6, "노랑");', '동그라미: x, y, 반지름, 색'], ['line(0, 0, 150, 40, "하양");', '선: 시작 x, y, 끝 x, y, 색'], ['write("내 방", 60, 36, "하양");', '글자: 내용, x, y, 색'], ['for (let i = 0; i < 6; i++) {\n  put("별", i * 25, 40);\n}', '반복해서 여러 개 놓기']],
+  yard: [['sky("노을");', '하늘: 낮, 밤, 노을, 새벽, 오로라, 우주, 솜사탕, 바다, 숲, 불꽃'], ['sky("#101040", "#ff9a6b");', '위 색과 아래 색을 직접'], ['weather("비눗방울");', '날씨: 눈, 비, 꽃잎, 낙엽, 반딧불, 별똥별, 비눗방울, 없음'], ['brick("민트");', '탑의 벽돌 색'], ['brick(3, "분홍");', '3층만 다른 색'], ['for (let i = 1; i <= 45; i++) {\n  if (i % 2 === 0) {\n    brick(i, "하양");\n  }\n}', '한 층 걸러 칠하기'], ['put("나무", -90, 0);', '마당에 놓기: 탑 한가운데가 0, 왼쪽은 빼기'], ['fly("열기구", 80, 4, "안녕!");', '하늘에 띄우기: 이름, 가로 자리, 몇 층 높이, 누르면 하는 말'], ['pet("강아지", -40);', '마당에 주민 데려오기'], ['write("어서 오세요", 0, 30, "하양");', '글자 쓰기']]
+};
+
+/* 꾸미기 코드 편집기 한 벌. show(D, st)가 그림을 바꾼다 */
+function makeDecorator({ id, where, show, st, onMark = () => {} }) {
+  const cur = (Store.d.deco || {})[id] || {}, key = `deco.${id}`; let src = Store.draft(key) ?? cur.c ?? '', got = Deco.run(src, where), wait = 0, slow = 0; const hist = makeHistory(src), note = h('div', { 'aria-live': 'polite' }), count = h('span', { class: 'saved' });
+  const ed = makeEditor({ value: src, min: 9, label: '꾸미기 코드 편집기', onRun: () => take(ed.value, { now: true }), onInput: v => { clearTimeout(wait); wait = setTimeout(() => take(v), 240); } });
+  const bBack = h('button', { class: 'btn plain small px', type: 'button', title: '되돌리기 (Ctrl + Z)', onclick: () => turn(hist.back()) }, '되돌리기'), bNext = h('button', { class: 'btn plain small px', type: 'button', title: '다시 하기 (Ctrl + Y)', onclick: () => turn(hist.next()) }, '다시 하기'), buttons = () => { [bBack.disabled, bNext.disabled] = hist.can.map(x => !x); };
+  const turn = v => { if (v == null) return; Sound.tap(); ed.value = v; take(v, { now: true, skip: true }); };
+  ed.ta.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.isComposing) return; const k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); turn(hist.back()); } else if (k === 'y' || k === 'z') { e.preventDefault(); turn(hist.next()); } });
+  const fail = e => { ed.mark(e.line, '', 'err'); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, `${e.line}번째 줄에서 멈췄어요`), h('p', {}, rich(e.ko)), e.tip ? h('p', {}, rich(e.tip)) : '')); };
+  /* 새 코드를 돌려 본다. 에러가 나면 마지막으로 잘된 모습을 그대로 두고, 쓰던 글은 따로 적어 둔다 */
+  function take(v, { now, skip, flash } = {}) {
+    clearTimeout(wait); clearTimeout(slow); src = v; const r = Deco.run(v, where); if (!skip) hist.push(v); buttons();
+    if (r.error) { Store.draft(key, v); if (now) fail(r.error); else slow = setTimeout(() => fail(r.error), 900); return false; }
+    ed.clear(); note.replaceChildren(); got = r; Store.draft(key, null); (Store.d.deco ||= {})[id] = { c: v, D: Deco.blank(r.D) ? null : r.D, t: Date.now() }; Store.save(); show(r.D); count.textContent = r.D.L.length ? `${r.D.L.length}개 놓음, 저장했어요` : '저장했어요'; onMark();
+    if (flash) { const i = r.D.L.length - 1, f = r.from[i]; if (f) { ed.mark(f.line, ''); (st.hit ||= {})[i] = st.t || 0; setTimeout(() => ed.clear(), 1400); } } return true;
+  }
+  const addLine = line => { Sound.brick(); const v = Deco.Edit.add(ed.value, line); ed.value = v; if (!take(v, { now: true, flash: true })) return; const box = ed.el.firstChild; box.scrollTop = box.scrollHeight; };
+  const setLine = (fn, line) => { const v = Deco.Edit.set(ed.value, fn, line); if (v == null) { take(ed.value, { now: true }); return; } Sound.met(2); ed.value = v; take(v, { now: true }); };
+  const palette = makePalette({ where, add: addLine, set: setLine }), help = h('details', { class: 'fold' }, h('summary', {}, h('b', {}, '쓸 수 있는 말'), h('span', {}, '누르면 코드에 들어가요')), h('ul', { class: 'deco-help' }, DECO_HELP[where].map(([c, t]) => h('li', {}, h('button', { type: 'button', onclick: () => addLine(c) }, h('code', {}, c.split('\n')[0] + (c.includes('\n') ? ' …' : ''))), h('span', {}, t)))));
+  const wipe = h('button', { class: 'link', type: 'button', onclick: () => { ed.value = ''; take('', { now: true }); } }, '꾸미기 다 지우기');
+  buttons(); if (got.error) slow = setTimeout(() => fail(got.error), 50);
+  return {
+    get D() { return got.D; }, get from() { return got.from; }, ed, palette, take, addLine,
+    el: h('div', { class: 'deco-desk' }, ed.el, h('div', { class: 'runbar' }, bBack, bNext, count, wipe), note, help),
+    /* 끌어서 옮기기: 끄는 동안에도 코드의 숫자가 따라 바뀐다 */
+    drag(i) { const base = ed.value, f = got.from[i]; if (got.error || Deco.Edit.move(base, f, 0, 0) === null) { ed.mark(f.line, '', 'on'); return null; } return { move(x, y) { const v = Deco.Edit.move(base, f, x, y); ed.value = v; ed.mark(f.line, ''); return v; }, end(v) { take(v, { now: true }); } }; },
+    remove(i) { const v = Deco.Edit.drop(ed.value, got.from[i]); if (v == null) return false; ed.value = v; take(v, { now: true }); return true; },
+    stop() { clearTimeout(wait); clearTimeout(slow); }
+  };
+}
+
+/* ── 내 방 화면 ── */
+function roomView(no, tab = 'code') {
+  const F = FLOORS[no - 1], rec = Store.floor(F.id), c = canvas(Art.W, Art.H), st = { t: 0 }; let state = rec.s || {}, D = decoOf(F.id), mode = tab, party = 0, tick = 0, left = false, song = 0, work = null, sel = -1; lastRoom = no;
+  const stage = h('div', { class: 'room-stage' }, c), tray = h('div', { class: 'tray', hidden: true }), under = h('div', { class: 'room-under' }), desk = h('div', { class: 'room-desk' }); stage.append(tray);
+  const off = Ticker.add(t => { tick = st.t = t; paint(); });
+  function paint() { const s = F.web ? { ...state, deco: F.deco, who: whoOf(F)[0] } : state; Art.room(c, F.room, F.zone, s, tick, { seed: no, party: tick < party, deco: D, out: brickOf(no), st }); Art.lamps(c, lampsOf(F), tick); if (sel >= 0 && st.box && st.box[sel]) { const [x, y, w, hh] = st.box[sel], g = c.getContext('2d'); g.strokeStyle = tick % 4 < 2 ? '#ffd400' : '#2b2a3d'; g.lineWidth = 1; g.strokeRect(x - 1.5, y - 1.5, w + 3, hh + 3); } }
+  const spot = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * Art.W, (e.clientY - r.top) / r.height * Art.H]; }, page = (x, y) => { const r = c.getBoundingClientRect(); return [r.left + x / Art.W * r.width, r.top + y / Art.H * r.height]; };
+  function pick(i) { sel = i; tray.hidden = i < 0 || mode !== 'deco'; if (!tray.hidden) { const b = st.box[i], e = D.L[i]; tray.replaceChildren(h('b', {}, e[0] === 'i' ? e[1] : e[0] === 'p' ? '주민' : e[0] === 'm' ? '도트 그림' : '그림'), h('button', { type: 'button', onclick: () => { const ok = work.remove(i); if (!ok) toast(h('b', {}, '한 줄이 여러 개를 놓았어요'), h('span', {}, '반복문의 횟수를 줄이거나 코드에서 지워 보세요')); else Sound.pop(); pick(-1); } }, '치우기')); const [x] = page(b[0] + b[2] / 2, 0), r = stage.getBoundingClientRect(); tray.style.left = clamp(x - r.left, 70, r.width - 70) + 'px'; } }
+  /* 누르면 반응하고, 꾸미기에서는 끌어서 옮긴다 */
+  c.addEventListener('pointerdown', e => {
+    const [x, y] = spot(e), i = D ? Deco.at(st, x, y) : -1;
+    if (i < 0) { pick(-1); const p = (st.pals || []).find(([a, b]) => x >= a - 2 && x < a + 14 && y >= b - 6 && y < b + 16); party = tick + 12; if (p) { const kind = whoOf(F)[0], [px, py] = page(p[0] + 6, p[1]); Sound.met(dice.int(0, 4)); Bubble.show(px, py, dice.pick(CHAT[kind] || CHAT.cat)); Fx.burst([px, py], 6, ['하트']); } return; }
+    const it = D.L[i], can = mode === 'deco' && work && /^[imp]$/.test(it[0]), k0 = it[0] === 'm' ? 1 : 2, [x0, y0] = [it[k0], it[k0 + 1] || 0]; let moved = false, grip = null, last = null;
+    const tap = () => { const say = Deco.poke(D, st, i, tick), b = st.box[i], [px, py] = page(b[0] + b[2] / 2, b[1]); Bubble.show(px, py, say); pick(i); paint(); };
+    if (!can) { tap(); return; } e.preventDefault(); c.setPointerCapture(e.pointerId);
+    const move = m => { const [a, b] = spot(m), dx = a - x, dy = b - y; if (!moved && Math.hypot(dx, dy) < 1.6) return; if (!moved) { moved = true; Bubble.shut(); tray.hidden = true; grip = work.drag(i); if (!grip) { toast(h('b', {}, '이건 끌어서 옮길 수 없어요'), h('span', {}, '반복문이나 계산으로 놓은 것이라서, 표시된 줄의 숫자를 고쳐 주세요')); Sound.oops(); } sel = i; } if (!grip) return; const nx = Math.round(clamp(x0 + dx, -20, 160)), ny = Math.round(clamp(y0 - dy, -4, 56)); it[k0] = nx; if (it[0] !== 'p') it[k0 + 1] = ny; last = grip.move(nx, ny); paint(); };
+    const end = () => { c.removeEventListener('pointermove', move); c.removeEventListener('pointerup', end); c.removeEventListener('pointercancel', end); if (!moved) tap(); else if (last != null) { Sound.brick(); grip.end(last); pick(i); } };
+    c.addEventListener('pointermove', move); c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  });
+
+  /* 이 층의 코드 */
+  function codeDesk() {
+    const key = `${F.id}.free`, note = h('div', { 'aria-live': 'polite' }), cons = h('div', { class: 'console px', role: 'log', 'aria-label': '출력' }), mark = h('span', { class: 'saved' }, '고치면 저절로 저장돼요'), [tip, tries] = TWEAK[F.id] || ['', []]; let wait = 0, slow = 0; const start = Free.now(F), hist = makeHistory(start);
+    const outs = list => cons.replaceChildren(...(list.length ? list.slice(0, 60).map(t => h('p', {}, h('i', {}), h('span', {}, t === '' ? '(빈 글자)' : t))) : [h('p', { class: 'empty' }, '출력한 것이 없어요.')]));
+    const fail = e => { ed.mark(e.line, '', 'err'); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, `${e.line}번째 줄에서 멈췄어요`), h('p', {}, rich(e.ko)), h('p', {}, rich(e.tip)))); };
+    function take(v, now) {
+      clearTimeout(wait); clearTimeout(slow); hist.push(v); const r = Free.build(F, v); outs(r.R.texts || []);
+      if (r.error) { Store.draft(key, v); mark.textContent = '쓰던 코드를 적어 뒀어요'; if (now) { Sound.oops(); fail(r.error); } else slow = setTimeout(() => fail(r.error), 1000); return; }
+      const was = JSON.stringify(state); note.replaceChildren(); ed.clear(); state = r.s; Store.draft(key, null); Free.keep(F, v, r.s); mark.textContent = '저장했어요'; if (JSON.stringify(state) !== was) { party = tick + 10; if (now) Sound.brick(); } else if (now) Sound.tap(); paint();
+    }
+    const swap = v => { ed.value = v; take(v, true); };
+    const ed = makeEditor({ value: Store.draft(key) ?? start, min: 6, label: '이 층을 지은 내 코드', onRun: () => take(ed.value, true), onInput: v => { ed.clear(); clearTimeout(wait); clearTimeout(slow); wait = setTimeout(() => take(v), 300); } });
+    outs(Free.build(F, start).outs || []); if (Store.draft(key) != null) setTimeout(() => !left && take(ed.value), 60);
+    const back = h('button', { class: 'link', type: 'button', onclick: () => swap(Free.first(F)) }, '처음 지은 코드로');
+    desk.replaceChildren(h('p', { class: 'label' }, '이 층을 지은 내 코드'), ed.el, F.chips ? chipRow(F.chips, ed) : '', h('div', { class: 'runbar' }, h('button', { class: 'btn px', type: 'button', onclick: () => take(ed.value, true) }, svg('play'), '실행'), mark, back), note, cons);
+    under.replaceChildren(h('div', { class: 'tweak px' }, h('p', { class: 'label' }, '이 방에서는'), h('p', {}, rich(tip)), tries.length ? h('div', { class: 'seg small' }, tries.map(([t, v]) => h('button', { type: 'button', onclick: () => { Sound.tap(); swap(v); } }, t))) : ''), more());
+    return { stop() { clearTimeout(wait); clearTimeout(slow); } };
+  }
+  function webDesk() {
+    const S = Free.step(F), note = h('p', { class: 'saved', role: 'status' }, '고치면 저절로 저장돼요'); let wait = 0, n = 0, dead = false, code = null, tabs = null; const base = S.files;
+    desk.replaceChildren(h('p', { class: 'lead' }, '편집기를 여는 중이에요…')); under.replaceChildren(h('div', { class: 'tweak px' }, h('p', { class: 'label' }, '이 방에서는'), h('p', {}, '여기서 만든 페이지가 방의 모니터에 그림으로 나와요. 글자, 색, 크기를 마음대로 바꿔 보세요.')), more());
+    loadCM().then(() => {
+      if (dead) return; const box = h('div', { class: 'free-web' });
+      const go2 = async loud => { clearTimeout(wait); const me = ++n, files = code.files; await tabs.load(files, { quiet: true }); const shot = await Web.shot(files, S.shotStore); if (dead || me !== n) return; if (shot) { state = { shot }; party = tick + 8; Free.keep(F, Object.fromEntries(Object.entries(files).filter(([k, v]) => v !== base[k])), state); note.textContent = '저장했어요'; if (loud) Sound.brick(); } };
+      code = makeCode({ onChange: () => { note.textContent = '쓰는 중…'; clearTimeout(wait); wait = setTimeout(go2, 900); }, onRun: () => go2(true) }); tabs = makeBrowser({ mode: S.wide || F.wide ? 'wide' : '' });
+      box.append(code.el, h('div', { class: 'runbar' }, h('button', { class: 'btn px', type: 'button', onclick: () => go2(true) }, svg('play'), '실행'), note, h('button', { class: 'link', type: 'button', onclick: () => { code.load(Free.first(F), { show: code.active }); go2(true); } }, '처음 지은 코드로')), tabs.el, tabs.cons);
+      desk.replaceChildren(h('p', { class: 'label' }, '이 층을 지은 내 파일'), box); code.load(Free.now(F), { show: S.show }); tabs.setMode(S.wide || F.wide ? 'wide' : ''); tabs.load(Free.now(F), { quiet: true });
+    });
+    return { stop() { dead = true; clearTimeout(wait); if (code) code.close(); if (tabs) tabs.close(); } };
+  }
+  /* 방에서 할 수 있는 다른 일 */
+  function more() {
+    const play = () => { clearInterval(song); const ns = state.notes || []; let i = -1; Music.hush(ns.length * 250 + 900); song = setInterval(() => { i++; state.at = i < ns.length ? i : null; if (i >= ns.length) { clearInterval(song); return; } Sound.note(ns[i]); }, 250); };
+    return h('div', { class: 'go' }, F.music ? h('button', { class: 'btn plain small px', type: 'button', onclick: play }, '내 곡 듣기') : '', F.id === 'f30' ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('game') }, '게임하기') : '', REQUESTS[F.id] ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('ask-' + no) }, `의뢰 ${Object.keys(Store.asks(F.id)).length} / ${REQUESTS[F.id].length}`) : '', h('button', { class: 'btn plain small px', type: 'button', onclick: () => go('floor-' + no) }, '미션 다시 보기'));
+  }
+  function decoDesk() {
+    work = makeDecorator({ id: F.id, where: 'room', st, show: d => { D = d; if (sel >= d.L.length) pick(-1); paint(); } }); D = work.D;
+    desk.replaceChildren(h('p', { class: 'label' }, '꾸미기 코드'), work.el); under.replaceChildren(h('p', { class: 'hint-line' }, '물건을 누르면 방에 놓이고 코드가 한 줄 생겨요. 방에 있는 물건은 끌어서 옮기세요.'), work.palette.el); return work;
+  }
+  let now = null; const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '무엇을 할까요' }, [['code', '코드 고치기'], ['deco', '꾸미기']].map(([k, t]) => h('button', { type: 'button', 'data-k': k, onclick: () => { Sound.tap(); open(k); } }, t)));
+  function open(k) { if (now) now.stop(); work = null; pick(-1); mode = k; root.dataset.tab = k; [...seg.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); history.replaceState(null, '', '#room-' + no + (k === 'deco' ? '-deco' : '')); now = k === 'deco' ? decoDesk() : F.web ? webDesk() : codeDesk(); }
+  const built = FLOORS.map((X, i) => Store.floor(X.id) ? i + 1 : 0).filter(Boolean), at = built.indexOf(no), step = (d, t) => { const to = built[at + d]; return h('button', { class: 'icon', type: 'button', disabled: !to, 'aria-label': t, title: t, onclick: () => go('room-' + to + (mode === 'deco' ? '-deco' : '')) }, svg(d > 0 ? 'up' : 'down')); };
+  const root = h('div', { class: 'rooms' }, h('section', { class: 'room-left', 'aria-label': `${F.name} 방` }, stage, under), h('section', { class: 'room-right' }, h('header', {}, h('div', {}, h('h1', {}, `${no}층 ${F.name}`), h('p', {}, F.topic)), h('div', { class: 'room-steps' }, step(1, '윗층'), step(-1, '아래층')), seg), desk));
+  open(mode);
+  return { el: root, leave() { left = true; off(); if (now) now.stop(); clearInterval(song); delete state.at; Bubble.shut(); } };
+}
+let lastRoom = 0;
+/* 배경에서 고른 벽돌 색 */
+const brickOf = no => { const b = (decoOf('out') || {}).b; const c = b && (b[no] || b[0]); return c ? Deco.trio(c) : null; };
+
+/* ── 배경 꾸미기: 탑을 보면서 하늘, 날씨, 벽돌, 마당을 바꾼다 ── */
+function yardView() {
+  const st = { t: 0 }, T = myTower({ st, tap: no => go('room-' + no) }); let sel = -1; const tray = h('div', { class: 'tray', hidden: true });
+  const work = makeDecorator({ id: 'out', where: 'yard', st, show: d => { T.dress(d); if (sel >= d.L.length) { sel = -1; tray.hidden = true; } } }); T.dress(work.D); T.view.append(tray);
+  /* 마당에 놓은 것은 끌어서 옮긴다 */
+  T.props.classList.add('edit'); const spot = e => { const r = T.props.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 440, (e.clientY - r.top) / r.height * 86]; };
+  const pick = (i, e) => { sel = i; tray.hidden = i < 0; if (i < 0) return; const it = work.D.L[i], r = T.view.getBoundingClientRect(); tray.replaceChildren(h('b', {}, /^[if]$/.test(it[0]) ? it[1] : '그림'), h('button', { type: 'button', onclick: () => { if (!work.remove(i)) toast(h('b', {}, '한 줄이 여러 개를 놓았어요'), h('span', {}, '반복문의 횟수를 줄이거나 코드에서 지워 보세요')); else Sound.pop(); pick(-1); } }, '치우기')); tray.style.left = clamp(e.clientX - r.left, 70, r.width - 70) + 'px'; };
+  T.props.addEventListener('pointerdown', e => {
+    const [x, y] = spot(e), i = Deco.at(st, x, y); if (i < 0) { pick(-1); return; } e.preventDefault(); e.stopPropagation(); const it = work.D.L[i], k0 = it[0] === 'm' ? 1 : 2, [x0, y0] = [it[k0], it[k0 + 1] || 0]; let moved = false, grip = null, last = null; T.props.setPointerCapture(e.pointerId);
+    const move = m => { const [a, b] = spot(m), dx = a - x, dy = b - y; if (!moved && Math.hypot(dx, dy) < 1.6) return; if (!moved) { moved = true; grip = /^[imp]$/.test(it[0]) ? work.drag(i) : null; if (!grip) { toast(h('b', {}, '이건 끌어서 옮길 수 없어요'), h('span', {}, '표시된 줄의 숫자를 고쳐 주세요')); Sound.oops(); } } if (!grip) return; const nx = Math.round(clamp(x0 + dx, -215, 215)), ny = Math.round(clamp(y0 - dy, -18, 60)); it[k0] = nx; if (it[0] !== 'p') it[k0 + 1] = ny; last = grip.move(nx, ny); T.paintYard(); };
+    const end = () => { T.props.removeEventListener('pointermove', move); T.props.removeEventListener('pointerup', end); T.props.removeEventListener('pointercancel', end); if (!moved) { const say = Deco.poke(work.D, st, i, st.t); Bubble.show(e.clientX, e.clientY - 20, say); pick(i, e); } else if (last != null) { Sound.brick(); grip.end(last); } };
+    T.props.addEventListener('pointermove', move); T.props.addEventListener('pointerup', end); T.props.addEventListener('pointercancel', end);
+  });
+  const root = h('div', { class: 'rooms yard', 'data-tab': 'deco' }, h('section', { class: 'room-left' }, h('div', { class: 'yard-stage' }, T.view)), h('section', { class: 'room-right' }, h('header', {}, h('div', {}, h('h1', {}, '배경 꾸미기'), h('p', {}, '하늘, 날씨, 벽돌 색, 마당을 코드로 바꿔요'))), h('div', { class: 'room-desk' }, h('p', { class: 'hint-line' }, '아래에서 고르면 코드가 생겨요. 마당에 놓은 것은 끌어서 옮기세요.'), work.palette.el, h('p', { class: 'label' }, '꾸미기 코드'), work.el)));
+  return { el: root, enter() { T.toGround(); }, leave() { work.stop(); T.stop(); Bubble.shut(); } };
+}
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
    6. 화면과 진행
    ═══════════════════════════════════════════════════════════ */
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -13562,7 +14256,7 @@ const dice = { int: (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick:
 /* ── 저장: 이 브라우저 + (가능하면) 로그인한 계정 ── */
 const Store = (() => {
   const KEY = 'chagok.v1', DAY = 864e5, GAPS = [1, 3, 7, 14, 30, 60];
-  const blank = () => ({ v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, mod: {}, seen: {}, asks: {}, badges: {}, days: [], stats: { runs: 0, errors: 0, fixed: 0, lines: 0, guess: 0, guessBest: 0, repaired: 0, shop: 0, rewind: 0 }, set: { sound: true, music: true, vol: 50, slow: false, open: false, talk: 0 } });
+  const blank = () => ({ v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, mod: {}, seen: {}, asks: {}, mine: {}, deco: {}, best: {}, duel: {}, rev: {}, badges: {}, days: [], stats: { runs: 0, errors: 0, fixed: 0, lines: 0, guess: 0, guessBest: 0, repaired: 0, shop: 0, rewind: 0 }, set: { sound: true, music: true, vol: 50, slow: false, open: false, talk: 0 } });
   let d = blank(), drafts = {}, cloud = null, ready = false, busy = false, dirty = false, timer = 0;
   const watchers = new Set();
 
@@ -13580,6 +14274,12 @@ const Store = (() => {
     for (const id of Object.keys(b.seen || {})) r.seen[id] = 1;
     r.asks ||= {};
     for (const [id, m] of Object.entries(b.asks || {})) { const t = r.asks[id] ||= {}; for (const [i, v] of Object.entries(m)) t[i] = Math.max(t[i] || 0, v); }
+    /* 방 꾸미기와 고친 코드는 나중 것, 미니게임은 높은 점수, 싸움은 이긴 것을 모두, 복습은 많이 한 날을 남긴다 */
+    for (const k of ['mine', 'deco']) for (const [id, v] of Object.entries(b[k] || {})) { const m = (r[k] ||= {})[id]; if (v && (!m || (v.t || 0) > (m.t || 0))) r[k][id] = v; }
+    for (const [id, v] of Object.entries(r.mine || {})) { const from = v.t === ((b.mine || {})[id] || {}).t ? b : a, f = (from.floors || {})[id]; if (v.c != null && f && f.s && r.floors[id]) r.floors[id] = { ...r.floors[id], s: f.s }; } /* 고친 코드와 방의 모습은 같은 쪽 것으로 */
+    for (const [id, v] of Object.entries(b.best || {})) (r.best ||= {})[id] = Math.max(r.best[id] || 0, v || 0);
+    { const x = b.duel || {}, y = r.duel ||= {}; if (x.c != null && (y.c == null || (x.t || 0) > (y.t || 0))) { y.c = x.c; y.t = x.t; } y.win = { ...x.win, ...y.win }; y.n = Math.max(y.n || 0, x.n || 0); }
+    for (const [k, v] of Object.entries(b.rev || {})) { const m = (r.rev ||= {})[k]; if (!m || (v && v.n || 0) > (m.n || 0)) r.rev[k] = v; }
     for (const [id, t] of Object.entries(b.badges || {})) r.badges[id] = Math.min(r.badges[id] || Infinity, t);
     for (const [k, v] of Object.entries(b.stats || {})) r.stats[k] = Math.max(r.stats[k] || 0, v || 0);
     r.days = [...new Set([...r.days, ...(b.days || [])])].sort().slice(-120);
@@ -13590,7 +14290,7 @@ const Store = (() => {
   let held = false;
   function put(k, v) { if (held) return; for (;;) try { localStorage.setItem(k, v); return; } catch (e) { if (!/quota/i.test(e.name + e.message) || !Backup.shrink()) return; } }
   function local() { put(KEY, JSON.stringify(d)); }
-  function save() { local(); Town.later(); Vault.later(); dirty = true; clearTimeout(timer); timer = setTimeout(push, 1500); }
+  function save() { local(); SaveMark.hit(); Town.later(); Vault.later(); dirty = true; clearTimeout(timer); timer = setTimeout(push, 1500); }
   async function push() {
     if (!cloud || !ready || busy || !dirty) return;
     busy = true; dirty = false;
@@ -13621,7 +14321,7 @@ const Store = (() => {
       connect();
     },
     onChange: f => watchers.add(f),
-    draft(k, v) { if (v === undefined) return drafts[k]; if (v === null) delete drafts[k]; else drafts[k] = v; put(KEY + '.draft', JSON.stringify(drafts)); },
+    draft(k, v) { if (v === undefined) return drafts[k]; if (v === null) delete drafts[k]; else drafts[k] = v; put(KEY + '.draft', JSON.stringify(drafts)); SaveMark.hit(); Vault.later(); },
     floor: id => d.floors[id],
     /* 의뢰: 0 안 함, 1 정답 봄, 2 힌트 봄, 3 혼자 해결 */
     asks: id => (d.asks || {})[id] || {},
@@ -13640,10 +14340,10 @@ const Store = (() => {
     finish(F, lines) {
       const old = d.floors[F.id];
       d.floors[F.id] = { ...(old || { box: 0, due: Date.now() + GAPS[0] * DAY }), t: Date.now(), gold: !!(old && old.gold) || !d.seen[F.id], s: d.keep[F.id] || {}, lines };
-      save();
+      if ((d.mine || {})[F.id]) d.mine[F.id] = { c: null, t: Date.now() }; /* 미션을 다시 깨면 그 코드로 새로 짓는다 */ save();
     },
     review(id, ok) { const f = d.floors[id]; f.box = ok ? Math.min((f.box || 0) + 1, GAPS.length - 1) : Math.max((f.box || 0) - 1, 0); f.due = Date.now() + GAPS[ok ? f.box : 0] * DAY; if (ok) d.stats.repaired++; save(); },
-    reset() { Backup.make('before'); const e = d.epoch + 1, { set, me, hide } = d; d = blank(); d.epoch = e; if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
+    reset() { Backup.make('before'); Vault.forget(); const e = d.epoch + 1, { set, me, hide } = d; d = blank(); d.epoch = e; if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
     out: () => 'CHAGOK1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))),
     paste(text) { const t = text.trim().replace(/\s+/g, ''); if (!t.startsWith('CHAGOK1.')) return false; try { Backup.make('before'); d = merge(d, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(8)), c => c.charCodeAt(0))))); save(); return true; } catch { return false; } }
   };
@@ -13781,6 +14481,8 @@ const Sound = (() => {
     tap: () => tone(330, 0, 0.05, 'square', 0.025),
     met: i => tone(P(3 + i % 5), 0, 0.14, 'triangle', 0.09),
     brick: () => { tone(180, 0, 0.12, 'square', 0.05, 90); noise(0, 0.1, 0.25); [0, 2, 3, 5].forEach((k, i) => tone(P(k), 0.1 + i * 0.07, 0.2, 'triangle', 0.08)); },
+    pluck: i => { tone(P(i), 0, 0.3, 'triangle', 0.1); tone(P(i) * 2, 0, 0.12, 'square', 0.01); },
+    pop: () => { tone(520, 0, 0.07, 'square', 0.05, 140); noise(0, 0.06, 0.3); },
     oops: () => { tone(230, 0, 0.14, 'triangle', 0.07, 170); tone(170, 0.12, 0.2, 'triangle', 0.06, 130); },
     thud: () => { tone(95, 0, 0.35, 'sine', 0.35, 38); noise(0, 0.35, 0.7); },
     fanfare: () => { Music.hush(2200); [[0, 0], [2, 0.1], [3, 0.2], [5, 0.32], [3, 0.46], [5, 0.56], [7, 0.7]].forEach(([k, t]) => { tone(P(k), t, 0.26, 'square', 0.035); tone(P(k) / 2, t, 0.26, 'triangle', 0.06); }); },
@@ -14095,15 +14797,15 @@ function soundButton() {
 }
 function drawBar(route, lesson) {
   const bar = $('#bar');
-  if (lesson) { bar.replaceChildren(h('a', { class: 'icon', href: '#', 'aria-label': '탑으로 돌아가기', title: '탑으로' }, svg('back')), h('div', { class: 'where' }, h('b', {}, `${lesson.no}층 ${lesson.F.name}`), h('span', {}, lesson.topic || lesson.F.topic)), lesson.bricks, soundButton()); return; }
+  if (lesson) { bar.replaceChildren(h('a', { class: 'icon', href: '#', 'aria-label': '탑으로 돌아가기', title: '탑으로' }, svg('back')), h('div', { class: 'where' }, h('b', {}, `${lesson.no}층 ${lesson.F.name}`), h('span', {}, lesson.topic || lesson.F.topic)), lesson.bricks, SaveMark.el(), soundButton()); return; }
   bar.replaceChildren(h('a', { class: 'brand', href: '#', 'aria-label': '차곡차곡 자바스크립트 첫 화면' }, svg('brand'), h('span', {}, '차곡차곡')),
-    h('nav', { 'aria-label': '화면 고르기' }, TABS.filter(([k]) => k !== 'town' || Town.on).map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), soundButton(), h('claude-share', {}));
+    h('nav', { 'aria-label': '화면 고르기' }, TABS.filter(([k]) => k !== 'town' || Town.on).map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), SaveMark.el(), soundButton(), h('claude-share', {}));
 }
 
 /* ── 첫 화면: 탑 ── */
 const go = k => { if (location.hash.slice(1) === k) render(); else location.hash = k; };
-function roomCanvas(F, state, lit) {
-  const c = canvas(Art.W, Art.H), paint = (s, t, party) => Art.room(c, F.room, F.zone, F.web ? { ...s, deco: F.deco, who: whoOf(F)[0] } : s, t, { seed: floorNo(F), party });
+function roomCanvas(F, state, lit, { deco = null, out = () => null, st } = {}) {
+  const c = canvas(Art.W, Art.H), paint = (s, t, party) => Art.room(c, F.room, F.zone, F.web ? { ...s, deco: F.deco, who: whoOf(F)[0] } : s, t, { seed: floorNo(F), party, deco, out: out(), st });
   return { c, draw: (t, party) => { try { paint(state || {}, t, party); } catch { state = {}; paint(state, t, party); } Art.lamps(c, lit || lampsOf(F), t); } };
 }
 const lampsOf = F => (REQUESTS[F.id] || []).map((q, i) => !!Store.asks(F.id)[i]);
@@ -14111,7 +14813,8 @@ const whoOf = F => F.who || ['beaver', '비버 반장'];
 
 /* 탑 한 채와 그 둘레: 하늘, 마당, 산책하는 주민, 층 눈금. 내 탑과 이웃의 탑이 같이 쓴다
    rec[i] = i + 1층의 { s, gold, lit } 또는 null, next = 공사 중인 층 번호 */
-function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, siteText = '공사 중', cracked = new Set(), host = 'beaver', foot = '', rideText = '1층부터 올라가며 보기' }) {
+function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, siteText = '공사 중', cracked = new Set(), host = 'beaver', foot = '', rideText = '1층부터 올라가며 보기', out = null, st = { t: 0 } }) {
+  const brick = no => { const b = out && out.b, c = b && (b[no] || b[0]); return c ? Deco.trio(c) : null; }, bands = [];
   const N = FLOORS.length, draws = [], tower = h('div', { class: 'tower' }), spots = Array(N + 1).fill(null), done = rec.filter(Boolean).length;
   /* 아직 짓지 않은 층은 청사진으로 */
   const later = FLOORS.filter((F, i) => !rec[i] && i + 1 !== next);
@@ -14132,13 +14835,14 @@ function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, site
       tower.append(cr, spots[no] = site = h(onSite ? 'button' : 'div', { class: 'floor site', onclick: onSite, 'aria-label': `${no}층 ${F.name} ${siteText}` }, st, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, h('span', {}, siteText))));
       draws.push(t => { Art.crane(cr, t); Art.site(st, F.zone, t); });
     } else if (r) {
-      const { c, draw } = roomCanvas(F, r.s, r.lit), bad = cracked.has(F.id);
+      const { c, draw } = roomCanvas(F, r.s, r.lit, { deco: r.d, out: () => brick(no) }), bad = cracked.has(F.id);
       const b = h('button', { class: 'floor', style: `--band:${BAND[F.zone]}`, onclick: () => tap(no), 'aria-label': `${no}층 ${F.name} 자세히 보기${bad ? ', 금이 감' : ''}` }, c, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, r.gold ? h('i', { class: 'gold', title: '정답을 보지 않고 완공' }) : null, h('span', {}, bad ? '금이 갔어요' : F.topic)));
       const w = { on: false, t: 8, joy: 0, draw: t => { w.t = t; draw(t, t < w.joy); if (bad) Art.crack(c, no); } };
-      b.addEventListener('pointerenter', () => { w.joy = w.t + 12; }); spots[no] = b;
+      b.addEventListener('pointerenter', () => { w.joy = w.t + 12; }); spots[no] = b; bands.push([no, b, F]);
       watch.set(b, w); io.observe(b); draws.push(t => { w.t = t; if (w.on) w.draw(t); }); tower.append(b);
     }
   }
+  const props = canvas(440, 86, { class: 'props' }), paintYard = () => { if (out) Deco.yardPaint(props, out, st.t, st); };
   const land = canvas(440, 86, { class: 'land' }); draws.push(t => (t % 8 === 0 || !land.dataset.ok) && (land.dataset.ok = 1, Art.ground(land, t, night(), SEASON)));
   /* 탑 앞을 산책하는 주민들. 누르면 좋아한다 */
   const kinds = [...new Set([host, ...FLOORS.filter((F, i) => rec[i]).reverse().map(F => whoOf(F)[0])])].slice(0, 7), walk = canvas(440, 32, { class: 'walk' });
@@ -14147,35 +14851,52 @@ function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, site
   draws.push(t => { walkT = t; Art.stroll(walk, t, pals); });
   /* 이웃이 놓고 간 꽃 */
   const bed = canvas(440, 24, { class: 'bed' }); let flowers = []; draws.push(t => t % 4 === 0 && flowers.length && Art.flowers(bed, flowers, t));
-  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, walk, bed), h('footer', { class: 'soil' }, foot));
+  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, props, walk, bed), h('footer', { class: 'soil' }, foot));
   const bits = [['cloud', 12, '7%', 1], ['cloud', 30, '70%', 1], ['bird', 9, '0', 2], ['bird', 24, '0', 2], ['bird', 41, '0', 2], ['cloud', 48, '12%', 1], ['balloon', 58, '80%'], ['cloud', 66, '64%', 1], ['plane', 74, '8%', 1], ['star', 86, '14%'], ['star', 91, '82%'], ['satellite', 94, '74%'], ['star', 97, '30%'], ['moon', 98, '9%']];
   bits.forEach(([name, up, x, drift], i) => { const c = name === 'bird' ? canvas(9, 6, { class: 'air fly' }) : canvas(1, 1, { class: 'air' + (drift ? ' drift' : '') }); if (name === 'bird') { draws.push(t => Art.bird(c, t + i * 2)); c.style.setProperty('--w', `${-i * 7}s`); } else Art.floating(c, name); c.style.cssText += `;left:${x};bottom:${up}%;width:${c.width * (name === 'moon' ? 6 : 4)}px`; sky.insertBefore(c, tower); });
   const scene = h('div', { class: 'scene', tabindex: '0', role: 'region', 'aria-label': label }, sky);
   const rail = makeRail(scene, { spots, built: [false, ...rec.map(Boolean)], next: next <= N ? next : 0, titles: ['', ...FLOORS.map(F => F.name)] });
   const ride = () => rail.ride(Math.min(next, N));
-  const view = h('div', { class: 'scene-box' }, scene, rail.el, done > 2 ? h('button', { class: 'ride', type: 'button', 'aria-label': rideText, title: rideText, onclick: () => { Sound.met(2); ride(); } }, svg('play'), h('span', {}, rideText)) : ''), calmDown = weatherOn(view, () => tower.offsetWidth);
+  const view = h('div', { class: 'scene-box' }, scene, rail.el, done > 2 ? h('button', { class: 'ride', type: 'button', 'aria-label': rideText, title: rideText, onclick: () => { Sound.met(2); ride(); } }, svg('play'), h('span', {}, rideText)) : ''), calmDown = weatherOn(view, () => tower.offsetWidth, () => out && out.wt);
+  /* 꾸민 배경: 하늘색, 벽돌 색, 마당의 물건, 하늘에 띄운 것 */
+  let flies = []; const yardSeen = new IntersectionObserver(es => es.forEach(e => { props.seen = e.isIntersecting; })); yardSeen.observe(props);
+  function place() { if (!flies.length) return; const k = tower.offsetWidth / Art.W, y0 = sky.getBoundingClientRect().top; for (const f of flies) { const s = spots[f.no] || site || tower, r = s.getBoundingClientRect(); f.c.style.width = f.c.width * k + 'px'; f.c.style.top = r.top - y0 + r.height / 2 - f.c.height * k / 2 + 'px'; f.c.style.left = `calc(50% + ${(f.x - f.c.width / 2) * k}px)`; } }
+  function dress(D) {
+    out = D && !Deco.blank(D) ? D : null; sky.style.background = out && out.s ? `linear-gradient(to bottom, ${out.s[0]}, ${out.s[1]})` : ''; props.hidden = !out; props.getContext('2d').clearRect(0, 0, 440, 86); paintYard();
+    for (const [no, b, F] of bands) { const c = brick(no), m = c && Deco.mix(c[0], '#1a1426', 0.3); b.style.setProperty('--band', m || BAND[F.zone]); b.classList.toggle('pale', !!m && Deco.light(m) > 0.5); } watch.forEach(w => { if (w.on) w.draw(w.t); });
+    flies.forEach(f => f.c.remove()); flies = (out ? out.L : []).map((e, i) => e[0] === 'f' && Items.get(e[1]) ? { i, x: e[2], no: clamp(Math.round(e[3]), 1, N), o: Items.get(e[1]) } : null).filter(Boolean).map(f => { f.c = canvas(f.o.w + 6, f.o.h + 30, { class: 'air fly-thing' }); f.c.addEventListener('click', ev => { const say = Deco.poke(out, st, f.i, st.t); Bubble.show(ev.clientX, ev.clientY - 20, say); Fx.burst([ev.clientX, ev.clientY], 5, ['별']); }); sky.insertBefore(f.c, tower); return f; }); place(); drawFlies(st.t);
+  }
+  const drawFlies = t => flies.forEach(f => { const g = f.c.getContext('2d'); g.clearRect(0, 0, f.c.width, f.c.height); f.o.draw(Art.brush(g, t), 3, 8, t + f.i * 5, (st.n || {})[f.i] || 0); });
+  draws.push(t => { st.t = t; if (out && props.seen !== false && out.L.some(e => e[0] !== 'f')) paintYard(); if (flies.length) drawFlies(t); });
+  /* 마당의 물건을 누르면 반응한다 (탑의 1층보다 먼저 받는다) */
+  scene.addEventListener('click', e => { if (!out || props.classList.contains('edit')) return; const r = props.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom) return; const i = Deco.at(st, (e.clientX - r.left) / r.width * 440, (e.clientY - r.top) / r.height * 86); if (i < 0) return; e.stopPropagation(); e.preventDefault(); const say = Deco.poke(out, st, i, st.t), b = st.box[i]; Bubble.show(r.left + (b[0] + b[2] / 2) / 440 * r.width, r.top + b[1] / 86 * r.height, say); paintYard(); }, true);
+  const fitFlies = new ResizeObserver(place); fitFlies.observe(sky); dress(out);
   const off = Ticker.add(t => draws.forEach(f => f(t)));
   return {
-    view, scene, tower, rail, ride, plant(list) { flowers = list; Art.flowers(bed, flowers, walkT); }, cheer() { watch.forEach(w => { if (w.on) w.joy = w.t + 30; }); pals.forEach(p => { p.joy = walkT + 30; }); },
+    view, scene, tower, rail, ride, props, dress, paintYard, plant(list) { flowers = list; Art.flowers(bed, flowers, walkT); }, cheer() { watch.forEach(w => { if (w.on) w.joy = w.t + 30; }); pals.forEach(p => { p.joy = walkT + 30; }); },
     toSite() { const s = site || tower.querySelector('.floor'); if (next <= 2) scene.scrollTop = scene.scrollHeight; else if (s) { const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.42; } rail.start(); },
     toGround() { scene.scrollTop = scene.scrollHeight; rail.start(); },
-    stop() { off(); io.disconnect(); rail.stop(); calmDown(); }
+    toFloor(no) { const s = spots[no]; if (!s) { this.toSite(); return; } const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.3; rail.start(); },
+    stop() { off(); yardSeen.disconnect(); fitFlies.disconnect(); Bubble.shut(); io.disconnect(); rail.stop(); calmDown(); }
   };
 }
-function towerView() {
-  const next = Store.next(), done = Store.count(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, open = Store.d.set.open;
-  const T = towerScene({
-    rec: FLOORS.map(F => { const r = Store.floor(F.id); return r ? { s: r.s, gold: r.gold } : null; }), next, label: '내가 쌓은 탑', cracked: due, tap: no => floorDialog(no),
+function myTower(more = {}) {
+  const next = Store.next(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, open = Store.d.set.open;
+  return towerScene({
+    rec: FLOORS.map(F => { const r = Store.floor(F.id); return r ? { s: r.s, gold: r.gold, d: decoOf(F.id) } : null; }), out: decoOf('out'), next, label: '내가 쌓은 탑', cracked: due, tap: no => go('room-' + no),
     onSite: () => go('floor-' + next), onGhost: open ? no => go('floor-' + no) : null, siteText: next <= N && Store.d.at[FLOORS[next - 1].id] ? '이어서 짓기' : '공사 시작',
-    foot: `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`
-  }), { scene } = T;
+    foot: `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`, ...more
+  });
+}
+function towerView() {
+  const next = Store.next(), done = Store.count(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, T = myTower(), { scene } = T;
 
   /* 옆 안내판 */
   const F = FLOORS[next - 1], start = !done && !(Store.d.at.f01 > 0), at = F ? Store.d.at[F.id] || 0 : 0;
   const side = h('aside', { class: 'side' });
   if (start) side.classList.add('first');
   if (start) side.append(h('div', { class: 'hello' }, h('h1', {}, '차곡차곡 자바스크립트'), h('p', {}, '자바스크립트를 처음부터 한 층씩 배워요. 미션을 통과하면 내가 쓴 코드가 이 탑의 새 층이 돼요.'), h('p', { class: 'more' }, `모두 ${N}층, 미션 ${MISSIONS}개예요. 한 층에 5분에서 10분쯤 걸리고, 꼭대기에서는 진짜 웹사이트를 만들어요.`)),
-    h('div', { class: 'rule' }, h('p', { class: 'label' }, '이 탑의 규칙은 하나예요'), h('p', {}, h('b', {}, '외우지 않아요. '), '언제 쓰는지만 알면 돼요. 모양은 카드에서 꺼내 보면서 쓰면 되니까요.')),
+    h('div', { class: 'rule' }, h('p', { class: 'label' }, '이 탑의 규칙은 하나예요'), h('p', {}, h('b', {}, '외우지 않아요. '), '언제 쓰는지만 알면 돼요. 모양은 카드에서 꺼내 보면서 쓰면 되니까요.'), h('p', { class: 'small-print more' }, '내 기록은 이 브라우저와 서버에 저절로 저장돼요. 기록 탭에서 끌 수 있어요.')),
     h('div', { class: 'ease' }, h('p', { class: 'label' }, '설명을 얼마나 쉽게 할까요?'), Guide.picker(() => {}, { say: true })),
     h('div', { class: 'next solo' }, h('button', { class: 'btn px', onclick: () => go('floor-1') }, '첫 삽 뜨기')));
   else if (F) side.append(h('div', { class: 'hello more' }, h('h1', {}, done ? `${done}층까지 올렸어요` : '첫 층을 짓는 중'), h('p', {}, `지금 직급은 ${Store.rank()}. ${F.zone + 1}구역을 마치면 ${ZONES[F.zone].to} 올라가요.`)),
@@ -14184,6 +14905,7 @@ function towerView() {
   const wait = Store.waiting();
   if (wait.length) { const [W0] = wait[wait.length - 1]; side.append(h('div', { class: 'crack orders px' }, h('div', {}, h('p', { class: 'label' }, `기다리는 의뢰 ${wait.length}개`), h('p', { class: 'more' }, `${josaOf(whoOf(W0)[1])} 부탁할 게 있대요. 빈 화면에서 처음부터 직접 쓰는 문제예요.`)), h('button', { class: 'btn plain small px', onclick: () => go(wait.length > 3 ? 'asks' : 'ask-' + floorNo(W0)) }, '의뢰 보기'))); }
   if (due.size) side.append(h('div', { class: 'crack px' }, h('div', {}, h('p', { class: 'label' }, `금이 간 층 ${due.size}개`), h('p', { class: 'more' }, '배운 지 좀 된 층이에요. 짧은 문제를 풀면 튼튼해져요.')), h('button', { class: 'btn plain small px', onclick: () => go('check') }, '안전 점검')));
+  if (done) side.append(h('div', { class: 'crack paint-card px' }, h('div', {}, h('p', { class: 'label' }, '내 탑 꾸미기'), h('p', { class: 'more' }, '지은 층을 누르면 내 코드를 고치고 방을 꾸밀 수 있어요. 빵 개수도 벽 색도 마음대로요.')), h('button', { class: 'btn plain small px', onclick: () => go('yard') }, '배경 꾸미기')));
   if (Town.on && done && !Town.me()) side.append(h('div', { class: 'crack lots px more' }, h('div', {}, h('p', { class: 'label' }, '마을에 이웃이 모이고 있어요'), h('p', {}, '다른 사람이 꾸민 탑을 구경하고, 내 탑도 세워 보세요.')), h('button', { class: 'btn plain small px', onclick: () => go('town') }, '마을 가기')));
   if (!start) {
     const s = Store.d.stats, on = new Set(Store.d.days), now = new Date(), mon = (now.getDay() + 6) % 7;
@@ -14193,7 +14915,7 @@ function towerView() {
   /* 안내판 위에서 굴린 휠도 탑을 움직인다 */
   side.addEventListener('wheel', e => { if (side.scrollHeight <= side.clientHeight + 2) scene.scrollTop += e.deltaY; }, { passive: true });
   let gone = false; Town.myBed(list => { if (!gone) T.plant(list); }, () => { if (!gone) T.cheer(); });
-  return { el: h('div', { class: 'home' }, T.view, side), enter() { T.toSite(); vaultCard(side); }, leave() { gone = true; T.stop(); } };
+  return { el: h('div', { class: 'home' }, T.view, side), enter() { if (lastRoom) { T.toFloor(lastRoom); lastRoom = 0; } else T.toSite(); linkCard(side); }, leave() { gone = true; T.stop(); } };
 }
 
 const josaOf = name => name + World.josa(name, '이', '가');
@@ -14205,20 +14927,6 @@ function dialog(...kids) {
   d.addEventListener('close', () => { d.off && d.off(); d.remove(); });
   document.body.append(d); d.showModal(); return d;
 }
-function floorDialog(no) {
-  const F = FLOORS[no - 1], rec = Store.floor(F.id), codes = Store.d.code[F.id] || {}, keep = F.steps.findIndex(s => s.keep), src = codes[keep] || codes[F.steps.length - 1] || '';
-  const { c, draw } = roomCanvas(F, rec.s); let song = null;
-  const site = F.web && codes[keep] ? h('div', { class: 'glass mini' }) : null, page = site && Web.open({ ...F.steps[keep].files, ...codes[keep] }, { title: '내가 만든 페이지' }, () => {}); if (site) site.append(page.el);
-  const d = dialog(h('h2', {}, `${no}층 ${F.name}`), c, site ? h('p', { class: 'label' }, '이 층에서 만든 내 페이지') : null, site, !F.web && src ? h('p', { class: 'label' }, '이 층을 지은 내 코드') : null, !F.web && src ? paper(src) : null,
-    h('div', { class: 'go' },
-      F.music ? h('button', { class: 'btn px', onclick: () => { clearInterval(song); let i = -1; const ns = rec.s.notes || []; Music.hush(ns.length * 250 + 900); song = setInterval(() => { i++; rec.s.at = i < ns.length ? i : null; if (i >= ns.length) { clearInterval(song); return; } Sound.note(ns[i]); }, 250); } }, '내 곡 듣기') : null,
-      F.id === 'f30' ? h('button', { class: 'btn px', onclick: () => { d.close(); go('game'); } }, '게임하기') : null,
-      REQUESTS[F.id] ? h('button', { class: `btn px ${F.music || F.id === 'f30' ? 'plain' : ''}`, onclick: () => { d.close(); go('ask-' + no); } }, `의뢰 ${Object.keys(Store.asks(F.id)).length} / ${REQUESTS[F.id].length}`) : null,
-      h('button', { class: 'btn plain px', onclick: () => { d.close(); go('floor-' + no); } }, '미션 다시 보기'),
-      h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기')));
-  const off = Ticker.add(draw); d.off = () => { off(); clearInterval(song); delete rec.s.at; if (page) page.close(); };
-}
-
 /* ── 미션 화면 ── */
 /* ask면 미션 대신 주민 의뢰를 푼다. 의뢰는 순서 없이 아무거나 풀 수 있고, 코드는 층 코드와 따로 저장한다 */
 function lessonView(no, ask, pickOne) {
@@ -14621,11 +15329,14 @@ function render() {
   if (finale.close) { finale.close(); finale.close = null; }
   document.querySelectorAll('dialog').forEach(d => d.close()); Guide.shut();
   if (view && view.leave) view.leave();
+  const back = /^#back-([a-z0-9]{40})$/.exec(location.hash); if (back) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => backDialog(back[1]), 300); }
   const key = location.hash.slice(1), m = /^floor-(\d+)$/.exec(key), no = m ? +m[1] : 0;
   const a = /^ask-(\d+)(?:-(\d+))?$/.exec(key), askNo = a ? +a[1] : 0, AF = FLOORS[askNo - 1];
-  const proj = /^studio-(\w+)$/.exec(key);
+  const proj = /^studio-(\w+)$/.exec(key), rm = /^room-(\d+)(-deco)?$/.exec(key);
   if (no >= 1 && no <= FLOORS.length && Store.canOpen(no)) view = (FLOORS[no - 1].web ? webView : lessonView)(no);
   else if (AF && REQUESTS[AF.id] && (Store.floor(AF.id) || Store.d.set.open)) view = (AF.web ? webView : lessonView)(askNo, true, a[2] && REQUESTS[AF.id][a[2] - 1] ? a[2] - 1 : undefined);
+  else if (rm && Store.floor((FLOORS[rm[1] - 1] || {}).id)) view = roomView(+rm[1], rm[2] ? 'deco' : 'code');
+  else if (key === 'yard') view = yardView();
   else if (key === 'asks') view = asksView();
   else if (key === 'town' && Town.on) view = townView();
   else if (/^visit-[a-z0-9]{16}$/.test(key) && Town.on) view = visitView(key.slice(6));
@@ -14650,7 +15361,7 @@ function start(saved) {
   Store.onChange(() => { if (view && !view.bar && !document.querySelector('dialog[open], .fin')) render(); });
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  render(); Vault.later(); if (Store.count()) Backup.stay();
+  render(); Vault.later(1500); Vault.sync(); if (Store.count()) Backup.stay();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ d: Store.d, drafts: Store.drafts }));
