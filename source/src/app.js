@@ -54,7 +54,7 @@ const dice = { int: (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick:
 /* ── 저장: 이 브라우저 + (가능하면) 로그인한 계정 ── */
 const Store = (() => {
   const KEY = 'chagok.v1', DAY = 864e5, GAPS = [1, 3, 7, 14, 30, 60];
-  const blank = () => ({ v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, mod: {}, seen: {}, asks: {}, badges: {}, days: [], stats: { runs: 0, errors: 0, fixed: 0, lines: 0, guess: 0, guessBest: 0, repaired: 0, shop: 0, rewind: 0 }, set: { sound: true, music: true, vol: 50, slow: false, open: false } });
+  const blank = () => ({ v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, mod: {}, seen: {}, asks: {}, badges: {}, days: [], stats: { runs: 0, errors: 0, fixed: 0, lines: 0, guess: 0, guessBest: 0, repaired: 0, shop: 0, rewind: 0 }, set: { sound: true, music: true, vol: 50, slow: false, open: false, talk: 0 } });
   let d = blank(), drafts = {}, cloud = null, ready = false, busy = false, dirty = false, timer = 0;
   const watchers = new Set();
 
@@ -480,7 +480,7 @@ function boxFor(name, p, kind, fresh) {
   else { const t = peekText(p); inner = h('span', { class: 'v' + (t.length > 12 ? ' long' : '') }, t); }
   return h('div', { class: 'box' + (kind === 'const' ? ' locked' : '') + (fresh ? ' new' : ''), title: kind === 'const' ? '잠긴 상자(const)' : null }, h('b', {}, name), inner);
 }
-function makeBoard({ ed, timeline = true, boxes = true, types = true, onFrame, onDone, onScrub }) {
+function makeBoard({ ed, timeline = true, boxes = true, types = true, onFrame, onDone, onScrub, more }) {
   const cons = h('div', { class: 'console px', role: 'log', 'aria-label': '출력' }), crates = h('div', { class: 'boxes' });
   const range = h('input', { type: 'range', id: 'rewind', min: 0, max: 0, value: 0, 'aria-label': '되감기' }), say = h('output', {});
   const bPrev = h('button', { type: 'button', 'aria-label': '한 줄 앞으로 되감기', onclick: () => scrub(k - 1) }, svg('prev')), bNext = h('button', { type: 'button', 'aria-label': '다음 줄 보기', onclick: () => scrub(k + 1) }, svg('next'));
@@ -517,7 +517,7 @@ function makeBoard({ ed, timeline = true, boxes = true, types = true, onFrame, o
   function show(i, by) {
     k = i; const T = R.trace[i]; if (!T) return;
     ed && ed.mark && ed.mark(T.line, T.note, T.kind === 'test' ? String(T.value) : T.kind);
-    say.textContent = `${i + 1} / ${R.trace.length}번째 순간, ${T.line}번째 줄`;
+    const said = more && more.speak(T.line); say.replaceChildren(`${i + 1} / ${R.trace.length}번째 순간, ${T.line}번째 줄`, said ? h('span', { class: 'said' }, rich(said)) : ''); if (more) more.now(T.line);
     range.value = i; range.style.setProperty('--p', `${R.trace.length > 1 ? i / (R.trace.length - 1) * 100 : 0}%`);
     bPrev.disabled = i === 0; bNext.disabled = i === R.trace.length - 1;
     const before = drawn; outs(T.outN); crate(T.frames);
@@ -527,13 +527,13 @@ function makeBoard({ ed, timeline = true, boxes = true, types = true, onFrame, o
   function scrub(i) { if (!R || !R.trace.length) return; clearTimeout(timer); if (timer) { timer = 0; done(true); } show(clamp(i, 0, R.trace.length - 1), 'scrub'); Store.d.stats.rewind++; onScrub && onScrub(); }
   range.addEventListener('input', () => scrub(+range.value));
   function done(quiet) {
-    timer = 0;
+    timer = 0; if (more) more.now(0);
     if (!quiet) { outs(R.outs.length); crate(R.snapshot()); ed && ed.clear && ed.clear(); if (R.error && ed && ed.mark) ed.mark(R.error.line, '', 'err'); onFrame && onFrame(snap(null), R); }
     onDone && onDone(R);
   }
   /* 실행. 클릭이나 타이머가 있는 코드는 실제 시간으로, 나머지는 기록을 되살려 보여 준다 */
   function run(step, src, { set, quick, drill, onDom } = {}) {
-    stop(); sig = {}; drawn = 0; cons.replaceChildren(); crates.replaceChildren(); ed && ed.clear && ed.clear();
+    stop(); sig = {}; drawn = 0; cons.replaceChildren(); crates.replaceChildren(); ed && ed.clear && ed.clear(); if (more) more.learn(src);
     const live = !!step.dom || /\bset(Timeout|Interval)\s*\(/.test(src);
     if (live) clock = World.liveClock();
     R = World.exec(step, src, { set, clock: live ? clock : undefined, onDom: el2 => onDom && onDom(el2), maxTrace: 700 }); R.drill = drill; // drill: 채점하지 않는 실행
@@ -636,9 +636,13 @@ function towerView() {
   /* 옆 안내판 */
   const F = FLOORS[next - 1], start = !done && !(Store.d.at.f01 > 0), at = F ? Store.d.at[F.id] || 0 : 0;
   const side = h('aside', { class: 'side' });
-  if (start) side.append(h('div', { class: 'hello' }, h('h1', {}, '차곡차곡 자바스크립트'), h('p', {}, '자바스크립트를 처음부터 한 층씩 배우고, 진짜 웹사이트를 만드는 데까지 올라가요. 미션을 통과하면 내가 쓴 코드가 이 탑의 새 층이 돼요.'), h('p', {}, `모두 ${N}층, 미션 ${MISSIONS}개예요. 한 층에 5분에서 10분쯤 걸려요.`)), h('div', { class: 'next solo' }, h('button', { class: 'btn px', onclick: () => go('floor-1') }, '첫 삽 뜨기')));
+  if (start) side.classList.add('first');
+  if (start) side.append(h('div', { class: 'hello' }, h('h1', {}, '차곡차곡 자바스크립트'), h('p', {}, '자바스크립트를 처음부터 한 층씩 배워요. 미션을 통과하면 내가 쓴 코드가 이 탑의 새 층이 돼요.'), h('p', { class: 'more' }, `모두 ${N}층, 미션 ${MISSIONS}개예요. 한 층에 5분에서 10분쯤 걸리고, 꼭대기에서는 진짜 웹사이트를 만들어요.`)),
+    h('div', { class: 'rule' }, h('p', { class: 'label' }, '이 탑의 규칙은 하나예요'), h('p', {}, h('b', {}, '외우지 않아요. '), '언제 쓰는지만 알면 돼요. 모양은 카드에서 꺼내 보면서 쓰면 되니까요.')),
+    h('div', { class: 'ease' }, h('p', { class: 'label' }, '설명을 얼마나 쉽게 할까요?'), Guide.picker(() => {}, { say: true })),
+    h('div', { class: 'next solo' }, h('button', { class: 'btn px', onclick: () => go('floor-1') }, '첫 삽 뜨기')));
   else if (F) side.append(h('div', { class: 'hello more' }, h('h1', {}, done ? `${done}층까지 올렸어요` : '첫 층을 짓는 중'), h('p', {}, `지금 직급은 ${Store.rank()}. ${F.zone + 1}구역을 마치면 ${ZONES[F.zone].to} 올라가요.`)),
-    h('div', { class: 'next' }, h('h2', {}, `${next}층 ${F.name}`), h('p', {}, at ? `미션 ${F.steps.length}개 중 ${at}개 통과` : `${F.topic}, 미션 ${F.steps.length}개`), h('button', { class: 'btn px', onclick: () => go('floor-' + next) }, at ? '이어서 짓기' : '공사 시작')));
+    h('div', { class: 'next' }, h('h2', {}, `${next}층 ${F.name}`), h('p', {}, at ? `미션 ${F.steps.length}개 중 ${at}개 통과` : `${F.topic}, 미션 ${F.steps.length}개`), h('p', { class: 'aim more' }, h('b', {}, '이 층의 핵심 하나. '), rich(CORE[F.id][0] + '.')), h('button', { class: 'btn px', onclick: () => go('floor-' + next) }, at ? '이어서 짓기' : '공사 시작')));
   else side.append(h('div', { class: 'hello' }, h('h1', {}, `${N}층 완공`), h('p', {}, '탑을 우주까지 올렸어요. 이제 작업실의 주문서를 골라 내 프로젝트를 만들 차례예요.')), h('div', { class: 'next solo' }, h('button', { class: 'btn px', onclick: () => go('studio') }, '작업실에서 새로 만들기'), h('button', { class: 'btn plain px', onclick: () => go('game') }, '내 게임 하러 가기')));
   const wait = Store.waiting();
   if (wait.length) { const [W0] = wait[wait.length - 1]; side.append(h('div', { class: 'crack orders px' }, h('div', {}, h('p', { class: 'label' }, `기다리는 의뢰 ${wait.length}개`), h('p', { class: 'more' }, `${josaOf(whoOf(W0)[1])} 부탁할 게 있대요. 빈 화면에서 처음부터 직접 쓰는 문제예요.`)), h('button', { class: 'btn plain small px', onclick: () => go(wait.length > 3 ? 'asks' : 'ask-' + floorNo(W0)) }, '의뢰 보기'))); }
@@ -691,9 +695,9 @@ function lessonView(no, ask, pickOne) {
   const bricks = h('div', { class: 'bricks' + (ask ? ' lamps' : ''), role: 'group', 'aria-label': ask ? '의뢰 고르기' : '미션 고르기' }, steps.map((s, i) => h('button', { type: 'button', onclick: () => i <= at && mount(i), 'aria-label': `${i + 1}번째 ${ask ? '의뢰' : '미션'} ${s.title}` })));
   const face = ask && kind !== 'beaver' ? canvas(14, 16, { class: 'small' }) : canvas(24, 26), room = canvas(Art.W, Art.H), screen = h('div', { class: 'screen', hidden: true });
   const mission = h('section', { class: 'mission', 'aria-label': '미션' }), bench = h('section', { class: 'bench', 'aria-label': '코드' }), result = h('section', { class: 'result', 'aria-label': '실행 결과' });
-  const note = h('div', { 'aria-live': 'polite' });
+  const note = h('div', { 'aria-live': 'polite' }), more = Guide.extras({ source: () => ed.value });
   let ed = null, board = null, goalEls = [], nodes = {};
-  const el = h('div', { class: 'lesson' }, mission, h('div', { class: 'work' }, h('section', { class: 'stage' + (ask ? ' low' : ''), 'aria-label': `${F.name} 방` }, room, screen), h('div', { class: 'desk' }, bench, result)));
+  const el = h('div', { class: 'lesson' }, mission, h('div', { class: 'work' }, h('section', { class: 'stage' + (ask ? ' low' : ''), 'aria-label': `${F.name} 방` }, room, screen), h('div', { class: 'desk' }, bench, result, more.el)));
   const pal = petMood(el, () => mood, m => { mood = m; }); let now = 0, party = 0;
   const off = Ticker.add(t => { now = t; const m = pal(); if (face.width < 20) Art.resident(face, kind, t, m); else Art.face(face, t, m); Art.room(room, F.room, F.zone, state, t, { seed: no, party: t < party }); if (ask) Art.lamps(room, lampsOf(F), t); });
   const codeAt = i => (Store.d.code[home] || {})[i];
@@ -732,22 +736,23 @@ function lessonView(no, ask, pickOne) {
     /* 미션 설명 */
     goalEls = (s.goals || (s.live ? [s.live] : [])).map(g => h('li', {}, h('span', { class: 'tick' }), h('div', {}, rich(g.t), g.cases || g.calls ? h('ul', { class: 'cases' }, (g.cases ? g.cases.map(([set]) => Object.entries(set).map(([a, v]) => `${a} = ${Engine.fmt(v, false)}`).join(', ')) : g.calls.map(([n, a]) => `${n}(${a.map(v => Engine.fmt(v, false)).join(', ')})`)).map(t => h('li', {}, t))) : null)));
     const word = { run: '실행해 보기', predict: '결과 맞히기', code: '직접 쓰기', fix: '고치기', order: '순서 맞추기' }[s.kind];
-    mission.replaceChildren(h('div', { class: 'talk' }, face, h('div', {}, h('p', {}, ask ? `${name}의 의뢰 ${i + 1} / ${total}` : `${i + 1}번째 벽돌, ${word}`), h('h1', {}, s.title))),
-      h('div', { class: 'say' }, s.text.map(t => h('p', {}, rich(t)))), s.list ? h('ul', { class: 'todo' }, s.list.map(t => h('li', {}, rich(t)))) : '',
+    const tell = h('div', { class: 'tell' }), retell = () => { tell.replaceChildren(...Guide.tell(F, i, s, { ask, no })); more.set({ kind: s.kind, text: tell.textContent + (ask ? s.plan : '') }); };
+    mission.replaceChildren(Guide.core(F, no), h('div', { class: 'talk' }, face, h('div', {}, h('p', {}, ask ? `${name}의 의뢰 ${i + 1} / ${total}` : `${i + 1}번째 벽돌, ${word}`), h('h1', {}, s.title))),
+      Guide.picker(retell), tell, s.list ? h('ul', { class: 'todo' }, s.list.map(t => h('li', {}, rich(t)))) : '',
       s.show ? h('div', { class: 'sample' }, h('p', { class: 'label' }, s.exact ? '이렇게 나와야 해요' : '예를 들면 이렇게요'), h('div', { class: 'console px' }, s.show.map(t => h('p', {}, h('i', {}), h('span', {}, t))))) : '',
       s.parts ? h('dl', { class: 'parts px' }, s.parts.map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))) : '',
       goalEls.length ? h('ol', { class: 'goals', 'aria-label': '통과 조건' }, goalEls) : '', s.hints ? helpBox(s) : '');
     /* 편집기 */
     const edit = /^(code|fix|run|ask)$/.test(s.kind), order = s.kind === 'order';
     const runBtn = h('button', { class: 'btn px' + (no === 1 && i === 0 ? ' pulse' : ''), type: 'button', title: 'Ctrl + Enter', onclick: () => run() }, svg('play'), '실행');
-    if (order) { const o = makeOrder(s.lines, s.mix, () => note.replaceChildren()); ed = Object.assign(o, { mark: null }); }
-    else ed = makeEditor({ value: edit ? draft ?? was ?? step.start : step.start, min: ask ? 9 : s.kind === 'code' ? clamp(step.start.split('\n').length + 1, 4, 6) : 3, label: '코드 편집기. 탭은 들여쓰기, Esc 다음 탭은 밖으로 나가기', readOnly: s.kind === 'predict', onRun: () => s.kind !== 'predict' && run(), onInput: v => { if (board.playing) board.stop(); ed.clear(); Store.draft(key, v); } });
-    const old = state; board = makeBoard({ ed, timeline: !early, boxes: no > 2, types: no > 1, onFrame: frame, onDone: judge, onScrub: () => no > 3 && checkBadges() });
+    if (order) { const o = makeOrder(s.lines, s.mix, () => { note.replaceChildren(); more.later(); }); ed = Object.assign(o, { mark: null }); }
+    else ed = makeEditor({ value: edit ? draft ?? was ?? step.start : step.start, min: ask ? 9 : s.kind === 'code' ? clamp(step.start.split('\n').length + 1, 4, 6) : 3, label: '코드 편집기. 탭은 들여쓰기, Esc 다음 탭은 밖으로 나가기', readOnly: s.kind === 'predict', onRun: () => s.kind !== 'predict' && run(), onInput: v => { if (board.playing) board.stop(); ed.clear(); Store.draft(key, v); more.later(); } });
+    const old = state; board = makeBoard({ ed, timeline: !early, boxes: no > 2, types: no > 1, more, onFrame: frame, onDone: judge, onScrub: () => no > 3 && checkBadges() });
     state = old;
     const slow = h('input', { type: 'checkbox', id: 'slow', onchange: e => { Store.d.set.slow = e.target.checked; Store.save(); } }); slow.checked = Store.d.set.slow;
     bench.replaceChildren(ed.el, ask ? '' : edit && s.kind !== 'run' && F.chips ? chipRow(F.chips, ed) : '',
-      s.kind === 'predict' ? picks(s) : h('div', { class: 'runbar' }, runBtn, early ? '' : h('label', { class: 'check' }, slow, '천천히 보기'), edit && s.kind !== 'run' ? h('button', { class: 'link', type: 'button', onclick: () => { Store.draft(key, null); ed.value = step.start; board.reset(); note.replaceChildren(); } }, ask && !s.code ? '다 지우기' : '처음 코드로') : ''), note);
-    result.replaceChildren(...board.el); drawScreen(null);
+      s.kind === 'predict' ? picks(s) : h('div', { class: 'runbar' }, runBtn, early ? '' : h('label', { class: 'check' }, slow, '천천히 보기'), edit && s.kind !== 'run' ? h('button', { class: 'link', type: 'button', onclick: () => { Store.draft(key, null); ed.value = step.start; board.reset(); note.replaceChildren(); more.draw(); } }, ask && !s.code ? '다 지우기' : '처음 코드로') : ''), note);
+    result.replaceChildren(...board.el); drawScreen(null); retell();
     el.scrollTop = 0;
     /* 마우스와 키보드를 쓰는 기기에서는 쓸 자리에 커서를 놓아 준다 */
     if (/^(code|fix|ask)$/.test(s.kind) && matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -757,8 +762,8 @@ function lessonView(no, ask, pickOne) {
   }
   function helpBox(s) {
     const list = h('div', { class: 'help' }), row = h('div', { class: 'row' }); let planned = !s.plan;
-    const showPlan = () => {
-      planned = true; Sound.tap();
+    const showPlan = quiet => {
+      planned = true; if (quiet !== true) Sound.tap();
       const put = h('button', { class: 'link', type: 'button', onclick: () => { ed.value = ed.value.replace(/\s*$/, ed.value.trim() ? '\n\n' : '') + s.plan.map((t, i) => `// ${i + 1}. ${t}`).join('\n\n') + '\n'; Store.draft(`${home}.${k}`, ed.value); ed.ta.focus(); put.remove(); } }, '편집기에 주석으로 넣기');
       list.insertBefore(h('div', { class: 'hint px' }, h('ol', { class: 'plan-list' }, s.plan.map(t => h('li', {}, rich(t)))), put), row); draw();
     };
@@ -766,7 +771,7 @@ function lessonView(no, ask, pickOne) {
       row.replaceChildren(planned ? '' : h('button', { class: 'link', type: 'button', onclick: showPlan }, '할 일 순서 보기'), hints < s.hints.length ? h('button', { class: 'link', type: 'button', onclick: () => { help = Math.max(help, 1); list.insertBefore(h('div', { class: 'hint px' }, rich(s.hints[hints++])), row); Sound.tap(); draw(); } }, `힌트 보기 (${hints}/${s.hints.length})`) : '',
         hints >= s.hints.length && s.answer ? h('button', { class: 'link', type: 'button', onclick: () => { help = 2; if (!ask) { Store.d.seen[F.id] = 1; Store.save(); } row.replaceChildren(); list.append(h('p', {}, '이렇게 쓰면 돼요. 따라 쳐 보면 손이 기억해요.'), paper(s.answer), h('button', { class: 'btn plain small px', type: 'button', style: 'justify-self:start', onclick: () => { ed.value = s.answer; Store.draft(`${home}.${k}`, s.answer); ed.ta.focus(); } }, '편집기에 옮기기')); } }, ask ? '정답 코드 보기' : '정답 코드 보기 (금별 없이 통과)') : '');
     };
-    list.append(row); draw(); list.nudge = () => { const b = row.querySelector('button'); if (b) b.classList.add('pulse'); }; return list;
+    list.append(row); draw(); if (ask && s.plan && Guide.level()) showPlan(true); list.nudge = () => { const b = row.querySelector('button'); if (b) b.classList.add('pulse'); }; return list;
   }
 
   /* 실행과 채점 */
@@ -787,7 +792,7 @@ function lessonView(no, ask, pickOne) {
     if (left) return;
     if (step.kind === 'predict') { if (step.reveal) { const f = step.reveal; step.reveal = null; setTimeout(() => left || f(), /setTimeout/.test(ed.value) ? 1300 : 120); } return; }
     if (R.drill) { mood = 'happy'; return; }
-    if (R.error) { mood = 'hmm'; Sound.oops(); tries++; note.replaceChildren(errorNote(R.error)); peekNote(); if (tries > 1) nudge(); return; }
+    if (R.error) { mood = 'hmm'; Sound.oops(); tries++; note.replaceChildren(errorNote(R.error)); if (tries > 2) note.firstChild.append(Guide.calmly(no)); peekNote(); if (tries > 1) nudge(); return; }
     if (step.kind === 'run') {
       if (step.live) { mood = 'idle'; note.replaceChildren(h('div', { class: 'note px' }, h('p', {}, step.dom ? '코드가 기다리고 있어요. 위 화면에서 눌러 보세요.' : '잠깐 기다려 보세요.'))); return; }
       if (step.again && runs < step.again) { mood = 'idle'; note.replaceChildren(h('div', { class: 'note px' }, h('p', {}, `${runs}번 실행했어요. ${step.again - runs}번 더 눌러서 숫자가 바뀌는지 보세요.`))); return; }
@@ -801,7 +806,7 @@ function lessonView(no, ask, pickOne) {
       if (ok) { if (tries > 1) clean = false; pass(R, ed.value); return; }
       mood = 'hmm'; Sound.oops();
       const bad = goals.find(g => !g.ok), tip = Engine.lint(R)[0];
-      note.replaceChildren(h('div', { class: 'note px' }, h('h2', {}, tries > 2 ? '아직이에요. 거의 다 왔어요.' : '아직이에요.'), bad.why ? h('p', {}, rich(bad.why)) : '', tip ? h('p', {}, `${tip.line}번째 줄: `, rich(tip.ko)) : '')); peekNote();
+      note.replaceChildren(h('div', { class: 'note px' }, h('h2', {}, tries > 2 ? '아직이에요. 거의 다 왔어요.' : '아직이에요.'), bad.why ? h('p', {}, rich(bad.why)) : '', tip ? h('p', {}, `${tip.line}번째 줄: `, rich(tip.ko)) : '', tries > 1 ? Guide.calmly(no) : '')); peekNote();
       if (tries > 1) nudge();
     }, calm.matches ? 0 : goals.length * 150 + 60);
   }
@@ -921,6 +926,7 @@ function finale(no, { redo, up, lines }) {
     h('div', { class: 'fin-sky' }, h('div', { class: 'tower hit' }, drop, below.map(X => layer(X, Store.floor(X.id)))), land),
     h('section', { class: 'fin-side' },
       h('div', {}, h('h1', {}, redo ? `${no}층 새 단장` : all ? `${no}층, 탑 완공` : F.id === 'f30' ? '30층, 본관 완공' : `${no}층 완공`), h('p', {}, redo ? '새로 쓴 코드로 방이 바뀌었어요.' : all ? '첫 줄부터 여기까지, 모두 직접 쌓아 올렸어요.' : F.id === 'f30' ? '자바스크립트의 기초를 모두 쌓았어요. 이제 구름 위로 탑을 더 올려서 진짜 웹페이지를 만들어요.' : `새 방이 생겼어요.${lines ? ` 이 층에는 내가 쓴 코드 ${lines}줄이 들어갔어요.` : ''}${rec.gold ? ' 정답을 보지 않아서 금별도 받았어요.' : ''}`)),
+      redo ? '' : Guide.keep(F),
       up ? h('div', { class: 'promo px' }, h('span', {}, `${F.zone + 1}구역 ${ZONES[F.zone].name} 완공. 직급이 올랐어요.`), h('strong', {}, `${F.zone ? ZONES[F.zone - 1].rank : '견습'} → ${ZONES[F.zone].rank}`)) : '',
       cards.length ? h('div', {}, h('p', { class: 'label', style: 'margin-bottom:10px' }, `새 카드 ${cards.length}장`), h('div', { class: 'gain' }, cards.map(id => cardEl(id)))) : '',
       h('dl', { class: 'nums' }, [['내 손으로 쓴 코드', `${Store.d.stats.lines}줄`], ['쌓은 층', `${Store.count()} / ${FLOORS.length}`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
@@ -954,7 +960,7 @@ function asksView() {
   }
   const any = h('button', { class: 'btn px', type: 'button', onclick: () => { const [F, , i] = dice.pick(shown()); go(`ask-${floorNo(F)}-${i + 1}`); } }, '아무거나 하나 풀기');
   draw();
-  return { el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `의뢰 ${Store.solved()} / ${total}`), h('p', { class: 'lead' }, '층을 완공하면 그 층 주민이 의뢰를 들고 와요. 빈 화면에서 처음부터 직접 쓰는 문제라서, 배운 문법이 손에 붙었는지 바로 알 수 있어요.'), h('div', { class: 'orders-top' }, any), open.length ? seg : '', list)) };
+  return { el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `의뢰 ${Store.solved()} / ${total}`), h('p', { class: 'lead' }, '층을 완공하면 그 층 주민이 의뢰를 들고 와요. 빈 화면에서 처음부터 직접 써요. 외워서 쓰는 시험이 아니니까 카드를 보면서 써도 괜찮아요.'), h('div', { class: 'orders-top' }, any), open.length ? seg : '', list)) };
 }
 
 /* ── 카드 ── */
@@ -982,7 +988,7 @@ function cardsView() {
     if (!deck.firstChild) deck.append(h('p', { class: 'lead', style: 'margin-top:24px' }, '모은 카드 중에는 없어요. 다른 말로 찾아보세요.'));
   };
   draw('');
-  return { el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `카드 ${mine.size} / ${total}`), h('p', { class: 'lead' }, '층을 완공할 때마다 배운 문법이 카드로 모여요. 까먹었을 때 꺼내 보는 나만의 사전이에요.'), h('div', { class: 'find' }, h('input', { id: 'find', type: 'search', placeholder: '찾기 (예: 반복, let)', 'aria-label': '카드 찾기', oninput: e => draw(e.target.value) })), deck)) };
+  return { el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `카드 ${mine.size} / ${total}`), h('p', { class: 'lead' }, '층을 완공할 때마다 배운 문법이 카드로 모여요. 외우지 말고, 필요할 때 꺼내 보는 나만의 사전으로 쓰세요.'), h('div', { class: 'find' }, h('input', { id: 'find', type: 'search', placeholder: '찾기 (예: 반복, let)', 'aria-label': '카드 찾기', oninput: e => draw(e.target.value) })), deck)) };
 }
 
 /* ── 기록 ── */
@@ -1002,7 +1008,7 @@ function recordView() {
         return h('div', { class: 'badge' + (got ? '' : ' no') }, h('div', { class: 'slot px' }, c), h('div', {}, h('b', {}, !got && secret ? '숨은 업적' : name), h('span', {}, !got && secret ? '우연히 만나게 될 거예요' : text), p ? h('progress', { max: p[1], value: Math.min(p[0], p[1]), 'aria-label': `${p[0]} / ${p[1]}` }) : null));
       })),
       h('h2', {}, '설정'),
-      h('div', { class: 'opts' }, h('label', { class: 'check' }, open, '모든 층 열기. 이미 아는 내용은 건너뛰고 원하는 층부터 할 수 있어요.'),
+      h('div', { class: 'opts' }, h('p', { class: 'label' }, '설명을 얼마나 쉽게 할까요?'), Guide.picker(() => {}, { say: true }), h('label', { class: 'check' }, open, '모든 층 열기. 이미 아는 내용은 건너뛰고 원하는 층부터 할 수 있어요.'),
         h('p', { style: 'margin-top:10px' }, '진도를 다른 기기로 옮기려면 코드를 복사해서 그쪽 칸에 붙여 넣으세요.'), box,
         h('div', { class: 'go' }, h('button', { class: 'btn plain small px', onclick: async () => { box.value = Store.out(); box.select(); try { await navigator.clipboard.writeText(box.value); msg.textContent = '복사했어요.'; } catch { msg.textContent = '위 칸의 코드를 직접 복사해 주세요.'; } } }, '진도 복사'), h('button', { class: 'btn plain small px', onclick: () => { msg.textContent = Store.put(box.value) ? '진도를 합쳤어요.' : '알아볼 수 없는 코드예요. 처음부터 끝까지 복사했는지 확인해 주세요.'; } }, '붙여 넣은 진도 합치기'), wipe), msg)))
   };
@@ -1072,14 +1078,14 @@ function checkView() {
     box.replaceChildren(h('p', { class: 'label' }, `${i + 1} / ${list.length}, ${no}층 ${F.name}`), c, h('p', {}, q.ask || '이 코드를 실행하면 무엇이 나올까요?'), q.code ? paper(q.code, q.lang) : '', pick, after);
   }
   ask();
-  return { el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, '안전 점검'), h('p', { class: 'lead' }, '배운 걸 잊을 때쯤 층에 금이 가요. 문제를 맞히면 금이 메워지고, 다음 점검은 더 나중으로 미뤄져요.'), box)), leave: () => off() };
+  return { el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, '안전 점검'), h('p', { class: 'lead' }, '배운 걸 잊을 때쯤 층에 금이 가요. 문제를 맞히면 금이 메워지고, 다음 점검은 더 나중으로 미뤄져요. 잊는 건 당연하니까, 기억이 안 나면 카드를 보고 풀어도 돼요.'), h('button', { class: 'btn plain small px', type: 'button', style: 'margin-top:14px', onclick: () => Guide.drawer(Math.max(1, Math.min(Store.next() - 1, FLOORS.length))) }, '카드 꺼내 보기'), box)), leave: () => off() };
 }
 
 /* ── 길 찾기 ── */
 let view = null;
 function render() {
   if (finale.close) { finale.close(); finale.close = null; }
-  document.querySelectorAll('dialog').forEach(d => d.close());
+  document.querySelectorAll('dialog').forEach(d => d.close()); Guide.shut();
   if (view && view.leave) view.leave();
   const key = location.hash.slice(1), m = /^floor-(\d+)$/.exec(key), no = m ? +m[1] : 0;
   const a = /^ask-(\d+)(?:-(\d+))?$/.exec(key), askNo = a ? +a[1] : 0, AF = FLOORS[askNo - 1];

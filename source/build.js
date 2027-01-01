@@ -9,7 +9,7 @@ const swap = (s, a, b) => { if (!a || s.split(a).length !== 2) throw new Error('
 const inScript = s => s.replace(/<!--/g, '<\\!--').trimEnd();
 
 let page = read('src/index.template.html');
-for (const f of ['style.css', 'engine.js', 'world.js', 'web.js', 'lessons.js', 'web-lessons.js', 'requests.js', 'web-requests.js', 'scenes.js', 'life.js', 'studio.js', 'app.js']) {
+for (const f of ['style.css', 'engine.js', 'world.js', 'web.js', 'lessons.js', 'web-lessons.js', 'requests.js', 'web-requests.js', 'easy.js', 'reader.js', 'scenes.js', 'life.js', 'guide.js', 'studio.js', 'app.js']) {
   const body = read('src/' + f).replace(/^if \(typeof module !== 'undefined'\).*\n?/gm, '');
   if (/<\/script/i.test(body)) throw new Error(f + ' 안에 </script>가 있음');
   page = page.replace(`/*{{${f}}}*/`, () => inScript(body));

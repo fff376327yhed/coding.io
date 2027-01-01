@@ -4,7 +4,7 @@
   "description": "차곡차곡 자바스크립트를 만들고 시험하는 도구",
   "scripts": {
     "make": "node build.js",
-    "test": "node test/engine.test.js && node test/lessons.test.js && node test/requests.test.js"
+    "test": "node test/engine.test.js && node test/lessons.test.js && node test/requests.test.js && node test/reader.test.js"
   },
   "devDependencies": {
     "@fontsource/ibm-plex-mono": "^6.0.2",

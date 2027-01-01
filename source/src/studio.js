@@ -44,7 +44,7 @@ function kitOf(C) {
   return cmKit = { bad, base: [C.highlightSpecialChars(), C.history(), C.drawSelection(), C.dropCursor(), C.EditorState.allowMultipleSelections.of(true), C.indentOnInput(), C.indentUnit.of('  '), C.EditorState.tabSize.of(2), C.bracketMatching(), C.closeBrackets(), C.autocompletion({ icons: false }), C.rectangularSelection(), C.highlightSelectionMatches(), C.search({ top: true }), C.syntaxHighlighting(ink), look, marks, words], help };
 }
 /* 파일 여러 개를 탭으로 오가며 고치는 편집기 */
-function makeCode({ onChange = () => {}, onRun = () => {}, onAct = () => {} } = {}) {
+function makeCode({ onChange = () => {}, onRun = () => {}, onAct = () => {}, onOpen = () => {} } = {}) {
   const C = window.CM, K = C && kitOf(C), host = h('div', { class: 'code-host' }), tabs = h('div', { class: 'file-tabs', role: 'tablist', 'aria-label': '파일' }), tools = h('div', { class: 'tools', role: 'toolbar', 'aria-label': '편집 도구' }), el = h('div', { class: 'code' }, tabs, host, tools);
   let files = {}, names = [], active = '', states = {}, view = null, plain = null, locked = false, quiet = false; const used = new Set();
   const did = k => { used.add(k); onAct(k); }, now = () => view ? view.state.doc.toString() : plain ? plain.value : '', act = (k, run) => v => { const ok = run(v); if (ok) did(k); return ok; };
@@ -67,6 +67,7 @@ function makeCode({ onChange = () => {}, onRun = () => {}, onAct = () => {} } = 
     [...tabs.children].forEach(b => b.setAttribute('aria-selected', String(b.dataset.name === name)));
     if (C) { states[name] ||= stateOf(name, files[name]); if (!view) view = new C.EditorView({ state: states[name], parent: host }); else view.setState(states[name]); if (focus) view.focus(); }
     else { plain = makeEditor({ value: files[name], min: 12, label: name + ' 편집기', onRun, readOnly: locked, onInput: v => { files[name] = v; onChange(name, v); } }); host.replaceChildren(plain.el); }
+    onOpen(name);
   }
   if (C) tools.append(...[['자동 완성', '', C.startCompletion, 'Ctrl + Space'], ['주석', 'comment', C.toggleComment, 'Ctrl + /'], ['줄 위로', 'move', C.moveLineUp, 'Alt + ↑'], ['줄 아래로', 'move', C.moveLineDown, 'Alt + ↓'], ['줄 복사', 'copy', C.copyLineDown, 'Shift + Alt + ↓'], ['같은 낱말 고르기', 'multi', C.selectNextOccurrence, 'Ctrl + D'], ['찾기', 'find', C.openSearchPanel, 'Ctrl + F'], ['되돌리기', 'undo', C.undo, 'Ctrl + Z']].map(([name, k, run, key]) => h('button', { type: 'button', title: keyName(key), onpointerdown: e => e.preventDefault(), onclick: () => { if (!view) return; Sound.tap(); if (k !== 'find') view.focus(); if (run(view) && k) did(k); } }, name)),
 );
@@ -136,7 +137,8 @@ function webView(no, ask, pickOne) {
   if (ask) k = pickOne ?? Math.max(0, steps.findIndex((x, i) => !lit(i))); else if (Store.floor(F.id)) k = 0;
   const bricks = h('div', { class: 'bricks' + (ask ? ' lamps' : ''), role: 'group', 'aria-label': ask ? '의뢰 고르기' : '미션 고르기' }, steps.map((x, i) => h('button', { type: 'button', onclick: () => i <= at && mount(i), 'aria-label': `${i + 1}번째 ${ask ? '의뢰' : '미션'} ${x.title}` })));
   const face = ask && kind !== 'beaver' ? canvas(14, 16, { class: 'small' }) : canvas(24, 26), mission = h('section', { class: 'mission', 'aria-label': '미션' }), bench = h('section', { class: 'bench', 'aria-label': '코드' }), result = h('section', { class: 'result', 'aria-label': '실행 결과' }), note = h('div', { 'aria-live': 'polite' });
-  const el = h('div', { class: 'lesson web' }, mission, h('div', { class: 'work' }, h('div', { class: 'desk' }, bench, result)));
+  const more = Guide.extras({ source: () => code ? code.files[code.active] : '', file: () => code ? code.active : 'index.html' });
+  const el = h('div', { class: 'lesson web' }, mission, h('div', { class: 'work' }, h('div', { class: 'desk' }, bench, result, more.el)));
   let code = null, tab = null;
   const pal = petMood(el, () => mood, m => { mood = m; });
   off = Ticker.add(t => { const m = pal(); if (face.width < 20) Art.resident(face, kind, t, m); else Art.face(face, t, m); });
@@ -151,13 +153,14 @@ function webView(no, ask, pickOne) {
     k = i; s = { ...steps[i] }; start = { ...s.files }; tries = 0; help = 0; hints = 0; acts = new Set(); ran = false; broken = false; busy = false; mood = 'idle'; clearTimeout(live); note.replaceChildren(); drawBricks();
     const word = { run: '열어 보기', predict: '결과 맞히기', code: '직접 쓰기', fix: '고치기', guide: '따라 하기' }[s.kind], key = `${home}.${i}`, edit = /^(code|fix|run|ask)$/.test(s.kind);
     goalEls = (s.goals || []).map(g => h('li', {}, h('span', { class: 'tick' }), h('div', {}, rich(g.t))));
-    mission.replaceChildren(h('div', { class: 'talk' }, face, h('div', {}, h('p', {}, ask ? `${name}의 의뢰 ${i + 1} / ${total}` : `${i + 1}번째 벽돌, ${word}`), h('h1', {}, s.title))), h('div', { class: 'say' }, s.text.map(t => h('p', {}, rich(t)))), s.list ? h('ul', { class: 'todo' }, s.list.map(t => h('li', {}, rich(t)))) : '', s.parts ? h('dl', { class: 'parts px' }, s.parts.map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))) : '',
+    const tell = h('div', { class: 'tell' }), retell = () => { tell.replaceChildren(...Guide.tell(F, i, s, { ask, no })); more.set({ kind: s.kind, text: tell.textContent + (ask ? s.plan : '') }); };
+    mission.replaceChildren(Guide.core(F, no), h('div', { class: 'talk' }, face, h('div', {}, h('p', {}, ask ? `${name}의 의뢰 ${i + 1} / ${total}` : `${i + 1}번째 벽돌, ${word}`), h('h1', {}, s.title))), Guide.picker(retell), tell, s.list ? h('ul', { class: 'todo' }, s.list.map(t => h('li', {}, rich(t)))) : '', s.parts ? h('dl', { class: 'parts px' }, s.parts.map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))) : '',
       goalEls.length ? h('ol', { class: 'goals', 'aria-label': '통과 조건' }, goalEls) : '', s.hints ? helps() : '');
-    if (s.kind === 'guide') { guide(i); return; }
+    more.el.hidden = s.kind === 'guide'; if (s.kind === 'guide') { retell(); guide(i); return; }
     bench.hidden = false; code.load({ ...start, ...(edit ? Store.draft(key) || saved(i) || {} : {}) }, { show: s.show, lock: s.kind === 'predict' }); tab.reset(s.kind === 'predict' ? '먼저 답을 골라 보세요.' : undefined); tab.setMode(s.wide || F.wide ? 'wide' : '');
     const runBtn = h('button', { class: 'btn px', type: 'button', title: keyName('Ctrl + Enter'), onclick: () => check() }, svg('play'), '확인');
-    bench.replaceChildren(code.el, s.kind === 'predict' ? picks() : h('div', { class: 'runbar' }, runBtn, h('span', { class: 'kbd' }, keyName('Ctrl + S')), s.kind !== 'run' ? h('button', { class: 'link', type: 'button', onclick: () => { Store.draft(key, null); code.load(start, { show: code.active }); refresh(); note.replaceChildren(); } }, '처음 코드로') : ''), note);
-    result.replaceChildren(tab.el, tab.cons); el.scrollTop = 0;
+    bench.replaceChildren(code.el, s.kind === 'predict' ? picks() : h('div', { class: 'runbar' }, runBtn, h('span', { class: 'kbd' }, keyName('Ctrl + S')), s.kind !== 'run' ? h('button', { class: 'link', type: 'button', onclick: () => { Store.draft(key, null); code.load(start, { show: code.active }); refresh(); note.replaceChildren(); more.draw(); } }, '처음 코드로') : ''), note);
+    result.replaceChildren(tab.el, tab.cons); retell(); el.scrollTop = 0;
     if (/^(code|fix|ask)$/.test(s.kind)) { refresh(); if (!coarse.matches) setTimeout(() => { if (!left) { code.cursorTo(/\n +(?=\n|$)|^(?=$)|\n(?=$)/); code.focus(); } }, 60); }
   }
   /* 쓰는 동안 화면을 따라 바꾼다. 스크립트는 확인을 눌러야 새 코드로 돈다 */
@@ -167,11 +170,11 @@ function webView(no, ask, pickOne) {
     const draw = () => row.replaceChildren(planned ? '' : h('button', { class: 'link', type: 'button', onclick: () => { planned = true; Sound.tap(); list.insertBefore(h('div', { class: 'hint px' }, h('ol', { class: 'plan-list' }, s.plan.map(t => h('li', {}, rich(t))))), row); draw(); } }, '할 일 순서 보기'),
       hints < s.hints.length ? h('button', { class: 'link', type: 'button', onclick: () => { help = Math.max(help, 1); list.insertBefore(h('div', { class: 'hint px' }, rich(s.hints[hints++])), row); Sound.tap(); draw(); } }, `힌트 보기 (${hints}/${s.hints.length})`) : '',
       hints >= s.hints.length && s.answer ? h('button', { class: 'link', type: 'button', onclick: () => { help = 2; if (!ask) { Store.d.seen[F.id] = 1; Store.save(); } row.replaceChildren(); list.append(h('p', {}, '이렇게 쓰면 돼요. 따라 쳐 보면 손이 기억해요.'), ...Object.entries(s.answer).flatMap(([n, v]) => [h('p', { class: 'label' }, n), paper(v, Web.LANG[n])]), h('button', { class: 'btn plain small px', type: 'button', style: 'justify-self:start', onclick: () => { for (const [n, v] of Object.entries(s.answer)) code.set(n, v); refresh(); } }, '편집기에 옮기기')); } }, ask ? '정답 코드 보기' : '정답 코드 보기 (금별 없이 통과)') : '');
-    list.append(row); draw(); list.nudge = () => { const b = row.querySelector('button'); if (b) b.classList.add('pulse'); }; return list;
+    list.append(row); draw(); if (ask && s.plan && Guide.level()) { planned = true; list.insertBefore(h('div', { class: 'hint px' }, h('ol', { class: 'plan-list' }, s.plan.map(t => h('li', {}, rich(t))))), row); draw(); } list.nudge = () => { const b = row.querySelector('button'); if (b) b.classList.add('pulse'); }; return list;
   }
   const nudge = () => { const b = mission.querySelector('.help'); if (b && b.nudge) b.nudge(); };
   const peek = () => { const n = note.firstChild; if (n && n.getBoundingClientRect().bottom > innerHeight - 8) n.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); };
-  const trouble = e => { const x = Web.explain(e); mood = 'hmm'; Sound.oops(); if (!broken) { Store.d.stats.errors++; award('error'); } broken = true; if (x.name === 'LoopError') award('loop'); if (x.line && x.file) code.mark(x.file, x.line); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, x.line ? `${x.file && x.file !== code.active ? x.file + ' ' : ''}${x.line}번째 줄에서 멈췄어요` : '실행하다가 멈췄어요'), h('p', {}, rich(x.ko)), h('p', {}, rich(x.tip)), h('p', { class: 'raw' }, `원래 에러 문구: ${x.name}: ${x.raw}`))); peek(); if (++tries > 1) nudge(); };
+  const trouble = e => { const x = Web.explain(e); mood = 'hmm'; Sound.oops(); if (!broken) { Store.d.stats.errors++; award('error'); } broken = true; if (x.name === 'LoopError') award('loop'); if (x.line && x.file) code.mark(x.file, x.line); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, x.line ? `${x.file && x.file !== code.active ? x.file + ' ' : ''}${x.line}번째 줄에서 멈췄어요` : '실행하다가 멈췄어요'), h('p', {}, rich(x.ko)), h('p', {}, rich(x.tip)), h('p', { class: 'raw' }, `원래 에러 문구: ${x.name}: ${x.raw}`), tries > 1 ? Guide.calmly(no) : '')); peek(); if (++tries > 1) nudge(); };
   async function check() {
     if (busy || !window.acorn) return; busy = true; clearTimeout(live); const mine = s, now = code.files; Store.d.stats.runs++; award('first'); code.clear(); note.replaceChildren(); goalEls.forEach((g, i) => { if (!(s.goals[i].act && acts.has(s.goals[i].act))) g.classList.remove('met'); g.classList.remove('unmet'); }); mood = 'work'; Sound.tap();
     const wait = setTimeout(() => { if (busy && s === mine && !note.firstChild) note.replaceChildren(h('p', { class: 'lead' }, '확인하는 중이에요…')); }, 500);
@@ -183,7 +186,7 @@ function webView(no, ask, pickOne) {
     res.forEach((r, i) => { goalEls[i].classList.add(r.ok ? 'met' : 'unmet'); if (r.ok) setTimeout(() => Sound.met(i), i * 120); });
     const bad = res.findIndex(r => !r.ok); if (bad < 0) { if (tries > 1) clean = false; pass(now); return; }
     if (res[bad].error) { trouble(res[bad].error); return; }
-    mood = 'hmm'; Sound.oops(); Store.save(); note.replaceChildren(h('div', { class: 'note px' }, h('h2', {}, tries > 2 ? '아직이에요. 거의 다 왔어요.' : '아직이에요.'), h('p', {}, rich(res[bad].why || s.goals[bad].no || '조건을 다시 읽어 보세요.')))); peek(); if (tries > 1) nudge();
+    mood = 'hmm'; Sound.oops(); Store.save(); note.replaceChildren(h('div', { class: 'note px' }, h('h2', {}, tries > 2 ? '아직이에요. 거의 다 왔어요.' : '아직이에요.'), h('p', {}, rich(res[bad].why || s.goals[bad].no || '조건을 다시 읽어 보세요.')), tries > 1 ? Guide.calmly(no) : '')); peek(); if (tries > 1) nudge();
   }
   const countLines = files => { const had = new Set(Object.values(start).join('\n').split('\n').map(x => x.trim())); return Object.values(files).join('\n').split('\n').map(x => x.trim()).filter(x => x && !/^(\/\/|<!--|<\/[\w]+>$|[{}()\];,]+$)/.test(x) && !had.has(x)).length; };
   const reveal = (btn, quiet) => { if (!quiet) btn.focus({ preventScroll: true }); if (btn.getBoundingClientRect().bottom > innerHeight - 8) btn.scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); };
@@ -221,7 +224,7 @@ function webView(no, ask, pickOne) {
     finale(no, { redo, up, lines });
   }
   mission.append(h('p', {}, '편집기를 여는 중이에요…'));
-  loadCM().then(() => { if (left) return; code = makeCode({ onRun: () => s.kind !== 'predict' && check(), onAct: did, onChange: n => { code.clear(); Store.draft(`${home}.${k}`, code.files); if (!n.endsWith('.js')) { clearTimeout(live); live = setTimeout(refresh, 380); } } }); tab = makeBrowser({ onAct: did }); mount(k); });
+  loadCM().then(() => { if (left) return; code = makeCode({ onRun: () => s.kind !== 'predict' && check(), onAct: did, onChange: n => { code.clear(); Store.draft(`${home}.${k}`, code.files); more.later(); if (!n.endsWith('.js')) { clearTimeout(live); live = setTimeout(refresh, 380); } }, onOpen: () => more.later() }); tab = makeBrowser({ onAct: did }); mount(k); });
   return { el, bar: { no, F, bricks, topic: ask ? '주민 의뢰' : F.topic }, leave() { left = true; clearTimeout(live); off(); if (code) code.close(); if (tab) tab.close(); } };
 }
 

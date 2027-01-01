@@ -135,12 +135,18 @@ const World = (() => {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const show = v => Engine.fmt(v, false);
   const lines = a => a.length ? a.map(x => `[[${x}]]`).join(' ') : '없음';
-  /* 마지막 글자에 받침이 있으면 앞의 조사, 없으면 뒤의 조사 */
-  function josa(text, a, b) {
-    const c = (String(text).match(/[가-힣A-Za-z0-9]/g) || ['']).pop();
-    if (/[가-힣]/.test(c)) return (c.charCodeAt(0) - 0xac00) % 28 ? a : b;
-    return /[013678lmnLMN]/.test(c) ? a : b;
+  /* 마지막 소리의 받침: 0 없음, 1 ㄹ, 2 그 밖. 영어 이름은 우리말로 읽은 소리로 어림한다 (name 네임, line 라인) */
+  const CLOSED = new Set('cat hat hot pot bat robot rabbit carrot ticket basket target wallet chat shot spot format limit cut put get out it dot bag big pig'.split(' '));
+  function final(text) {
+    const t = String(text).replace(/[^가-힣A-Za-z0-9]+$/, ''), c = t.slice(-1);
+    if (/[가-힣]/.test(c)) { const j = (c.charCodeAt(0) - 0xac00) % 28; return j === 8 ? 1 : j ? 2 : 0; }
+    if (/\d/.test(c)) return /[178]/.test(c) ? 1 : /[036]/.test(c) ? 2 : 0;
+    const w = (/[A-Z]?[a-z]+$|[A-Z]+$/.exec(t) || [''])[0].toLowerCase();
+    if (w.length < 2) return /[lr]/.test(w) ? 1 : /[mn]/.test(w) ? 2 : 0;
+    return w === 'me' ? 0 : CLOSED.has(w) || /(me|ne|m|n|ng|ck|ic|ok|op|ap|app|ip|ep|up|ab|ob)$/.test(w) ? 2 : /le?$/.test(w) ? 1 : 0;
   }
+  /* 받침이 있으면 앞의 조사, 없으면 뒤의 조사 */
+  const josa = (text, a, b) => final(text) ? a : b;
   const be = (v, raw) => { const t = raw ? String(v) : show(v); return t === '' ? '빈 글자예요' : `[[${t}]]${josa(t, '이에요', '예요')}`; };
   const seen = t => t === '' || t == null ? '아무것도 안 보여요' : `[[${t}]]${josa(t, '이', '가')} 보여요`;
 
@@ -179,6 +185,6 @@ const World = (() => {
     return { goals, pass: !R.error && goals.every(g => g.ok) };
   }
 
-  return { COLORS, color, makeDom, fakeClock, liveClock, exec, judge, judgeAll, helper, josa, be, seen };
+  return { COLORS, color, makeDom, fakeClock, liveClock, exec, judge, judgeAll, helper, josa, final, be, seen };
 })();
 if (typeof module !== 'undefined') module.exports = World;
