@@ -42,7 +42,7 @@ const Town = (() => {
   }
   /* ── 보낼 것 싸기 ── */
   const passed = () => FLOORS.reduce((a, F) => a + (Store.floor(F.id) ? F.steps.length : Math.min(Store.d.at[F.id] || 0, F.steps.length)), 0);
-  const mine = () => ({ n: Store.d.me.name, a: Store.d.me.animal, f: Store.count(), q: Store.solved(), g: FLOORS.filter(F => (Store.floor(F.id) || {}).gold).length, d: Store.d.days.length, p: passed(), /* 차림새와 정원 물건 수는 새 규칙을 켠 서버만 받는다 */ ...(Live.on ? { l: Look.code().slice(0, 400), y: Math.min(999, (((Store.d.garden || {}).v || {}).i || []).length) } : {}) });
+  const mine = () => ({ n: Store.d.me.name, a: Store.d.me.animal, f: Store.count(), q: Store.solved(), g: FLOORS.filter(F => (Store.floor(F.id) || {}).gold).length, d: Store.d.days.length, p: passed(), /* 차림새와 정원 물건 수는 새 규칙을 켠 서버만 받는다 */ ...(Live.on ? { l: Look.code().slice(0, 400), y: (Store.d.garden || {}).hide ? 0 : Math.min(999, (((Store.d.garden || {}).v || {}).i || []).length) } : {}) });
   const hex = c => { const m = /^rgba?\((\d+), (\d+), (\d+)/.exec(c); return m ? '#' + m.slice(1, 4).map(x => (+x).toString(16).padStart(2, '0')).join('') : String(c).slice(0, 24); }, r2 = x => Math.round(x * 100) / 100;
   const ROOM_MAX = 39500;
   function pack() {

@@ -266,7 +266,8 @@ const Music = (() => {
 })();
 
 const Sound = (() => {
-  const ready = () => Store.d.set.sound ? Speaker() : null;
+  /* 아직 아무것도 누르지 않았으면 소리를 내지 않는다 (브라우저가 어차피 막는다) */
+  const ready = () => Store.d.set.sound && (!navigator.userActivation || navigator.userActivation.hasBeenActive) ? Speaker() : null;
   const tone = (f, at, dur, type = 'square', vol = 0.035, to) => {
     const a = ready(); if (!a) return;
     const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
@@ -1180,6 +1181,8 @@ function start(saved) {
   Store.onChange(() => { if (view && !view.bar && !view.keep && !document.querySelector('dialog[open], .fin')) render(); });
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  /* 전에 놀던 사람에게 새로 생긴 것을 한 번만 알려 준다 */
+  const NEWS = '2701'; if (!Store.count()) Store.d.set.saw = NEWS; else if (Store.d.set.saw !== NEWS) setTimeout(() => { if (!view || view.bar || document.querySelector('dialog[open]')) return; Store.d.set.saw = NEWS; Store.save(); notice({ pic: Folk.bust('beaver', null), title: '새로 생긴 것이 있어요', text: '내 정원, 친구와 같이 하는 게임 네 가지, 옷장, 온라인 친구', acts: [['광장으로 가기', () => go('plaza')], ['나중에', null]], ms: 18000 }); }, 2600);
   render(); Touch.show(); Vault.later(1500); Vault.sync(); if (Town.on) setTimeout(Live.start, 1200); if (Store.count()) Backup.stay();
 }
 const hot = window.claude && window.claude.hot;

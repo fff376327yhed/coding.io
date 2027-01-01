@@ -6,7 +6,7 @@
      a  직접 그린 그림 { 이름: '색 글자 줄/줄/…' }   이름이 *로 시작하는 물건은 이 그림이다
      c  정원 코드. 들어오는 사람의 화면에서 안전 모드로 돈다 (정해진 문법과 아래의 낱말만 쓸 수 있다)
      s  { n 정원 이름, h 하늘, w 날씨 }
-   Store.d.garden = { v: D, t: 고친 때, up: 서버에 올린 때 }   서버에는 gardens/{번호}에 글자 하나로 둔다
+   Store.d.garden = { v: D, t: 고친 때, up: 서버에 올린 때, hide: 나만 보기 }   서버에는 gardens/{번호}에 글자 하나로 둔다
    ═══════════════════════════════════════════════════════════ */
 const Garden = (() => {
   const T = 16, TW = 40, TH = 26, W = TW * T, H = TH * T, MAX = 260, CODE = 8000, K = '#2b2a3d', noise = PlazaMap.noise;
@@ -71,7 +71,7 @@ const Garden = (() => {
   /* 아직 안 고친 첫 정원도 친구가 구경할 수 있게 올려 둔다. 때를 1로 적어서, 다른 기기에서 꾸민 정원이 있으면 늘 그쪽이 이긴다 */
   const mine = () => { const B = box(); if (!B.v) { B.v = starter(); B.t = 1; B.up = 0; Store.save(); clearTimeout(later); later = setTimeout(push, 1500); } return neat(B.v); };
   function keep(D, soon) { const B = box(); B.v = { ...D, a: Object.fromEntries(Object.entries(D.a).filter(([k]) => !/^코드\d+$/.test(k))), i: D.i.map(v => { const a = [...v]; while (a.length > 3 && !a[a.length - 1]) a.pop(); return a; }) }; B.t = Date.now(); Store.save(); clearTimeout(later); later = setTimeout(push, soon ? 300 : 3500); }
-  async function push() { clearTimeout(later); later = 0; const B = Store.d.garden, m = Store.d.me; if (!B || !B.v || !B.t || B.t <= (B.up || 0) || !Town.on) return false; if (!m || !m.id) return false; if (B.t === 1) { try { const was = await fetch2(m.id); if (B.t !== 1) return push(); if (was) { B.v = was; B.up = B.t = 2; Store.keep(); return true; } } catch { return false; } } const at = B.t, text = JSON.stringify(B.v); if (text.length > 39800) return false; let ok = false; if (Live.on) ok = await Live.send({ ['gardens/' + m.id]: text }); if (!ok) try { await Town.keyed({ ['gardens/' + m.id]: text }); ok = true; } catch { /* 다음에 다시 */ } if (ok) { B.up = at; Store.keep(); if (Live.room && Live.room.code === 'g' + m.id) Live.room.put('rev', String(at)); } return ok; }
+  async function push() { clearTimeout(later); later = 0; const B = Store.d.garden, m = Store.d.me; if (!B || !B.v || !B.t || B.t <= (B.up || 0) || !Town.on) return false; if (!m || !m.id) return false; if (B.t === 1) { try { const was = await fetch2(m.id); if (B.t !== 1) return push(); if (was) { B.v = was; B.up = B.t = 2; Store.keep(); return true; } } catch { return false; } } /* 나만 보기로 해 두면 서버에서 지운다 */ const at = B.t, text = B.hide ? null : JSON.stringify(B.v); if (text && text.length > 39800) return false; let ok = false; if (Live.on) ok = await Live.send({ ['gardens/' + m.id]: text }); if (!ok) try { await Town.keyed({ ['gardens/' + m.id]: text }); ok = true; } catch { /* 다음에 다시 */ } if (ok) { B.up = at; Store.keep(); if (Live.room && Live.room.code === 'g' + m.id) Live.room.put('rev', String(at)); } return ok; }
   Live.hear(k => { if (k === 'state' && Live.on) { const B = Store.d.garden; if (B && B.t > (B.up || 0)) { clearTimeout(later); later = setTimeout(push, 2500); } } });
   async function fetch2(id) { const raw = Live.on ? await Live.get('gardens/' + id) : await Town.call(`gardens/${id}.json`); return raw ? neat(raw) : null; }
 
