@@ -76,8 +76,9 @@ const Store = (() => {
     for (const k of ['mine', 'deco']) for (const [id, v] of Object.entries(b[k] || {})) { const m = (r[k] ||= {})[id]; if (v && (!m || (v.t || 0) > (m.t || 0))) r[k][id] = v; }
     for (const [id, v] of Object.entries(r.mine || {})) { const from = v.t === ((b.mine || {})[id] || {}).t ? b : a, f = (from.floors || {})[id]; if (v.c != null && f && f.s && r.floors[id]) r.floors[id] = { ...r.floors[id], s: f.s }; } /* 고친 코드와 방의 모습은 같은 쪽 것으로 */
     for (const k of ['best', 'miss']) for (const [id, v] of Object.entries(b[k] || {})) { const m = r[k] ||= {}; m[id] = Math.max(m[id] || 0, v || 0); }
-    { const x = b.duel || {}, y = r.duel ||= {}; if (x.c != null && (y.c == null || (x.t || 0) > (y.t || 0))) { y.c = x.c; y.t = x.t; } y.win = { ...x.win, ...y.win }; y.n = Math.max(y.n || 0, x.n || 0); }
+    { const x = b.duel || {}, y = r.duel ||= {}; if (x.c != null && (y.c == null || (x.t || 0) > (y.t || 0))) { y.c = x.c; y.t = x.t; } y.win ||= {}; for (const [k, v] of Object.entries(x.win || {})) y.win[k] = Math.max(y.win[k] || 0, v || 0); y.n = Math.max(y.n || 0, x.n || 0); }
     for (const [k, v] of Object.entries(b.rev || {})) { const m = (r.rev ||= {})[k]; if (!m || (v && v.n || 0) > (m.n || 0)) r.rev[k] = v; }
+    if (b.errand && (!r.errand || b.errand.k > r.errand.k)) r.errand = b.errand; else if (b.errand && b.errand.k === r.errand.k) for (const [k, v] of Object.entries(b.errand.n || {})) r.errand.n[k] = Math.max(r.errand.n[k] || 0, v);
     for (const [id, t] of Object.entries(b.badges || {})) r.badges[id] = Math.min(r.badges[id] || Infinity, t);
     for (const [k, v] of Object.entries(b.stats || {})) r.stats[k] = Math.max(r.stats[k] || 0, v || 0);
     r.days = [...new Set([...r.days, ...(b.days || [])])].sort().slice(-120);
@@ -321,6 +322,15 @@ const BADGES = [
   ['rev1', '첫 복습', '하루 복습 목표를 처음으로 채웠어요', '책'],
   ['rev7', '이레 복습', '복습 목표를 채운 날이 7일이 됐어요', '책', () => [Review.wins(), 7]],
   ['rev200', '단단한 기초', '복습 문제를 200개 풀었어요', '책', () => [Review.total(), 200]],
+  ['duel1', '첫 승리', '코드 대결에서 처음으로 이겼어요', '공'],
+  ['duel10', '버그 사냥꾼', '버그 사다리의 열 마리를 모두 이겼어요', '모자', s => [Duel.MONSTERS.filter(m => ((s.duel || {}).win || {})[m.id]).length, 10]],
+  ['rival', '좋은 맞수', '이웃의 코드와 겨뤄서 이겼어요', '장갑'],
+  ['maze', '미로 박사', '코드 미로 열두 단계를 모두 빠져나왔어요', '열쇠', () => [Plaza.best('maze'), 12]],
+  ['arcade', '오락실 손님', '오락실에서 한 판 놀았어요', '동전'],
+  ['errand', '심부름 대장', '광장에서 오늘의 부탁 세 가지를 모두 해냈어요', '선물'],
+  ['pal', '단짝', '주민 한 명과 하트 다섯 개를 채웠어요', '사과'],
+  ['bricks', '보물 사냥꾼', '광장에 숨은 금벽돌 일곱 개를 모두 찾았어요', '별'],
+  ['fish', '강태공', '낚시 도감을 모두 채웠어요', '물고기'],
   ['rewind', '시간 여행자', '되감기 막대를 30번 움직였어요', '물고기', s => [s.stats.rewind, 30]],
   ['shop', '작업실 단골', '작업실에서 코드를 10번 실행했어요', '선물', s => [s.stats.shop, 10]],
   ['loop', '무한 반복', '끝나지 않는 반복을 만들어 봤어요', '공', null, true],
@@ -579,7 +589,7 @@ function makeBoard({ ed, timeline = true, boxes = true, types = true, onFrame, o
 }
 
 /* ── 윗줄 ── */
-const TABS = [['', '탑'], ['asks', '의뢰'], ['review', '복습'], ['town', '마을'], ['cards', '카드'], ['record', '기록'], ['workshop', '작업실']];
+const TABS = [['', '탑'], ['asks', '의뢰'], ['review', '복습'], ['plaza', '광장'], ['town', '마을'], ['cards', '카드'], ['record', '기록'], ['workshop', '작업실']];
 const shopHome = () => Store.zones() >= 6 || Shelf.list().length ? 'studio' : 'workshop';
 function soundButton() {
   const set = Store.d.set, b = h('button', { class: 'icon', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': '소리 설정', title: '소리 설정' }), wrap = h('div', { class: 'sound' }, b);
@@ -1118,6 +1128,10 @@ function render() {
   else if (rm && Store.floor((FLOORS[rm[1] - 1] || {}).id)) view = roomView(+rm[1], rm[2] ? 'deco' : 'code');
   else if (key === 'yard') view = yardView();
   else if (key === 'asks') view = asksView();
+  else if (key === 'plaza') view = plazaView();
+  else if (/^duel(-\w+)?$/.test(key)) view = duelView(key.slice(5));
+  else if (/^maze(-\d+)?$/.test(key)) view = mazeView(+key.slice(5) || 0);
+  else if (/^arcade(-\w+)?$/.test(key)) view = arcadeView(key.slice(7));
   else if (key === 'town' && Town.on) view = townView();
   else if (/^visit-[a-z0-9]{16}$/.test(key) && Town.on) view = visitView(key.slice(6));
   else if (key === 'cards') view = cardsView();
@@ -1129,10 +1143,10 @@ function render() {
   else if (/^review(-\d+)?$/.test(key)) view = Review.view({ only: +key.slice(7) || 0 });
   else if (key === 'game' && Store.floor('f30')) view = gameView();
   else { view = towerView(); if (no) toast(h('b', {}, '아직 공사 전이에요'), h('span', {}, '아래층부터 차례로 올려 주세요.')); }
-  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : ['asks', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'game' ? null : '', view.bar);
+  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : /^(duel|maze|arcade)/.test(key) ? 'plaza' : ['asks', 'plaza', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'game' ? null : '', view.bar);
   const song = view.bar ? view.bar.F.zone : FLOORS[Math.min(Store.next(), FLOORS.length) - 1].zone;
   if (view.bar && view.bar.F.music) Music.scene(song, 'off'); // 음악실에서는 학습자의 곡만 들리게
-  else if (view.el.classList.contains('arcade')) Music.scene(SONGS.length - 1, 'arcade');
+  else if (view.el.classList.contains('arcade') || /^(duel|arcade)/.test(key)) Music.scene(SONGS.length - 1, 'arcade');
   else Music.scene(song, view.bar || /^(workshop|check|review.*|studio-\w+)$/.test(key) ? 'calm' : 'full');
   $('#app').replaceChildren(view.el); if (view.enter) view.enter();
 }

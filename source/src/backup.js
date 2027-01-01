@@ -42,7 +42,7 @@ const Backup = (() => {
 
 /* 서버 보관: 들어와서 무언가를 하면 저절로 시작된다. 되찾기 링크로 다른 기기에서 이어 할 수 있고, 기록 화면에서 끌 수 있다 */
 const Vault = (() => {
-  const GAP = 60000; let open = null, timer = 0, busy = false, met = null; const seen = new Set(), tell = () => seen.forEach(f => f());
+  const GAP = 60000; let open = null, timer = 0, busy = false, checked = false, checking = null; const seen = new Set(), tell = () => seen.forEach(f => f());
   const mine = () => !Store.d.set.novault && Store.d.vault && Store.d.vault.k ? Store.d.vault : null, show = k => k.match(/.{1,5}/g).join('-'), plainKey = t => (/back-([a-z0-9]{40})/.exec(String(t)) || [0, String(t).toLowerCase().replace(/[^a-z0-9]/g, '')])[1];
   const worth = () => { const d = Store.d; return Object.keys(d.at).length + Object.keys(d.floors).length + (d.stats.runs || 0) > 0; }, link = k => (location.protocol === 'https:' ? location.href.split('#')[0].split('?')[0] : SITE_URL) + '#back-' + k;
   /* 서버에 보관할 자리가 열려 있는지 (데이터베이스 규칙에 saves가 있는지) */
@@ -51,27 +51,31 @@ const Vault = (() => {
     if (!Town.on) return false; if (open !== null) return open; try { if (!again && Date.now() - Number(localStorage.getItem(NO) || 0) < 216e5) return false; } catch { /* 막힌 곳 */ }
     try { await Town.call(`saves/${Town.code(40)}.json`); open = true; } catch (e) { if (!e || e.status !== 401) return false; open = false; try { localStorage.setItem(NO, String(Date.now())); } catch { /* 막힌 곳 */ } } return open;
   }
-  function pack() { const data = Backup.raw(); for (const drop of ['', 'chagok.projects', 'chagok.v1.draft']) { if (drop) delete data[drop]; const t = JSON.stringify({ t: Date.now(), data }); if (t.length <= 290000) return t; } return ''; }
+  function pack() { const data = Backup.raw(); for (const drop of ['', 'chagok.projects', 'chagok.v1.draft']) { if (drop) delete data[drop]; const t = JSON.stringify({ t: Date.now(), by: mine().me ||= Town.code(8), data }); if (t.length <= 290000) return t; } return ''; }
   /* 기록이 그대로면 보내지 않는다 (보관한 때만 바뀐 것은 세지 않는다) */
   const print = () => { const { 'chagok.v1': main, ...rest } = Backup.raw(); return Town.print(JSON.stringify([{ ...Store.d, vault: 0, me: { ...Store.d.me, sent: 0 } }, rest])); };
-  async function push(force) {
-    const v = mine(); clearTimeout(timer); timer = 0; if (!v || busy) return; const same = () => !force && v.sent === print(); if (same()) { tell(); return; } busy = true; tell();
+  async function push(force, fast) {
+    const v = mine(); clearTimeout(timer); timer = 0; if (!v || busy) return; const same = () => !force && v.sent === print(); if (same()) { tell(); return; } if (fast && stale(v)) return; /* 창이 닫히는 중이라 확인할 틈이 없으면 다음에 들어와서 올린다 */ busy = true; tell();
     try { if (!force && !await ready()) return; if (!force && !await sync()) { if (!timer && v === mine()) timer = setTimeout(push, GAP); return; } if (same()) return; const sum = print(), text = pack(); if (!text) return; await Town.call('.json?print=silent', { ['saves/' + v.k]: text }); Object.assign(v, { t: Date.now(), sent: sum, on: true }); Store.keep(); if (!Store.d.set.vaultTold) { Store.d.set.vaultTold = true; Store.keep(); toast(h('b', {}, '기록을 서버에도 저장했어요'), h('span', {}, '이제부터 저절로 저장돼요. 기록 탭에서 볼 수 있어요')); } } catch (e) { if (force) throw e; } finally { busy = false; tell(); }
   }
   function later(ms = 4000) { if (!mine() && !Store.d.set.novault && Town.on && worth()) { Store.d.vault = { k: Town.code(40), on: true }; Store.keep(); } const v = mine(); if (!v || timer || busy) return; timer = setTimeout(push, Math.max(ms, GAP - (Date.now() - (v.t || 0)))); }
-  /* 다른 기기에서 이 기록을 이어 했으면 그동안 늘어난 것을 가져와 합친다. 들어와서 처음 올리기 전에 한 번 한다 */
-  const sync = () => met ||= (async () => {
-    const v = mine(); if (!v || !v.t) return true;
-    try { const o = JSON.parse(await Town.call(`saves/${v.k}.json`) || 'null'); if (!o || !o.data || !(o.t > v.t + 2000)) return true; const before = Store.count(); if (Backup.join(o.data, true)) { v.t = o.t; if (Store.count() > before) toast(h('b', {}, '다른 기기에서 하던 기록을 가져왔어요'), h('span', {}, `${Store.count()}층까지 지은 기록이에요`)); if (!document.querySelector('dialog[open], .fin') && /^(#|)$/.test(location.hash)) render(); } return true; } catch { met = null; return false; }
-  })();
-  addEventListener('visibilitychange', () => { if (document.hidden && timer) push(); }); addEventListener('pagehide', () => { if (timer) push(); });
+  /* 다른 기기에서 이 기록을 이어 했으면 그동안 늘어난 것을 가져와 합친다.
+     혼자 쓰는 기록은 들어와서 한 번만, 되찾기 링크로 여러 기기가 같이 쓰는 기록은 올리기 전마다 확인한다 */
+  const stale = v => !checked || v.shared || !!Store.d.set.linkKept;
+  const sync = () => { const v = mine(); return !v || !v.t || !stale(v) ? Promise.resolve(true) : checking ||= (async () => {
+    try {
+      const o = JSON.parse(await Town.call(`saves/${v.k}.json`) || 'null'); checked = true; if (!o || !o.data) return true; if (o.by && v.me && o.by !== v.me) v.shared = true; if (!(o.t > v.t + 2000)) return true; const before = Store.count();
+      if (Backup.join(o.data, true)) { v.t = o.t; if (Store.count() > before) toast(h('b', {}, '다른 기기에서 하던 기록을 가져왔어요'), h('span', {}, `${Store.count()}층까지 지은 기록이에요`)); if (!document.querySelector('dialog[open], .fin') && /^(#|)$/.test(location.hash)) render(); } return true;
+    } catch { return false; } finally { checking = null; }
+  })(); };
+  addEventListener('visibilitychange', () => { if (document.hidden && timer) push(); }); addEventListener('pagehide', () => { if (timer) push(false, true); });
   return {
     ready, mine, show, link, later, sync, get busy() { return busy; }, get waiting() { return !!timer; }, watch: f => { seen.add(f); return () => seen.delete(f); },
     /* 처음부터 다시 할 때: 서버의 옛 기록은 지우고 다음부터 새 자리에 보관한다 */
     forget() { const v = mine(); clearTimeout(timer); timer = 0; if (v && v.t) Town.call('.json?print=silent', { ['saves/' + v.k]: null }).catch(() => {}); },
     async start() { Store.d.set.novault = false; if (!Store.d.vault) Store.d.vault = { k: Town.code(40), on: true }; await push(true); Store.save(); },
     async stop() { const v = mine(); clearTimeout(timer); timer = 0; if (v) await Town.call('.json?print=silent', { ['saves/' + v.k]: null }); delete Store.d.vault; Store.d.set.novault = true; Store.save(); tell(); },
-    async fetch(key) { met = Promise.resolve(true); const k = plainKey(key); if (k.length !== 40) return false; const o = JSON.parse(await Town.call(`saves/${k}.json`) || 'null'); if (!o || !o.data || !Backup.join(o.data)) return false; Store.d.set.novault = false; Store.d.vault = { k, on: true, t: o.t }; Store.save(); return true; }
+    async fetch(key) { checked = true; const k = plainKey(key); if (k.length !== 40) return false; const o = JSON.parse(await Town.call(`saves/${k}.json`) || 'null'); const fresh = !worth(); if (!o || !o.data || !Backup.join(o.data)) return false; /* 새 기기라면 설명 단계와 복습 설정도 이어받는다 */ if (fresh) try { const set = JSON.parse(o.data['chagok.v1']).set || {}; for (const x of ['talk', 'rev', 'slow', 'open', 'mute']) if (x in set) Store.d.set[x] = set[x]; } catch { /* 설정 없음 */ } Store.d.set.novault = false; Store.d.vault = { k, on: true, t: o.t, shared: true }; Store.save(); return true; }
   };
 })();
 

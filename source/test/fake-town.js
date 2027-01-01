@@ -10,7 +10,10 @@ exports.make = (seed, change = r => r) => {
       await ctx.route('https://coding-577c0-default-rtdb.firebaseio.com/**', async r => {
         const q = r.request(), u = new URL(q.url()), key = u.pathname.replace(/\.json$/, '') || '/', now = Date.now(), H = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
         if (fail) { await r.abort('failed'); return; }
-        if (q.method() === 'GET') { const ok = db.read(key, { now }).allowed; let v = at(raw(), key); if (u.searchParams.get('orderBy') === '"t"' && v) v = Object.fromEntries(Object.entries(v).sort((a, b) => a[1].t - b[1].t).slice(-Number(u.searchParams.get('limitToLast')))); log.push(`GET ${key} ${ok}`); await r.fulfill({ status: ok ? 200 : 401, headers: H, body: ok ? JSON.stringify(v) : '{"error":"Permission denied"}' }); return; }
+        if (q.method() === 'GET') { const ok = db.read(key, { now }).allowed; let v = at(raw(), key); if (u.searchParams.get('orderBy') === '"t"' && v) v = Object.fromEntries(Object.entries(v).sort((a, b) => a[1].t - b[1].t).slice(-Number(u.searchParams.get('limitToLast')))); log.push(`GET ${key} ${ok}`);
+          /* 흘려보내기(EventSource): 지금 모습을 한 번 주고 끊으면 브라우저가 곧 다시 잇는다 */
+          if (/event-stream/.test((await q.allHeaders()).accept || '')) { await r.fulfill({ status: ok ? 200 : 401, headers: { ...H, 'content-type': 'text/event-stream' }, body: ok ? `retry: 200\nevent: put\ndata: ${JSON.stringify({ path: '/', data: v })}\n\n` : '{}' }); return; }
+          await r.fulfill({ status: ok ? 200 : 401, headers: H, body: ok ? JSON.stringify(v) : '{"error":"Permission denied"}' }); return; }
         const body = JSON.parse(q.postData()), res = db.update(key, body, now); log.push(`PATCH ${Object.keys(body).map(k => k + (body[k] === null ? '(지움)' : '')).join(' ')} ${res.allowed} ${q.postData().length}자`); if (res.allowed) db = res.newDatabase; else log.push(res.info.split('\n').slice(-12).join('\n'));
         await r.fulfill({ status: res.allowed ? (u.searchParams.get('print') === 'silent' ? 204 : 200) : 401, headers: H, body: res.allowed ? '' : '{"error":"Permission denied"}' });
       });

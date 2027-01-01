@@ -57,8 +57,11 @@ const Town = (() => {
   }
   const print = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = (x * 33 ^ t.charCodeAt(i)) >>> 0; return x.toString(36); };
 
-  /* 내 탑을 마을에 올린다. 열쇠를 같이 보내야 고쳐진다 (1초에 한 번만) */
-  async function send(more) { const m = Store.d.me, wait = 1400 - (Date.now() - lastAt); if (wait > 0) await new Promise(r => setTimeout(r, wait)); lastAt = Date.now(); await call('.json?print=silent', { ['keys/' + m.id]: { s: m.key, t: NOW }, ...more }); }
+  /* 열쇠와 함께 보내기. 한 번에 하나씩, 정해진 틈을 두고 보낸다 */
+  let line = Promise.resolve();
+  const keyed = (more, gap = 1400) => line = line.catch(() => {}).then(async () => { const m = Store.d.me, wait = gap - (Date.now() - lastAt); if (wait > 0) await new Promise(r => setTimeout(r, wait)); lastAt = Date.now(); await call('.json?print=silent', { ['keys/' + m.id]: { s: m.key, t: NOW }, ...more }); });
+  const send = more => keyed(more);
+  /* 내 탑을 마을에 올린다 */
   async function push(force) {
     const m = me(); if (!on || !m || busy) return; clearTimeout(timer); timer = 0;
     const sum = mine(), rooms = pack(), a = print(JSON.stringify(sum)), b = print(rooms); if (!force && m.sent === a + b) return;
@@ -70,7 +73,7 @@ const Town = (() => {
   addEventListener('visibilitychange', () => { if (document.hidden && timer) push(); });
 
   return {
-    on, ANIMALS, me, soft, tidy, pack, call, code, print, cached: () => list,
+    on, ANIMALS, me, soft, tidy, pack, call, code, print, keyed, cached: () => list,
     later() { if (!on || !me() || busy) return; clearTimeout(timer); timer = setTimeout(push, 5000); },
     async list(force) {
       if (!force && Date.now() - listAt < 20000) return list;

@@ -1,0 +1,76 @@
+/* ═══════════════════════════════════════════════════════════
+   5-13. 코드 미로: 발로 걷는 대신 코드로 길을 알려 준다
+   # 벽, . 길, S 시작(오른쪽을 봄), G 도착
+   ═══════════════════════════════════════════════════════════ */
+const Maze = (() => {
+  const LEVELS = [
+    { name: '곧은 길', text: '[[forward();]]는 앞으로 한 칸 가요. 깃발까지 네 칸이에요. 같은 줄을 네 번 써도 되고, [[forward(4);]]라고 써도 돼요.', par: [1, 4], map: ['#######', '#S...G#', '#######'] },
+    { name: '모퉁이', text: '[[right();]]는 그 자리에서 오른쪽으로 돌고, [[left();]]는 왼쪽으로 돌아요. 도는 것만으로는 앞으로 안 가요.', par: [5, 7], map: ['#######', '#S..###', '###.###', '###..G#', '#######'] },
+    { name: '계단', text: '같은 모양이 되풀이돼요. 계단 한 칸을 먼저 만들고 [[for]]로 돌려 보세요.', floor: 12, par: [6, 9], map: ['#########', '#S.######', '##..#####', '###..####', '####..###', '#####..##', '######.G#', '#########'] },
+    { name: '긴 복도', text: '길이 길어요. 세지 말고 물어보면서 가요. [[goal()]]은 도착했는지를 [[true]]나 [[false]]로 알려 줘요.', floor: 15, tip: '[[while (!goal()) { forward(); }]] 처럼 쓰면 도착할 때까지 가요.', par: [3, 5], map: ['#############', '#S.........G#', '#############'] },
+    { name: '달팽이 집', text: '[[front()]]는 앞이 비었으면 [[true]]예요. 막히면 오른쪽으로 도세요.', floor: 15, tip: '갈 수 있으면 가고, 아니면 도는 일을 되풀이해요. if와 else를 while 안에 넣어 보세요.', par: [7, 9], map: ['#########', '#S......#', '#######.#', '#.....#.#', '#.###.#.#', '#.#G..#.#', '#.#####.#', '#.......#', '#########'] },
+    { name: '같은 길 두 번', text: '같은 모양의 길이 두 번 나와요. 길 모양을 한 번만 쓰고 되풀이해 보세요. [[function]]으로 묶어도 좋아요.', floor: 18, par: [7, 12], map: ['###########', '#S....#####', '#####.#####', '#####.#####', '#####.....#', '#########.#', '#########.#', '#########G#', '###########'] },
+    { name: '갈림길', text: '[[canLeft()]]와 [[canRight()]]는 옆이 비었는지 알려 줘요. 막다른 길을 피해서 가세요.', floor: 9, par: [9, 14], map: ['#########', '#S....###', '###.#.###', '###.#...#', '#...###.#', '#.#####.#', '#.......#', '#######G#', '#########'] },
+    { name: '오른손 법칙', text: '오른쪽 벽에 손을 대고 걸으면 언젠가는 나와요. 오른쪽이 비었으면 돌아서 가고, 앞이 비었으면 그냥 가고, 다 막혔으면 왼쪽으로 돌아요.', floor: 10, tip: '오른쪽이 비었으면 right(); forward(); 아니고 앞이 비었으면 forward(); 그것도 아니면 left();', par: [10, 13], map: ['###########', '#S..#.....#', '###.#.###.#', '#...#...#.#', '#.#####.#.#', '#.....#.#.#', '#####.#.#.#', '#.....#...#', '#.#######.#', '#........G#', '###########'] },
+    { name: '빗살', text: '들어갔다 나오는 길이 여러 개예요. 앞에서 쓴 오른손 법칙이 여기서도 통할까요?', floor: 10, par: [10, 13], map: ['#############', '#S..........#', '#.#.#.#.#.#.#', '#.#.#.#.#.#.#', '#.#.#.#.#.#.#', '###########.#', '#G..........#', '#############'] },
+    { name: '큰 정원', text: '넓어졌지만 겁내지 마세요. 사람은 헷갈려도 코드는 안 헷갈려요.', floor: 10, par: [10, 13], map: ['###############', '#S#...........#', '#.#.#########.#', '#.#.#.......#.#', '#.#.#.#####.#.#', '#.#.#.#...#.#.#', '#.#.#.#.#.#.#.#', '#...#...#.#...#', '#########.###.#', '#.........#...#', '#.#########.###', '#............G#', '###############'] },
+    { name: '안개 낀 미로', text: '가까운 곳만 보여요. 그래도 코드는 벽을 만지며 갈 수 있어요.', floor: 10, fog: true, par: [10, 13], map: ['###############', '#S....#.......#', '#####.#.#####.#', '#.....#.#...#.#', '#.#####.#.#.#.#', '#.#.....#.#...#', '#.#.#####.###.#', '#.#.....#...#.#', '#.#####.###.#.#', '#.#...#...#.#.#', '#.#.#.###.#.#.#', '#...#.....#..G#', '###############'] },
+    { name: '살아 있는 미로', text: '실행할 때마다 미로가 바뀌어요. 어떤 미로에서도 통하는 코드를 쓰세요.', floor: 10, fog: true, par: [10, 13], live: true, map: [] }
+  ];
+  const DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]], WORDS = [['forward();', '앞으로 한 칸. forward(3);은 세 칸'], ['right();', '제자리에서 오른쪽으로 돌기'], ['left();', '제자리에서 왼쪽으로 돌기'], ['goal()', '도착했으면 true'], ['front()', '앞이 비었으면 true'], ['canRight()', '오른쪽이 비었으면 true'], ['canLeft()', '왼쪽이 비었으면 true'], ['while (!goal()) {\n  |\n}', '도착할 때까지 되풀이하기'], ['if (front()) {\n  forward();\n} else {\n  right();\n}', '갈 수 있으면 가고, 아니면 돌기']];
+  /* 벽을 허물며 길을 낸다: 모든 칸이 한 길로 이어진 미로 */
+  function grow(w = 15, hh = 13, r = Math.random) { const g = Array.from({ length: hh }, () => Array(w).fill('#')), st = [[1, 1]]; g[1][1] = '.'; while (st.length) { const [x, y] = st[st.length - 1], go = [[2, 0], [-2, 0], [0, 2], [0, -2]].filter(([a, b]) => g[y + b] && g[y + b][x + a] === '#' && x + a > 0 && x + a < w - 1 && y + b > 0 && y + b < hh - 1); if (!go.length) { st.pop(); continue; } const [a, b] = go[Math.floor(r() * go.length)]; g[y + b / 2][x + a / 2] = '.'; g[y + b][x + a] = '.'; st.push([x + a, y + b]); } g[1][1] = 'S'; g[hh - 2][w - 2] = 'G'; return g.map(x => x.join('')); }
+  const find = (map, c) => { for (let y = 0; y < map.length; y++) { const x = map[y].indexOf(c); if (x >= 0) return [x, y]; } return [1, 1]; };
+  /* 코드를 돌려서 걸음을 모두 적는다 */
+  function run(map, src) {
+    let [x, y] = find(map, 'S'), d = 0, n = 0; const steps = [], open = (a, b) => (map[b] || '')[a] !== undefined && map[b][a] !== '#', at = k => { const [a, b] = DIR[(d + k + 4) % 4]; return open(x + a, y + b); }, goal = () => map[y][x] === 'G'; let over = '';
+    const R = Engine.run(src, { maxTrace: 0, maxSteps: 30000, maxMs: 700, globals: ({ emit, stop }) => {
+      const put = k => { emit(k, []); steps.push({ k, x, y, d }); if (++n > 600) { over = 'many'; stop(); } };
+      return { forward: (m = 1) => { const c = Number(m); if (!Number.isFinite(c) || c < 0) throw Object.assign(new Error('forward'), { ko: '[[forward]]의 괄호 안에는 몇 칸인지 숫자를 넣어요.', tip: '[[forward(3);]]처럼 써 보세요.' }); for (let i = 0; i < Math.min(50, Math.round(c)); i++) { if (!at(0)) { const [a, b] = DIR[d]; steps.push({ k: 'bump', x, y, d, bx: x + a, by: y + b }); emit('bump', []); over = 'bump'; stop(); } const [a, b] = DIR[d]; x += a; y += b; put('go'); if (goal()) { over = 'goal'; stop(); } } }, right: () => { d = (d + 1) % 4; put('turn'); }, left: () => { d = (d + 3) % 4; put('turn'); }, goal, front: () => at(0), canRight: () => at(1), canLeft: () => at(-1) };
+    } });
+    R.events.forEach((e, i) => { if (steps[i]) steps[i].line = e.line; }); const error = R.error && R.error.kind !== 'stop' ? R.error : null; return { steps, error, end: over || (goal() ? 'goal' : error ? 'error' : 'short'), said: (R.outs || []).map(o => o.text) };
+  }
+  const lines = src => src.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('//') && !/^[{}()\];,]+$/.test(s)).length, rate = (L, n) => n <= L.par[0] ? 3 : n <= L.par[1] ? 2 : 1;
+  return { LEVELS, DIR, WORDS, grow, find, run, lines, rate };
+})();
+if (typeof module !== 'undefined') module.exports = Maze;
+
+/* ── 미로 화면 ── */
+function mazeView(no) {
+  const M = Maze, best = Plaza.best, N = M.LEVELS.length, cleared = k => best('maze.' + k) > 0, open = k => k === 1 || Store.d.set.open || cleared(k - 1); let top = 1; while (top < N && cleared(top)) top++; no = no && open(no) ? no : top;
+  const L = M.LEVELS[no - 1], animal = (Plaza.who() || {}).animal || 'beaver', T = 16, cv = canvas(10, 10, { class: 'maze-canvas' }), key = 'maze.' + no; let map = L.live ? M.grow() : L.map, play = null, raf = 0, left = false, now = 0, t = 8, pos = null, over = '', trail = [];
+  const fit = () => { cv.width = map[0].length * T; cv.height = map.length * T + 8; }, reset = () => { const [x, y] = M.find(map, 'S'); pos = { x, y, d: 0 }; trail = [[x, y]]; over = ''; }; fit(); reset();
+  const note = h('div', { 'aria-live': 'polite' }), count = h('span', { class: 'saved' }), ed = makeEditor({ value: Store.draft(key) ?? (Store.d.code.maze || {})[no] ?? '', min: 9, label: '미로 코드 편집기', onRun: () => start(), onInput: v => { Store.draft(key, v); ed.clear(); note.replaceChildren(); tell(); } }), fast = h('input', { type: 'checkbox', id: 'maze-fast' });
+  const tell = () => { const n = M.lines(ed.value); count.textContent = n ? `지금 ${n}줄` : ''; };
+  function start() {
+    if (!window.acorn) return; ed.clear(); note.replaceChildren(); if (L.live) { map = M.grow(); fit(); } reset(); Store.d.stats.runs++; Store.attend(); const r = M.run(map, ed.value); if (r.error && !r.steps.length) { fail(r); return; } play = { r, i: 0, at: now }; if (innerWidth <= 860) cv.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+  }
+  function fail(r) {
+    Sound.oops(); const e = r.error; if (e) { ed.mark(e.line, '', 'err'); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, `${e.line}번째 줄에서 멈췄어요`), h('p', {}, rich(e.ko)), e.tip ? h('p', {}, rich(e.tip)) : '')); return; }
+    const last = r.steps[r.steps.length - 1]; if (last && last.line) ed.mark(last.line, r.end === 'bump' ? '쿵!' : '', 'err');
+    note.replaceChildren(h('div', { class: 'note px' }, h('h2', {}, r.end === 'bump' ? '벽에 부딪혔어요.' : r.end === 'many' ? '600걸음을 넘게 헤맸어요.' : r.steps.length ? '아직 깃발까지 못 갔어요.' : '한 걸음도 안 움직였어요.'), h('p', {}, r.end === 'bump' ? `${r.steps.length}번째 움직임에서 앞이 막혀 있었어요.` : r.end === 'many' ? '같은 곳을 돌고 있는 것 같아요. 어느 쪽으로 도는지 다시 살펴보세요.' : '코드가 끝난 자리에서 이어 갈 말을 더 써 보세요.'), L.tip ? h('p', {}, rich(L.tip)) : ''));
+  }
+  function win() {
+    const n = M.lines(ed.value), stars = M.rate(L, n), was = best('maze.' + no); best('maze.' + no, stars); (Store.d.code.maze ||= {})[no] = ed.value; Store.d.mod.maze = Date.now(); Store.draft(key, null); let k = 0; while (k < N && cleared(k + 1)) k++; best('maze', k); Store.save(); Plaza.did('maze'); if (k >= N) award('maze'); Sound.fanfare(); const r = cv.getBoundingClientRect(); Fx.burst([r.x + r.width / 2, r.y + r.height / 2], 26); ed.clear();
+    const b = no < N ? h('button', { class: 'btn px', type: 'button', onclick: () => go('maze-' + (no + 1)) }, `다음, ${M.LEVELS[no].name}`) : h('button', { class: 'btn px', type: 'button', onclick: () => go('plaza') }, '광장으로'); note.replaceChildren(h('div', { class: 'note pass px' }, h('h2', {}, '빠져나왔어요!'), h('p', { class: 'rate big' }, '★'.repeat(stars), h('i', {}, '★'.repeat(3 - stars))), h('p', {}, `${n}줄로 풀었어요.`, stars < 3 ? ` ${L.par[0]}줄 안에 풀면 별 세 개예요.` : ' 더 줄일 데가 없어요.'), h('div', { class: 'go' }, b))); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); if (!was) drawList();
+  }
+  const pace = () => fast.checked || calm.matches ? 24 : play && play.r.steps.length > 60 ? 70 : play && play.r.steps.length > 24 ? 130 : 260;
+  function loop(ms) {
+    if (left) return; raf = requestAnimationFrame(loop); now = ms; t = 8 + Math.floor(ms / 125); let from = null, k = 1;
+    if (play) { const s = play.r.steps; k = (now - play.at) / pace(); while (k >= 1 && play) { const a = s[play.i]; if (a) { if (a.k !== 'bump') { pos = { x: a.x, y: a.y, d: a.d }; if (a.k === 'go') trail.push([a.x, a.y]); } play.i++; play.at += pace(); k -= 1; if (a.k === 'bump') Sound.thud(); else if (pace() > 60 || play.i % 4 === 0) Sound.step(); } if (play.i >= s.length) { const r = play.r; play = null; over = r.end; if (r.end === 'goal') win(); else fail(r); k = 1; } } if (play) { from = s[play.i]; if (from && pace() > 60 && from.line !== play.line) { play.line = from.line; ed.mark(from.line, ''); } } }
+    draw(from, k);
+  }
+  function draw(a, k) {
+    const g = cv.getContext('2d'), b = Art.brush(g, t), W = map[0].length, H = map.length, [gx, gy] = M.find(map, 'G'), snow = SEASON === '겨울'; g.imageSmoothingEnabled = false; b.r(0, 0, cv.width, cv.height, '#2e7439'); let px = pos.x, py = pos.y, dir = pos.d; if (a) { if (a.k === 'go') { px = pos.x + (a.x - pos.x) * k; py = pos.y + (a.y - pos.y) * k; } else if (a.k === 'turn') dir = k > 0.5 ? a.d : pos.d; else { const [dx, dy] = M.DIR[a.d]; const s = Math.sin(k * Math.PI) * 0.35; px += dx * s; py += dy * s; } }
+    const list = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x * T, Y = y * T + 8; if (map[y][x] !== '#') { b.r(X, Y, T, T, (x + y) % 2 ? '#dccbaa' : '#e4d5b6'); b.r(X, Y, T, 1, '#ebdfc4'); } else list.push([y * T + 23, () => { const top = (map[y - 1] || '')[x] !== '#', low = (map[y + 1] || '')[x] !== '#'; if (low) b.r(X, Y, T, T, '#2e7439'); b.r(X, Y - 7, T, low ? T : T + 7, '#3b8f48'); if (top) b.r(X, Y - 7, T, snow ? 3 : 2, snow ? '#ffffff' : '#57b25f'); for (let i = 0; i < 4; i++) b.r(X + (i * 5 + x * 3 + y) % 14, Y - 3 + (i * 3) % 9, 2, 1, '#57b25f'); }]); }
+    trail.forEach(([x, y], i) => b.a(0.5, () => b.r(x * T + 6, y * T + 12, 4, 3, i % 2 ? '#c98a5c' : '#b87748'))); list.push([gy * T + 15, () => { const X = gx * T + 5, Y = gy * T - 4; b.r(X, Y, 2, 20, '#8c9bb4'); const w = (t >> 1) % 2; b.r(X + 2, Y + 1, 9, 6, '#e5533f'); b.r(X + 9 - w, Y + 2 + w, 3, 4, '#e5533f'); b.r(X + 2, Y + 1, 9, 1, '#ff9b87'); }]);
+    const D = [Folk.RIGHT, Folk.DOWN, Folk.LEFT, Folk.UP][dir], hop = over === 'goal' ? [0, 3, 6, 3][t % 4] : 0; list.push([py * T + 16.5, () => Folk.draw(g, animal, px * T + 8, py * T + 16, { dir: over === 'goal' ? Folk.DOWN : D, step: a && a.k === 'go' ? 1 + Math.floor(k * 2) % 2 : 0, up: hop })]); list.sort((p, q) => p[0] - q[0]).forEach(x => x[1]());
+    if (L.fog && over !== 'goal') { const cx = px * T + 8, cy = py * T + 10; for (let y = -1; y <= H; y++) for (let x = 0; x < W; x++) { const d = Math.hypot(x * T + 8 - cx, y * T + 12 - cy), v = clamp((d - 34) / 26, 0, 0.93); if (v) b.a(v, () => b.r(x * T, y * T + 4, T, T, '#c9d6e4')); } }
+  }
+  const list = h('div', { class: 'maze-list' }), drawList = () => list.replaceChildren(...M.LEVELS.map((l, i) => { const on = open(i + 1), s = best('maze.' + (i + 1)); return h('button', { type: 'button', class: 'foe' + (i + 1 === no ? ' now' : ''), disabled: !on, onclick: () => go('maze-' + (i + 1)) }, h('strong', {}, String(i + 1)), h('b', {}, on ? l.name : '???'), h('span', { class: 'rate' }, '★'.repeat(s), h('i', {}, '★'.repeat(3 - s)))); })); drawList(); tell();
+  const need = L.floor && Store.count() < L.floor ? h('p', { class: 'small-print' }, `${L.floor}층에서 배우는 것이 나와요. 먼저 해 봐도 괜찮아요.`) : '';
+  const help = h('details', { class: 'fold' }, h('summary', {}, h('b', {}, '쓸 수 있는 말'), h('span', {}, '누르면 코드에 들어가요')), h('ul', { class: 'deco-help' }, M.WORDS.map(([c, s]) => h('li', {}, h('button', { type: 'button', onclick: () => { Sound.tap(); ed.insert(c); } }, h('code', {}, c.replace('|', '').split('\n')[0] + (c.includes('\n') ? ' …' : ''))), h('span', {}, s)))));
+  const el = h('div', { class: 'rooms maze' }, h('section', { class: 'room-left' }, h('div', { class: 'maze-box' }, cv), h('div', { class: 'room-under' }, h('p', { class: 'label' }, '미로 고르기'), list)), h('section', { class: 'room-right' }, h('header', {}, h('div', {}, h('h1', {}, `${no}. ${L.name}`), h('p', {}, '코드 미로')), h('div', { class: 'room-steps' }, h('button', { class: 'icon', type: 'button', 'aria-label': '광장으로', title: '광장으로', onclick: () => go('plaza') }, svg('back')))), h('div', { class: 'room-desk' }, h('div', { class: 'tweak px' }, h('p', {}, rich(L.text)), need), ed.el, chipRow(['forward();', 'right();', 'left();', 'for (let i = 0; i < |; i++) {\n  \n}', 'while (!goal()) {\n  |\n}', 'if (front()) {\n  |\n}', 'else {\n  |\n}', 'canRight()', 'canLeft()'], ed), h('div', { class: 'runbar' }, h('button', { class: 'btn px', type: 'button', onclick: start }, svg('play'), '출발'), h('label', { class: 'check' }, fast, '빨리 보기'), count, h('button', { class: 'link', type: 'button', onclick: () => { ed.value = ''; Store.draft(key, ''); note.replaceChildren(); reset(); play = null; tell(); } }, '다 지우기')), note, help)));
+  mazeView.now = { no, ed, start, get playing() { return !!play; }, get map() { return map; } };
+  return { el, enter() { raf = requestAnimationFrame(loop); }, leave() { left = true; cancelAnimationFrame(raf); mazeView.now = null; } };
+}
