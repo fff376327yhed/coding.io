@@ -1,0 +1,15 @@
+{
+  "name": "chagok",
+  "private": true,
+  "description": "차곡차곡 자바스크립트를 만들고 시험하는 도구",
+  "scripts": {
+    "make": "node build.js",
+    "test": "node test/engine.test.js && node test/lessons.test.js && node test/requests.test.js"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource/ibm-plex-sans-kr": "^6.0.1",
+    "acorn": "8.14.0",
+    "galmuri": "^2.40.3"
+  }
+}

@@ -1,0 +1,10 @@
+[
+  { "name": "나비", "kind": "cat", "floor": 1, "hobby": "낮잠" },
+  { "name": "곰보", "kind": "bear", "floor": 2, "hobby": "빵 굽기" },
+  { "name": "토토", "kind": "rabbit", "floor": 5, "hobby": "방송" },
+  { "name": "여름", "kind": "fox", "floor": 6, "hobby": "코코아" },
+  { "name": "삐약", "kind": "chick", "floor": 7, "hobby": "전등 켜기" },
+  { "name": "얼음", "kind": "penguin", "floor": 9, "hobby": "썰매" },
+  { "name": "바둑", "kind": "dog", "floor": 10, "hobby": "산책" },
+  { "name": "꿀돈", "kind": "pig", "floor": 14, "hobby": "저금" }
+]

@@ -1,0 +1,8 @@
+[
+  { "name": "코코아", "price": 4500, "kind": "음료", "sold": false },
+  { "name": "딸기우유", "price": 3500, "kind": "음료", "sold": false },
+  { "name": "레모네이드", "price": 4000, "kind": "음료", "sold": true },
+  { "name": "소금빵", "price": 2800, "kind": "빵", "sold": false },
+  { "name": "크림빵", "price": 3000, "kind": "빵", "sold": true },
+  { "name": "당근케이크", "price": 6500, "kind": "케이크", "sold": false }
+]

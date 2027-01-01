@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>차곡차곡 자바스크립트</title>
+<meta name="claude:search" content="자바스크립트를 처음부터 배우는 한국어 학습 사이트. 45층 탑을 한 층씩 쌓는 게임 방식이고, 코드를 직접 쓰고 실행하면 픽셀 그림으로 된 방이 내 코드대로 바뀐다. 31층부터는 진짜 편집기와 작은 브라우저로 HTML, CSS, 데이터 받아 오기를 배워 웹사이트를 만든다. 층마다 빈 화면에서 쓰는 응용 문제, 한 줄씩 되감기, 한국어 에러 설명, 문법 카드, 업적, 복습 점검, 프로젝트를 만들고 내려받는 작업실, 배경음이 있다. 코딩 교육 게임, 웹 개발 배우기, JavaScript tutorial, learn to code.">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/*{{style.css}}*/
+</style>
+</head>
+<body>
+<header id="bar"></header>
+<main id="app">
+  <div class="page"><div>
+    <h1>차곡차곡 자바스크립트</h1>
+    <p class="lead">자바스크립트를 처음부터 한 층씩 배우고, 진짜 웹사이트를 만드는 데까지 올라가요. 미션을 통과하면 내가 쓴 코드가 탑의 새 층이 돼요.</p>
+    <noscript><p class="lead">이 사이트는 자바스크립트를 켜야 쓸 수 있어요.</p></noscript>
+  </div></div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- acorn 8.14.0 (MIT): 코드를 구문 나무로 바꿔 주는 파서.
+     옆에 있는 acorn.js를 쓰고, 그 파일이 없으면 CDN에서 받는다 (index.html 하나만 옮겨도 돌아간다) -->
+<script src="acorn.js"></script>
+<script>if (!window.acorn) document.head.append(Object.assign(document.createElement('script'), { src: 'https://cdn.jsdelivr.net/npm/acorn@8.14.0/dist/acorn.js' }));</script>
+
+<script>
+/*{{engine.js}}*/
+</script>
+<script>
+/*{{world.js}}*/
+</script>
+<script>
+/*{{web.js}}*/
+</script>
+<script>
+/*{{lessons.js}}*/
+</script>
+<script>
+/*{{web-lessons.js}}*/
+</script>
+<script>
+/*{{requests.js}}*/
+</script>
+<script>
+/*{{web-requests.js}}*/
+</script>
+<script>
+/*{{scenes.js}}*/
+</script>
+<script>
+/*{{studio.js}}*/
+</script>
+<script>
+/*{{app.js}}*/
+</script>
+</body>
+</html>

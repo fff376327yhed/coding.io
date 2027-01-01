@@ -1,0 +1,10 @@
+[
+  { "name": "수성", "size": 4879, "temp": 167, "color": "#b5a7a0" },
+  { "name": "금성", "size": 12104, "temp": 464, "color": "#e8c07d" },
+  { "name": "지구", "size": 12756, "temp": 15, "color": "#4f8fd6" },
+  { "name": "화성", "size": 6792, "temp": -65, "color": "#d9683c" },
+  { "name": "목성", "size": 142984, "temp": -110, "color": "#d8a878" },
+  { "name": "토성", "size": 120536, "temp": -140, "color": "#e3cf9a" },
+  { "name": "천왕성", "size": 51118, "temp": -195, "color": "#9fdbe0" },
+  { "name": "해왕성", "size": 49528, "temp": -200, "color": "#4a6fd1" }
+]

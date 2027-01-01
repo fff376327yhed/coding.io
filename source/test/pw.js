@@ -1,0 +1,29 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+const css = () => ['ibm-plex-sans-kr/400', 'ibm-plex-sans-kr/600', 'ibm-plex-sans-kr/700', 'ibm-plex-mono/400', 'ibm-plex-mono/600'].map(f => { const d = f.split('/')[0]; return fs.readFileSync(path.join(root, 'node_modules/@fontsource', f + '.css'), 'utf8').replace(/url\(\.\/files/g, `url(http://127.0.0.1:8123/source/node_modules/@fontsource/${d}/files`); }).join('\n');
+exports.open = async ({ w = 1366, h = 768, dark = false, save = null, hash = '', mobile = false, calm = false, dpr = 1 } = {}) => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const c = await b.newContext({ viewport: { width: w, height: h }, colorScheme: dark ? 'dark' : 'light', hasTouch: mobile, isMobile: mobile, deviceScaleFactor: dpr, reducedMotion: calm ? 'reduce' : 'no-preference', locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+  await c.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', headers: { 'access-control-allow-origin': '*' }, body: css() }));
+  await c.route(/cdn\.jsdelivr\.net\/npm\/(acorn|galmuri)@[^/]+\/(.+)/, r => { const m = /npm\/(acorn|galmuri)@[^/]+\/(.+)/.exec(r.request().url()); r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: m[1] === 'acorn' ? 'text/javascript' : 'font/woff2', body: fs.readFileSync(path.join(root, 'node_modules', m[1], m[2])) }); });
+  const p = await c.newPage(); p.errors = [];
+  p.on('pageerror', e => { p.errors.push(e.message); console.log('pageerror', e.message, (e.stack || '').split('\n')[1] || ''); });
+  p.on('console', m => { if (/error|warning/.test(m.type()) && !/favicon|404/.test(m.text())) { p.errors.push(m.text()); console.log(m.type(), m.text()); } });
+  if (save) await p.addInitScript(s => { try { if (!localStorage.getItem('chagok.v1')) localStorage.setItem('chagok.v1', s); } catch { /* 갇힌 iframe */ } }, JSON.stringify(save));
+  await p.goto((process.env.CHAGOK_URL || 'http://127.0.0.1:8123/index.html') + (hash ? '#' + hash : ''));
+  await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
+  p.done = () => b.close(); return p;
+};
+/* n층까지 지은 저장 기록 */
+exports.saved = (n, over = {}) => {
+  globalThis.acorn = require('acorn'); globalThis.Engine = require('../src/engine.js'); globalThis.World = require('../src/world.js');
+  const { FLOORS } = require('../src/lessons.js'), d = { v: 1, epoch: 0, floors: {}, at: {}, code: {}, keep: {}, seen: {}, badges: { first: 1, error: 1 }, days: [], stats: { runs: 64, errors: 11, fixed: 9, lines: 143, guess: 2, guessBest: 4, repaired: 1, shop: 3, rewind: 8 }, set: { sound: false, slow: false, open: false } };
+  const day = t => { const x = new Date(t); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  [0, 1, 2, 4, 5, 8].forEach(k => d.days.push(day(Date.now() - k * 864e5)));
+  FLOORS.slice(0, n).forEach((F, i) => {
+    d.code[F.id] = {}; let s = {};
+    F.steps.forEach((st, k) => { const a = st.kind === 'order' ? st.lines.join('\n') : st.answer; if (a) d.code[F.id][k] = a; if (st.keep) { const R = World.exec({ ...st, dom: st.dom || F.dom, music: F.music }, a); const S = { outs: R.texts, vals: R.outs.map(o => o.vals[0]), events: R.events, v: x => R.vars[x], dom: R.dom ? Object.fromEntries(Object.entries(R.dom.els).map(([id, e]) => [id, e.textContent])) : null }; s = typeof st.keep === 'function' ? st.keep(S, R) : F.see(S); } });
+    d.at[F.id] = F.steps.length; d.keep[F.id] = JSON.parse(JSON.stringify(s)); d.floors[F.id] = { t: Date.now() - (n - i) * 36e5, gold: i % 3 !== 1, s: d.keep[F.id], box: 0, due: Date.now() + (over.due && over.due.includes(i + 1) ? -1 : 1) * 864e5, lines: 6 };
+  });
+  return Object.assign(d, over.d || {});
+};
