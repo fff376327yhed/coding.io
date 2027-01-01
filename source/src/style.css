@@ -115,6 +115,60 @@ claude-share { --claude-color: var(--ink); --claude-height: 36px; }
 .walk { position: absolute; left: 0; width: 100%; top: calc(35px * var(--g, 3)); z-index: 3; cursor: pointer; }
 .fin-sky > .land { position: relative; margin-top: calc(-47px * var(--g, 3)); width: calc(440px * var(--g, 3)); flex: none; }
 
+.bed { position: absolute; left: 0; width: 100%; top: calc(54px * var(--g, 3)); z-index: 4; pointer-events: none; }
+
+/* 마을 */
+.street-box { position: relative; margin-top: 18px; overflow: hidden; background: linear-gradient(to bottom, light-dark(#5aa9e8, #0c2f42), light-dark(#bfe7fa, #1f6b74) calc(100% - 76px)); }
+.street { overflow: auto hidden; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.5) transparent; overscroll-behavior-x: contain; }
+.street-row { display: flex; align-items: flex-end; gap: 14px; width: max-content; min-width: 100%; min-height: var(--tall, 320px); padding: 24px 20px 0; background: linear-gradient(to top, light-dark(#a8744e, #5a4338) 62px, light-dark(#4fa85a, #2c6a55) 62px 74px, light-dark(#7cc46a, #3d8568) 74px 76px, transparent 76px); }
+.street .decor { width: calc(var(--w, 30) * 2px); margin-bottom: 72px; flex: none; height: auto; }
+.lot { display: grid; justify-items: center; flex: none; width: 116px; height: auto; color: light-dark(#fff8ea, #f2e6d6); text-align: center; }
+.lot canvas { width: 108px; transition: translate 0.15s; }
+.lot:hover canvas { translate: 0 -4px; }
+.lot b { margin-top: 12px; height: 24px; font-size: 15px; line-height: 24px; max-width: 116px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lot span { height: 36px; font-size: 14px; line-height: 20px; }
+.lot.mine b { color: #ffdf5c; }
+.my-lot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; padding: 14px 18px; background: light-dark(#fff3b8, #4a4420); }
+.my-lot .go { justify-content: flex-end; }
+.my-lot .go .btn { flex: none; }
+.pet { width: 42px; height: 48px; flex: none; }
+.pet.boss { width: 48px; height: 52px; }
+.town-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 26px 0 10px; }
+.folks { display: grid; gap: 8px; }
+.folks button:not(.btn) { width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(200px, 300px); align-items: center; gap: 4px 14px; padding: 10px 18px 12px 12px; text-align: start; background: var(--inset); }
+.folks button:not(.btn):hover { background: light-dark(#ece3cf, #0f3a46); }
+.folks .pet { justify-self: center; }
+.folks b { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.folks b i { font: 600 13px/1.4 var(--sans); padding: 1px 8px; background: #ffd400; color: #2b2a3d; }
+.folks small { display: block; font-size: 14px; color: var(--soft); }
+.far { display: grid; gap: 3px; }
+progress { appearance: none; width: 100%; height: 10px; border: 0; background: light-dark(#ddd3bf, #1d4a56); display: block; }
+progress::-webkit-progress-bar { background: light-dark(#ddd3bf, #1d4a56); }
+progress::-webkit-progress-value { background: var(--brick); }
+progress::-moz-progress-bar { background: var(--brick); }
+.zoo { display: flex; flex-wrap: wrap; gap: 6px; }
+.zoo button { width: 58px; height: 60px; display: grid; place-items: center; background: var(--inset); }
+.zoo button[aria-pressed="true"] { background: light-dark(#fff3b8, #6a5f2a); box-shadow: inset 0 0 0 3px var(--ink); }
+.dlg input[type=text] { height: 48px; padding: 0 16px; background: var(--inset); border: 2px solid var(--line); font-size: 17px; width: 100%; }
+
+/* 이웃의 탑 */
+.going { display: grid; place-items: center; grid-column: 1 / -1; background: var(--sky); font-weight: 600; }
+.going > div { display: grid; gap: 16px; justify-items: center; padding: 20px; }
+.host { display: flex; align-items: center; gap: 14px; }
+.host .pet { width: 70px; height: 80px; }
+.host .pet.boss { width: 72px; height: 78px; }
+.host p { font-size: 15px; color: var(--soft); }
+.way { display: grid; gap: 6px; }
+.way p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.way span, .way .small { font-size: 14px; color: var(--soft); }
+.gift { display: grid; gap: 8px; }
+.pots { display: flex; gap: 6px; }
+.pots button { flex: 1; max-width: 64px; height: 60px; display: grid; place-items: center; background: light-dark(#e3f3dc, #1b4a3c); }
+.pots canvas { width: 36px; height: 44px; }
+.pots button:hover canvas { animation: bob 0.5s steps(2) infinite; }
+.pots button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink); }
+.gave { min-height: 1.6em; font-size: 15px; color: var(--soft); }
+
 /* 층 눈금 */
 .rail { position: absolute; z-index: 6; top: 14px; bottom: 26px; right: 8px; width: 44px; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 24px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .rail.drag { cursor: grabbing; }
@@ -184,6 +238,7 @@ button.floor:focus-visible { outline-offset: -3px; z-index: 2; }
 .next .btn { margin-top: 10px; align-self: stretch; }
 .crack { background: light-dark(#ffe9dc, #4b3029); padding: 16px 18px; display: grid; gap: 10px; }
 .crack .btn { justify-self: start; }
+.lots { background: light-dark(#e3f3dc, #1b4a3c); }
 .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
 .nums div { border-top: 2px solid var(--line); padding-top: 8px; }
 .nums dt { color: var(--soft); font-size: 14px; }
@@ -637,6 +692,12 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .home { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .side { padding: 16px 18px 18px; gap: 10px; max-height: 54vh; box-shadow: 0 -2px 0 rgb(43 42 61 / 0.14); z-index: 3; }
   .side .more { display: none; }
+  .side.visit { gap: 12px; }
+  .host .pet, .host .pet.boss { width: 48px; height: 52px; }
+  .host p, .gave { font-size: 14px; }
+  .side.visit .gift { gap: 6px; }
+  .gave { min-height: 0; }
+  .pots button { height: 52px; }
   .side.first { max-height: 64vh; }
   .side h1 { font-size: 24px; }
   .hello { gap: 8px; }
@@ -685,7 +746,12 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .scene .heaven { padding-right: 24px; }
   .scene .soil { margin-right: -24px; padding-right: 40px; }
   #bar { padding-inline: 8px; }
-  #bar nav a { padding: 0 9px; font-size: 15px; }
+  #bar nav a { padding: 0 8px; font-size: 15px; }
+  .my-lot { grid-template-columns: auto minmax(0, 1fr); padding: 12px 14px; }
+  .my-lot .go { grid-column: 1 / -1; justify-content: flex-start; }
+  .folks button:not(.btn) { grid-template-columns: 48px minmax(0, 1fr); padding: 10px 14px 12px 8px; }
+  .far { grid-column: 2; }
+  .far strong { display: none; }
   .brand span { display: none; }
   .where b { font-size: 16px; font-family: var(--sans); }
   .where span { display: none; }
@@ -708,3 +774,4 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .orders-list header span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .drop::before { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 420px) { #bar .brand { display: none; } #bar nav { flex: 1; margin: 0; } #bar nav a { flex: 1 1 auto; padding: 0 2px; } }

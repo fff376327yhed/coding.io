@@ -28,6 +28,6 @@ const { open, saved } = require('./pw.js');
       for (const q of F.asks) { const t = await p.textContent('.talk h1'); if (t !== q.title) no(`${n}층 의뢰 제목이 ${t}`); await acts(q.acts); await type(q.answer); await p.click('.runbar .btn'); if (!await passed(`${n}층 의뢰 ${q.title}`)) { await p.done(); process.exit(1); } await p.locator('.note > .btn').last().click(); await p.waitForTimeout(30); }
     } else await go.first().click();
   }
-  await p.waitForTimeout(600); const d = await p.evaluate(() => ({ f: Store.count(), a: Store.solved(), b: Object.keys(Store.d.badges).join(','), r: Store.rank(), size: JSON.stringify(Store.d).length, lines: Store.d.stats.lines, hash: location.hash }));
-  console.log('완공', d.f, '의뢰', d.a, '직급', d.r, '줄', d.lines, '저장 크기', d.size, d.hash, '업적', d.b); const e = p.errors.filter(x => !/focus-without|404|reading 'addEventListener'|Failed to fetch/.test(x)); console.log('오류', e.length, e.slice(0, 4).join(' | '), '문제', bad); await p.done();
+  await p.waitForTimeout(600); const d = await p.evaluate(() => ({ f: Store.count(), a: Store.solved(), b: Object.keys(Store.d.badges).join(','), r: Store.rank(), size: JSON.stringify(Store.d).length, rooms: Town.pack().length, lines: Store.d.stats.lines, hash: location.hash }));
+  console.log('완공', d.f, '의뢰', d.a, '직급', d.r, '줄', d.lines, '저장 크기', d.size, '마을에 보낼 방', d.rooms, d.hash, '업적', d.b); const e = p.errors.filter(x => !/focus-without|404|reading 'addEventListener'|Failed to fetch/.test(x)); console.log('오류', e.length, e.slice(0, 4).join(' | '), '문제', bad); await p.done();
 })();

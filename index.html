@@ -130,6 +130,60 @@ claude-share { --claude-color: var(--ink); --claude-height: 36px; }
 .walk { position: absolute; left: 0; width: 100%; top: calc(35px * var(--g, 3)); z-index: 3; cursor: pointer; }
 .fin-sky > .land { position: relative; margin-top: calc(-47px * var(--g, 3)); width: calc(440px * var(--g, 3)); flex: none; }
 
+.bed { position: absolute; left: 0; width: 100%; top: calc(54px * var(--g, 3)); z-index: 4; pointer-events: none; }
+
+/* 마을 */
+.street-box { position: relative; margin-top: 18px; overflow: hidden; background: linear-gradient(to bottom, light-dark(#5aa9e8, #0c2f42), light-dark(#bfe7fa, #1f6b74) calc(100% - 76px)); }
+.street { overflow: auto hidden; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.5) transparent; overscroll-behavior-x: contain; }
+.street-row { display: flex; align-items: flex-end; gap: 14px; width: max-content; min-width: 100%; min-height: var(--tall, 320px); padding: 24px 20px 0; background: linear-gradient(to top, light-dark(#a8744e, #5a4338) 62px, light-dark(#4fa85a, #2c6a55) 62px 74px, light-dark(#7cc46a, #3d8568) 74px 76px, transparent 76px); }
+.street .decor { width: calc(var(--w, 30) * 2px); margin-bottom: 72px; flex: none; height: auto; }
+.lot { display: grid; justify-items: center; flex: none; width: 116px; height: auto; color: light-dark(#fff8ea, #f2e6d6); text-align: center; }
+.lot canvas { width: 108px; transition: translate 0.15s; }
+.lot:hover canvas { translate: 0 -4px; }
+.lot b { margin-top: 12px; height: 24px; font-size: 15px; line-height: 24px; max-width: 116px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lot span { height: 36px; font-size: 14px; line-height: 20px; }
+.lot.mine b { color: #ffdf5c; }
+.my-lot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; padding: 14px 18px; background: light-dark(#fff3b8, #4a4420); }
+.my-lot .go { justify-content: flex-end; }
+.my-lot .go .btn { flex: none; }
+.pet { width: 42px; height: 48px; flex: none; }
+.pet.boss { width: 48px; height: 52px; }
+.town-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 26px 0 10px; }
+.folks { display: grid; gap: 8px; }
+.folks button:not(.btn) { width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(200px, 300px); align-items: center; gap: 4px 14px; padding: 10px 18px 12px 12px; text-align: start; background: var(--inset); }
+.folks button:not(.btn):hover { background: light-dark(#ece3cf, #0f3a46); }
+.folks .pet { justify-self: center; }
+.folks b { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.folks b i { font: 600 13px/1.4 var(--sans); padding: 1px 8px; background: #ffd400; color: #2b2a3d; }
+.folks small { display: block; font-size: 14px; color: var(--soft); }
+.far { display: grid; gap: 3px; }
+progress { appearance: none; width: 100%; height: 10px; border: 0; background: light-dark(#ddd3bf, #1d4a56); display: block; }
+progress::-webkit-progress-bar { background: light-dark(#ddd3bf, #1d4a56); }
+progress::-webkit-progress-value { background: var(--brick); }
+progress::-moz-progress-bar { background: var(--brick); }
+.zoo { display: flex; flex-wrap: wrap; gap: 6px; }
+.zoo button { width: 58px; height: 60px; display: grid; place-items: center; background: var(--inset); }
+.zoo button[aria-pressed="true"] { background: light-dark(#fff3b8, #6a5f2a); box-shadow: inset 0 0 0 3px var(--ink); }
+.dlg input[type=text] { height: 48px; padding: 0 16px; background: var(--inset); border: 2px solid var(--line); font-size: 17px; width: 100%; }
+
+/* 이웃의 탑 */
+.going { display: grid; place-items: center; grid-column: 1 / -1; background: var(--sky); font-weight: 600; }
+.going > div { display: grid; gap: 16px; justify-items: center; padding: 20px; }
+.host { display: flex; align-items: center; gap: 14px; }
+.host .pet { width: 70px; height: 80px; }
+.host .pet.boss { width: 72px; height: 78px; }
+.host p { font-size: 15px; color: var(--soft); }
+.way { display: grid; gap: 6px; }
+.way p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.way span, .way .small { font-size: 14px; color: var(--soft); }
+.gift { display: grid; gap: 8px; }
+.pots { display: flex; gap: 6px; }
+.pots button { flex: 1; max-width: 64px; height: 60px; display: grid; place-items: center; background: light-dark(#e3f3dc, #1b4a3c); }
+.pots canvas { width: 36px; height: 44px; }
+.pots button:hover canvas { animation: bob 0.5s steps(2) infinite; }
+.pots button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ink); }
+.gave { min-height: 1.6em; font-size: 15px; color: var(--soft); }
+
 /* 층 눈금 */
 .rail { position: absolute; z-index: 6; top: 14px; bottom: 26px; right: 8px; width: 44px; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 24px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .rail.drag { cursor: grabbing; }
@@ -199,6 +253,7 @@ button.floor:focus-visible { outline-offset: -3px; z-index: 2; }
 .next .btn { margin-top: 10px; align-self: stretch; }
 .crack { background: light-dark(#ffe9dc, #4b3029); padding: 16px 18px; display: grid; gap: 10px; }
 .crack .btn { justify-self: start; }
+.lots { background: light-dark(#e3f3dc, #1b4a3c); }
 .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
 .nums div { border-top: 2px solid var(--line); padding-top: 8px; }
 .nums dt { color: var(--soft); font-size: 14px; }
@@ -652,6 +707,12 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .home { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .side { padding: 16px 18px 18px; gap: 10px; max-height: 54vh; box-shadow: 0 -2px 0 rgb(43 42 61 / 0.14); z-index: 3; }
   .side .more { display: none; }
+  .side.visit { gap: 12px; }
+  .host .pet, .host .pet.boss { width: 48px; height: 52px; }
+  .host p, .gave { font-size: 14px; }
+  .side.visit .gift { gap: 6px; }
+  .gave { min-height: 0; }
+  .pots button { height: 52px; }
   .side.first { max-height: 64vh; }
   .side h1 { font-size: 24px; }
   .hello { gap: 8px; }
@@ -700,7 +761,12 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .scene .heaven { padding-right: 24px; }
   .scene .soil { margin-right: -24px; padding-right: 40px; }
   #bar { padding-inline: 8px; }
-  #bar nav a { padding: 0 9px; font-size: 15px; }
+  #bar nav a { padding: 0 8px; font-size: 15px; }
+  .my-lot { grid-template-columns: auto minmax(0, 1fr); padding: 12px 14px; }
+  .my-lot .go { grid-column: 1 / -1; justify-content: flex-start; }
+  .folks button:not(.btn) { grid-template-columns: 48px minmax(0, 1fr); padding: 10px 14px 12px 8px; }
+  .far { grid-column: 2; }
+  .far strong { display: none; }
   .brand span { display: none; }
   .where b { font-size: 16px; font-family: var(--sans); }
   .where span { display: none; }
@@ -723,6 +789,7 @@ body:has(.shop) #toast { left: auto; right: 20px; }
   .orders-list header span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .drop::before { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 420px) { #bar .brand { display: none; } #bar nav { flex: 1; margin: 0; } #bar nav a { flex: 1 1 auto; padding: 0 2px; } }
 </style>
 </head>
 <body>
@@ -12607,6 +12674,46 @@ const Art = (() => {
     for (const x of [mid - 98, mid + 96]) { r(x, 20, 2, 28, '#4b4a66'); if (season === '겨울') r(x - 3, 15, 8, 2, snow); r(x - 3, 17, 8, 3, '#35344b'); r(x - 2, 20, 6, 3, night ? '#fff2a8' : '#f6efd2'); if (night) g.glow(x + 1, 22, 11, '#ffe9a0', 0.22); }
   }
 
+  /* 이웃이 놓고 가는 꽃 */
+  const FLOWER = [
+    [['.p.p.p.', '.ppppp.', '.ppppp.', '..ppp..', '...s...', '.l.s.l.', '.lls.l.', '..lsl..', '...s...'], '#e5533f', '#a33d29'],
+    [['..ppp..', '.pcccp.', '.pcccp.', '.pcccp.', '..ppp..', '...s...', '.l.s...', '.lls.l.', '...sl..'], '#ffd400', '#8a5332'],
+    [['...p...', '.ppppp.', '..pcp..', '.ppppp.', '...p...', '...s...', '.l.s.l.', '..lsl..', '...s...'], '#ffffff', '#ffc400'],
+    [['.......', '.pp.pp.', '.ppppp.', '..pcp..', '..p.p..', '...s...', '...s.l.', '.l.sl..', '..ls...'], '#a98af0', '#ffe27a'],
+    [['.pp.pp.', '.ppppp.', '..pcp..', '.ppppp.', '.pp.pp.', '...s...', '.l.s...', '..lsl..', '...s...'], '#f6a6bb', '#e5533f']
+  ];
+  const petal = (g, k, x, y) => { const [rows, p, c] = FLOWER[(k - 1) % FLOWER.length] || FLOWER[0]; g.map(rows, x, y, { p, c, s: '#2f7a3a', l: '#4fa85a' }); };
+  function flower(canvas, k) { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); petal(brush(c), k, 1, 1); }
+  /* 마당 앞줄에 가운데부터 바깥으로 심는다 */
+  function flowers(canvas, list, t = 0) {
+    const c = canvas.getContext('2d'), mid = canvas.width / 2; c.clearRect(0, 0, canvas.width, canvas.height); const g = brush(c, t);
+    list.slice(0, 84).map((k, i) => { const row = Math.floor(i / 42), n = i % 42, side = n % 2 ? 1 : -1, x = mid - 3 + side * Math.ceil(n / 2) * 9 + row * 4; return [k, x, row ? 3 : 11, i]; }).sort((a, b) => a[2] - b[2]).forEach(([k, x, y, i]) => petal(g, k, x + ((t >> 2) + i) % 9 % 2, y));
+  }
+  /* 마을에 서 있는 작은 탑. 밑동 12칸 위로 한 층에 3칸씩 올라간다 */
+  const miniHeight = n => 12 + n * 3 + 24;
+  function mini(canvas, t, { n, total, zones, kind, night = false, mine = false }) {
+    const c = canvas.getContext('2d'), H = canvas.height, w = canvas.width; c.clearRect(0, 0, w, H); const g = brush(c, t), { r, line } = g, X = 5, TW = 26, y0 = H - 1;
+    g.shade(X - 1, y0, TW + 24);
+    r(X, y0 - 12, TW, 12, '#c9684c'); r(X, y0 - 12, TW, 1, '#ea9a7c'); r(X, y0 - 1, TW, 1, '#8d3a28'); r(X - 1, y0 - 12, TW + 2, 2, '#7f2e1f');
+    r(X + 10, y0 - 8, 6, 8, '#5b2c1c'); r(X + 11, y0 - 7, 4, 7, night ? '#ffd97a' : '#bfe9fb'); r(X + 13, y0 - 7, 1, 7, '#5b2c1c'); for (const x of [X + 3, X + 19]) { r(x, y0 - 8, 4, 4, '#5b2c1c'); r(x + 1, y0 - 7, 2, 2, night ? '#ffe27a' : '#dff4fd'); }
+    for (let i = 0; i < n; i++) { const y = y0 - 15 - i * 3, [m, l] = zones[i] || zones[zones.length - 1]; r(X, y, TW, 3, m); r(X, y, TW, 1, l); for (let k = 0; k < 4; k++) { const lit = (i * 7 + k * 5) % 11 < 7; r(X + 3 + k * 6, y + 1, 3, 1, night ? (lit ? '#ffe27a' : '#2b2a3d') : lit ? '#dff4fd' : '#9cc8dc'); } }
+    const top = y0 - 12 - n * 3;
+    if (n >= total) { r(X - 1, top - 2, TW + 2, 2, '#ffd400'); r(X + 12, top - 9, 2, 7, '#cf9f00'); g.emo('별', X + 9, top - 16); }
+    else {
+      r(X + 1, top - 5, 1, 5, '#8c9bb4'); r(X + TW - 2, top - 5, 1, 5, '#8c9bb4'); r(X, top - 6, TW, 1, '#aab1c7'); line(X + 2, top - 1, X + 11, top - 5, '#8c9bb4');
+      const s = [0, 1, 1, 0, -1, -1][(t >> 2) % 6]; r(X + 17, top - 18, 2, 18, '#ffc400'); r(X + 3, top - 18, 22, 1, '#ffc400'); r(X + 21, top - 17, 4, 3, '#66748f'); r(X + 6 + s, top - 17, 1, 6, '#6c7896'); r(X + 4 + s, top - 11, 5, 2, '#d2553a');
+    }
+    if (mine) { const f = (t >> 1) % 2; r(X - 3, top - 14, 1, 14, '#6c7896'); r(X - 2, top - 14, 7 + f, 5, '#e5533f'); r(X - 2, top - 14, 7 + f, 1, '#f58474'); }
+    if (kind === 'beaver') beaver(g, w - 21, y0 - 20, t, t % 64 < 10 ? 'happy' : 'idle'); else g.who(BODY[kind] ? kind : 'cat', w - 15, y0 - 13, { hop: t % 64 < 10 });
+  }
+  /* 마을 길가의 나무, 가로등, 빈터 */
+  function plot(canvas, name, { night = false, season = '' } = {}) {
+    const c = canvas.getContext('2d'), H = canvas.height; c.clearRect(0, 0, canvas.width, H); const g = brush(c), { r, disc, txt } = g, leaf = night ? ['#2c6a55', '#1f4f43', '#3d8568'] : season === '가을' ? ['#f09a45', '#c8692a', '#ffc46b'] : ['#4fa85a', '#35803f', '#7cc46a'], snow = night ? '#c9d8ea' : '#ffffff';
+    if (name === 'tree') { r(13, H - 18, 4, 18, '#7a4629'); disc(15, H - 30, 9, leaf[1]); disc(10, H - 26, 7, leaf[0]); disc(21, H - 25, 7, leaf[1]); disc(15, H - 32, 7, leaf[0]); disc(12, H - 34, 3, leaf[2]); if (season === '겨울') { r(10, H - 40, 10, 2, snow); r(7, H - 38, 6, 2, snow); r(18, H - 38, 6, 2, snow); r(4, H - 32, 6, 2, snow); } if (season === '봄') for (let i = 0; i < 9; i++) r(7 + (i * 7) % 18, H - 36 + (i * 5) % 14, 2, 2, '#f6a6bb'); }
+    if (name === 'lamp') { r(8, H - 34, 2, 34, '#4b4a66'); r(5, H - 37, 8, 3, '#35344b'); r(6, H - 34, 6, 3, night ? '#fff2a8' : '#f6efd2'); if (season === '겨울') r(5, H - 39, 8, 2, snow); if (night) g.glow(9, H - 32, 11, '#ffe9a0', 0.24); }
+    if (name === 'empty') { r(6, H - 12, 2, 12, '#7a4629'); r(32, H - 12, 2, 12, '#7a4629'); r(2, H - 26, 36, 15, '#d79a60'); r(2, H - 26, 36, 1, '#f0bd84'); r(2, H - 12, 36, 1, '#a9693f'); txt('빈터', 20, H - 25, '#4d2b18', { align: 'center' }); }
+  }
+
   /* 하늘에 떠 있는 것들 */
   const SKY = {
     cloud: [['....wwwww.......', '..wwwwwwwwww....', '.wwwwwwwwwwwwww.', 'wwwwwwwwwwwwwwww', '.ssssssssssssss.'], { w: '#ffffff', s: '#dcecf5' }],
@@ -12654,7 +12761,7 @@ const Art = (() => {
   function floating(canvas, name) { const [rows, ink] = SKY[name]; canvas.width = rows[0].length; canvas.height = rows.length; brush(canvas.getContext('2d')).map(rows, 0, 0, ink); }
 
   void DIGIT;
-  return { W, H, ZONE, room, resident, lamps, pictures, site, crack, face, beaver, brush, crane, ground, bird, stroll, weather, lift, firework, emote, floating, ICON, BODY, KIND };
+  return { W, H, ZONE, room, resident, lamps, pictures, site, crack, face, beaver, brush, crane, ground, flower, flowers, FLOWERS: FLOWER.length, mini, miniHeight, plot, bird, stroll, weather, lift, firework, emote, floating, ICON, BODY, KIND };
 })();
 </script>
 <script>
@@ -12814,6 +12921,196 @@ const Guide = (() => {
   }
   return { level, core, keep, calmly, picker, tell, drawer, shut, extras };
 })();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   5-4. 마을: 이웃의 탑 구경하기
+   Firebase Realtime Database를 REST로만 쓴다. 규칙은 source/town-rules.json
+     towers/{번호}               이름, 동물, 층, 미션, 의뢰, 금별, 출근일, 마지막으로 쌓은 때
+     rooms/{번호}                꾸민 방들 (JSON을 글자로 바꾼 것)
+     flowers/{받는 탑}/{놓은 탑}  꽃 종류
+     keys/{번호}                 그 탑을 고칠 수 있는 비밀 열쇠. 아무도 읽을 수 없다
+   ═══════════════════════════════════════════════════════════ */
+const TOWN_URL = 'https://coding-577c0-default-rtdb.firebaseio.com', SITE_URL = 'https://fff376327yhed.github.io/coding.io/';
+const Town = (() => {
+  const on = !!TOWN_URL && !(window.claude && window.claude.use), NOW = { '.sv': 'timestamp' };
+  const ANIMALS = [['beaver', '비버'], ['cat', '고양이'], ['rabbit', '토끼'], ['dog', '강아지'], ['bear', '곰'], ['fox', '여우'], ['penguin', '펭귄'], ['frog', '개구리'], ['chick', '병아리'], ['duck', '오리'], ['pig', '돼지']], KINDS = new Set(ANIMALS.map(a => a[0]));
+  const code = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+  const int = (v, max) => clamp(Math.floor(Number(v)) || 0, 0, max);
+  const RUDE = /씨+발|시발(?!점)|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|좆|존나|개새|새끼야|지랄|ㅈㄹ|니애미|느금|섹스|창녀|fuck|shit|bitch|porn/gi, soft = t => String(t).replace(RUDE, '♥♥');
+  let list = [], listAt = 0, timer = 0, busy = false, lastAt = 0, fails = 0, roomSent = '', bedAt = 0;
+  const me = () => Store.d.me && Store.d.me.on ? Store.d.me : null;
+
+  async function call(path, body) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000), text = body && JSON.stringify(body);
+    try {
+      const r = await fetch(`${TOWN_URL}/${path}`, { signal: stop.signal, ...(body ? { method: 'PATCH', body: text, keepalive: text.length < 15000 } : {}) });
+      if (!r.ok) throw Object.assign(new Error('town'), { status: r.status }); return r.status === 204 ? null : await r.json();
+    } finally { clearTimeout(t); }
+  }
+
+  /* ── 받은 것 다듬기: 남이 쓴 값이므로 크기와 종류를 믿지 않는다 ── */
+  const neat = (id, v) => ({ id, n: soft(String(v.n ?? '').slice(0, 10)).trim() || '이름 없는 이웃', a: KINDS.has(v.a) ? v.a : 'cat', f: int(v.f, FLOORS.length), q: int(v.q, 999), g: int(v.g, 99), d: int(v.d, 9999), p: int(v.p, MISSIONS), t: Number(v.t) || 0 });
+  const CAP = { n: 24, h: 9, count: 8, water: 24 }, flat = v => typeof v === 'string' || typeof v === 'number' ? soft(String(v).slice(0, 80)) : '';
+  const SHAPE = { num: 'n h count water total price coin temp sum rings', rows: 'lines rows cs did fish outs notes items line a b', dots: 'hs hits', flags: 'on', bool: 'rain umb fan zzz open card finger alarm rare lit go fire done' }, shapeOf = {};
+  for (const [k, names] of Object.entries(SHAPE)) names.split(' ').forEach(n => { shapeOf[n] = k; });
+  /* 방마다 쓰는 값의 이름은 정해져 있다. 이름에 맞는 꼴로 고치고 모자라거나 넘치는 것은 버린다 */
+  const tidy = o => Object.fromEntries(Object.entries(o).slice(0, 16).map(([k, v]) => {
+    const list = Array.isArray(v) ? v.slice(0, 64) : [];
+    return [k, { num: () => v === null ? null : Number.isFinite(v) ? clamp(v, k in CAP ? 0 : -1e7, CAP[k] ?? 1e7) : 0, rows: () => list.map(flat), dots: () => list.map(x => clamp(Number(x) || 0, 0, 10)), flags: () => list.map(x => x === true), bool: () => v === true }[shapeOf[k]]?.() ?? (v === null || shapeOf[k] === 'num' ? null : flat(v))];
+  }));
+  const pixels = s => s && Array.isArray(s.items) ? { bg: String(s.bg || '').slice(0, 24), items: s.items.slice(0, 60).filter(Array.isArray).map(r => [String(r[0]).slice(0, 1), ...[1, 2, 3, 4].map(i => clamp(Number(r[i]) || 0, -1, 2)), String(r[5] ?? '').slice(0, 24)]) } : undefined;
+  function unpack(text) {
+    let o = null; try { o = JSON.parse(text); } catch { /* 깨진 값 */ } const { s = {}, q = {}, g = [] } = o && typeof o === 'object' ? o : {}, gold = new Set(Array.isArray(g) ? g : []);
+    return FLOORS.map((F, i) => s && s[F.id] && typeof s[F.id] === 'object' ? { s: F.web ? { shot: pixels(s[F.id].shot) } : tidy(s[F.id]), gold: gold.has(i + 1), lit: (REQUESTS[F.id] || []).map((x, k) => k < int((q || {})[F.id], 9)) } : null);
+  }
+  /* ── 보낼 것 싸기 ── */
+  const passed = () => FLOORS.reduce((a, F) => a + (Store.floor(F.id) ? F.steps.length : Math.min(Store.d.at[F.id] || 0, F.steps.length)), 0);
+  const mine = () => ({ n: Store.d.me.name, a: Store.d.me.animal, f: Store.count(), q: Store.solved(), g: FLOORS.filter(F => (Store.floor(F.id) || {}).gold).length, d: Store.d.days.length, p: passed() });
+  const hex = c => { const m = /^rgba?\((\d+), (\d+), (\d+)/.exec(c); return m ? '#' + m.slice(1, 4).map(x => (+x).toString(16).padStart(2, '0')).join('') : String(c).slice(0, 24); }, r2 = x => Math.round(x * 100) / 100;
+  function pack() {
+    for (const most of [44, 28, 16, 8]) {
+      const s = {}, q = {}, g = [];
+      FLOORS.forEach((F, i) => { const r = Store.floor(F.id); if (!r) return; const sh = F.web && r.s && r.s.shot; s[F.id] = F.web ? (sh ? { shot: { bg: hex(sh.bg), items: sh.items.slice(0, most).map(([k, x, y, w, hh, v]) => [k, r2(x), r2(y), r2(w), r2(hh), hex(v)]) } } : {}) : tidy(r.s || {}); const n = lampsOf(F).filter(Boolean).length; if (n) q[F.id] = n; if (r.gold) g.push(i + 1); });
+      const text = JSON.stringify({ s, q, g }); if (text.length <= 39500) return text;
+    }
+    return '{}';
+  }
+  const print = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = (x * 33 ^ t.charCodeAt(i)) >>> 0; return x.toString(36); };
+
+  /* 내 탑을 마을에 올린다. 열쇠를 같이 보내야 고쳐진다 (1초에 한 번만) */
+  async function send(more) { const m = Store.d.me, wait = 1400 - (Date.now() - lastAt); if (wait > 0) await new Promise(r => setTimeout(r, wait)); lastAt = Date.now(); await call('.json?print=silent', { ['keys/' + m.id]: { s: m.key, t: NOW }, ...more }); }
+  async function push(force) {
+    const m = me(); if (!on || !m || busy) return; clearTimeout(timer); timer = 0;
+    const sum = mine(), rooms = pack(), a = print(JSON.stringify(sum)), b = print(rooms); if (!force && m.sent === a + b) return;
+    busy = true;
+    try { await send({ ['towers/' + m.id]: { ...sum, t: NOW }, ...(force || roomSent !== b ? { ['rooms/' + m.id]: rooms } : {}) }); roomSent = b; m.sent = a + b; fails = 0; Store.save(); const x = list.find(v => v.id === m.id); if (x) Object.assign(x, sum, { t: Date.now() }); }
+    catch (e) { fails++; if (force) throw e; if (fails < 5) timer = setTimeout(push, 30000 * fails); }
+    finally { busy = false; }
+  }
+  addEventListener('visibilitychange', () => { if (document.hidden && timer) push(); });
+
+  return {
+    on, ANIMALS, me, soft, pack, cached: () => list,
+    later() { if (!on || !me() || busy) return; clearTimeout(timer); timer = setTimeout(push, 5000); },
+    async list(force) {
+      if (!force && Date.now() - listAt < 20000) return list;
+      const o = await call('towers.json?orderBy=%22t%22&limitToLast=100'); list = Object.entries(o || {}).filter(([id, v]) => v && typeof v === 'object' && !(Store.d.hide || {})[id]).map(([id, v]) => neat(id, v)); listAt = Date.now(); return list;
+    },
+    async visit(id) { const [t, rooms, fl] = await Promise.all([call(`towers/${id}.json`), call(`rooms/${id}.json`), call(`flowers/${id}.json`)]); return t ? { info: neat(id, t), rec: unpack(rooms), flowers: Object.fromEntries(Object.entries(fl || {}).map(([k, v]) => [k, int(v, 9) || 1])) } : null; },
+    async join(name, animal) { const old = Store.d.me; Store.d.me = { ...(old || { id: code(16), key: code(32) }), name, animal, on: true }; try { await push(true); listAt = 0; } catch (e) { Store.d.me = old; throw e; } Store.save(); },
+    async leave() { const m = me(); await send({ ['towers/' + m.id]: null, ['rooms/' + m.id]: null }); m.on = false; m.sent = ''; roomSent = ''; list = list.filter(x => x.id !== m.id); listAt = 0; Store.save(); },
+    async give(id, k) { await send({ [`flowers/${id}/${me().id}`]: k }); },
+    hide(id) { (Store.d.hide ||= {})[id] = 1; list = list.filter(x => x.id !== id); Store.save(); },
+    /* 이웃이 내 탑 앞에 놓고 간 꽃 */
+    async myBed(show, fresh) {
+      const m = me(); if (!on || !m) return; const had = m.bed || []; if (had.length) show(had);
+      if (Date.now() - bedAt < 60000) return; bedAt = Date.now();
+      try {
+        const now = Object.values(await call(`flowers/${m.id}.json`) || {}).map(v => int(v, 9) || 1); if (JSON.stringify(now) === JSON.stringify(had)) return; m.bed = now; Store.save(); show(now);
+        if (now.length > had.length) { const c = canvas(9, 11); Art.flower(c, now[now.length - 1]); toast(c, h('b', {}, `새 꽃 ${now.length - had.length}송이가 피었어요`), h('span', {}, '이웃이 내 탑에 들러서 놓고 갔어요')); fresh(); }
+      } catch { /* 꽃은 다음에 와서 봐도 된다 */ }
+    }
+  };
+})();
+
+const agoOf = t => { const m = Math.max(0, (Date.now() - t) / 60000); return m < 10 ? '방금' : m < 60 ? `${Math.floor(m)}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : m < 2880 ? '어제' : `${Math.floor(m / 1440)}일 전`; };
+const animalCanvas = (kind, mood = 'idle') => { if (kind === 'beaver') { const c = canvas(24, 26, { class: 'pet boss' }); Art.face(c, 9, mood); return c; } const c = canvas(14, 16, { class: 'pet' }); Art.resident(c, kind, 9, mood); return c; };
+const townError = e => h('div', { class: 'note err px' }, h('h2', {}, '마을에 가는 길이 막혔어요'), h('p', {}, e && e.status === 401 ? '마을에서 이 일을 허락하지 않았어요. 잠시 뒤에 다시 해 주세요.' : '인터넷 연결을 확인하고 다시 눌러 주세요.'));
+
+/* ── 마을: 길가에 늘어선 작은 탑들과 이웃 목록 ── */
+function townView() {
+  const row = h('div', { class: 'street-row' }), street = h('div', { class: 'street', role: 'region', 'aria-label': '마을 길', tabindex: '0' }, row), folks = h('ol', { class: 'folks' }), count = h('p', { class: 'lead', role: 'status' }, '이웃들을 불러오는 중이에요…'), card = h('div', { class: 'my-lot' }), wrap = h('div', { class: 'street-box' }, street);
+  let sort = 'high', gone = false, draws = [], io = null; const N = FLOORS.length, zones = FLOORS.map(F => [BAND[F.zone], ['#d2553a', '#1e9384', '#c98a1c', '#4f74bd', '#b04a68', '#5b5ca6', '#3f8fb3', '#8a5cb8', '#3f4f7a'][F.zone]]);
+  const order = a => [...a].sort(sort === 'high' ? (x, y) => y.f - x.f || y.p - x.p || y.t - x.t : (x, y) => y.t - x.t);
+  const where = v => v.f >= N ? '탑 완공' : `${v.f}층까지`;
+  function drawCard() {
+    const m = Town.me();
+    card.replaceChildren(...(m ? [animalCanvas(m.animal), h('div', {}, h('p', { class: 'label' }, `${m.name}의 탑 (나)`), h('p', {}, `${where({ f: Store.count() })} 올렸고, 받은 꽃은 ${(m.bed || []).length}송이예요. 층을 올리면 마을에도 저절로 올라가요.`)), h('div', { class: 'go' }, h('button', { class: 'btn small px', onclick: () => go('visit-' + m.id) }, '내 탑 보기'), shareButton(m.id), h('button', { class: 'btn plain small px', onclick: () => joinDialog(() => { drawCard(); load(true); }) }, '바꾸기'))]
+      : [animalCanvas('beaver'), h('div', {}, h('p', { class: 'label' }, '내 탑도 마을에 세워 보세요'), h('p', {}, '이웃이 내 방을 구경하고 꽃을 놓고 갈 수 있어요.')), h('div', { class: 'go' }, h('button', { class: 'btn small px', onclick: () => joinDialog(() => { drawCard(); load(true); }) }, '내 탑 세우기'))]));
+  }
+  function draw(all) {
+    const m = Town.me(), list = order(all); draws = []; top.hidden = !list.length; if (io) io.disconnect();
+    count.textContent = list.length ? `탑 ${list.length}채가 있어요. 눌러서 구경 가 보세요.` : '아직 아무도 없어요. 첫 번째 이웃이 되어 보세요.';
+    io = new IntersectionObserver(es => es.forEach(e => { e.target.seen = e.isIntersecting; if (e.isIntersecting && e.target.paint) e.target.paint(9); }), { root: street, rootMargin: '0px 120px' });
+    const kids = [], decor = name => { const c = canvas(name === 'empty' ? 40 : name === 'lamp' ? 18 : 30, 46, { class: 'decor' }); Art.plot(c, name, { night: night(), season: SEASON }); return c; };
+    kids.push(decor('tree'));
+    list.forEach((v, i) => {
+      const c = canvas(54, Art.miniHeight(v.f)), b = h('button', { class: 'lot' + (m && m.id === v.id ? ' mine' : ''), type: 'button', onclick: () => go('visit-' + v.id), 'aria-label': `${v.n}, ${where(v)}. 구경 가기` }, c, h('b', {}, v.n), h('span', {}, where(v)));
+      b.paint = t => Art.mini(c, t + i * 9, { n: v.f, total: N, zones, kind: v.a, night: night(), mine: m && m.id === v.id }); draws.push(t => b.seen && b.paint(t)); io.observe(b); kids.push(b); if (i % 3 === 1) kids.push(decor('lamp')); if (i % 3 === 2) kids.push(decor('tree'));
+    });
+    for (let i = list.length; i < 6; i++) { kids.push(decor('empty')); if (i % 2) kids.push(decor('tree')); } kids.push(decor('tree'));
+    row.replaceChildren(...kids); row.style.setProperty('--tall', `${Math.max(120, ...list.map(v => Art.miniHeight(v.f))) * 2 + 76}px`);
+    folks.replaceChildren(...list.map(v => h('li', {}, h('button', { type: 'button', class: m && m.id === v.id ? 'mine' : '', onclick: () => go('visit-' + v.id) }, animalCanvas(v.a), h('span', { class: 'who' }, h('b', {}, v.n, m && m.id === v.id ? h('i', {}, '나') : ''), h('small', {}, v.f >= N ? '45층 탑을 완공했어요' : `${v.f + 1}층 ${FLOORS[v.f].name} 짓는 중`)), h('span', { class: 'far' }, h('strong', {}, where(v)), h('progress', { max: MISSIONS, value: v.p, 'aria-label': `미션 ${MISSIONS}개 중 ${v.p}개` }), h('small', {}, `미션 ${Math.round(v.p / MISSIONS * 100)}%, 의뢰 ${v.q}개, ${agoOf(v.t)}`))))));
+  }
+  async function load(force) { try { const all = await Town.list(force); if (!gone) draw(all); } catch (e) { if (!gone && !Town.cached().length) { count.textContent = ''; folks.replaceChildren(h('li', {}, townError(e), h('button', { class: 'btn px', style: 'margin-top:12px', onclick: () => { folks.replaceChildren(); load(true); } }, '다시 가 보기'))); } } }
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '차례' }, [['high', '높은 탑부터'], ['new', '최근에 쌓은 탑부터']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(k === sort), onclick: e => { sort = k; [...seg.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); Sound.tap(); draw(Town.cached()); street.scrollLeft = 0; } }, t)));
+  const top = h('div', { class: 'town-top' }, seg, h('button', { class: 'link', type: 'button', onclick: () => load(true) }, '새로 고침'));
+  drawCard(); Town.myBed(() => { if (!gone) drawCard(); }, () => {}); if (Town.cached().length) draw(Town.cached()); load();
+  const off = Ticker.add(t => draws.forEach(f => f(t))), calmDown = weatherOn(wrap);
+  return { el: h('div', { class: 'page town' }, h('div', {}, h('h1', {}, '마을'), count, wrap, card, top, folks)), leave() { gone = true; off(); calmDown(); if (io) io.disconnect(); } };
+}
+function shareButton(id) {
+  const url = (location.protocol === 'https:' ? location.href.split('#')[0] : SITE_URL) + '#visit-' + id;
+  return h('button', { class: 'btn plain small px', type: 'button', onclick: async e => { const b = e.currentTarget, was = b.textContent; try { await navigator.clipboard.writeText(url); b.textContent = '주소를 복사했어요'; } catch { dialog(h('h2', {}, '내 탑 주소'), h('p', {}, url)); } setTimeout(() => { b.textContent = was; }, 2200); } }, '주소 복사');
+}
+
+/* ── 내 탑 세우기, 이름과 동물 바꾸기, 빼기 ── */
+function joinDialog(done = () => {}) {
+  const m = Town.me(), old = Store.d.me || {}; let animal = old.animal || 'beaver', busy = false;
+  const name = h('input', { id: 'nick', type: 'text', maxlength: 10, value: old.name || '', placeholder: '예: 벽돌왕', autocomplete: 'off', 'aria-describedby': 'nick-say' }), note = h('div', { 'aria-live': 'polite' });
+  const zoo = h('div', { class: 'zoo', role: 'group', 'aria-label': '동물 고르기' }, Town.ANIMALS.map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(k === animal), 'aria-label': t, title: t, onclick: e => { animal = k; [...zoo.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); Sound.met(Town.ANIMALS.findIndex(a => a[0] === k) % 5); } }, animalCanvas(k))));
+  const say = (t, err) => note.replaceChildren(h('div', { class: 'note px' + (err ? ' err' : '') }, h('p', {}, t)));
+  const ok = h('button', { class: 'btn px', type: 'button', onclick: async () => {
+    const n = name.value.trim(); if (busy) return; if (!n) { say('이름을 적어 주세요.', true); name.focus(); return; } if (Town.soft(n) !== n) { say('다른 이름을 지어 주세요.', true); name.focus(); return; }
+    busy = true; ok.disabled = true; say(m ? '바꾸는 중이에요…' : '탑을 세우는 중이에요…');
+    try { await Town.join(n, animal); Sound.fanfare(); d.close(); Fx.burst([innerWidth / 2, innerHeight / 2], 26); if (!m) toast(animalCanvas(animal, 'happy'), h('b', {}, '마을에 탑을 세웠어요'), h('span', {}, '이제 이웃이 구경 올 수 있어요')); done(); } catch (e) { note.replaceChildren(townError(e)); busy = false; ok.disabled = false; }
+  } }, m ? '바꾸기' : '마을에 세우기');
+  const d = Store.count() < 1 ? dialog(h('h2', {}, '먼저 1층을 지어 주세요'), h('p', {}, '1층을 완공하면 내 탑을 마을에 세울 수 있어요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', onclick: () => { d.close(); go('floor-1'); } }, '1층 지으러 가기'), h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기')))
+    : dialog(h('h2', {}, m ? '이름과 동물 바꾸기' : '내 탑을 마을에 세우기'), h('label', { class: 'label', for: 'nick' }, '마을에서 쓸 이름 (10글자까지)'), name, h('p', { id: 'nick-say', class: 'lead', style: 'margin:0' }, '진짜 이름이나 학교, 전화번호는 적지 마세요.'), h('p', { class: 'label' }, '나를 나타낼 동물'), zoo,
+      h('div', { class: 'hands' }, h('p', { class: 'label' }, '이웃에게 보이는 것'), h('p', {}, '이름과 동물, 몇 층까지 올렸는지와 진행도, 내가 꾸민 방과 그 안에 적힌 글자예요. 내가 쓴 코드는 보이지 않아요.')), note,
+      h('div', { class: 'go' }, ok, h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기'), m ? h('button', { class: 'link', type: 'button', onclick: async () => { if (busy) return; busy = true; say('탑을 옮기는 중이에요…'); try { await Town.leave(); d.close(); toast(h('b', {}, '마을에서 내 탑을 뺐어요'), h('span', {}, '내 진도는 그대로예요. 언제든 다시 세울 수 있어요')); done(); } catch (e) { busy = false; note.replaceChildren(townError(e)); } } }, '마을에서 내 탑 빼기') : ''));
+  name.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) ok.click(); });
+}
+
+/* ── 이웃의 탑 구경하기 ── */
+const FLOWER_NAME = ['튤립', '해바라기', '들국화', '제비꽃', '벚꽃'];
+function visitView(id) {
+  const box = h('div', { class: 'home' }, h('div', { class: 'scene-box going' }, h('p', { role: 'status' }, '이웃집에 가는 중이에요…'))); let T = null, gone = false, tour = 0;
+  const lost = (...kids) => box.replaceChildren(h('div', { class: 'scene-box going' }, h('div', {}, ...kids, h('button', { class: 'btn px', onclick: () => go('town') }, '마을로 돌아가기'))));
+  Town.visit(id).then(v => {
+    if (gone) return; if (!v) { lost(h('p', {}, '이 탑은 이제 마을에 없어요.')); return; }
+    const { info, rec, flowers } = v, m = Town.me(), self = !!m && m.id === id, done = rec.filter(Boolean).length, i = rec.findIndex(r => !r), next = i < 0 ? FLOORS.length + 1 : i + 1, N = FLOORS.length;
+    T = towerScene({ rec, next, label: `${info.n}의 탑`, host: info.a, tap: no => roomDialog(no, rec[no - 1], info), foot: `${info.n}의 마당이에요. 이웃이 놓고 간 꽃 ${Object.keys(flowers).length}송이가 피어 있어요.`, rideText: '1층부터 올라가며 구경하기' });
+    const foot = T.view.querySelector('.soil'), bed = () => { const l = Object.values(flowers); T.plant(l); foot.textContent = l.length ? `${info.n}의 마당에 이웃이 놓고 간 꽃 ${l.length}송이가 피어 있어요.` : `${info.n}의 마당이에요. 아직 꽃이 없어요.`; };
+    const say = h('p', { 'aria-live': 'polite', class: 'gave' }, m && flowers[m.id] ? '내가 놓은 꽃이 피어 있어요. 다른 꽃으로 바꿀 수도 있어요.' : ''); let busy = false;
+    const pots = h('div', { class: 'pots', role: 'group', 'aria-label': '꽃 고르기' }, FLOWER_NAME.map((t, k) => { const c = canvas(9, 11); Art.flower(c, k + 1); return h('button', { type: 'button', 'aria-label': t, title: t, 'aria-pressed': String(!!m && flowers[m.id] === k + 1), onclick: e => give(k + 1, e.currentTarget) }, c); }));
+    async function give(k, b) {
+      const now = Town.me(); if (!now) { joinDialog(() => render()); return; } if (busy || flowers[now.id] === k) return; busy = true; say.textContent = '꽃을 심는 중이에요…';
+      try { await Town.give(id, k); flowers[now.id] = k; [...pots.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (gone) return; bed(); T.toGround(); T.cheer(); Sound.fanfare(); Fx.burst(b, 18, ['꽃', '하트']); say.textContent = `${World.josa(FLOWER_NAME[k - 1], FLOWER_NAME[k - 1] + '을', FLOWER_NAME[k - 1] + '를')} 놓았어요. ${info.n}의 마당에 피었어요.`; award('flower'); }
+      catch { say.textContent = '꽃을 놓지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } busy = false;
+    }
+    const all = [...Town.cached()].sort((x, y) => y.f - x.f || y.p - x.p), at = all.findIndex(x => x.id === id), to = all.length > 1 ? all[(at + 1) % all.length] : null;
+    const side = h('aside', { class: 'side visit' }, h('div', { class: 'host' }, animalCanvas(info.a, 'happy'), h('div', {}, h('h1', {}, info.n), h('p', {}, self ? '이웃에게는 내 탑이 이렇게 보여요.' : `마지막으로 쌓은 때: ${agoOf(info.t)}`))),
+      h('div', { class: 'way' }, h('p', {}, h('b', {}, done >= N ? `${N}층 완공` : `${done}층까지 올렸어요`), done < N ? h('span', {}, `${next}층 ${FLOORS[next - 1].name} 짓는 중`) : ''), h('progress', { max: MISSIONS, value: info.p, 'aria-label': `미션 ${MISSIONS}개 중 ${info.p}개` }), h('p', { class: 'small' }, `미션 ${MISSIONS}개 중 ${info.p}개 통과 (${Math.round(info.p / MISSIONS * 100)}%)`)),
+      h('dl', { class: 'nums more' }, [['푼 의뢰', `${info.q}개`], ['금별 층', `${info.g}개`], ['출근한 날', `${info.d}일`], ['받은 꽃', `${Object.keys(flowers).length}송이`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
+      self ? h('div', { class: 'go' }, shareButton(id), h('button', { class: 'btn plain small px', onclick: () => joinDialog(() => go('town')) }, '이름과 동물 바꾸기')) : h('div', { class: 'gift' }, h('p', { class: 'label' }, '꽃 놓고 가기'), pots, say),
+      h('div', { class: 'go' }, to && to.id !== id ? h('button', { class: 'btn px', onclick: () => go('visit-' + to.id) }, `다음 집, ${to.n}`) : '', h('button', { class: 'btn plain px', onclick: () => go('town') }, '마을로')),
+      self ? '' : h('button', { class: 'link more', type: 'button', onclick: () => { Town.hide(id); go('town'); toast(h('b', {}, '이 이웃을 가렸어요'), h('span', {}, '내 화면의 마을에는 더 나오지 않아요')); } }, '이 이웃 안 보기'));
+    box.replaceChildren(T.view, side); T.toGround(); bed(); if (!self) award('visit');
+    /* 잠깐 마당을 보여 준 다음 꼭대기까지 올라가며 구경시켜 준다 */
+    const stay = () => { clearTimeout(tour); tour = 0; }; for (const k of ['wheel', 'pointerdown', 'keydown', 'touchstart']) box.addEventListener(k, stay, { passive: true, once: true });
+    if (done > 1 && !calm.matches) tour = setTimeout(() => { if (!gone) T.ride(); }, 1500);
+  }).catch(e => { if (!gone) lost(townError(e)); });
+  return { el: box, leave() { gone = true; clearTimeout(tour); if (T) T.stop(); } };
+}
+/* 이웃의 방을 크게 보고 내 방과 견주어 본다 */
+function roomDialog(no, r, info) {
+  const F = FLOORS[no - 1], my = Store.floor(F.id), a = roomCanvas(F, r.s, r.lit), b = my && Town.me()?.id !== info.id ? roomCanvas(F, my.s) : null;
+  const d = dialog(h('h2', {}, `${no}층 ${F.name}`), h('p', { class: 'label' }, `${info.n}의 방`), a.c, b ? h('p', { class: 'label' }, '내 방') : '', b ? b.c : '', h('p', {}, my ? `${F.topic}에서 배운 것으로 꾸미는 방이에요.` : `${F.topic}에서 배우는 것으로 꾸미는 방이에요. 나도 여기까지 올라가면 지을 수 있어요.`),
+    h('div', { class: 'go' }, my ? h('button', { class: 'btn px', onclick: () => { d.close(); go('floor-' + no); } }, '내 방 다시 꾸미기') : '', h('button', { class: 'btn plain px', onclick: () => d.close() }, '닫기')));
+  const off = Ticker.add(t => { a.draw(t); if (b) b.draw(t); }); d.off = off;
+}
 </script>
 <script>
 /* ═══════════════════════════════════════════════════════════
@@ -13167,10 +13464,11 @@ const Store = (() => {
     for (const [id, t] of Object.entries(b.badges || {})) r.badges[id] = Math.min(r.badges[id] || Infinity, t);
     for (const [k, v] of Object.entries(b.stats || {})) r.stats[k] = Math.max(r.stats[k] || 0, v || 0);
     r.days = [...new Set([...r.days, ...(b.days || [])])].sort().slice(-120);
+    if (!r.me && b.me) r.me = b.me; if (b.hide) r.hide = { ...b.hide, ...r.hide };
     return r;
   }
   function local() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* 저장이 막힌 곳에서는 이번 방문 동안만 기억한다 */ } }
-  function save() { local(); dirty = true; clearTimeout(timer); timer = setTimeout(push, 1500); }
+  function save() { local(); Town.later(); dirty = true; clearTimeout(timer); timer = setTimeout(push, 1500); }
   async function push() {
     if (!cloud || !ready || busy || !dirty) return;
     busy = true; dirty = false;
@@ -13223,7 +13521,7 @@ const Store = (() => {
       save();
     },
     review(id, ok) { const f = d.floors[id]; f.box = ok ? Math.min((f.box || 0) + 1, GAPS.length - 1) : Math.max((f.box || 0) - 1, 0); f.due = Date.now() + GAPS[ok ? f.box : 0] * DAY; if (ok) d.stats.repaired++; save(); },
-    reset() { const e = d.epoch + 1, set = d.set; d = blank(); d.epoch = e; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
+    reset() { const e = d.epoch + 1, { set, me, hide } = d; d = blank(); d.epoch = e; if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
     out: () => 'CHAGOK1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))),
     put(text) { const t = text.trim().replace(/\s+/g, ''); if (!t.startsWith('CHAGOK1.')) return false; try { d = merge(d, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(8)), c => c.charCodeAt(0))))); save(); return true; } catch { return false; } }
   };
@@ -13395,6 +13693,8 @@ const BADGES = [
   ['project', '주문 완료', '작업실 주문서 한 장을 끝까지 해냈어요', '선물'],
   ['day3', '사흘 출근', '사흘 연속으로 벽돌을 쌓았어요', '화분', () => [Store.streak(), 3]],
   ['day7', '개근', '이레 연속으로 벽돌을 쌓았어요', '화분', () => [Store.streak(), 7]],
+  ['visit', '첫 나들이', '마을에서 이웃의 탑을 구경했어요', '우산'],
+  ['flower', '꽃 한 송이', '이웃의 탑 앞에 꽃을 놓고 왔어요', '화분'],
   ['repair', '보수반장', '금이 간 층을 5번 고쳤어요', '모자', s => [s.stats.repaired, 5]],
   ['rewind', '시간 여행자', '되감기 막대를 30번 움직였어요', '물고기', s => [s.stats.rewind, 30]],
   ['shop', '작업실 단골', '작업실에서 코드를 10번 실행했어요', '선물', s => [s.stats.shop, 10]],
@@ -13654,7 +13954,7 @@ function makeBoard({ ed, timeline = true, boxes = true, types = true, onFrame, o
 }
 
 /* ── 윗줄 ── */
-const TABS = [['', '탑'], ['asks', '의뢰'], ['cards', '카드'], ['record', '기록'], ['workshop', '작업실']];
+const TABS = [['', '탑'], ['asks', '의뢰'], ['town', '마을'], ['cards', '카드'], ['record', '기록'], ['workshop', '작업실']];
 const shopHome = () => Store.zones() >= 6 || Shelf.list().length ? 'studio' : 'workshop';
 function soundButton() {
   const set = Store.d.set, b = h('button', { class: 'icon', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': '소리 설정', title: '소리 설정' }), wrap = h('div', { class: 'sound' }, b);
@@ -13675,38 +13975,43 @@ function drawBar(route, lesson) {
   const bar = $('#bar');
   if (lesson) { bar.replaceChildren(h('a', { class: 'icon', href: '#', 'aria-label': '탑으로 돌아가기', title: '탑으로' }, svg('back')), h('div', { class: 'where' }, h('b', {}, `${lesson.no}층 ${lesson.F.name}`), h('span', {}, lesson.topic || lesson.F.topic)), lesson.bricks, soundButton()); return; }
   bar.replaceChildren(h('a', { class: 'brand', href: '#', 'aria-label': '차곡차곡 자바스크립트 첫 화면' }, svg('brand'), h('span', {}, '차곡차곡')),
-    h('nav', { 'aria-label': '화면 고르기' }, TABS.map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), soundButton(), h('claude-share', {}));
+    h('nav', { 'aria-label': '화면 고르기' }, TABS.filter(([k]) => k !== 'town' || Town.on).map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), soundButton(), h('claude-share', {}));
 }
 
 /* ── 첫 화면: 탑 ── */
 const go = k => { if (location.hash.slice(1) === k) render(); else location.hash = k; };
-function roomCanvas(F, state, at) { const c = canvas(Art.W, Art.H, at); return { c, draw: (t, party) => { Art.room(c, F.room, F.zone, F.web ? { ...state, deco: F.deco, who: whoOf(F)[0] } : state, t, { seed: floorNo(F), party }); Art.lamps(c, lampsOf(F), t); } }; }
+function roomCanvas(F, state, lit) {
+  const c = canvas(Art.W, Art.H), paint = (s, t, party) => Art.room(c, F.room, F.zone, F.web ? { ...s, deco: F.deco, who: whoOf(F)[0] } : s, t, { seed: floorNo(F), party });
+  return { c, draw: (t, party) => { try { paint(state || {}, t, party); } catch { state = {}; paint(state, t, party); } Art.lamps(c, lit || lampsOf(F), t); } };
+}
 const lampsOf = F => (REQUESTS[F.id] || []).map((q, i) => !!Store.asks(F.id)[i]);
 const whoOf = F => F.who || ['beaver', '비버 반장'];
-function towerView() {
-  const next = Store.next(), done = Store.count(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, draws = [], open = Store.d.set.open;
-  const tower = h('div', { class: 'tower' }), spots = Array(N + 1).fill(null);
+
+/* 탑 한 채와 그 둘레: 하늘, 마당, 산책하는 주민, 층 눈금. 내 탑과 이웃의 탑이 같이 쓴다
+   rec[i] = i + 1층의 { s, gold, lit } 또는 null, next = 공사 중인 층 번호 */
+function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, siteText = '공사 중', cracked = new Set(), host = 'beaver', foot = '', rideText = '1층부터 올라가며 보기' }) {
+  const N = FLOORS.length, draws = [], tower = h('div', { class: 'tower' }), spots = Array(N + 1).fill(null), done = rec.filter(Boolean).length;
   /* 아직 짓지 않은 층은 청사진으로 */
-  const later = FLOORS.filter((F, i) => !Store.floor(F.id) && i + 1 !== next);
+  const later = FLOORS.filter((F, i) => !rec[i] && i + 1 !== next);
   if (later.length) {
     const plan = h('div', { class: 'plan px' }, h('h2', {}, '설계도'), h('p', {}, `남은 층 ${later.length}개`)); let z = -1;
     [...later].reverse().forEach(F => {
-      if (F.zone !== z) { z = F.zone; plan.append(h('h3', {}, `${z + 1}구역 ${ZONES[z].name}: ${ZONES[z].topic}`)); }
-      plan.append(spots[floorNo(F)] = h(open ? 'button' : 'div', { class: 'ghost', onclick: open ? () => go('floor-' + floorNo(F)) : null }, h('b', {}, `${floorNo(F)}층`), F.name, h('span', {}, F.topic)));
+      const no = floorNo(F); if (F.zone !== z) { z = F.zone; plan.append(h('h3', {}, `${z + 1}구역 ${ZONES[z].name}: ${ZONES[z].topic}`)); }
+      plan.append(spots[no] = h(onGhost ? 'button' : 'div', { class: 'ghost', onclick: onGhost && (() => onGhost(no)) }, h('b', {}, `${no}층`), F.name, h('span', {}, F.topic)));
     });
     tower.append(plan);
   }
   let site = null;
   const watch = new Map(), io = new IntersectionObserver(es => es.forEach(e => { const w = watch.get(e.target); if (e.isIntersecting && !w.on) w.joy = w.t + 14; w.on = e.isIntersecting; if (w.on) w.draw(w.t); }), { rootMargin: '60px' });
   for (let no = N; no >= 1; no--) {
-    const F = FLOORS[no - 1], rec = Store.floor(F.id);
+    const F = FLOORS[no - 1], r = rec[no - 1];
     if (no === next) {
-      const cr = canvas(Art.W, 60), st = canvas(Art.W, Art.H), part = Store.d.at[F.id];
-      tower.append(cr, spots[no] = site = h('button', { class: 'floor site', onclick: () => go('floor-' + no), 'aria-label': `${no}층 ${F.name} ${part ? '이어서 짓기' : '공사 시작'}` }, st, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, h('span', {}, part ? '이어서 짓기' : '공사 시작'))));
+      const cr = canvas(Art.W, 60), st = canvas(Art.W, Art.H);
+      tower.append(cr, spots[no] = site = h(onSite ? 'button' : 'div', { class: 'floor site', onclick: onSite, 'aria-label': `${no}층 ${F.name} ${siteText}` }, st, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, h('span', {}, siteText))));
       draws.push(t => { Art.crane(cr, t); Art.site(st, F.zone, t); });
-    } else if (rec) {
-      const { c, draw } = roomCanvas(F, rec.s), bad = due.has(F.id);
-      const b = h('button', { class: 'floor', style: `--band:${BAND[F.zone]}`, onclick: () => floorDialog(no), 'aria-label': `${no}층 ${F.name} 자세히 보기${bad ? ', 금이 감' : ''}` }, c, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, rec.gold ? h('i', { class: 'gold', title: '정답을 보지 않고 완공' }) : null, h('span', {}, bad ? '금이 갔어요' : F.topic)));
+    } else if (r) {
+      const { c, draw } = roomCanvas(F, r.s, r.lit), bad = cracked.has(F.id);
+      const b = h('button', { class: 'floor', style: `--band:${BAND[F.zone]}`, onclick: () => tap(no), 'aria-label': `${no}층 ${F.name} 자세히 보기${bad ? ', 금이 감' : ''}` }, c, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, r.gold ? h('i', { class: 'gold', title: '정답을 보지 않고 완공' }) : null, h('span', {}, bad ? '금이 갔어요' : F.topic)));
       const w = { on: false, t: 8, joy: 0, draw: t => { w.t = t; draw(t, t < w.joy); if (bad) Art.crack(c, no); } };
       b.addEventListener('pointerenter', () => { w.joy = w.t + 12; }); spots[no] = b;
       watch.set(b, w); io.observe(b); draws.push(t => { w.t = t; if (w.on) w.draw(t); }); tower.append(b);
@@ -13714,16 +14019,34 @@ function towerView() {
   }
   const land = canvas(440, 86, { class: 'land' }); draws.push(t => (t % 8 === 0 || !land.dataset.ok) && (land.dataset.ok = 1, Art.ground(land, t, night(), SEASON)));
   /* 탑 앞을 산책하는 주민들. 누르면 좋아한다 */
-  const kinds = [...new Set(['beaver', ...FLOORS.filter(F => Store.floor(F.id)).reverse().map(F => whoOf(F)[0])])].slice(0, 7), walk = canvas(440, 32, { class: 'walk' });
+  const kinds = [...new Set([host, ...FLOORS.filter((F, i) => rec[i]).reverse().map(F => whoOf(F)[0])])].slice(0, 7), walk = canvas(440, 32, { class: 'walk' });
   const small = innerWidth <= 560, pals = kinds.slice(0, small ? 4 : 7).map((kind, i, all) => { const a = small ? 132 : 70, w = (small ? 172 : 286) / all.length; return { kind, a: Math.round(a + i * w * 0.72), b: Math.round(a + (i + 1) * w * 1.05) }; }); let walkT = 0;
   walk.addEventListener('click', e => { const r = walk.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 440, p = pals.find(p => Math.abs(p.x + 7 - x) < 13); if (p) { p.joy = walkT + 12; Sound.met(dice.int(0, 4)); Fx.burst([e.clientX, e.clientY - 20], 6, ['하트']); } });
   draws.push(t => { walkT = t; Art.stroll(walk, t, pals); });
-  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, walk), h('footer', { class: 'soil' }, `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`));
+  /* 이웃이 놓고 간 꽃 */
+  const bed = canvas(440, 24, { class: 'bed' }); let flowers = []; draws.push(t => t % 4 === 0 && flowers.length && Art.flowers(bed, flowers, t));
+  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, walk, bed), h('footer', { class: 'soil' }, foot));
   const bits = [['cloud', 12, '7%', 1], ['cloud', 30, '70%', 1], ['bird', 9, '0', 2], ['bird', 24, '0', 2], ['bird', 41, '0', 2], ['cloud', 48, '12%', 1], ['balloon', 58, '80%'], ['cloud', 66, '64%', 1], ['plane', 74, '8%', 1], ['star', 86, '14%'], ['star', 91, '82%'], ['satellite', 94, '74%'], ['star', 97, '30%'], ['moon', 98, '9%']];
   bits.forEach(([name, up, x, drift], i) => { const c = name === 'bird' ? canvas(9, 6, { class: 'air fly' }) : canvas(1, 1, { class: 'air' + (drift ? ' drift' : '') }); if (name === 'bird') { draws.push(t => Art.bird(c, t + i * 2)); c.style.setProperty('--w', `${-i * 7}s`); } else Art.floating(c, name); c.style.cssText += `;left:${x};bottom:${up}%;width:${c.width * (name === 'moon' ? 6 : 4)}px`; sky.insertBefore(c, tower); });
-  const scene = h('div', { class: 'scene', tabindex: '0', role: 'region', 'aria-label': '내가 쌓은 탑' }, sky);
-  const rail = makeRail(scene, { spots, built: [false, ...FLOORS.map(F => !!Store.floor(F.id))], next: next <= N ? next : 0, titles: ['', ...FLOORS.map(F => F.name)] });
-  const view = h('div', { class: 'scene-box' }, scene, rail.el, done > 2 ? h('button', { class: 'ride', type: 'button', 'aria-label': '1층부터 올라가며 보기', title: '1층부터 올라가며 보기', onclick: () => { Sound.met(2); rail.ride(Math.min(next, N)); } }, svg('play'), h('span', {}, '1층부터 올라가며 보기')) : ''), calmDown = weatherOn(view, () => tower.offsetWidth);
+  const scene = h('div', { class: 'scene', tabindex: '0', role: 'region', 'aria-label': label }, sky);
+  const rail = makeRail(scene, { spots, built: [false, ...rec.map(Boolean)], next: next <= N ? next : 0, titles: ['', ...FLOORS.map(F => F.name)] });
+  const ride = () => rail.ride(Math.min(next, N));
+  const view = h('div', { class: 'scene-box' }, scene, rail.el, done > 2 ? h('button', { class: 'ride', type: 'button', 'aria-label': rideText, title: rideText, onclick: () => { Sound.met(2); ride(); } }, svg('play'), h('span', {}, rideText)) : ''), calmDown = weatherOn(view, () => tower.offsetWidth);
+  const off = Ticker.add(t => draws.forEach(f => f(t)));
+  return {
+    view, scene, tower, rail, ride, plant(list) { flowers = list; Art.flowers(bed, flowers, walkT); }, cheer() { watch.forEach(w => { if (w.on) w.joy = w.t + 30; }); pals.forEach(p => { p.joy = walkT + 30; }); },
+    toSite() { const s = site || tower.querySelector('.floor'); if (next <= 2) scene.scrollTop = scene.scrollHeight; else if (s) { const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.42; } rail.start(); },
+    toGround() { scene.scrollTop = scene.scrollHeight; rail.start(); },
+    stop() { off(); io.disconnect(); rail.stop(); calmDown(); }
+  };
+}
+function towerView() {
+  const next = Store.next(), done = Store.count(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, open = Store.d.set.open;
+  const T = towerScene({
+    rec: FLOORS.map(F => { const r = Store.floor(F.id); return r ? { s: r.s, gold: r.gold } : null; }), next, label: '내가 쌓은 탑', cracked: due, tap: no => floorDialog(no),
+    onSite: () => go('floor-' + next), onGhost: open ? no => go('floor-' + no) : null, siteText: next <= N && Store.d.at[FLOORS[next - 1].id] ? '이어서 짓기' : '공사 시작',
+    foot: `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`
+  }), { scene } = T;
 
   /* 옆 안내판 */
   const F = FLOORS[next - 1], start = !done && !(Store.d.at.f01 > 0), at = F ? Store.d.at[F.id] || 0 : 0;
@@ -13739,6 +14062,7 @@ function towerView() {
   const wait = Store.waiting();
   if (wait.length) { const [W0] = wait[wait.length - 1]; side.append(h('div', { class: 'crack orders px' }, h('div', {}, h('p', { class: 'label' }, `기다리는 의뢰 ${wait.length}개`), h('p', { class: 'more' }, `${josaOf(whoOf(W0)[1])} 부탁할 게 있대요. 빈 화면에서 처음부터 직접 쓰는 문제예요.`)), h('button', { class: 'btn plain small px', onclick: () => go(wait.length > 3 ? 'asks' : 'ask-' + floorNo(W0)) }, '의뢰 보기'))); }
   if (due.size) side.append(h('div', { class: 'crack px' }, h('div', {}, h('p', { class: 'label' }, `금이 간 층 ${due.size}개`), h('p', { class: 'more' }, '배운 지 좀 된 층이에요. 짧은 문제를 풀면 튼튼해져요.')), h('button', { class: 'btn plain small px', onclick: () => go('check') }, '안전 점검')));
+  if (Town.on && done && !Town.me()) side.append(h('div', { class: 'crack lots px more' }, h('div', {}, h('p', { class: 'label' }, '마을에 이웃이 모이고 있어요'), h('p', {}, '다른 사람이 꾸민 탑을 구경하고, 내 탑도 세워 보세요.')), h('button', { class: 'btn plain small px', onclick: () => go('town') }, '마을 가기')));
   if (!start) {
     const s = Store.d.stats, on = new Set(Store.d.days), now = new Date(), mon = (now.getDay() + 6) % 7;
     side.append(h('div', { class: 'more' }, h('p', { class: 'label' }, Store.streak() > 1 ? `이번 주 출근부, 연속 ${Store.streak()}일` : '이번 주 출근부'), h('ol', { class: 'week' }, [...'월화수목금토일'].map((w, i) => { const k = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - mon + i).getTime()); return h('li', {}, w, h('span', { class: 'stamp' + (on.has(k) ? ' on' : '') }, on.has(k) ? '출' : '')); }))),
@@ -13746,12 +14070,8 @@ function towerView() {
   }
   /* 안내판 위에서 굴린 휠도 탑을 움직인다 */
   side.addEventListener('wheel', e => { if (side.scrollHeight <= side.clientHeight + 2) scene.scrollTop += e.deltaY; }, { passive: true });
-  const off = Ticker.add(t => draws.forEach(f => f(t)));
-  return {
-    el: h('div', { class: 'home' }, view, side),
-    enter() { const s = site || tower.querySelector('.floor'); if (next <= 2) scene.scrollTop = scene.scrollHeight; else if (s) { const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.42; } rail.start(); },
-    leave() { off(); io.disconnect(); rail.stop(); calmDown(); }
-  };
+  let gone = false; Town.myBed(list => { if (!gone) T.plant(list); }, () => { if (!gone) T.cheer(); });
+  return { el: h('div', { class: 'home' }, T.view, side), enter: T.toSite, leave() { gone = true; T.stop(); } };
 }
 
 const josaOf = name => name + World.josa(name, '이', '가');
@@ -14017,7 +14337,7 @@ function finale(no, { redo, up, lines }) {
   const el = h('div', { class: 'fin', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${no}층 완공` },
     h('div', { class: 'fin-sky' }, h('div', { class: 'tower hit' }, drop, below.map(X => layer(X, Store.floor(X.id)))), land),
     h('section', { class: 'fin-side' },
-      h('div', {}, h('h1', {}, redo ? `${no}층 새 단장` : all ? `${no}층, 탑 완공` : F.id === 'f30' ? '30층, 본관 완공' : `${no}층 완공`), h('p', {}, redo ? '새로 쓴 코드로 방이 바뀌었어요.' : all ? '첫 줄부터 여기까지, 모두 직접 쌓아 올렸어요.' : F.id === 'f30' ? '자바스크립트의 기초를 모두 쌓았어요. 이제 구름 위로 탑을 더 올려서 진짜 웹페이지를 만들어요.' : `새 방이 생겼어요.${lines ? ` 이 층에는 내가 쓴 코드 ${lines}줄이 들어갔어요.` : ''}${rec.gold ? ' 정답을 보지 않아서 금별도 받았어요.' : ''}`)),
+      h('div', {}, h('h1', {}, redo ? `${no}층 새 단장` : all ? `${no}층, 탑 완공` : F.id === 'f30' ? '30층, 본관 완공' : `${no}층 완공`), h('p', {}, redo ? '새로 쓴 코드로 방이 바뀌었어요.' : all ? '첫 줄부터 여기까지, 모두 직접 쌓아 올렸어요.' : F.id === 'f30' ? '자바스크립트의 기초를 모두 쌓았어요. 이제 구름 위로 탑을 더 올려서 진짜 웹페이지를 만들어요.' : `새 방이 생겼어요.${lines ? ` 이 층에는 내가 쓴 코드 ${lines}줄이 들어갔어요.` : ''}${rec.gold ? ' 정답을 보지 않아서 금별도 받았어요.' : ''}${Town.me() ? ' 마을에 있는 내 탑도 같이 올라가요.' : ''}`)),
       redo ? '' : Guide.keep(F),
       up ? h('div', { class: 'promo px' }, h('span', {}, `${F.zone + 1}구역 ${ZONES[F.zone].name} 완공. 직급이 올랐어요.`), h('strong', {}, `${F.zone ? ZONES[F.zone - 1].rank : '견습'} → ${ZONES[F.zone].rank}`)) : '',
       cards.length ? h('div', {}, h('p', { class: 'label', style: 'margin-bottom:10px' }, `새 카드 ${cards.length}장`), h('div', { class: 'gain' }, cards.map(id => cardEl(id)))) : '',
@@ -14101,7 +14421,7 @@ function recordView() {
       })),
       h('h2', {}, '설정'),
       h('div', { class: 'opts' }, h('p', { class: 'label' }, '설명을 얼마나 쉽게 할까요?'), Guide.picker(() => {}, { say: true }), h('label', { class: 'check' }, open, '모든 층 열기. 이미 아는 내용은 건너뛰고 원하는 층부터 할 수 있어요.'),
-        h('p', { style: 'margin-top:10px' }, '진도를 다른 기기로 옮기려면 코드를 복사해서 그쪽 칸에 붙여 넣으세요.'), box,
+        h('p', { style: 'margin-top:10px' }, '진도를 다른 기기로 옮기려면 코드를 복사해서 그쪽 칸에 붙여 넣으세요. 마을에 있는 내 탑의 열쇠도 들어 있으니 다른 사람에게는 주지 마세요.'), box,
         h('div', { class: 'go' }, h('button', { class: 'btn plain small px', onclick: async () => { box.value = Store.out(); box.select(); try { await navigator.clipboard.writeText(box.value); msg.textContent = '복사했어요.'; } catch { msg.textContent = '위 칸의 코드를 직접 복사해 주세요.'; } } }, '진도 복사'), h('button', { class: 'btn plain small px', onclick: () => { msg.textContent = Store.put(box.value) ? '진도를 합쳤어요.' : '알아볼 수 없는 코드예요. 처음부터 끝까지 복사했는지 확인해 주세요.'; } }, '붙여 넣은 진도 합치기'), wipe), msg)))
   };
 }
@@ -14185,6 +14505,8 @@ function render() {
   if (no >= 1 && no <= FLOORS.length && Store.canOpen(no)) view = (FLOORS[no - 1].web ? webView : lessonView)(no);
   else if (AF && REQUESTS[AF.id] && (Store.floor(AF.id) || Store.d.set.open)) view = (AF.web ? webView : lessonView)(askNo, true, a[2] && REQUESTS[AF.id][a[2] - 1] ? a[2] - 1 : undefined);
   else if (key === 'asks') view = asksView();
+  else if (key === 'town' && Town.on) view = townView();
+  else if (/^visit-[a-z0-9]{16}$/.test(key) && Town.on) view = visitView(key.slice(6));
   else if (key === 'cards') view = cardsView();
   else if (key === 'record') view = recordView();
   else if (key === 'workshop') view = workshopView();
@@ -14193,7 +14515,7 @@ function render() {
   else if (key === 'check') view = checkView();
   else if (key === 'game' && Store.floor('f30')) view = gameView();
   else { view = towerView(); if (no) toast(h('b', {}, '아직 공사 전이에요'), h('span', {}, '아래층부터 차례로 올려 주세요.')); }
-  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : ['asks', 'cards', 'record', 'workshop'].includes(key) ? key : /^(check|game)$/.test(key) ? null : '', view.bar);
+  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : ['asks', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : /^(check|game)$/.test(key) ? null : '', view.bar);
   const song = view.bar ? view.bar.F.zone : FLOORS[Math.min(Store.next(), FLOORS.length) - 1].zone;
   if (view.bar && view.bar.F.music) Music.scene(song, 'off'); // 음악실에서는 학습자의 곡만 들리게
   else if (view.el.classList.contains('arcade')) Music.scene(SONGS.length - 1, 'arcade');

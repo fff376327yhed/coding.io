@@ -616,6 +616,46 @@ const Art = (() => {
     for (const x of [mid - 98, mid + 96]) { r(x, 20, 2, 28, '#4b4a66'); if (season === '겨울') r(x - 3, 15, 8, 2, snow); r(x - 3, 17, 8, 3, '#35344b'); r(x - 2, 20, 6, 3, night ? '#fff2a8' : '#f6efd2'); if (night) g.glow(x + 1, 22, 11, '#ffe9a0', 0.22); }
   }
 
+  /* 이웃이 놓고 가는 꽃 */
+  const FLOWER = [
+    [['.p.p.p.', '.ppppp.', '.ppppp.', '..ppp..', '...s...', '.l.s.l.', '.lls.l.', '..lsl..', '...s...'], '#e5533f', '#a33d29'],
+    [['..ppp..', '.pcccp.', '.pcccp.', '.pcccp.', '..ppp..', '...s...', '.l.s...', '.lls.l.', '...sl..'], '#ffd400', '#8a5332'],
+    [['...p...', '.ppppp.', '..pcp..', '.ppppp.', '...p...', '...s...', '.l.s.l.', '..lsl..', '...s...'], '#ffffff', '#ffc400'],
+    [['.......', '.pp.pp.', '.ppppp.', '..pcp..', '..p.p..', '...s...', '...s.l.', '.l.sl..', '..ls...'], '#a98af0', '#ffe27a'],
+    [['.pp.pp.', '.ppppp.', '..pcp..', '.ppppp.', '.pp.pp.', '...s...', '.l.s...', '..lsl..', '...s...'], '#f6a6bb', '#e5533f']
+  ];
+  const petal = (g, k, x, y) => { const [rows, p, c] = FLOWER[(k - 1) % FLOWER.length] || FLOWER[0]; g.map(rows, x, y, { p, c, s: '#2f7a3a', l: '#4fa85a' }); };
+  function flower(canvas, k) { const c = canvas.getContext('2d'); c.clearRect(0, 0, canvas.width, canvas.height); petal(brush(c), k, 1, 1); }
+  /* 마당 앞줄에 가운데부터 바깥으로 심는다 */
+  function flowers(canvas, list, t = 0) {
+    const c = canvas.getContext('2d'), mid = canvas.width / 2; c.clearRect(0, 0, canvas.width, canvas.height); const g = brush(c, t);
+    list.slice(0, 84).map((k, i) => { const row = Math.floor(i / 42), n = i % 42, side = n % 2 ? 1 : -1, x = mid - 3 + side * Math.ceil(n / 2) * 9 + row * 4; return [k, x, row ? 3 : 11, i]; }).sort((a, b) => a[2] - b[2]).forEach(([k, x, y, i]) => petal(g, k, x + ((t >> 2) + i) % 9 % 2, y));
+  }
+  /* 마을에 서 있는 작은 탑. 밑동 12칸 위로 한 층에 3칸씩 올라간다 */
+  const miniHeight = n => 12 + n * 3 + 24;
+  function mini(canvas, t, { n, total, zones, kind, night = false, mine = false }) {
+    const c = canvas.getContext('2d'), H = canvas.height, w = canvas.width; c.clearRect(0, 0, w, H); const g = brush(c, t), { r, line } = g, X = 5, TW = 26, y0 = H - 1;
+    g.shade(X - 1, y0, TW + 24);
+    r(X, y0 - 12, TW, 12, '#c9684c'); r(X, y0 - 12, TW, 1, '#ea9a7c'); r(X, y0 - 1, TW, 1, '#8d3a28'); r(X - 1, y0 - 12, TW + 2, 2, '#7f2e1f');
+    r(X + 10, y0 - 8, 6, 8, '#5b2c1c'); r(X + 11, y0 - 7, 4, 7, night ? '#ffd97a' : '#bfe9fb'); r(X + 13, y0 - 7, 1, 7, '#5b2c1c'); for (const x of [X + 3, X + 19]) { r(x, y0 - 8, 4, 4, '#5b2c1c'); r(x + 1, y0 - 7, 2, 2, night ? '#ffe27a' : '#dff4fd'); }
+    for (let i = 0; i < n; i++) { const y = y0 - 15 - i * 3, [m, l] = zones[i] || zones[zones.length - 1]; r(X, y, TW, 3, m); r(X, y, TW, 1, l); for (let k = 0; k < 4; k++) { const lit = (i * 7 + k * 5) % 11 < 7; r(X + 3 + k * 6, y + 1, 3, 1, night ? (lit ? '#ffe27a' : '#2b2a3d') : lit ? '#dff4fd' : '#9cc8dc'); } }
+    const top = y0 - 12 - n * 3;
+    if (n >= total) { r(X - 1, top - 2, TW + 2, 2, '#ffd400'); r(X + 12, top - 9, 2, 7, '#cf9f00'); g.emo('별', X + 9, top - 16); }
+    else {
+      r(X + 1, top - 5, 1, 5, '#8c9bb4'); r(X + TW - 2, top - 5, 1, 5, '#8c9bb4'); r(X, top - 6, TW, 1, '#aab1c7'); line(X + 2, top - 1, X + 11, top - 5, '#8c9bb4');
+      const s = [0, 1, 1, 0, -1, -1][(t >> 2) % 6]; r(X + 17, top - 18, 2, 18, '#ffc400'); r(X + 3, top - 18, 22, 1, '#ffc400'); r(X + 21, top - 17, 4, 3, '#66748f'); r(X + 6 + s, top - 17, 1, 6, '#6c7896'); r(X + 4 + s, top - 11, 5, 2, '#d2553a');
+    }
+    if (mine) { const f = (t >> 1) % 2; r(X - 3, top - 14, 1, 14, '#6c7896'); r(X - 2, top - 14, 7 + f, 5, '#e5533f'); r(X - 2, top - 14, 7 + f, 1, '#f58474'); }
+    if (kind === 'beaver') beaver(g, w - 21, y0 - 20, t, t % 64 < 10 ? 'happy' : 'idle'); else g.who(BODY[kind] ? kind : 'cat', w - 15, y0 - 13, { hop: t % 64 < 10 });
+  }
+  /* 마을 길가의 나무, 가로등, 빈터 */
+  function plot(canvas, name, { night = false, season = '' } = {}) {
+    const c = canvas.getContext('2d'), H = canvas.height; c.clearRect(0, 0, canvas.width, H); const g = brush(c), { r, disc, txt } = g, leaf = night ? ['#2c6a55', '#1f4f43', '#3d8568'] : season === '가을' ? ['#f09a45', '#c8692a', '#ffc46b'] : ['#4fa85a', '#35803f', '#7cc46a'], snow = night ? '#c9d8ea' : '#ffffff';
+    if (name === 'tree') { r(13, H - 18, 4, 18, '#7a4629'); disc(15, H - 30, 9, leaf[1]); disc(10, H - 26, 7, leaf[0]); disc(21, H - 25, 7, leaf[1]); disc(15, H - 32, 7, leaf[0]); disc(12, H - 34, 3, leaf[2]); if (season === '겨울') { r(10, H - 40, 10, 2, snow); r(7, H - 38, 6, 2, snow); r(18, H - 38, 6, 2, snow); r(4, H - 32, 6, 2, snow); } if (season === '봄') for (let i = 0; i < 9; i++) r(7 + (i * 7) % 18, H - 36 + (i * 5) % 14, 2, 2, '#f6a6bb'); }
+    if (name === 'lamp') { r(8, H - 34, 2, 34, '#4b4a66'); r(5, H - 37, 8, 3, '#35344b'); r(6, H - 34, 6, 3, night ? '#fff2a8' : '#f6efd2'); if (season === '겨울') r(5, H - 39, 8, 2, snow); if (night) g.glow(9, H - 32, 11, '#ffe9a0', 0.24); }
+    if (name === 'empty') { r(6, H - 12, 2, 12, '#7a4629'); r(32, H - 12, 2, 12, '#7a4629'); r(2, H - 26, 36, 15, '#d79a60'); r(2, H - 26, 36, 1, '#f0bd84'); r(2, H - 12, 36, 1, '#a9693f'); txt('빈터', 20, H - 25, '#4d2b18', { align: 'center' }); }
+  }
+
   /* 하늘에 떠 있는 것들 */
   const SKY = {
     cloud: [['....wwwww.......', '..wwwwwwwwww....', '.wwwwwwwwwwwwww.', 'wwwwwwwwwwwwwwww', '.ssssssssssssss.'], { w: '#ffffff', s: '#dcecf5' }],
@@ -663,6 +703,6 @@ const Art = (() => {
   function floating(canvas, name) { const [rows, ink] = SKY[name]; canvas.width = rows[0].length; canvas.height = rows.length; brush(canvas.getContext('2d')).map(rows, 0, 0, ink); }
 
   void DIGIT;
-  return { W, H, ZONE, room, resident, lamps, pictures, site, crack, face, beaver, brush, crane, ground, bird, stroll, weather, lift, firework, emote, floating, ICON, BODY, KIND };
+  return { W, H, ZONE, room, resident, lamps, pictures, site, crack, face, beaver, brush, crane, ground, flower, flowers, FLOWERS: FLOWER.length, mini, miniHeight, plot, bird, stroll, weather, lift, firework, emote, floating, ICON, BODY, KIND };
 })();
 if (typeof module !== 'undefined') module.exports = Art;

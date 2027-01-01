@@ -75,10 +75,11 @@ const Store = (() => {
     for (const [id, t] of Object.entries(b.badges || {})) r.badges[id] = Math.min(r.badges[id] || Infinity, t);
     for (const [k, v] of Object.entries(b.stats || {})) r.stats[k] = Math.max(r.stats[k] || 0, v || 0);
     r.days = [...new Set([...r.days, ...(b.days || [])])].sort().slice(-120);
+    if (!r.me && b.me) r.me = b.me; if (b.hide) r.hide = { ...b.hide, ...r.hide };
     return r;
   }
   function local() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* 저장이 막힌 곳에서는 이번 방문 동안만 기억한다 */ } }
-  function save() { local(); dirty = true; clearTimeout(timer); timer = setTimeout(push, 1500); }
+  function save() { local(); Town.later(); dirty = true; clearTimeout(timer); timer = setTimeout(push, 1500); }
   async function push() {
     if (!cloud || !ready || busy || !dirty) return;
     busy = true; dirty = false;
@@ -131,7 +132,7 @@ const Store = (() => {
       save();
     },
     review(id, ok) { const f = d.floors[id]; f.box = ok ? Math.min((f.box || 0) + 1, GAPS.length - 1) : Math.max((f.box || 0) - 1, 0); f.due = Date.now() + GAPS[ok ? f.box : 0] * DAY; if (ok) d.stats.repaired++; save(); },
-    reset() { const e = d.epoch + 1, set = d.set; d = blank(); d.epoch = e; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
+    reset() { const e = d.epoch + 1, { set, me, hide } = d; d = blank(); d.epoch = e; if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
     out: () => 'CHAGOK1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))),
     put(text) { const t = text.trim().replace(/\s+/g, ''); if (!t.startsWith('CHAGOK1.')) return false; try { d = merge(d, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(8)), c => c.charCodeAt(0))))); save(); return true; } catch { return false; } }
   };
@@ -303,6 +304,8 @@ const BADGES = [
   ['project', '주문 완료', '작업실 주문서 한 장을 끝까지 해냈어요', '선물'],
   ['day3', '사흘 출근', '사흘 연속으로 벽돌을 쌓았어요', '화분', () => [Store.streak(), 3]],
   ['day7', '개근', '이레 연속으로 벽돌을 쌓았어요', '화분', () => [Store.streak(), 7]],
+  ['visit', '첫 나들이', '마을에서 이웃의 탑을 구경했어요', '우산'],
+  ['flower', '꽃 한 송이', '이웃의 탑 앞에 꽃을 놓고 왔어요', '화분'],
   ['repair', '보수반장', '금이 간 층을 5번 고쳤어요', '모자', s => [s.stats.repaired, 5]],
   ['rewind', '시간 여행자', '되감기 막대를 30번 움직였어요', '물고기', s => [s.stats.rewind, 30]],
   ['shop', '작업실 단골', '작업실에서 코드를 10번 실행했어요', '선물', s => [s.stats.shop, 10]],
@@ -562,7 +565,7 @@ function makeBoard({ ed, timeline = true, boxes = true, types = true, onFrame, o
 }
 
 /* ── 윗줄 ── */
-const TABS = [['', '탑'], ['asks', '의뢰'], ['cards', '카드'], ['record', '기록'], ['workshop', '작업실']];
+const TABS = [['', '탑'], ['asks', '의뢰'], ['town', '마을'], ['cards', '카드'], ['record', '기록'], ['workshop', '작업실']];
 const shopHome = () => Store.zones() >= 6 || Shelf.list().length ? 'studio' : 'workshop';
 function soundButton() {
   const set = Store.d.set, b = h('button', { class: 'icon', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': '소리 설정', title: '소리 설정' }), wrap = h('div', { class: 'sound' }, b);
@@ -583,38 +586,43 @@ function drawBar(route, lesson) {
   const bar = $('#bar');
   if (lesson) { bar.replaceChildren(h('a', { class: 'icon', href: '#', 'aria-label': '탑으로 돌아가기', title: '탑으로' }, svg('back')), h('div', { class: 'where' }, h('b', {}, `${lesson.no}층 ${lesson.F.name}`), h('span', {}, lesson.topic || lesson.F.topic)), lesson.bricks, soundButton()); return; }
   bar.replaceChildren(h('a', { class: 'brand', href: '#', 'aria-label': '차곡차곡 자바스크립트 첫 화면' }, svg('brand'), h('span', {}, '차곡차곡')),
-    h('nav', { 'aria-label': '화면 고르기' }, TABS.map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), soundButton(), h('claude-share', {}));
+    h('nav', { 'aria-label': '화면 고르기' }, TABS.filter(([k]) => k !== 'town' || Town.on).map(([k, name]) => h('a', { href: '#' + (k === 'workshop' ? shopHome() : k), 'aria-current': k === route ? 'page' : null }, name))), soundButton(), h('claude-share', {}));
 }
 
 /* ── 첫 화면: 탑 ── */
 const go = k => { if (location.hash.slice(1) === k) render(); else location.hash = k; };
-function roomCanvas(F, state, at) { const c = canvas(Art.W, Art.H, at); return { c, draw: (t, party) => { Art.room(c, F.room, F.zone, F.web ? { ...state, deco: F.deco, who: whoOf(F)[0] } : state, t, { seed: floorNo(F), party }); Art.lamps(c, lampsOf(F), t); } }; }
+function roomCanvas(F, state, lit) {
+  const c = canvas(Art.W, Art.H), paint = (s, t, party) => Art.room(c, F.room, F.zone, F.web ? { ...s, deco: F.deco, who: whoOf(F)[0] } : s, t, { seed: floorNo(F), party });
+  return { c, draw: (t, party) => { try { paint(state || {}, t, party); } catch { state = {}; paint(state, t, party); } Art.lamps(c, lit || lampsOf(F), t); } };
+}
 const lampsOf = F => (REQUESTS[F.id] || []).map((q, i) => !!Store.asks(F.id)[i]);
 const whoOf = F => F.who || ['beaver', '비버 반장'];
-function towerView() {
-  const next = Store.next(), done = Store.count(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, draws = [], open = Store.d.set.open;
-  const tower = h('div', { class: 'tower' }), spots = Array(N + 1).fill(null);
+
+/* 탑 한 채와 그 둘레: 하늘, 마당, 산책하는 주민, 층 눈금. 내 탑과 이웃의 탑이 같이 쓴다
+   rec[i] = i + 1층의 { s, gold, lit } 또는 null, next = 공사 중인 층 번호 */
+function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, siteText = '공사 중', cracked = new Set(), host = 'beaver', foot = '', rideText = '1층부터 올라가며 보기' }) {
+  const N = FLOORS.length, draws = [], tower = h('div', { class: 'tower' }), spots = Array(N + 1).fill(null), done = rec.filter(Boolean).length;
   /* 아직 짓지 않은 층은 청사진으로 */
-  const later = FLOORS.filter((F, i) => !Store.floor(F.id) && i + 1 !== next);
+  const later = FLOORS.filter((F, i) => !rec[i] && i + 1 !== next);
   if (later.length) {
     const plan = h('div', { class: 'plan px' }, h('h2', {}, '설계도'), h('p', {}, `남은 층 ${later.length}개`)); let z = -1;
     [...later].reverse().forEach(F => {
-      if (F.zone !== z) { z = F.zone; plan.append(h('h3', {}, `${z + 1}구역 ${ZONES[z].name}: ${ZONES[z].topic}`)); }
-      plan.append(spots[floorNo(F)] = h(open ? 'button' : 'div', { class: 'ghost', onclick: open ? () => go('floor-' + floorNo(F)) : null }, h('b', {}, `${floorNo(F)}층`), F.name, h('span', {}, F.topic)));
+      const no = floorNo(F); if (F.zone !== z) { z = F.zone; plan.append(h('h3', {}, `${z + 1}구역 ${ZONES[z].name}: ${ZONES[z].topic}`)); }
+      plan.append(spots[no] = h(onGhost ? 'button' : 'div', { class: 'ghost', onclick: onGhost && (() => onGhost(no)) }, h('b', {}, `${no}층`), F.name, h('span', {}, F.topic)));
     });
     tower.append(plan);
   }
   let site = null;
   const watch = new Map(), io = new IntersectionObserver(es => es.forEach(e => { const w = watch.get(e.target); if (e.isIntersecting && !w.on) w.joy = w.t + 14; w.on = e.isIntersecting; if (w.on) w.draw(w.t); }), { rootMargin: '60px' });
   for (let no = N; no >= 1; no--) {
-    const F = FLOORS[no - 1], rec = Store.floor(F.id);
+    const F = FLOORS[no - 1], r = rec[no - 1];
     if (no === next) {
-      const cr = canvas(Art.W, 60), st = canvas(Art.W, Art.H), part = Store.d.at[F.id];
-      tower.append(cr, spots[no] = site = h('button', { class: 'floor site', onclick: () => go('floor-' + no), 'aria-label': `${no}층 ${F.name} ${part ? '이어서 짓기' : '공사 시작'}` }, st, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, h('span', {}, part ? '이어서 짓기' : '공사 시작'))));
+      const cr = canvas(Art.W, 60), st = canvas(Art.W, Art.H);
+      tower.append(cr, spots[no] = site = h(onSite ? 'button' : 'div', { class: 'floor site', onclick: onSite, 'aria-label': `${no}층 ${F.name} ${siteText}` }, st, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, h('span', {}, siteText))));
       draws.push(t => { Art.crane(cr, t); Art.site(st, F.zone, t); });
-    } else if (rec) {
-      const { c, draw } = roomCanvas(F, rec.s), bad = due.has(F.id);
-      const b = h('button', { class: 'floor', style: `--band:${BAND[F.zone]}`, onclick: () => floorDialog(no), 'aria-label': `${no}층 ${F.name} 자세히 보기${bad ? ', 금이 감' : ''}` }, c, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, rec.gold ? h('i', { class: 'gold', title: '정답을 보지 않고 완공' }) : null, h('span', {}, bad ? '금이 갔어요' : F.topic)));
+    } else if (r) {
+      const { c, draw } = roomCanvas(F, r.s, r.lit), bad = cracked.has(F.id);
+      const b = h('button', { class: 'floor', style: `--band:${BAND[F.zone]}`, onclick: () => tap(no), 'aria-label': `${no}층 ${F.name} 자세히 보기${bad ? ', 금이 감' : ''}` }, c, h('div', { class: 'band' }, h('b', {}, `${no}층`), F.name, r.gold ? h('i', { class: 'gold', title: '정답을 보지 않고 완공' }) : null, h('span', {}, bad ? '금이 갔어요' : F.topic)));
       const w = { on: false, t: 8, joy: 0, draw: t => { w.t = t; draw(t, t < w.joy); if (bad) Art.crack(c, no); } };
       b.addEventListener('pointerenter', () => { w.joy = w.t + 12; }); spots[no] = b;
       watch.set(b, w); io.observe(b); draws.push(t => { w.t = t; if (w.on) w.draw(t); }); tower.append(b);
@@ -622,16 +630,34 @@ function towerView() {
   }
   const land = canvas(440, 86, { class: 'land' }); draws.push(t => (t % 8 === 0 || !land.dataset.ok) && (land.dataset.ok = 1, Art.ground(land, t, night(), SEASON)));
   /* 탑 앞을 산책하는 주민들. 누르면 좋아한다 */
-  const kinds = [...new Set(['beaver', ...FLOORS.filter(F => Store.floor(F.id)).reverse().map(F => whoOf(F)[0])])].slice(0, 7), walk = canvas(440, 32, { class: 'walk' });
+  const kinds = [...new Set([host, ...FLOORS.filter((F, i) => rec[i]).reverse().map(F => whoOf(F)[0])])].slice(0, 7), walk = canvas(440, 32, { class: 'walk' });
   const small = innerWidth <= 560, pals = kinds.slice(0, small ? 4 : 7).map((kind, i, all) => { const a = small ? 132 : 70, w = (small ? 172 : 286) / all.length; return { kind, a: Math.round(a + i * w * 0.72), b: Math.round(a + (i + 1) * w * 1.05) }; }); let walkT = 0;
   walk.addEventListener('click', e => { const r = walk.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 440, p = pals.find(p => Math.abs(p.x + 7 - x) < 13); if (p) { p.joy = walkT + 12; Sound.met(dice.int(0, 4)); Fx.burst([e.clientX, e.clientY - 20], 6, ['하트']); } });
   draws.push(t => { walkT = t; Art.stroll(walk, t, pals); });
-  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, walk), h('footer', { class: 'soil' }, `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`));
+  /* 이웃이 놓고 간 꽃 */
+  const bed = canvas(440, 24, { class: 'bed' }); let flowers = []; draws.push(t => t % 4 === 0 && flowers.length && Art.flowers(bed, flowers, t));
+  const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, walk, bed), h('footer', { class: 'soil' }, foot));
   const bits = [['cloud', 12, '7%', 1], ['cloud', 30, '70%', 1], ['bird', 9, '0', 2], ['bird', 24, '0', 2], ['bird', 41, '0', 2], ['cloud', 48, '12%', 1], ['balloon', 58, '80%'], ['cloud', 66, '64%', 1], ['plane', 74, '8%', 1], ['star', 86, '14%'], ['star', 91, '82%'], ['satellite', 94, '74%'], ['star', 97, '30%'], ['moon', 98, '9%']];
   bits.forEach(([name, up, x, drift], i) => { const c = name === 'bird' ? canvas(9, 6, { class: 'air fly' }) : canvas(1, 1, { class: 'air' + (drift ? ' drift' : '') }); if (name === 'bird') { draws.push(t => Art.bird(c, t + i * 2)); c.style.setProperty('--w', `${-i * 7}s`); } else Art.floating(c, name); c.style.cssText += `;left:${x};bottom:${up}%;width:${c.width * (name === 'moon' ? 6 : 4)}px`; sky.insertBefore(c, tower); });
-  const scene = h('div', { class: 'scene', tabindex: '0', role: 'region', 'aria-label': '내가 쌓은 탑' }, sky);
-  const rail = makeRail(scene, { spots, built: [false, ...FLOORS.map(F => !!Store.floor(F.id))], next: next <= N ? next : 0, titles: ['', ...FLOORS.map(F => F.name)] });
-  const view = h('div', { class: 'scene-box' }, scene, rail.el, done > 2 ? h('button', { class: 'ride', type: 'button', 'aria-label': '1층부터 올라가며 보기', title: '1층부터 올라가며 보기', onclick: () => { Sound.met(2); rail.ride(Math.min(next, N)); } }, svg('play'), h('span', {}, '1층부터 올라가며 보기')) : ''), calmDown = weatherOn(view, () => tower.offsetWidth);
+  const scene = h('div', { class: 'scene', tabindex: '0', role: 'region', 'aria-label': label }, sky);
+  const rail = makeRail(scene, { spots, built: [false, ...rec.map(Boolean)], next: next <= N ? next : 0, titles: ['', ...FLOORS.map(F => F.name)] });
+  const ride = () => rail.ride(Math.min(next, N));
+  const view = h('div', { class: 'scene-box' }, scene, rail.el, done > 2 ? h('button', { class: 'ride', type: 'button', 'aria-label': rideText, title: rideText, onclick: () => { Sound.met(2); ride(); } }, svg('play'), h('span', {}, rideText)) : ''), calmDown = weatherOn(view, () => tower.offsetWidth);
+  const off = Ticker.add(t => draws.forEach(f => f(t)));
+  return {
+    view, scene, tower, rail, ride, plant(list) { flowers = list; Art.flowers(bed, flowers, walkT); }, cheer() { watch.forEach(w => { if (w.on) w.joy = w.t + 30; }); pals.forEach(p => { p.joy = walkT + 30; }); },
+    toSite() { const s = site || tower.querySelector('.floor'); if (next <= 2) scene.scrollTop = scene.scrollHeight; else if (s) { const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.42; } rail.start(); },
+    toGround() { scene.scrollTop = scene.scrollHeight; rail.start(); },
+    stop() { off(); io.disconnect(); rail.stop(); calmDown(); }
+  };
+}
+function towerView() {
+  const next = Store.next(), done = Store.count(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, open = Store.d.set.open;
+  const T = towerScene({
+    rec: FLOORS.map(F => { const r = Store.floor(F.id); return r ? { s: r.s, gold: r.gold } : null; }), next, label: '내가 쌓은 탑', cracked: due, tap: no => floorDialog(no),
+    onSite: () => go('floor-' + next), onGhost: open ? no => go('floor-' + no) : null, siteText: next <= N && Store.d.at[FLOORS[next - 1].id] ? '이어서 짓기' : '공사 시작',
+    foot: `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`
+  }), { scene } = T;
 
   /* 옆 안내판 */
   const F = FLOORS[next - 1], start = !done && !(Store.d.at.f01 > 0), at = F ? Store.d.at[F.id] || 0 : 0;
@@ -647,6 +673,7 @@ function towerView() {
   const wait = Store.waiting();
   if (wait.length) { const [W0] = wait[wait.length - 1]; side.append(h('div', { class: 'crack orders px' }, h('div', {}, h('p', { class: 'label' }, `기다리는 의뢰 ${wait.length}개`), h('p', { class: 'more' }, `${josaOf(whoOf(W0)[1])} 부탁할 게 있대요. 빈 화면에서 처음부터 직접 쓰는 문제예요.`)), h('button', { class: 'btn plain small px', onclick: () => go(wait.length > 3 ? 'asks' : 'ask-' + floorNo(W0)) }, '의뢰 보기'))); }
   if (due.size) side.append(h('div', { class: 'crack px' }, h('div', {}, h('p', { class: 'label' }, `금이 간 층 ${due.size}개`), h('p', { class: 'more' }, '배운 지 좀 된 층이에요. 짧은 문제를 풀면 튼튼해져요.')), h('button', { class: 'btn plain small px', onclick: () => go('check') }, '안전 점검')));
+  if (Town.on && done && !Town.me()) side.append(h('div', { class: 'crack lots px more' }, h('div', {}, h('p', { class: 'label' }, '마을에 이웃이 모이고 있어요'), h('p', {}, '다른 사람이 꾸민 탑을 구경하고, 내 탑도 세워 보세요.')), h('button', { class: 'btn plain small px', onclick: () => go('town') }, '마을 가기')));
   if (!start) {
     const s = Store.d.stats, on = new Set(Store.d.days), now = new Date(), mon = (now.getDay() + 6) % 7;
     side.append(h('div', { class: 'more' }, h('p', { class: 'label' }, Store.streak() > 1 ? `이번 주 출근부, 연속 ${Store.streak()}일` : '이번 주 출근부'), h('ol', { class: 'week' }, [...'월화수목금토일'].map((w, i) => { const k = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - mon + i).getTime()); return h('li', {}, w, h('span', { class: 'stamp' + (on.has(k) ? ' on' : '') }, on.has(k) ? '출' : '')); }))),
@@ -654,12 +681,8 @@ function towerView() {
   }
   /* 안내판 위에서 굴린 휠도 탑을 움직인다 */
   side.addEventListener('wheel', e => { if (side.scrollHeight <= side.clientHeight + 2) scene.scrollTop += e.deltaY; }, { passive: true });
-  const off = Ticker.add(t => draws.forEach(f => f(t)));
-  return {
-    el: h('div', { class: 'home' }, view, side),
-    enter() { const s = site || tower.querySelector('.floor'); if (next <= 2) scene.scrollTop = scene.scrollHeight; else if (s) { const y = s.getBoundingClientRect().top - scene.getBoundingClientRect().top + scene.scrollTop; scene.scrollTop = y - scene.clientHeight * 0.42; } rail.start(); },
-    leave() { off(); io.disconnect(); rail.stop(); calmDown(); }
-  };
+  let gone = false; Town.myBed(list => { if (!gone) T.plant(list); }, () => { if (!gone) T.cheer(); });
+  return { el: h('div', { class: 'home' }, T.view, side), enter: T.toSite, leave() { gone = true; T.stop(); } };
 }
 
 const josaOf = name => name + World.josa(name, '이', '가');
@@ -925,7 +948,7 @@ function finale(no, { redo, up, lines }) {
   const el = h('div', { class: 'fin', role: 'dialog', 'aria-modal': 'true', 'aria-label': `${no}층 완공` },
     h('div', { class: 'fin-sky' }, h('div', { class: 'tower hit' }, drop, below.map(X => layer(X, Store.floor(X.id)))), land),
     h('section', { class: 'fin-side' },
-      h('div', {}, h('h1', {}, redo ? `${no}층 새 단장` : all ? `${no}층, 탑 완공` : F.id === 'f30' ? '30층, 본관 완공' : `${no}층 완공`), h('p', {}, redo ? '새로 쓴 코드로 방이 바뀌었어요.' : all ? '첫 줄부터 여기까지, 모두 직접 쌓아 올렸어요.' : F.id === 'f30' ? '자바스크립트의 기초를 모두 쌓았어요. 이제 구름 위로 탑을 더 올려서 진짜 웹페이지를 만들어요.' : `새 방이 생겼어요.${lines ? ` 이 층에는 내가 쓴 코드 ${lines}줄이 들어갔어요.` : ''}${rec.gold ? ' 정답을 보지 않아서 금별도 받았어요.' : ''}`)),
+      h('div', {}, h('h1', {}, redo ? `${no}층 새 단장` : all ? `${no}층, 탑 완공` : F.id === 'f30' ? '30층, 본관 완공' : `${no}층 완공`), h('p', {}, redo ? '새로 쓴 코드로 방이 바뀌었어요.' : all ? '첫 줄부터 여기까지, 모두 직접 쌓아 올렸어요.' : F.id === 'f30' ? '자바스크립트의 기초를 모두 쌓았어요. 이제 구름 위로 탑을 더 올려서 진짜 웹페이지를 만들어요.' : `새 방이 생겼어요.${lines ? ` 이 층에는 내가 쓴 코드 ${lines}줄이 들어갔어요.` : ''}${rec.gold ? ' 정답을 보지 않아서 금별도 받았어요.' : ''}${Town.me() ? ' 마을에 있는 내 탑도 같이 올라가요.' : ''}`)),
       redo ? '' : Guide.keep(F),
       up ? h('div', { class: 'promo px' }, h('span', {}, `${F.zone + 1}구역 ${ZONES[F.zone].name} 완공. 직급이 올랐어요.`), h('strong', {}, `${F.zone ? ZONES[F.zone - 1].rank : '견습'} → ${ZONES[F.zone].rank}`)) : '',
       cards.length ? h('div', {}, h('p', { class: 'label', style: 'margin-bottom:10px' }, `새 카드 ${cards.length}장`), h('div', { class: 'gain' }, cards.map(id => cardEl(id)))) : '',
@@ -1009,7 +1032,7 @@ function recordView() {
       })),
       h('h2', {}, '설정'),
       h('div', { class: 'opts' }, h('p', { class: 'label' }, '설명을 얼마나 쉽게 할까요?'), Guide.picker(() => {}, { say: true }), h('label', { class: 'check' }, open, '모든 층 열기. 이미 아는 내용은 건너뛰고 원하는 층부터 할 수 있어요.'),
-        h('p', { style: 'margin-top:10px' }, '진도를 다른 기기로 옮기려면 코드를 복사해서 그쪽 칸에 붙여 넣으세요.'), box,
+        h('p', { style: 'margin-top:10px' }, '진도를 다른 기기로 옮기려면 코드를 복사해서 그쪽 칸에 붙여 넣으세요. 마을에 있는 내 탑의 열쇠도 들어 있으니 다른 사람에게는 주지 마세요.'), box,
         h('div', { class: 'go' }, h('button', { class: 'btn plain small px', onclick: async () => { box.value = Store.out(); box.select(); try { await navigator.clipboard.writeText(box.value); msg.textContent = '복사했어요.'; } catch { msg.textContent = '위 칸의 코드를 직접 복사해 주세요.'; } } }, '진도 복사'), h('button', { class: 'btn plain small px', onclick: () => { msg.textContent = Store.put(box.value) ? '진도를 합쳤어요.' : '알아볼 수 없는 코드예요. 처음부터 끝까지 복사했는지 확인해 주세요.'; } }, '붙여 넣은 진도 합치기'), wipe), msg)))
   };
 }
@@ -1093,6 +1116,8 @@ function render() {
   if (no >= 1 && no <= FLOORS.length && Store.canOpen(no)) view = (FLOORS[no - 1].web ? webView : lessonView)(no);
   else if (AF && REQUESTS[AF.id] && (Store.floor(AF.id) || Store.d.set.open)) view = (AF.web ? webView : lessonView)(askNo, true, a[2] && REQUESTS[AF.id][a[2] - 1] ? a[2] - 1 : undefined);
   else if (key === 'asks') view = asksView();
+  else if (key === 'town' && Town.on) view = townView();
+  else if (/^visit-[a-z0-9]{16}$/.test(key) && Town.on) view = visitView(key.slice(6));
   else if (key === 'cards') view = cardsView();
   else if (key === 'record') view = recordView();
   else if (key === 'workshop') view = workshopView();
@@ -1101,7 +1126,7 @@ function render() {
   else if (key === 'check') view = checkView();
   else if (key === 'game' && Store.floor('f30')) view = gameView();
   else { view = towerView(); if (no) toast(h('b', {}, '아직 공사 전이에요'), h('span', {}, '아래층부터 차례로 올려 주세요.')); }
-  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : ['asks', 'cards', 'record', 'workshop'].includes(key) ? key : /^(check|game)$/.test(key) ? null : '', view.bar);
+  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : ['asks', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : /^(check|game)$/.test(key) ? null : '', view.bar);
   const song = view.bar ? view.bar.F.zone : FLOORS[Math.min(Store.next(), FLOORS.length) - 1].zone;
   if (view.bar && view.bar.F.music) Music.scene(song, 'off'); // 음악실에서는 학습자의 곡만 들리게
   else if (view.el.classList.contains('arcade')) Music.scene(SONGS.length - 1, 'arcade');

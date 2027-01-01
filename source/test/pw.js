@@ -1,11 +1,12 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const css = () => ['ibm-plex-sans-kr/400', 'ibm-plex-sans-kr/600', 'ibm-plex-sans-kr/700', 'ibm-plex-mono/400', 'ibm-plex-mono/600'].map(f => { const d = f.split('/')[0]; return fs.readFileSync(path.join(root, 'node_modules/@fontsource', f + '.css'), 'utf8').replace(/url\(\.\/files/g, `url(http://127.0.0.1:8123/source/node_modules/@fontsource/${d}/files`); }).join('\n');
-exports.open = async ({ w = 1366, h = 768, dark = false, save = null, hash = '', mobile = false, calm = false, dpr = 1 } = {}) => {
+exports.open = async ({ w = 1366, h = 768, dark = false, save = null, hash = '', mobile = false, calm = false, dpr = 1, before = null } = {}) => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const c = await b.newContext({ viewport: { width: w, height: h }, colorScheme: dark ? 'dark' : 'light', hasTouch: mobile, isMobile: mobile, deviceScaleFactor: dpr, reducedMotion: calm ? 'reduce' : 'no-preference', locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
   await c.route(/fonts\.googleapis\.com/, r => r.fulfill({ contentType: 'text/css', headers: { 'access-control-allow-origin': '*' }, body: css() }));
   await c.route(/cdn\.jsdelivr\.net\/npm\/(acorn|galmuri)@[^/]+\/(.+)/, r => { const m = /npm\/(acorn|galmuri)@[^/]+\/(.+)/.exec(r.request().url()); r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: m[1] === 'acorn' ? 'text/javascript' : 'font/woff2', body: fs.readFileSync(path.join(root, 'node_modules', m[1], m[2])) }); });
+  if (before) await before(c);
   const p = await c.newPage(); p.errors = [];
   p.on('pageerror', e => { p.errors.push(e.message); console.log('pageerror', e.message, (e.stack || '').split('\n')[1] || ''); });
   p.on('console', m => { if (/error|warning/.test(m.type()) && !/favicon|404/.test(m.text())) { p.errors.push(m.text()); console.log(m.type(), m.text()); } });

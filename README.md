@@ -3,6 +3,12 @@
 자바스크립트를 처음부터 한 층씩 배우고, 진짜 웹사이트를 만드는 데까지 올라가는 학습 게임입니다.
 45층, 미션 187개, 응용 문제 117개가 들어 있습니다.
 
+바로 해 보기: https://fff376327yhed.github.io/coding.io/
+
+- 설명을 보통, 쉽게, 생초보 가운데에서 고를 수 있고, 내가 쓴 코드를 한 줄씩 우리말로 읽어 줍니다.
+- 외우지 않습니다. 층마다 이해할 것 하나만 정해 두고, 나머지는 카드를 꺼내 보면서 씁니다.
+- 마을에서 다른 사람이 꾸민 탑을 구경하고 꽃을 놓고 올 수 있습니다.
+
 ## 열기
 
 `index.html`을 브라우저에서 열면 됩니다. 사이트 전체가 이 파일 하나에 들어 있어서 설치할 것이 없습니다.
@@ -17,10 +23,23 @@
 | `source/src/lessons.js` | 1~30층 미션과 카드 |
 | `source/src/web-lessons.js` | 31~45층 미션과 카드 |
 | `source/src/requests.js`, `web-requests.js` | 층마다 나오는 응용 문제 |
+| `source/src/easy.js` | 층마다 핵심 하나, 미션마다 쉬운 설명, 낱말 풀이 |
+| `source/src/reader.js` | 코드를 우리말로 읽어 주는 부분 |
 | `source/src/engine.js`, `web.js` | 코드를 실행하고 채점하는 부분 |
-| `source/src/app.js`, `studio.js` | 화면과 작업실 |
-| `source/src/scenes.js`, `style.css` | 픽셀 그림과 모양 |
+| `source/src/app.js`, `studio.js`, `guide.js` | 화면과 작업실 |
+| `source/src/town.js` | 마을 (이웃의 탑 구경하기) |
+| `source/src/scenes.js`, `life.js`, `style.css` | 픽셀 그림과 움직임, 모양 |
 | `source/data` | 데이터 받아 오기 연습용 파일 |
 | `source/test` | 모든 미션을 자동으로 풀어 보는 시험 |
+
+## 마을
+
+마을은 Firebase Realtime Database를 씁니다. 주소는 `source/src/town.js` 맨 위의 `TOWN_URL`에 있고, 비워 두면 마을 탭이 사라집니다.
+데이터베이스 규칙은 `source/town-rules.json`입니다. 규칙을 바꾸면 Firebase 콘솔의 규칙 탭에도 똑같이 넣어야 합니다.
+
+올라가는 것은 이름, 동물, 진행도, 꾸민 방과 그 안에 적힌 글자입니다. 쓴 코드는 올라가지 않습니다.
+곤란한 탑이 있으면 Firebase 콘솔의 데이터 탭에서 `towers`와 `rooms` 아래의 그 줄을 지우면 됩니다.
+
+## 쓴 것들
 
 편집기는 [CodeMirror](https://codemirror.net), 코드 분석은 [acorn](https://github.com/acornjs/acorn)을 씁니다. 둘 다 MIT 라이선스이고, 전문은 `source/src/licenses.txt`에 있습니다.
