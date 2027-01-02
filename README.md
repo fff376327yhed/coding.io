@@ -12,6 +12,7 @@
 - 마을에서 다른 사람이 꾸민 탑을 구경하고 꽃을 놓고 올 수 있습니다.
 - 광장을 걸어 다니며 주민과 다른 사람을 만나고, 코드로 말하고 움직입니다. 눈덩이, 폭죽, 벽화, 꽃밭, 깜짝 행사, 코드 대결, 코드 미로, 오락실, 낚시가 있습니다.
 - 지금 들어와 있는 사람을 보고 친구를 맺고, 인사와 선물을 보내고, 놀이방에 모여 버그 술래잡기, 눈싸움, 퀴즈 운동장, 그림 맞히기를 같이 합니다. 혼자면 주민이 빈자리를 채웁니다.
+- 코딩 달리기에서는 친구와 같은 문제를 동시에 풀면서 서로 얼마나 했는지 봅니다. 문제는 층이 낮은 사람에게 맞추고, 끝나면 서로의 코드를 나란히 놓고 봅니다.
 - 내 정원에 물건 122가지와 직접 그린 그림을 놓고, 정원 코드로 말하고 움직이고 점수를 세게 만들 수 있습니다. 놀러 온 사람의 화면에서도 똑같이 움직입니다.
 - 휴대폰에서는 손가락으로 끄는 자리에 조이스틱이 생기고, 조이스틱의 자리와 크기를 바꿀 수 있습니다.
 
@@ -42,7 +43,8 @@
 | `source/src/people.js` | 접속자 목록, 친구, 알림, 구글 로그인 |
 | `source/src/looks.js`, `closet.js` | 차림새와 옷장 |
 | `source/src/toys.js`, `folks.js` | 던지기, 폭죽, 벽화, 꽃밭, 깜짝 행사, 주민의 말과 부탁과 편지 |
-| `source/src/party.js`, `play-arena.js`, `play-quiz.js`, `play-draw.js` | 놀이방과 같이 하는 게임 네 가지 |
+| `source/src/party.js`, `play-arena.js`, `play-quiz.js`, `play-draw.js` | 놀이방과 같이 하는 게임 |
+| `source/src/play-race.js`, `race-bank.js` | 코딩 달리기와 그 문제 82가지. 할 때마다 이름과 숫자가 바뀝니다 |
 | `source/src/garden.js`, `garden-view.js` | 내 정원: 땅과 물건과 정원 코드, 걷기와 꾸미기 화면 |
 | `source/src/duel.js`, `duel-view.js` | 코드 대결 규칙과 상대, 대결 화면 |
 | `source/src/maze.js`, `arcade.js` | 코드 미로, 오락실 게임 |
@@ -101,9 +103,9 @@ Firebase 콘솔의 Authentication에서 Google을 켜고, 승인된 도메인에
 
 `source`에서 `npm install`을 한 다음 씁니다. 화면 시험은 `node test/serve.js`를 켜 두고 돌리고, 진짜 서버는 건드리지 않습니다.
 
-- `npm test`: 실행기, 미션 187개의 정답, 응용 문제, 꾸미기, 대결, 미로, 데이터베이스 규칙
+- `npm test`: 실행기, 미션 187개의 정답, 응용 문제, 달리기 문제, 꾸미기, 대결, 미로, 데이터베이스 규칙
 - `node test/play.js`, `asks.js`, `web.js`, `webplay.js`: 처음부터 끝까지 사람처럼 눌러 보기
-- `node test/plaza.js`, `live.js`, `folks.js`, `party.js`, `garden.js`, `town.js`, `room.js`, `arcade.js`, `review.js`, `order.js`, `backup.js`: 화면마다. 여러 명이 함께 있는 것은 가짜 서버로 봅니다
+- `node test/plaza.js`, `live.js`, `folks.js`, `party.js`, `race.js`, `garden.js`, `town.js`, `room.js`, `arcade.js`, `review.js`, `order.js`, `backup.js`: 화면마다. 여러 명이 함께 있는 것은 가짜 서버로 봅니다
 - 앞에 `CHAGOK_SLOW=6`을 붙이면 느린 기기처럼, `CHAGOK_WEBKIT=1`을 붙이면 사파리와 같은 엔진에서 돕니다
 - `test/real.html`: 진짜 서버에서 연결이 끊길 때와 손님이 왔을 때를 눈으로 보는 화면. 임시 번호로 쓰고 지웁니다
 

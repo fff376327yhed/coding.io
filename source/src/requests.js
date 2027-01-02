@@ -797,16 +797,17 @@ const REQUESTS = {
   ]
 };
 
-/* 의뢰를 채점기가 아는 모양으로 바꾼다. 예시는 첫 번째 case에서 가져온다 */
-for (const list of Object.values(REQUESTS)) for (const q of list) {
+/* 의뢰를 채점기가 아는 모양으로 바꾼다. 예시는 첫 번째 case에서 가져온다. 코딩 달리기 문제도 이것을 쓴다 */
+const asAsk = q => {
   const out = q.out || (q.cases && q.cases[0][1]), goals = [];
   q.show = out || q.sample || null; q.exact = !!out;
   if (out) goals.push({ t: '예시와 똑같이 나온다', ok: (R, h) => sameLines(h.outs, out) });
   if (q.cases) goals.push({ t: '상자에 다른 값을 담아도 맞게 나온다', cases: q.cases.slice(1) });
   if (q.calls) goals.push({ t: q.plays ? '함수를 부르면 맞게 연주한다' : q.prints ? '함수를 부르면 맞게 출력한다' : '함수에 다른 값을 넣어도 맞게 돌려준다', calls: q.calls, prints: q.prints, plays: q.plays });
   q.goals = [...goals, ...(q.goals || []), ...(q.need || []).map(k => NEED[k])];
-  q.kind = 'ask'; q.code ||= '';
-}
+  q.kind = 'ask'; q.code ||= ''; return q;
+};
+for (const list of Object.values(REQUESTS)) list.forEach(asAsk);
 /* 어떤 문법을 연습하는 의뢰인지: 목록에서 골라 풀 수 있게 정답 코드를 보고 정한다 */
 const TAGS = [
   ['조건', /\bif\b/], ['for', /\bfor \(let/], ['while', /\bwhile\b/], ['함수', /\bfunction\b|=>/], ['배열', /\[(?!\d|i\]|box|team)|\.length|\.push|for \(const/], ['객체', /\{ ?\n? *name:|hero|\.price|\.hp/],
@@ -814,4 +815,4 @@ const TAGS = [
 ];
 const tagsOf = q => q.files ? webTags(q) : TAGS.filter(([, re]) => re && re.test(q.answer)).map(([name]) => name);
 
-if (typeof module !== 'undefined') module.exports = { REQUESTS, TAGS, tagsOf };
+if (typeof module !== 'undefined') module.exports = { REQUESTS, TAGS, tagsOf, asAsk, times };

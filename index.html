@@ -1395,6 +1395,16 @@ button.bag-one:hover { box-shadow: inset 0 0 0 3px var(--ink); }
 .play-hall > div > .go { margin-top: 34px; }
 .play-hall > div > .go .btn { flex: none; }
 .play-hall .games { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+@media (min-width: 600px) {
+  .play-hall .games { grid-template-columns: 1fr 1fr; }
+  .play-hall .game-card:first-child { grid-column: 1 / -1; }
+}
+@media (min-width: 1000px) {
+  .play-hall .games { grid-template-columns: 2fr 1fr 1fr; }
+  .play-hall .game-card:first-child { grid-column: 1; grid-row: 1 / 3; grid-template-rows: minmax(0, 1fr); }
+  .play-hall .game-card:first-child > canvas { height: 100%; object-fit: cover; object-position: 50% 100%; }
+  .play-hall .game-card:first-child b { font-size: 24px; }
+}
 .go.col { display: grid; gap: 10px; }
 .party-invite { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; margin-top: 22px; padding: 16px 20px; background: #2b2a3d; color: #fffdf6; }
 .party-invite canvas { width: 144px; }
@@ -1412,6 +1422,7 @@ button.bag-one:hover { box-shadow: inset 0 0 0 3px var(--ink); }
 .plaza-top > .icon:hover, .party-top > .icon:hover { background: #2b2a3d; }
 .wait-panel { display: grid; align-content: start; gap: 14px; overflow-y: auto; padding: 16px 18px 0; background: var(--panel); color: var(--ink); scrollbar-width: thin; }
 .pick-game { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pick-game button:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
 .pick-game button { min-height: 46px; padding: 0 8px; font-weight: 700; font-size: 15px; background: var(--inset); box-shadow: inset 0 0 0 2px var(--line); }
 .pick-game button[aria-pressed="true"] { background: #ffd400; color: #2b2a3d; box-shadow: inset 0 0 0 3px #2b2a3d; }
 .pick-game button:disabled:not([aria-pressed="true"]) { opacity: 0.45; }
@@ -1562,6 +1573,74 @@ button.bag-one:hover { box-shadow: inset 0 0 0 3px var(--ink); }
 .gallery canvas { width: 100%; image-rendering: pixelated; background: #fffdf6; box-shadow: 0 0 0 2px #a9693f; }
 .gallery figcaption { font-size: 14px; color: var(--soft); }
 .gallery b { color: var(--ink); }
+/* ── 코딩 달리기 ── */
+.race-opts { display: grid; gap: 8px; }
+.race-opts .opt-row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: start; }
+.race-opts .opt-row > span { padding-top: 8px; font-size: 15px; font-weight: 700; }
+.race-opts .seg button { padding: 0 10px; }
+.race-opts .small-print { margin: 0; }
+.arena.g-race { background: var(--inset); color: var(--ink); }
+.arena.g-race .party-rank { display: none; }
+.arena.g-race .party-says { top: 186px; z-index: 7; }
+.arena.g-race .party-count { top: 52%; z-index: 7; }
+.race-game { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.race-track { position: relative; height: 150px; padding-top: 58px; background: #bfe3f5; overflow: hidden; }
+.race-track > canvas { width: 100%; height: 92px; }
+.race-tags { position: absolute; left: 0; right: 0; top: 58px; height: 92px; }
+.race-tag { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 2px; width: max-content; will-change: transform; }
+.race-tag b { padding: 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: #fff; background: rgb(43 42 61 / 0.72); }
+.race-tag.me b { color: #2b2a3d; background: #ffd400; }
+.race-tag span { padding: 1px 9px 2px; font-size: 14px; font-weight: 700; color: #2b2a3d; background: #fffdf6; box-shadow: 0 0 0 2px #2b2a3d; }
+.race-main { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "ask work" "folks work"; gap: 18px 24px; padding: 18px 24px 24px; overflow-y: auto; scrollbar-width: thin; }
+.race-ask { grid-area: ask; display: grid; gap: 10px; align-content: start; }
+.race-work { grid-area: work; display: grid; gap: 12px; align-content: start; }
+.race-folks { grid-area: folks; display: grid; gap: 12px; align-content: start; }
+.race-main .ed { min-height: 180px; }
+.race-main.hold .race-work { opacity: 0.5; }
+.race-ask h2 { font-size: 22px; }
+.race-no { font-size: 15px; font-weight: 700; color: var(--soft); }
+.race-note { display: grid; gap: 10px; }
+.race-note:empty, .race-out:empty { display: none; }
+.race-out { display: grid; gap: 6px; }
+.race-out .console { min-height: 52px; max-height: 200px; }
+.race-ask .console { min-height: 48px; max-height: 210px; }
+.race-who { display: grid; gap: 3px; padding-top: 4px; }
+.race-who li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 5px 12px 7px 6px; background: var(--panel); }
+.race-who .folk { grid-row: 1 / 3; width: 34px; margin: 0 auto; }
+.race-who .bust { width: 46px; margin: -8px -4px 0; }
+.race-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
+.race-who em { justify-self: end; font: 700 16px/1 var(--pixel); }
+.race-who small { grid-column: 3; justify-self: end; font-size: 14px; line-height: 1.3; color: var(--soft); }
+.race-who .go-bar { grid-column: 2; grid-row: 2; height: 8px; background: var(--inset); box-shadow: inset 0 0 0 2px var(--line); }
+.race-who .go-bar i { display: block; height: 100%; background: #ffd400; transition: width 0.4s; }
+.race-who .me { box-shadow: inset 0 0 0 2px #ffd400; }
+.race-who .in .go-bar i { background: #3fae6a; }
+.race-say { display: flex; flex-wrap: wrap; gap: 6px; }
+.race-say button { min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 600; background: var(--panel); box-shadow: inset 0 -3px 0 var(--line); }
+.race-say button:hover { background: light-dark(#fff, #1b5361); }
+.race-watch { display: grid; gap: 12px; }
+.race-watch h3 { font-size: 18px; }
+.race-sheets { display: grid; gap: 14px; max-height: min(58dvh, 560px); overflow-y: auto; scrollbar-width: thin; }
+.race-sheets > article { display: grid; gap: 10px; padding: 14px 16px; background: var(--inset); }
+.race-sheets > .mine { box-shadow: inset 0 0 0 3px #ffd400; }
+.race-sheets header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.race-sheets header > div:nth-child(2) { flex: 1 1 130px; }
+.race-sheets header b, .race-sheets header small { display: block; line-height: 1.4; }
+.race-sheets small { font-size: 14px; color: var(--soft); }
+.race-sheets .faces { display: flex; }
+.race-sheets .faces canvas { width: 36px; }
+.race-sheets .faces canvas + canvas { margin-left: -10px; }
+.race-sheets .marks { display: flex; flex-wrap: wrap; gap: 6px; }
+.race-sheets .marks em { padding: 3px 10px; font-style: normal; font-size: 14px; font-weight: 700; color: #2b2a3d; background: #ffd400; }
+.race-q { display: grid; gap: 4px; }
+.race-q h3 { font-size: 18px; }
+.sticks { display: grid; gap: 6px; }
+.sticks > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sticks button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; font-size: 15px; background: var(--panel); box-shadow: inset 0 0 0 2px var(--line); }
+.sticks button canvas { width: 18px; }
+.sticks button:disabled { opacity: 1; cursor: default; }
+.sticks button[aria-pressed="true"] { color: #2b2a3d; background: #ffd400; box-shadow: none; }
+
 @media (min-width: 861px) {
   .coding .draw-left { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-content: start; gap: 10px 18px; }
   .coding .word { grid-column: 1 / -1; justify-self: center; }
@@ -1587,6 +1666,18 @@ button.bag-one:hover { box-shadow: inset 0 0 0 3px var(--ink); }
   .party-rank .folk { width: 19px; }
   .party-says { top: 104px; }
   .party-says p { font-size: 15px; padding: 7px 14px 8px; }
+  .arena.g-race .party-says { top: 150px; }
+  .race-track { height: 138px; padding-top: 54px; }
+  .race-track > canvas { height: 84px; }
+  .race-tags { top: 54px; }
+  .race-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "ask" "work" "folks"; gap: 14px; padding: 14px 14px 24px; align-content: start; }
+  .race-ask h2 { font-size: 20px; }
+  .race-main .ed { min-height: 150px; }
+  /* 글쇠판이 올라와 있는 동안은 길을 접어서 쓸 자리를 만든다 */
+  .typing .race-track { height: 56px; padding-top: 56px; }
+  .typing .race-tags { display: none; }
+  .typing .race-main { padding-bottom: 64px; }
+  .typing .arena.g-race .party-says { top: 62px; }
   .party-count b { font-size: 84px; }
   .arena.g-quiz .party-rank { bottom: auto; top: 6px; z-index: 6; display: none; }
   .quiz-panel { padding: 8px 12px 10px; max-height: 60%; }
@@ -12110,16 +12201,17 @@ const REQUESTS = {
   ]
 };
 
-/* 의뢰를 채점기가 아는 모양으로 바꾼다. 예시는 첫 번째 case에서 가져온다 */
-for (const list of Object.values(REQUESTS)) for (const q of list) {
+/* 의뢰를 채점기가 아는 모양으로 바꾼다. 예시는 첫 번째 case에서 가져온다. 코딩 달리기 문제도 이것을 쓴다 */
+const asAsk = q => {
   const out = q.out || (q.cases && q.cases[0][1]), goals = [];
   q.show = out || q.sample || null; q.exact = !!out;
   if (out) goals.push({ t: '예시와 똑같이 나온다', ok: (R, h) => sameLines(h.outs, out) });
   if (q.cases) goals.push({ t: '상자에 다른 값을 담아도 맞게 나온다', cases: q.cases.slice(1) });
   if (q.calls) goals.push({ t: q.plays ? '함수를 부르면 맞게 연주한다' : q.prints ? '함수를 부르면 맞게 출력한다' : '함수에 다른 값을 넣어도 맞게 돌려준다', calls: q.calls, prints: q.prints, plays: q.plays });
   q.goals = [...goals, ...(q.goals || []), ...(q.need || []).map(k => NEED[k])];
-  q.kind = 'ask'; q.code ||= '';
-}
+  q.kind = 'ask'; q.code ||= ''; return q;
+};
+for (const list of Object.values(REQUESTS)) list.forEach(asAsk);
 /* 어떤 문법을 연습하는 의뢰인지: 목록에서 골라 풀 수 있게 정답 코드를 보고 정한다 */
 const TAGS = [
   ['조건', /\bif\b/], ['for', /\bfor \(let/], ['while', /\bwhile\b/], ['함수', /\bfunction\b|=>/], ['배열', /\[(?!\d|i\]|box|team)|\.length|\.push|for \(const/], ['객체', /\{ ?\n? *name:|hero|\.price|\.hp/],
@@ -14629,7 +14721,7 @@ function roomDialog(no, r, info) {
    Backup  이 브라우저 안의 복사본. 사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사한다
    Vault   원하는 사람만 서버에도 보관한다. saves/{되찾기 코드}에 들어가고, 코드를 모르면 찾을 수도 읽을 수도 없다
    ═══════════════════════════════════════════════════════════ */
-const BUILD = '0d933b878d', UA = navigator.userAgent;
+const BUILD = 'a1bf30367a', UA = navigator.userAgent;
 /* 사파리는 한동안 안 들어온 사이트의 저장 공간을 통째로 비우기도 한다. 홈 화면에 추가해서 쓰면 괜찮다 */
 const WIPES = /Version\/[\d.]+.*Safari\//.test(UA) && !/Android|Chrom/.test(UA) && !navigator.standalone;
 const Backup = (() => {
@@ -15426,6 +15518,148 @@ const Review = (() => {
 </script>
 <script>
 /* ═══════════════════════════════════════════════════════════
+   3-3. 코딩 달리기 문제
+   같은 번호와 같은 씨앗이면 누구의 화면에서나 똑같은 문제가 나온다. 이름과 숫자는 할 때마다 바뀐다
+   f       이 층까지 배웠으면 풀 수 있다
+   make(d) d = { int, pick, mix } 씨앗으로 굴리는 주사위
+           title, text, out | cases | calls, need, goals, code, answer 는 주민 의뢰(requests.js)와 뜻이 같다
+   ═══════════════════════════════════════════════════════════ */
+const Race = (() => {
+  const WHO = ['나비', '곰보', '삐약', '여름', '콩이', '단비', '하늘', '보리', '토토', '모카'], EAT = ['사과', '귤', '붕어빵', '도넛', '젤리', '김밥', '쿠키', '만두', '딸기', '식빵'], TOY = ['연필', '스티커', '구슬', '딱지', '풍선', '지우개', '인형', '공'];
+  const two = (d, list) => d.mix(list).slice(0, 2), sum = a => a.reduce((x, y) => x + y, 0), op = (t, no, n = 1) => s => ({ t, ok: (R, h) => h.uses(s) >= n, no });
+  const plus = n => op('더하기로 계산한다', '답을 바로 쓰지 말고 [[+]]로 이어 보세요.', n)('+'), list = a => '[' + a.map(x => typeof x === 'string' ? `"${x}"` : x).join(', ') + ']';
+  const fn = name => ({ t: `[[${name}]] 함수를 두 번 부른다`, ok: (R, h) => h.calls(name) >= 2, no: `[[${name}();]]를 두 번 써 보세요.` });
+  const BANK = [
+    /* ── 1구역: 출력, 숫자, 상자, 글자 ── */
+    { f: 1, make(d) { const w = d.pick(WHO), t = d.pick(['만나서 반가워', '오늘도 힘내자', '같이 놀자', '어서 와']); return { title: '한 줄 더', text: ['아래에 한 줄을 더 써서, 예시처럼 두 줄이 차례로 나오게 해 주세요.'], out: [`안녕, 나는 ${w}`, t], code: `console.log("안녕, 나는 ${w}");\n`, answer: js(`console.log("안녕, 나는 ${w}");`, `console.log("${t}");`), hint: '윗줄과 똑같은 모양으로, 따옴표 안의 글자만 바꿔요.' }; } },
+    { f: 1, make(d) { const e = d.pick(EAT), s = `${e} 하나 주세요`, [bad, why] = d.pick([[`console.log("${s});`, '따옴표는 여는 것과 닫는 것이 한 쌍이에요.'], [`console.log("${s}";`, '괄호는 여는 것과 닫는 것이 한 쌍이에요.'], [`console.log(${s}");`, '따옴표는 여는 것과 닫는 것이 한 쌍이에요.'], [`consol.log("${s}");`, '[[console]]의 글자를 하나씩 세어 보세요.']]); return { title: '빠진 글자 찾기', text: ['글자 하나가 빠져서 코드가 멈춰요. 찾아서 고쳐 주세요.'], out: [s], code: bad, answer: `console.log("${s}");`, hint: why }; } },
+    { f: 1, make(d) { const a = d.pick([['물 끓이기', '면 넣기', '맛있게 먹기'], ['씨앗 심기', '물 주기', '꽃 보기'], ['양말 신기', '신발 신기', '밖에 나가기'], ['이불 펴기', '불 끄기', '잠자기'], ['준비', '시작', '도착']]), m = d.pick([[1, 0, 2], [2, 0, 1], [1, 2, 0], [2, 1, 0]]).map(i => a[i]); return { title: '순서가 엉켰어요', text: ['줄의 순서를 바꿔서 예시처럼 나오게 해 주세요.'], out: a, code: js(...m.map(x => `console.log("${x}");`)), answer: js(...a.map(x => `console.log("${x}");`)), hint: '위에 있는 줄이 먼저 나와요.' }; } },
+    { f: 1, make(d) { const w = d.pick(WHO), n = d.int(1000, 9999); return { title: '비밀 줄 숨기기', text: [`비밀번호 줄은 화면에 나오면 안 돼요. 주석으로 숨겨 주세요.`], out: [`${w}의 일기`, '오늘은 즐거웠다'], code: js(`console.log("${w}의 일기");`, `console.log("비밀번호는 ${n}");`, 'console.log("오늘은 즐거웠다");'), answer: js(`console.log("${w}의 일기");`, `// console.log("비밀번호는 ${n}");`, 'console.log("오늘은 즐거웠다");'), hint: '숨길 줄 맨 앞에 [[//]]를 붙여요.' }; } },
+    { f: 1, make(d) { const a = d.pick([['셋', '둘', '하나', '출발'], ['도', '레', '미'], ['봄', '여름', '가을', '겨울'], ['아침', '점심', '저녁']]); return { title: '차례대로 외치기', text: ['예시처럼 한 줄에 하나씩 나오게 해 주세요.'], out: a, code: '', answer: js(...a.map(x => `console.log("${x}");`)), hint: `한 줄에 [[console.log("글자");]] 하나씩, 모두 ${a.length}줄이에요.` }; } },
+
+    { f: 2, make(d) { const e = d.pick(EAT), [a, b, c] = [d.int(3, 9), d.int(11, 29), d.int(4, 19)]; return { title: '모두 몇 개', text: [`${World.josa(e, e + '이', e + '가')} ${a}개, ${b}개, ${c}개 있어요. 모두 몇 개인지 더하는 식으로 출력해 주세요.`], out: [String(a + b + c)], goals: [plus(2)], code: '', answer: `console.log(${a} + ${b} + ${c});`, hint: '괄호 안에 식을 그대로 써요. 숫자에는 따옴표가 없어요.' }; } },
+    { f: 2, make(d) { const m = d.pick([5000, 10000]), p = d.int(3, 9) * 100, n = d.int(2, 5); return { title: '거스름돈', text: [`${p}원짜리를 ${n}개 사고 ${m}원을 냈어요. 거스름돈을 식으로 구해 주세요.`], out: [String(m - p * n)], goals: [op('빼기와 곱하기로 계산한다', '낸 돈에서 [[값 * 개수]]를 빼 보세요.')('*'), op('빼기로 계산한다', '낸 돈에서 빼야 거스름돈이에요.')('-')], code: '', answer: `console.log(${m} - ${p} * ${n});`, hint: '곱하기를 먼저 계산해 주니까 괄호가 없어도 돼요.' }; } },
+    { f: 2, make(d) { const a = d.int(2, 9), b = d.int(11, 40); return { title: '이상한 더하기', text: [`${World.josa(String(a), a + '과', a + '와')} ${b}을 더했는데 [[${a}${b}]]이라고 나와요. 진짜로 더한 값이 나오게 고쳐 주세요.`.replace(/(\d+)을 더했는데/, (m, n) => World.josa(n, n + '을', n + '를') + ' 더했는데').replace(/\]\]이라고/, World.josa(String(b), ']]이라고', ']]라고'))], out: [String(a + b)], code: `console.log("${a}" + "${b}");`, answer: `console.log(${a} + ${b});`, hint: '따옴표로 감싸면 숫자도 글자가 돼요.' }; } },
+    { f: 2, make(d) { const n = d.int(3, 8), k = d.int(4, 12), e = d.pick(EAT); return { title: '똑같이 나누기', text: [`${e} ${n * k}개를 ${n}명이 똑같이 나눠 먹어요. 한 명이 몇 개씩인지 식으로 구해 주세요.`], out: [String(k)], goals: [op('나누기로 계산한다', '나누기는 [[/]]예요.')('/')], code: '', answer: `console.log(${n * k} / ${n});`, hint: '나누기 기호는 [[/]]예요.' }; } },
+
+    { f: 3, make(d) { const [a, b] = two(d, EAT); return { title: '상자 두 번 쓰기', text: ['[[snack]] 상자에 담긴 값을 두 번 출력해 주세요. 글자를 직접 쓰지 말고 상자 이름을 쓰세요.'], cases: [[{ snack: a }, [a, a]], [{ snack: b }, [b, b]]], code: `let snack = "${a}";\n`, answer: js(`let snack = "${a}";`, 'console.log(snack);', 'console.log(snack);'), hint: '상자 이름에는 따옴표를 붙이지 않아요.' }; } },
+    { f: 3, make(d) { const [a, b] = two(d, ['강아지', '고양이', '햄스터', '거북이', '앵무새']); return { title: '이름표가 나와 버렸어요', text: [`[[pet]]이라는 글자 말고, 상자에 담긴 값이 나오게 고쳐 주세요.`], cases: [[{ pet: a }, [a]], [{ pet: b }, [b]]], code: js(`let pet = "${a}";`, 'console.log("pet");'), answer: js(`let pet = "${a}";`, 'console.log(pet);'), hint: '따옴표로 감싸면 상자가 아니라 그냥 글자예요.' }; } },
+    { f: 3, make(d) { const p = d.int(2, 9) * 100, n = d.int(3, 9); return { title: '모두 얼마', text: ['[[price]]원짜리를 [[count]]개 샀어요. 모두 얼마인지 출력해 주세요.'], cases: [[{ price: p, count: n }, [String(p * n)]], [{ price: 250, count: 4 }, ['1000']], [{ price: 70, count: 1 }, ['70']]], code: js(`let price = ${p};`, `let count = ${n};`) + '\n', answer: js(`let price = ${p};`, `let count = ${n};`, 'console.log(price * count);'), hint: '숫자 대신 상자 이름으로 곱해요.' }; } },
+    { f: 3, make(d) { const n = d.int(50, 99), [w, bad] = d.pick([['score', 'scroe'], ['level', 'levle'], ['point', 'piont']]); return { title: '모르는 이름이래요', text: ['컴퓨터가 처음 보는 이름이라며 멈췄어요. 고쳐 주세요.'], cases: [[{ [w]: n }, [String(n)]], [{ [w]: 7 }, ['7']]], code: js(`let ${w} = ${n};`, `console.log(${bad});`), answer: js(`let ${w} = ${n};`, `console.log(${w});`), hint: '윗줄의 이름과 글자를 하나씩 비교해 보세요.' }; } },
+
+    { f: 4, make(d) { const a = d.int(10, 60), b = d.int(5, 30); return { title: '점수 올리기', text: [`[[score]]에 ${World.josa(String(b), b + '을', b + '를')} 더한 값이 나오게, 빈 줄에 한 줄을 써 주세요.`], cases: [[{ score: a }, [String(a + b)]], [{ score: 100 }, [String(100 + b)]]], code: js(`let score = ${a};`, '', 'console.log(score);'), answer: js(`let score = ${a};`, `score += ${b};`, 'console.log(score);'), hint: '원래 값에 더해서 다시 담는 것은 [[+=]]예요.' }; } },
+    { f: 4, make(d) { const a = d.int(5, 20), b = d.int(3, 9); return { title: '잠긴 상자', text: ['값을 바꾸려는데 잠긴 상자라며 멈춰요. 값을 바꿀 수 있게 고쳐 주세요.'], cases: [[{ coin: a }, [String(a + b)]], [{ coin: 1 }, [String(1 + b)]]], code: js(`const coin = ${a};`, `coin += ${b};`, 'console.log(coin);'), answer: js(`let coin = ${a};`, `coin += ${b};`, 'console.log(coin);'), hint: '[[const]]는 한 번 담으면 잠겨요. 바뀌는 상자는 [[let]]이에요.' }; } },
+    { f: 4, make(d) { const a = d.int(4, 9) * 10, b = d.int(1, 3) * 10; return { title: '너무 일찍 말했어요', text: [`체력이 ${b} 줄어든 다음의 값이 나와야 하는데, 줄기 전의 값이 나와요.`], cases: [[{ hp: a }, [String(a - b)]], [{ hp: 100 }, [String(100 - b)]]], code: js(`let hp = ${a};`, 'console.log(hp);', `hp -= ${b};`), answer: js(`let hp = ${a};`, `hp -= ${b};`, 'console.log(hp);'), hint: '코드는 위에서 아래로 한 줄씩 실행돼요.' }; } },
+    { f: 4, make(d) { const a = d.int(2, 9), b = d.int(1, 6), k = d.int(2, 4); return { title: '두 번 바꾸기', text: [`[[water]]에 ${World.josa(String(b), b + '을', b + '를')} 더하고, 그다음 ${k}배로 늘린 값을 출력해 주세요.`], cases: [[{ water: a }, [String((a + b) * k)]], [{ water: 0 }, [String(b * k)]], [{ water: 10 }, [String((10 + b) * k)]]], code: `let water = ${a};\n`, answer: js(`let water = ${a};`, `water += ${b};`, `water *= ${k};`, 'console.log(water);'), hint: '[[+=]]를 먼저 쓰고, 그 아랫줄에 [[*=]]를 써요.' }; } },
+
+    { f: 5, make(d) { const [a, b] = two(d, WHO), n = d.int(5, 15); return { title: '소개 카드', text: ['[[name]]과 [[age]] 상자를 글자 사이에 끼워서 예시처럼 만들어 주세요.'], cases: [[{ name: a, age: n }, [`${a}님은 ${n}살이에요`]], [{ name: b, age: 30 }, [`${b}님은 30살이에요`]]], code: js(`let name = "${a}";`, `let age = ${n};`) + '\n', answer: js(`let name = "${a}";`, `let age = ${n};`, 'console.log(`${name}님은 ${age}살이에요`);'), hint: '백틱(`)으로 감싸고, 상자는 [[${ }]] 안에 넣어요.' }; } },
+    { f: 5, make(d) { const [a, b] = two(d, EAT); return { title: '끼워지지 않아요', text: ['상자 값이 들어가야 할 자리에 [[${menu}]]라는 글자가 그대로 나와요. 고쳐 주세요.'], cases: [[{ menu: a }, [`${a} 나왔습니다`]], [{ menu: b }, [`${b} 나왔습니다`]]], code: js(`let menu = "${a}";`, 'console.log("${menu} 나왔습니다");'), answer: js(`let menu = "${a}";`, 'console.log(`${menu} 나왔습니다`);'), hint: '값을 끼우려면 큰따옴표가 아니라 백틱(`)으로 감싸야 해요.' }; } },
+    { f: 5, make(d) { const p = d.int(5, 30) * 100, n = d.int(2, 6); return { title: '계산도 끼우기', text: ['[[price]]원짜리 [[count]]개의 값을 예시처럼 알려 주세요.'], cases: [[{ price: p, count: n }, [`모두 ${p * n}원이에요`]], [{ price: 1200, count: 3 }, ['모두 3600원이에요']]], code: js(`let price = ${p};`, `let count = ${n};`) + '\n', answer: js(`let price = ${p};`, `let count = ${n};`, 'console.log(`모두 ${price * count}원이에요`);'), hint: '[[${ }]] 안에는 식을 그대로 써도 돼요.' }; } },
+
+    { f: 6, make(d) { const m = d.pick(['코코아', '우유', '레몬차', '커피']), p = d.int(15, 45) * 100, n = d.int(2, 5); return { title: '영수증 두 줄', text: ['첫 줄에는 메뉴와 몇 잔인지, 둘째 줄에는 모두 얼마인지 나오게 해 주세요.'], cases: [[{ menu: m, price: p, count: n }, [`${m} ${n}잔`, `${p * n}원`]], [{ menu: '물', price: 500, count: 1 }, ['물 1잔', '500원']]], code: js(`let menu = "${m}";`, `let price = ${p};`, `let count = ${n};`) + '\n', answer: js(`let menu = "${m}";`, `let price = ${p};`, `let count = ${n};`, 'console.log(`${menu} ${count}잔`);', 'console.log(`${price * count}원`);'), hint: '줄마다 [[console.log]]를 하나씩 써요.' }; } },
+    { f: 6, make(d) { const a = d.int(20, 90) * 100, b = d.int(5, 19) * 100; return { title: '지갑에 남은 돈', text: ['[[money]]원에서 [[price]]원을 쓰고 남은 돈을 예시처럼 알려 주세요.'], cases: [[{ money: a, price: b }, [`남은 돈은 ${a - b}원`]], [{ money: 5000, price: 5000 }, ['남은 돈은 0원']]], code: js(`let money = ${a};`, `let price = ${b};`) + '\n', answer: js(`let money = ${a};`, `let price = ${b};`, 'console.log(`남은 돈은 ${money - price}원`);'), hint: '[[${money - price}]]처럼 빼기를 끼워요.' }; } },
+
+    /* ── 2구역: 비교와 조건 ── */
+    { f: 7, make(d) { const k = d.pick([110, 120, 130, 140]), h0 = k + d.int(1, 20); return { title: '탈 수 있을까', text: [`키가 ${k} 이상이면 [[true]], 아니면 [[false]]가 나오게 비교해 주세요.`], cases: [[{ height: h0 }, ['true']], [{ height: k }, ['true']], [{ height: k - 1 }, ['false']]], code: `let height = ${h0};\n`, answer: js(`let height = ${h0};`, `console.log(height >= ${k});`), hint: '이상은 [[>=]]예요. 비교한 것을 그대로 출력하면 돼요.' }; } },
+    { f: 7, make(d) { const [a, b] = two(d, ['바나나', '고래', '우산', '기차', '딸기']); return { title: '정답일까', text: [`[[answer]]에 담긴 글자가 [[${a}]]와 똑같으면 [[true]], 다르면 [[false]]가 나오게 해 주세요.`.replace(`${a}]]와`, World.josa(a, `${a}]]과`, `${a}]]와`))], cases: [[{ answer: a }, ['true']], [{ answer: b }, ['false']]], code: `let answer = "${a}";\n`, answer: js(`let answer = "${a}";`, `console.log(answer === "${a}");`), hint: '똑같은지 묻는 것은 등호 세 개, [[===]]예요.' }; } },
+    { f: 7, make(d) { const n = d.int(3, 9); return { title: '거꾸로 말해요', text: [`[[coin]]이 ${n}보다 클 때 [[true]]가 나와야 하는데 반대로 말해요. 고쳐 주세요.`], cases: [[{ coin: n + 2 }, ['true']], [{ coin: n }, ['false']], [{ coin: n - 2 }, ['false']]], code: js(`let coin = ${n + 2};`, `console.log(coin < ${n});`), answer: js(`let coin = ${n + 2};`, `console.log(coin > ${n});`), hint: '벌어진 쪽이 큰 쪽이에요.' }; } },
+
+    { f: 8, make(d) { const k = d.int(26, 32), t = k + d.int(1, 5); return { title: '더우면 켜기', text: [`온도가 ${k}도 이상일 때만 [[선풍기를 켜요]]가 나오게 해 주세요. 아니면 아무것도 안 나와요.`], cases: [[{ temp: t }, ['선풍기를 켜요']], [{ temp: k }, ['선풍기를 켜요']], [{ temp: k - 1 }, []]], code: `let temp = ${t};\n`, answer: js(`let temp = ${t};`, `if (temp >= ${k}) {`, '  console.log("선풍기를 켜요");', '}'), hint: '[[if (조건) { }]]의 중괄호 안에 할 일을 적어요.' }; } },
+    { f: 8, make(d) { const [s, v] = d.pick([['밥 먹자', 'hungry'], ['낮잠 자자', 'sleepy'], ['우산 쓰자', 'rainy']]); return { title: '괄호 하나가 없어요', text: ['중괄호 하나가 빠져서 멈췄어요. 찾아서 넣어 주세요.'], cases: [[{ [v]: true }, [s]], [{ [v]: false }, []]], code: js(`let ${v} = true;`, `if (${v})`, `  console.log("${s}");`, '}'), answer: js(`let ${v} = true;`, `if (${v}) {`, `  console.log("${s}");`, '}'), hint: '닫는 중괄호는 있는데 여는 중괄호가 없어요.' }; } },
+    { f: 8, make(d) { const k = d.pick([80, 90]), b = d.pick([5, 10]); return { title: '보너스 점수', text: [`점수가 ${k}점 이상이면 ${b}점을 더 준 다음, 점수를 출력해 주세요.`], cases: [[{ score: k + 3 }, [String(k + 3 + b)]], [{ score: k }, [String(k + b)]], [{ score: 50 }, ['50']]], code: js(`let score = ${k + 3};`, '', 'console.log(score);'), answer: js(`let score = ${k + 3};`, `if (score >= ${k}) {`, `  score += ${b};`, '}', 'console.log(score);'), hint: '출력은 늘 해야 하니까 [[if]] 바깥에 둬요.' }; } },
+
+    { f: 9, make(d) { const k = d.pick([60, 70]); return { title: '통과일까 다시일까', text: [`${k}점 이상이면 [[통과]], 아니면 [[다시]]가 나오게 해 주세요.`], cases: [[{ score: k + 8 }, ['통과']], [{ score: k }, ['통과']], [{ score: k - 1 }, ['다시']]], code: `let score = ${k + 8};\n`, answer: js(`let score = ${k + 8};`, `if (score >= ${k}) {`, '  console.log("통과");', '} else {', '  console.log("다시");', '}'), hint: '둘 중 하나만 할 때는 [[if { } else { }]]예요.' }; } },
+    { f: 9, make(d) { const a = d.int(28, 31), b = d.int(17, 21); return { title: '세 갈래 날씨', text: [`${a}도 이상이면 [[더워요]], ${b}도 이상이면 [[좋아요]], 나머지는 [[추워요]]가 나오게 해 주세요.`], cases: [[{ temp: b + 2 }, ['좋아요']], [{ temp: a }, ['더워요']], [{ temp: b }, ['좋아요']], [{ temp: 3 }, ['추워요']]], code: `let temp = ${b + 2};\n`, answer: js(`let temp = ${b + 2};`, `if (temp >= ${a}) {`, '  console.log("더워요");', `} else if (temp >= ${b}) {`, '  console.log("좋아요");', '} else {', '  console.log("추워요");', '}'), hint: '[[if]], [[else if]], [[else]] 차례로 써요.' }; } },
+    { f: 9, make() { return { title: '모두 어린이래요', text: ['14살부터 [[청소년]], 8살부터 [[어린이]], 나머지는 [[유아]]예요. 그런데 15살도 어린이라고 나와요.'], cases: [[{ age: 15 }, ['청소년']], [{ age: 10 }, ['어린이']], [{ age: 14 }, ['청소년']], [{ age: 5 }, ['유아']]], code: js('let age = 15;', 'if (age >= 8) {', '  console.log("어린이");', '} else if (age >= 14) {', '  console.log("청소년");', '} else {', '  console.log("유아");', '}'), answer: js('let age = 15;', 'if (age >= 14) {', '  console.log("청소년");', '} else if (age >= 8) {', '  console.log("어린이");', '} else {', '  console.log("유아");', '}'), hint: '위에서부터 물어보고, 처음 맞는 곳에서 멈춰요. 더 까다로운 조건이 먼저예요.' }; } },
+
+    { f: 10, make(d) { const k = d.pick([110, 120]), a = d.int(7, 9); return { title: '놀이기구 타기', text: [`키가 ${k} 이상이고 나이도 ${a}살 이상이어야 [[탑승]]이에요. 아니면 [[다음에]]예요.`], cases: [[{ height: k + 10, age: a + 2 }, ['탑승']], [{ height: k + 10, age: a - 1 }, ['다음에']], [{ height: k - 1, age: a }, ['다음에']], [{ height: k, age: a }, ['탑승']]], code: js(`let height = ${k + 10};`, `let age = ${a + 2};`) + '\n', answer: js(`let height = ${k + 10};`, `let age = ${a + 2};`, `if (height >= ${k} && age >= ${a}) {`, '  console.log("탑승");', '} else {', '  console.log("다음에");', '}'), hint: '둘 다 맞아야 할 때는 [[&&]]예요.' }; } },
+    { f: 10, make(d) { const [a, b] = d.pick([['토', '일'], ['금', '토'], ['수', '일']]); return { title: '쉬는 날', text: [`[[day]]가 [[${a}]]이거나 [[${b}]]이면 [[쉬는 날]], 아니면 [[가는 날]]이 나오게 해 주세요.`.replace(/\[\[([토일금수])\]\]이거나/, (m, x) => World.josa(x, `[[${x}]]이거나`, `[[${x}]]거나`)).replace(/\[\[([토일금수])\]\]이면/, (m, x) => World.josa(x, `[[${x}]]이면`, `[[${x}]]면`))], cases: [[{ day: a }, ['쉬는 날']], [{ day: b }, ['쉬는 날']], [{ day: '월' }, ['가는 날']]], code: `let day = "${a}";\n`, answer: js(`let day = "${a}";`, `if (day === "${a}" || day === "${b}") {`, '  console.log("쉬는 날");', '} else {', '  console.log("가는 날");', '}'), hint: '[[||]] 양쪽에 비교를 통째로 써야 해요. [[day === "가" || day === "나"]]' }; } },
+    { f: 10, make(d) { const k = d.int(3, 8); return { title: '공짜로 들어가네', text: [`표도 있고 돈도 ${k}개 이상 있어야 들어갈 수 있어요. 그런데 표만 있어도 들어가져요. 고쳐 주세요.`], cases: [[{ ticket: true, coin: 0 }, ['돌아가세요']], [{ ticket: true, coin: k }, ['들어오세요']], [{ ticket: false, coin: 9 }, ['돌아가세요']]], code: js('let ticket = true;', 'let coin = 0;', `if (ticket || coin >= ${k}) {`, '  console.log("들어오세요");', '} else {', '  console.log("돌아가세요");', '}'), answer: js('let ticket = true;', 'let coin = 0;', `if (ticket && coin >= ${k}) {`, '  console.log("들어오세요");', '} else {', '  console.log("돌아가세요");', '}'), hint: '[[||]]는 하나만 맞아도 통과예요.' }; } },
+
+    { f: 11, make(d) { const p = d.int(7, 15) * 100, c = p + d.int(1, 6) * 100; return { title: '자판기', text: ['돈이 값보다 많거나 같으면 거스름돈을, 적으면 얼마가 모자라는지 알려 주세요. 예시처럼 나오면 돼요.'], cases: [[{ coin: c, price: p }, [`거스름돈 ${c - p}원`]], [{ coin: 500, price: 800 }, ['300원 모자라요']], [{ coin: 900, price: 900 }, ['거스름돈 0원']]], code: js(`let coin = ${c};`, `let price = ${p};`) + '\n// 모자랄 때는 "300원 모자라요"처럼\n', answer: js(`let coin = ${c};`, `let price = ${p};`, 'if (coin >= price) {', '  console.log(`거스름돈 ${coin - price}원`);', '} else {', '  console.log(`${price - coin}원 모자라요`);', '}'), hint: '두 경우에 빼는 순서가 서로 반대예요.' }; } },
+    { f: 11, make(d) { const k = d.pick([10000, 20000]), m = d.pick([1000, 2000]); return { title: '많이 사면 할인', text: [`[[total]]이 ${k} 이상이면 ${m}을 깎아 주고, 낼 돈을 출력해 주세요.`.replace(/(\d+)을 깎아/, (x, n) => `${n}원을 깎아`).replace(/(\d+) 이상/, (x, n) => `${n}원 이상`)], cases: [[{ total: k + 3000 }, [`${k + 3000 - m}원`]], [{ total: k }, [`${k - m}원`]], [{ total: k - 100 }, [`${k - 100}원`]]], code: `let total = ${k + 3000};\n`, answer: js(`let total = ${k + 3000};`, `if (total >= ${k}) {`, `  total -= ${m};`, '}', 'console.log(`${total}원`);'), hint: '깎는 일만 [[if]] 안에 두고, 출력은 밖에서 해요.' }; } },
+
+    /* ── 3구역: 반복 ── */
+    { f: 12, make(d) { const n = d.int(4, 8), s = d.pick(['화이팅', '폴짝', '짝짝', '냠냠']); return { title: `${n}번 외치기`, text: [`[[for]]로 [[${s}]]을 ${n}번 출력해 주세요.`.replace(`${s}]]을`, World.josa(s, `${s}]]을`, `${s}]]를`))], out: times(n, () => s), need: ['for'], code: '', answer: js(`for (let i = 0; i < ${n}; i++) {`, `  console.log("${s}");`, '}'), hint: '[[for (let i = 0; i < 횟수; i++) { }]] 모양이에요.' }; } },
+    { f: 12, make(d) { const n = d.int(3, 6), s = d.pick(['똑', '톡', '쿵']); return { title: '한 번 더 나와요', text: [`[[${s}]]이 ${n}번 나와야 하는데 ${n + 1}번 나와요. 고쳐 주세요.`.replace(`${s}]]이`, World.josa(s, `${s}]]이`, `${s}]]가`))], out: times(n, () => s), need: ['for'], code: js(`for (let i = 0; i <= ${n}; i++) {`, `  console.log("${s}");`, '}'), answer: js(`for (let i = 0; i < ${n}; i++) {`, `  console.log("${s}");`, '}'), hint: '0부터 세면 [[<]]일 때 딱 그만큼 돌아요.' }; } },
+    { f: 12, make(d) { const n = d.int(3, 6), [a, b] = d.pick([['폴짝', '착지'], ['영차', '완성'], ['째깍', '땡']]); return { title: '다 하고 한 번', text: [`[[${a}]]을 ${n}번 출력한 다음, [[${b}]]을 한 번만 출력해 주세요.`.replace(`${a}]]을`, World.josa(a, `${a}]]을`, `${a}]]를`)).replace(`${b}]]을`, World.josa(b, `${b}]]을`, `${b}]]를`))], out: [...times(n, () => a), b], need: ['for'], code: '', answer: js(`for (let i = 0; i < ${n}; i++) {`, `  console.log("${a}");`, '}', `console.log("${b}");`), hint: '한 번만 할 일은 반복의 닫는 중괄호 다음에 써요.' }; } },
+
+    { f: 13, make(d) { const n = d.int(5, 9), u = d.pick(['층', '번', '쪽']); return { title: '하나씩 올라가기', text: [`1${u}부터 ${n}${u}까지 예시처럼 출력해 주세요.`], out: times(n, i => `${i + 1}${u}`), need: ['for'], code: '', answer: js(`for (let i = 1; i <= ${n}; i++) {`, `  console.log(\`\${i}${u}\`);`, '}'), hint: '1부터 세려면 [[let i = 1]]로 시작해요.' }; } },
+    { f: 13, make(d) { const n = d.int(3, 7); return { title: '거꾸로 세기', text: [`${n}부터 1까지 거꾸로 세고, 마지막에 [[발사]]를 외쳐 주세요.`], out: [...times(n, i => String(n - i)), '발사'], need: ['for'], code: '', answer: js(`for (let i = ${n}; i > 0; i--) {`, '  console.log(i);', '}', 'console.log("발사");'), hint: '하나씩 줄이는 것은 [[i--]]예요.' }; } },
+    { f: 13, make(d) { const k = d.int(3, 9), n = d.int(4, 6); return { title: '껑충껑충', text: [`${k}씩 커지는 수를 ${n}개 출력해 주세요.`], out: times(n, i => String((i + 1) * k)), need: ['for'], code: '', answer: js(`for (let i = 1; i <= ${n}; i++) {`, `  console.log(i * ${k});`, '}'), hint: '[[i]]에 곱하기를 하면 껑충껑충 커져요.' }; } },
+
+    { f: 14, make(d) { const n = d.int(5, 12); return { title: '모두 더하기', text: [`1부터 ${n}까지 더한 값을 한 번만 출력해 주세요.`], out: [String(n * (n + 1) / 2)], need: ['for'], code: 'let total = 0;\n', answer: js('let total = 0;', `for (let i = 1; i <= ${n}; i++) {`, '  total += i;', '}', 'console.log(total);'), hint: '돌 때마다 [[total += i]]로 모으고, 다 돈 다음에 출력해요.' }; } },
+    { f: 14, make(d) { const n = d.int(5, 12), s = d.pick(['★', '♥', '■', '●']); return { title: '한 줄로 모으기', text: [`[[for]]로 ${s}을 하나씩 붙여서 ${n}개짜리 한 줄을 만들어 주세요.`.replace(`${s}을`, `${s} 모양을`)], out: [s.repeat(n)], need: ['for'], code: 'let line = "";\n', answer: js('let line = "";', `for (let i = 0; i < ${n}; i++) {`, `  line += "${s}";`, '}', 'console.log(line);'), hint: '글자도 [[+=]]로 이어 붙일 수 있어요.' }; } },
+    { f: 14, make(d) { const n = d.int(4, 7); return { title: '말이 너무 많아요', text: ['마지막 합계만 한 번 나와야 하는데, 더할 때마다 말해요.'], out: [String(n * (n + 1) / 2)], need: ['for'], code: js('let total = 0;', `for (let i = 1; i <= ${n}; i++) {`, '  total += i;', '  console.log(total);', '}'), answer: js('let total = 0;', `for (let i = 1; i <= ${n}; i++) {`, '  total += i;', '}', 'console.log(total);'), hint: '출력하는 줄을 반복 밖으로 옮겨요.' }; } },
+
+    { f: 15, make(d) { const a = d.int(9, 14), k = d.int(2, 4), go = n => { const o = []; for (let w = n; w > 0; w -= k) o.push(String(w)); return o; }; return { title: '물통 비우기', text: [`물이 0보다 많은 동안, 남은 물을 출력하고 ${k}씩 줄여 주세요.`], cases: [[{ water: a }, go(a)], [{ water: 5 }, go(5)], [{ water: 0 }, []]], need: ['while'], code: `let water = ${a};\n`, answer: js(`let water = ${a};`, 'while (water > 0) {', '  console.log(water);', `  water -= ${k};`, '}'), hint: '출력을 먼저 하고, 그다음에 줄여요.' }; } },
+    { f: 15, make(d) { const k = d.int(2, 5) * 100, g = d.int(10, 20) * 100, n = x => Math.ceil(x / k); return { title: '며칠 모아야 할까', text: [`날마다 ${k}원씩 모아요. [[goal]]원 이상이 되려면 며칠이 걸리는지 출력해 주세요.`], cases: [[{ goal: g }, [String(n(g))]], [{ goal: k }, ['1']], [{ goal: k * 3 + 50 }, ['4']]], need: ['while'], code: js(`let goal = ${g};`, 'let money = 0;', 'let day = 0;') + '\n', answer: js(`let goal = ${g};`, 'let money = 0;', 'let day = 0;', 'while (money < goal) {', `  money += ${k};`, '  day++;', '}', 'console.log(day);'), hint: '모자란 동안 [[money]]와 [[day]]를 함께 늘려요.' }; } },
+
+    { f: 16, make(d) { const n = d.pick([8, 10, 12]); return { title: '짝수만', text: [`1부터 ${n}까지의 수 중에서 짝수만 출력해 주세요.`], out: times(n / 2, i => String((i + 1) * 2)), need: ['for'], code: '', answer: js(`for (let i = 1; i <= ${n}; i++) {`, '  if (i % 2 === 0) {', '    console.log(i);', '  }', '}'), hint: '2로 나눈 나머지가 0이면 짝수예요.' }; } },
+    { f: 16, make(d) { const n = d.int(11, 39); return { title: '홀수일까 짝수일까', text: ['[[n]]이 짝수면 [[짝수]], 홀수면 [[홀수]]가 나오게 해 주세요.'], cases: [[{ n }, [n % 2 ? '홀수' : '짝수']], [{ n: 8 }, ['짝수']], [{ n: 13 }, ['홀수']]], code: `let n = ${n};\n`, answer: js(`let n = ${n};`, 'if (n % 2 === 0) {', '  console.log("짝수");', '} else {', '  console.log("홀수");', '}'), hint: '[[n % 2]]는 2로 나눈 나머지예요.' }; } },
+    { f: 16, make(d) { const k = d.int(3, 4), n = k * 3, s = d.pick(['짝', '쉿', '야호']); return { title: `${k}번째마다 ${s}`, text: [`1부터 ${n}까지 세는데, ${k}의 배수에서는 숫자 대신 [[${s}]]이라고 해 주세요.`.replace(`${s}]]이라고`, World.josa(s, `${s}]]이라고`, `${s}]]라고`))], out: times(n, i => (i + 1) % k ? String(i + 1) : s), need: ['for'], code: '', answer: js(`for (let i = 1; i <= ${n}; i++) {`, `  if (i % ${k} === 0) {`, `    console.log("${s}");`, '  } else {', '    console.log(i);', '  }', '}'), hint: `[[i % ${k} === 0]]이면 ${k}의 배수예요.` }; } },
+
+    { f: 17, make(d) { const n = d.int(3, 6), s = d.pick(['★', '■', '●']); return { title: '계단 쌓기', text: ['줄마다 하나씩 늘어나는 계단을 만들어 주세요.'], out: times(n, i => s.repeat(i + 1)), need: ['for'], code: '', answer: js('let line = "";', `for (let i = 0; i < ${n}; i++) {`, `  line += "${s}";`, '  console.log(line);', '}'), hint: '한 글자씩 붙이면서, 붙일 때마다 출력해도 계단이 돼요.' }; } },
+    { f: 17, make(d) { const w = d.int(4, 7), n = d.int(2, 4), s = d.pick(['■', '●', '♥']); return { title: '네모 만들기', text: [`${s} 모양을 가로 ${w}개, 세로 ${n}줄로 그려 주세요.`], out: times(n, () => s.repeat(w)), need: ['for'], code: '', answer: js(`for (let y = 0; y < ${n}; y++) {`, '  let line = "";', `  for (let x = 0; x < ${w}; x++) {`, `    line += "${s}";`, '  }', '  console.log(line);', '}'), hint: '줄을 새로 시작할 때마다 [[line]]을 빈 글자로 되돌려요.' }; } },
+    { f: 17, make(d) { const k = d.int(3, 9), go = x => times(4, i => `${x} x ${i + 1} = ${x * (i + 1)}`); return { title: '구구단 네 줄', text: ['[[dan]]단을 1부터 4까지 곱해서 예시처럼 출력해 주세요.'], cases: [[{ dan: k }, go(k)], [{ dan: 2 }, go(2)]], need: ['for'], code: `let dan = ${k};\n`, answer: js(`let dan = ${k};`, 'for (let i = 1; i <= 4; i++) {', '  console.log(`${dan} x ${i} = ${dan * i}`);', '}'), hint: '백틱 안에 [[${dan}]], [[${i}]], [[${dan * i}]]를 끼워요.' }; } },
+
+    /* ── 4구역: 함수 ── */
+    { f: 18, make(d) { const [n, s] = d.pick([['knock', '똑똑'], ['cheer', '힘내라'], ['bark', '멍멍'], ['ring', '딩동']]); return { title: '두 번 부르기', text: [`[[${s}]]을 출력하는 [[${n}]] 함수를 만들고, 두 번 불러 주세요.`.replace(`${s}]]을`, World.josa(s, `${s}]]을`, `${s}]]를`))], out: [s, s], goals: [fn(n)], code: '', answer: js(`function ${n}() {`, `  console.log("${s}");`, '}', '', `${n}();`, `${n}();`), hint: `만들 때는 [[function ${n}() { }]], 부를 때는 [[${n}();]]예요.` }; } },
+    { f: 18, make(d) { const [n, s] = d.pick([['hello', '안녕하세요'], ['clap', '짝짝짝'], ['jump', '폴짝']]); return { title: '아무 일도 안 일어나요', text: ['함수는 잘 만들었는데 아무것도 안 나와요. 한 줄만 더 써 주세요.'], out: [s], code: js(`function ${n}() {`, `  console.log("${s}");`, '}') + '\n', answer: js(`function ${n}() {`, `  console.log("${s}");`, '}', `${n}();`), hint: '함수는 이름을 불러야 움직여요.' }; } },
+
+    { f: 19, make(d) { const [a, b] = two(d, WHO), s = d.pick(['안녕', '어서 와요', '잘 자요']); return { title: '이름 불러 인사하기', text: [`이름을 받아서 [[${a}님 ${s}]]처럼 출력하는 [[greet]] 함수를 만들어 주세요.`], calls: [['greet', [a], [`${a}님 ${s}`]], ['greet', [b], [`${b}님 ${s}`]]], prints: true, code: '', answer: js('function greet(name) {', `  console.log(\`\${name}님 ${s}\`);`, '}'), hint: '괄호 안의 [[name]]으로 이름이 들어와요.' }; } },
+    { f: 19, make(d) { const [a, b] = two(d, EAT), p = d.int(5, 30) * 100; return { title: '가격표', text: [`메뉴와 값을 받아서 [[${a} ${p}원]]처럼 출력하는 [[tag]] 함수를 만들어 주세요.`], calls: [['tag', [a, p], [`${a} ${p}원`]], ['tag', [b, 700], [`${b} 700원`]]], prints: true, code: '', answer: js('function tag(menu, price) {', '  console.log(`${menu} ${price}원`);', '}'), hint: '받을 값이 둘이면 [[(menu, price)]]처럼 쉼표로 이어요.' }; } },
+    { f: 19, make(d) { const s = d.pick(['야호', '폴짝', '짝']), n = d.int(3, 5); return { title: '말한 만큼 반복', text: ['글자와 횟수를 받아서, 그 글자를 그 횟수만큼 출력하는 [[echo]] 함수를 만들어 주세요.'], calls: [['echo', [s, n], times(n, () => s)], ['echo', ['메아리', 2], ['메아리', '메아리']]], prints: true, code: '', answer: js('function echo(word, n) {', '  for (let i = 0; i < n; i++) {', '    console.log(word);', '  }', '}'), hint: '함수 안에 [[for]]를 넣고, 횟수 자리에 받은 값을 써요.' }; } },
+
+    { f: 20, make(d) { const [n, t, f, c] = d.pick([['area', '가로와 세로를 받아서 넓이를', (a, b) => a * b, '*'], ['add', '두 수를 받아서 더한 값을', (a, b) => a + b, '+'], ['gap', '두 수를 받아서 앞에서 뒤를 뺀 값을', (a, b) => a - b, '-']]), a = d.int(4, 12), b = d.int(2, 9); return { title: '계산해서 돌려주기', text: [`${t} 돌려주는 [[${n}]] 함수를 만들어 주세요.`], calls: [[n, [a, b], f(a, b)], [n, [20, 6], f(20, 6)], [n, [1, 1], f(1, 1)]], code: '', answer: js(`function ${n}(a, b) {`, `  return a ${c} b;`, '}'), hint: '출력하지 말고 [[return]]으로 돌려줘요.' }; } },
+    { f: 20, make(d) { const k = d.int(2, 9); return { title: '돌아오지 않는 답', text: ['함수를 불러도 [[undefined]]만 나와요. 답을 돌려주게 고쳐 주세요.'], calls: [['price', [3], 3 * k * 100], ['price', [10], 10 * k * 100]], code: js('function price(count) {', `  count * ${k * 100};`, '}'), answer: js('function price(count) {', `  return count * ${k * 100};`, '}'), hint: '계산만 하고 [[return]]을 안 했어요.' }; } },
+    { f: 20, make() { return { title: '둘 중 큰 수', text: ['두 수를 받아서 더 큰 수를 돌려주는 [[bigger]] 함수를 만들어 주세요.'], calls: [['bigger', [3, 8], 8], ['bigger', [12, 5], 12], ['bigger', [4, 4], 4]], code: '', answer: js('function bigger(a, b) {', '  if (a > b) {', '    return a;', '  }', '  return b;', '}'), hint: '[[if]]로 비교해서 큰 쪽을 [[return]] 해요.' }; } },
+    { f: 20, make(d) { const k = d.pick([10000, 15000, 20000]), p = d.pick([2500, 3000]); return { title: '배달비', text: [`주문한 돈이 ${k}원 이상이면 0, 아니면 ${p}을 돌려주는 [[fee]] 함수를 만들어 주세요.`.replace(`${p}을`, World.josa(String(p), `${p}을`, `${p}를`))], calls: [['fee', [k - 1000], p], ['fee', [k], 0], ['fee', [50000], 0]], code: '', answer: js('function fee(total) {', `  if (total >= ${k}) {`, '    return 0;', '  }', `  return ${p};`, '}'), hint: '조건에 맞으면 먼저 0을 돌려주고, 아니면 그 아래에서 돌려줘요.' }; } },
+    { f: 20, make() { return { title: '짝수인가요', text: ['수를 받아서 짝수면 [[true]], 홀수면 [[false]]를 돌려주는 [[isEven]] 함수를 만들어 주세요.'], calls: [['isEven', [4], true], ['isEven', [7], false], ['isEven', [0], true]], code: '', answer: js('function isEven(n) {', '  return n % 2 === 0;', '}'), hint: '비교한 결과가 바로 [[true]]나 [[false]]예요. 그대로 돌려줘도 돼요.' }; } },
+
+    { f: 21, make(d) { const [n, t, f, c] = d.pick([['double', '두 배로 늘려서', x => x * 2, 'n * 2'], ['half', '반으로 나눠서', x => x / 2, 'n / 2'], ['plusTen', '10을 더해서', x => x + 10, 'n + 10'], ['square', '같은 수를 두 번 곱해서', x => x * x, 'n * n']]); return { title: '화살표 함수', text: [`수를 받아서 ${t} 돌려주는 [[${n}]] 함수를 화살표로 만들어 주세요.`], calls: [[n, [6], f(6)], [n, [10], f(10)], [n, [0], f(0)]], need: ['arrow'], code: '', answer: `const ${n} = (n) => ${c};`, hint: '[[const 이름 = (값) => 식;]] 모양이에요.' }; } },
+    { f: 21, make(d) { const s = d.pick(['안녕', '반가워요', '어서 와요']), [a, b] = two(d, WHO); return { title: '짧게 바꾸기', text: ['똑같이 움직이는 화살표 함수로 바꿔 써 주세요.'], calls: [['hello', [a], `${a}님 ${s}`], ['hello', [b], `${b}님 ${s}`]], need: ['arrow'], code: js('function hello(name) {', `  return \`\${name}님 ${s}\`;`, '}'), answer: `const hello = (name) => \`\${name}님 ${s}\`;`, hint: '중괄호와 [[return]]을 빼고 [[=>]] 뒤에 돌려줄 것만 써요.' }; } },
+
+    /* ── 5구역: 배열과 객체 ── */
+    { f: 23, make(d) { const a = d.mix(WHO).slice(0, d.int(3, 5)); return { title: '맨 마지막 사람', text: ['줄이 길어지거나 짧아져도, 맨 마지막 사람의 이름이 나오게 해 주세요.'], cases: [[{ line: a }, [a[a.length - 1]]], [{ line: ['하나', '둘'] }, ['둘']], [{ line: ['혼자'] }, ['혼자']]], code: `const line = ${list(a)};\n`, answer: js(`const line = ${list(a)};`, 'console.log(line[line.length - 1]);'), hint: '번호는 0부터니까 마지막 번호는 개수보다 1 작아요.' }; } },
+    { f: 23, make(d) { const a = d.mix(TOY).slice(0, d.int(3, 5)); return { title: '번호 붙이기', text: ['배열에 담긴 것을 예시처럼 번호를 붙여서 모두 출력해 주세요.'], cases: [[{ bag: a }, a.map((x, i) => `${i + 1}. ${x}`)], [{ bag: ['돌', '풀'] }, ['1. 돌', '2. 풀']]], need: ['for'], code: `const bag = ${list(a)};\n`, answer: js(`const bag = ${list(a)};`, 'for (let i = 0; i < bag.length; i++) {', '  console.log(`${i + 1}. ${bag[i]}`);', '}'), hint: '번호는 [[i + 1]], 값은 [[bag[i]]]예요.' }; } },
+    { f: 23, make(d) { const a = d.mix(EAT).slice(0, d.int(3, 5)); return { title: '모두 몇 가지', text: ['메뉴가 바뀌어도 맞게, 몇 가지인지 예시처럼 알려 주세요.'], cases: [[{ menu: a }, [`메뉴는 ${a.length}가지`]], [{ menu: ['물'] }, ['메뉴는 1가지']], [{ menu: [] }, ['메뉴는 0가지']]], code: `const menu = ${list(a)};\n`, answer: js(`const menu = ${list(a)};`, 'console.log(`메뉴는 ${menu.length}가지`);'), hint: '배열의 개수는 [[menu.length]]예요.' }; } },
+
+    { f: 24, make(d) { const a = times(d.int(3, 5), () => d.int(2, 20)); return { title: '모두 더해서 돌려주기', text: ['숫자 배열을 받아서 모두 더한 값을 돌려주는 [[sum]] 함수를 만들어 주세요.'], calls: [['sum', [a], sum(a)], ['sum', [[5]], 5], ['sum', [[]], 0]], code: '', answer: js('function sum(nums) {', '  let total = 0;', '  for (const n of nums) {', '    total += n;', '  }', '  return total;', '}'), hint: '0에서 시작해서 [[for...of]]로 하나씩 더하고, 반복이 끝난 다음 돌려줘요.' }; } },
+    { f: 24, make(d) { const a = d.mix([3, 8, 15, 21, 9, 34, 27]).slice(0, 4); return { title: '가장 큰 수', text: ['숫자 배열에서 가장 큰 수를 돌려주는 [[top]] 함수를 만들어 주세요.'], calls: [['top', [a], Math.max(...a)], ['top', [[9, 4, 2]], 9], ['top', [[1, 5, 7]], 7]], code: '', answer: js('function top(nums) {', '  let best = nums[0];', '  for (const n of nums) {', '    if (n > best) {', '      best = n;', '    }', '  }', '  return best;', '}'), hint: '지금까지 가장 큰 수를 상자에 담아 두고, 더 큰 수를 만나면 바꿔요.' }; } },
+    { f: 24, make(d) { const [a, b, c, e] = d.mix(WHO); return { title: '버스 정류장', text: [`맨 뒤에 [[${c}]]를 세우고, 맨 앞 한 명을 태워 보낸 다음, 남은 사람을 한 줄에 한 명씩 출력해 주세요.`.replace(`${c}]]를`, World.josa(c, `${c}]]을`, `${c}]]를`))], cases: [[{ line: [a, b] }, [b, c]], [{ line: [e, a, b] }, [a, b, c]], [{ line: [e] }, [c]]], code: `const line = ${list([a, b])};\n`, answer: js(`const line = ${list([a, b])};`, `line.push("${c}");`, 'line.shift();', 'for (const who of line) {', '  console.log(who);', '}'), hint: '뒤에 넣는 것은 [[push]], 앞에서 꺼내는 것은 [[shift]]예요.' }; } },
+    { f: 24, make(d) { const [x, y] = two(d, EAT), a = d.mix([x, x, y, x, y]); return { title: '몇 개 들었을까', text: ['배열과 찾을 글자를 받아서, 그 글자가 몇 개 들었는지 돌려주는 [[count]] 함수를 만들어 주세요.'], calls: [['count', [a, x], 3], ['count', [a, y], 2], ['count', [a, '돌'], 0]], code: '', answer: js('function count(list, word) {', '  let n = 0;', '  for (const x of list) {', '    if (x === word) {', '      n++;', '    }', '  }', '  return n;', '}'), hint: '하나씩 꺼내서 똑같으면 [[n++]] 해요.' }; } },
+
+    { f: 25, make(d) { const [a, b] = two(d, WHO), n = d.int(1, 9); return { title: '동물 카드', text: ['[[pet]]에 담긴 이름과 나이를 예시처럼 두 줄로 출력해 주세요.'], cases: [[{ pet: { name: a, age: n } }, [`이름: ${a}`, `나이: ${n}`]], [{ pet: { name: b, age: 12 } }, [`이름: ${b}`, '나이: 12']]], code: js('const pet = {', `  name: "${a}",`, `  age: ${n}`, '};') + '\n', answer: js('const pet = {', `  name: "${a}",`, `  age: ${n}`, '};', 'console.log(`이름: ${pet.name}`);', 'console.log(`나이: ${pet.age}`);'), hint: '[[pet.name]]처럼 점을 찍어서 꺼내요.' }; } },
+    { f: 25, make(d) { const p = d.int(5, 30) * 100, n = d.int(2, 6), e = d.pick(EAT); return { title: '얼마를 낼까', text: ['[[price]]와 [[count]]가 든 물건을 받아서 낼 돈을 돌려주는 [[pay]] 함수를 만들어 주세요.'], calls: [['pay', [{ name: e, price: p, count: n }], p * n], ['pay', [{ name: '물', price: 500, count: 1 }], 500]], code: '', answer: js('function pay(item) {', '  return item.price * item.count;', '}'), hint: '받은 물건을 [[item]]이라고 하면 [[item.price]]로 꺼내요.' }; } },
+    { f: 25, make(d) { const hp = d.int(40, 90), a = d.int(5, 15); return { title: '용사 맞았다', text: [`[[hero]]의 체력을 ${a} 줄인 다음, 남은 체력을 출력해 주세요.`], cases: [[{ hero: { name: '용사', hp } }, [String(hp - a)]], [{ hero: { name: '기사', hp: 100 } }, [String(100 - a)]]], code: `const hero = { name: "용사", hp: ${hp} };\n`, answer: js(`const hero = { name: "용사", hp: ${hp} };`, `hero.hp -= ${a};`, 'console.log(hero.hp);'), hint: '객체 안의 값도 [[hero.hp -= 수]]로 바꿀 수 있어요.' }; } },
+    { f: 25, make(d) { const [x, y] = two(d, EAT), [p, q] = [d.int(5, 20) * 100, d.int(5, 20) * 100]; return { title: '장바구니', text: ['[[price]]가 든 물건들의 배열을 받아서, 값을 모두 더해 돌려주는 [[totalPrice]] 함수를 만들어 주세요.'], calls: [['totalPrice', [[{ name: x, price: p }, { name: y, price: q }]], p + q], ['totalPrice', [[{ name: '물', price: 500 }]], 500], ['totalPrice', [[]], 0]], code: '', answer: js('function totalPrice(cart) {', '  let total = 0;', '  for (const item of cart) {', '    total += item.price;', '  }', '  return total;', '}'), hint: '하나씩 꺼낸 것이 객체니까 [[item.price]]를 더해요.' }; } },
+
+    { f: 26, make(d) { const [n, t, f, c] = d.pick([['double', '모두 두 배로', x => x * 2, 'n * 2'], ['addOne', '모두 1씩 늘려서', x => x + 1, 'n + 1'], ['tenTimes', '모두 열 배로', x => x * 10, 'n * 10']]), a = times(d.int(3, 5), () => d.int(1, 20)); return { title: '한꺼번에 바꾸기', text: [`숫자 배열을 받아서 ${t} 바꾼 새 배열을 돌려주는 [[${n}]] 함수를 만들어 주세요.`.replace('늘려서 바꾼', '늘린')], calls: [[n, [a], a.map(f)], [n, [[5, 7]], [5, 7].map(f)], [n, [[]], []]], need: ['map'], code: '', answer: js(`function ${n}(nums) {`, `  return nums.map(n => ${c});`, '}'), hint: '[[배열.map(n => 바꿀 식)]]이에요.' }; } },
+    { f: 26, make(d) { const k = d.int(10, 20), a = d.mix([k - 6, k - 1, k, k + 3, k + 9]); return { title: '큰 것만 남기기', text: ['숫자 배열과 기준을 받아서, 기준보다 크거나 같은 수만 남긴 배열을 돌려주는 [[keep]] 함수를 만들어 주세요.'], calls: [['keep', [a, k], a.filter(x => x >= k)], ['keep', [[1, 5, 9], 5], [5, 9]], ['keep', [[1, 2], 9], []]], need: ['filter'], code: '', answer: js('function keep(nums, min) {', '  return nums.filter(n => n >= min);', '}'), hint: '[[배열.filter(n => 남길 조건)]]이에요.' }; } },
+    { f: 26, make(d) { const [a, b, c] = d.mix(WHO); return { title: '모두에게 님', text: ['이름 배열을 받아서 이름마다 [[님]]을 붙인 새 배열을 돌려주는 [[polite]] 함수를 만들어 주세요.'], calls: [['polite', [[a, b, c]], [`${a}님`, `${b}님`, `${c}님`]], ['polite', [['단비']], ['단비님']]], need: ['map'], code: '', answer: js('function polite(names) {', '  return names.map(name => `${name}님`);', '}'), hint: '[[map]] 안에서 백틱으로 글자를 붙여요.' }; } },
+    { f: 26, make(d) { const [a, b, c] = d.mix(EAT), k = d.int(20, 30) * 100; return { title: '살 수 있는 메뉴', text: ['메뉴 배열과 가진 돈을 받아서, 살 수 있는 메뉴의 이름만 담은 배열을 돌려주는 [[canBuy]] 함수를 만들어 주세요.'], calls: [['canBuy', [[{ name: a, price: k - 500 }, { name: b, price: k + 500 }, { name: c, price: k }], k], [a, c]], ['canBuy', [[{ name: '물', price: 500 }], 100], []]], need: ['filter', 'map'], code: '', answer: js('function canBuy(menus, money) {', '  return menus.filter(m => m.price <= money).map(m => m.name);', '}'), hint: '[[filter]]로 고른 다음, 점을 찍어 [[map]]을 이어 쓸 수 있어요.' }; } },
+
+    { f: 27, make(d) { const n = d.pick([6, 10, 20]); return { title: '주사위 굴리기', text: [`1부터 ${n}까지의 정수 중 하나를 무작위로 출력해 주세요.`], sample: [String(d.int(1, n))], goals: [{ t: `1부터 ${n}까지 골고루 나온다`, ok: (R, h) => { const go = v => h.rerun({}, { random: () => v }).texts.join(); return go(0) === '1' && go(0.999) === String(n) && go(0.5) === String(Math.floor(n / 2) + 1); }, no: `가장 작을 때 1, 가장 클 때 ${World.josa(String(n), n + '이', n + '가')} 나와야 해요. [[Math.floor(Math.random() * ${n}) + 1]]` }], code: '', answer: `console.log(Math.floor(Math.random() * ${n}) + 1);`, hint: '[[Math.random()]]에 곱하고, [[Math.floor()]]로 소수점을 버리고, 1을 더해요.' }; } },
+    { f: 27, make(d) { const a = d.mix(EAT).slice(0, 4); return { title: '아무거나 하나', text: ['[[menu]]에서 하나를 무작위로 골라 출력해 주세요. 메뉴 개수가 바뀌어도 되게 해 주세요.'], sample: [a[2]], goals: [{ t: '모두 한 번씩은 나올 수 있다', ok: (R, h) => [0.1, 0.3, 0.6, 0.9].map(v => h.rerun({}, { random: () => v }).texts.join()).join('|') === a.join('|'), no: '번호는 0부터예요. [[Math.floor(Math.random() * 개수)]]' }, { t: '메뉴 개수가 바뀌어도 된다', ok: (R, h) => h.rerun({ menu: ['죽', '떡'] }, { random: () => 0.99 }).texts.join() === '떡', no: '개수 자리에 숫자 대신 [[menu.length]]를 써 보세요.' }], code: `const menu = ${list(a)};\n`, answer: js(`const menu = ${list(a)};`, 'const i = Math.floor(Math.random() * menu.length);', 'console.log(menu[i]);'), hint: '무작위 번호를 먼저 만들고, [[menu[번호]]]로 꺼내요.' }; } }
+  ];
+
+  const roll = seed => { let s = seed | 0; const r = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, d = { int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)], mix: a => { const o = [...a]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; } }; return d; };
+  const TOP = Math.max(...BANK.map(p => p.f));
+  /* 번호와 씨앗으로 문제 하나를 만든다 */
+  function get(k, seed) { const p = BANK[k]; if (!p) return null; const q = p.make(roll(seed)); return { ...asAsk({ plan: [], hints: [q.hint], ...q }), f: p.f, k, seed, start: q.code }; }
+  /* 배운 데까지(level)에서 n개를 고른다. 쉬운 것부터, 되도록 서로 다른 층에서 */
+  function choose(level, n, how = 'mid', d = roll(Date.now())) {
+    const top = Math.max(1, Math.min(TOP, level)), all = BANK.map((p, k) => ({ ...p, k })).filter(p => p.f <= top), lo = how === 'hard' ? top * 0.6 : how === 'easy' ? 0 : top * 0.25, hi = how === 'easy' ? Math.max(2, top * 0.55) : top; let pool = all.filter(p => p.f >= lo && p.f <= hi); if (pool.length < n) pool = all;
+    const out = [], used = {}; for (const p of d.mix(pool)) { if (out.length >= n) break; if ((used[p.f] || 0) >= (pool.length > n * 2 ? 1 : 2)) continue; used[p.f] = (used[p.f] || 0) + 1; out.push(p); }
+    for (const p of d.mix(pool)) { if (out.length >= n) break; if (!out.includes(p)) out.push(p); } while (out.length < n) out.push(d.pick(pool));
+    return out.sort((a, b) => a.f - b.f).map(p => [p.k, d.int(1, 1e9)]);
+  }
+  return { BANK, TOP, get, choose, roll };
+})();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
    5-8. 걸어 다니기: 광장과 술래잡기가 같이 쓴다
    Folk       위에서 내려다본 주민 그림 (네 방향, 두 걸음)
    makePad    방향키와 WASD, 휴대폰의 둥근 막대
@@ -15678,6 +15912,8 @@ const Say = (() => {
   const EMOTES = ['하트', '별', '음표', '꽃', '느낌표', '점점점', '졸음', '물방울'], NOTES = ['도', '레', '미', '파', '솔', '라', '시', '높은도'];
   /* 남에게 보이는 말은 나쁜 말, 전화번호, 주소를 가린다 */
   const mask = t => Town.soft(t).replace(/(https?:\/\/|www\.)[^\s"'`]+/gi, '(주소)').replace(/[\d０-９][\d０-９\s.\-]{6,}[\d０-９]/g, '(번호)').replace(/[^\s"'`]+@[^\s"'`]+/g, '(주소)'), clean = (t, n = 40) => mask(String(t ?? '').replace(/\s+/g, ' ').trim()).slice(0, n);
+  /* 남의 코드를 보여 줄 때는 설명 글과 따옴표 안의 말을 가린다. 계산식은 그대로 둔다 */
+  const code = t => Town.soft(String(t ?? '').replace(/\/\/.*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`/g, x => mask(x)));
   const WHEN = { 만나면: '누가 가까이 오면. 이름을 받아요', 말하면: '둘레의 누가 말하면. 이름과 말을 받아요', 맞으면: '던진 것에 맞으면. 던진 사람을 받아요', 점프하면: '내가 점프하면', 걸으면: '내가 걷기 시작하면', 멈추면: '내가 걷다가 서면', 인사하면: '누가 손을 흔들면. 이름을 받아요' };
   /* 내가 만든 명령: 어느 코드 칸에서든 불러 쓸 수 있다 */
   const Spell = { get src() { return (Store.d.spell || {}).c || ''; }, set(c) { Store.d.spell = { c: String(c).slice(0, 6000), t: Date.now() }; Store.save(); }, names(src = Spell.src) { try { return window.acorn.parse(src, { ecmaVersion: 2022 }).body.flatMap(n => n.type === 'FunctionDeclaration' ? [[n.id.name, n.params.map(p => p.name || '')]] : n.type === 'VariableDeclaration' ? n.declarations.filter(d => d.init && /Function/.test(d.init.type)).map(d => [d.id.name, d.init.params.map(p => p.name || '')]) : []); } catch { return []; } } };
@@ -15719,7 +15955,7 @@ const Say = (() => {
     ['알아보기', [['near("나비")', '가까이 있으면 true. 괄호를 비우면 가장 가까운 이름'], ['people()', '둘레에 있는 이름들 (배열)'], ['distance("곰보")', '몇 걸음 떨어져 있는지'], ['x()', '지금 자리의 가로. 세로는 y()'], ['hour()', '지금 몇 시인지'], ['random(1, 6)', '1부터 6까지 아무 숫자'], ['pick("빵", "떡")', '아무거나 하나']]],
     ['계속 돌아가게 하기', [['when("만나면", (name) => {\n  say(name + " 안녕!");\n});', Object.entries(WHEN).map(([k, v]) => `${k}: ${v}`).join(' / ')], ['every(3, () => {\n  jump();\n});', '3초마다 하기'], ['button("춤", () => {\n  dance();\n});', '화면에 내 단추 만들기'], ['key("g", () => {\n  emote("별");\n});', '글쇠에 할 일 넣기'], ['stop();', '돌아가던 것을 모두 멈추기']]]
   ];
-  return { EMOTES, NOTES, WHEN, HELP, Spell, mask, clean, program };
+  return { EMOTES, NOTES, WHEN, HELP, Spell, mask, clean, code, program };
 })();
 
 /* 배열로 그린 작은 그림을 사람 머리 위에 띄운다 */
@@ -16204,8 +16440,8 @@ const Live = (() => {
   function farewell() {
     if (!S || state !== 'on') return; const m = me(), text = JSON.stringify({ ['keys/' + m.id]: { s: m.key, t: NOW }, ['online/' + m.id]: null, ...(room ? { [`live/${room.code}/m/${m.id}`]: null } : {}) }), url = `${LIVE_URL}/.json?x-http-method-override=PATCH&print=silent`, mail = t => { try { if (navigator.sendBeacon(url, new Blob([t], { type: 'text/plain' }))) return; } catch { /* 아래로 */ } fetch(url, { method: 'POST', body: t, keepalive: true }).catch(() => {}); };
     mail(text);
-    /* 마지막으로 나가는 사람이 방을 치운다. 하나가 거절돼도 나머지는 지워지도록 내가 둔 것만 하나씩 보낸다 */
-    if (room && room.size <= 1) for (const k of room.trash) { const o = /\/o\/(\w+)$/.exec(k); if (!o || (room.o.get(o[1]) || {}).by === m.id) mail(JSON.stringify({ ['keys/' + m.id]: { s: m.key, t: NOW }, [k]: null })); }
+    /* 나만 쓰던 물건(own)은 늘 치우고, 마지막으로 나가는 사람은 방도 치운다. 하나가 거절돼도 나머지는 지워지도록 내가 둔 것만 하나씩 보낸다 */
+    if (room) for (const k of [...room.own, ...(room.size <= 1 ? room.trash : [])]) { const o = /\/o\/(\w+)$/.exec(k); if (!o || (room.o.get(o[1]) || {}).by === m.id) mail(JSON.stringify({ ['keys/' + m.id]: { s: m.key, t: NOW }, [k]: null })); }
   }
 
   async function start() {
@@ -16232,7 +16468,7 @@ const Live = (() => {
     if (room) room.leave(); const base = `live/${code}`, id = me().id, seat = `${base}/m/${id}`, offs = [], my = { p: '', s: '', e: '', k: 0, g: '', j: Math.round(time()) }; let sent = 0, again = 0, tries = 0, open = true; const sit = ms => { if (again || !open || !up || other || tries > 5) return; tries++; again = setTimeout(() => { again = 0; R.enter(); }, ms * tries); }, gone = new Map(), pulse = setInterval(() => R.sweep(), Math.min(2500, pace / 3));
     const many = () => [...R.m.values()].filter(v => fresh(v, old)).length, save = o => { sent = Date.now(); send(Object.fromEntries([...Object.entries(o).map(([k, v]) => [`${seat}/${k}`, v]), [seat + '/t', NOW]]), 'seat').then(ok => { if (!ok) sit(700); else tries = 0; }); };
     const R = room = {
-      code, my, zone: 0, said: 0, trash: [], m: new Map(), o: new Map(), get open() { return open; }, get size() { return many() + 1; },
+      code, my, zone: 0, said: 0, trash: [], own: [], m: new Map(), o: new Map(), get open() { return open; }, get size() { return many() + 1; },
       enter() { if (!open || other) return; sent = Date.now(); send({ [seat]: { ...card(), ...my, t: NOW } }, 'seat'); },
       /* 사람이 많으면 조금 천천히 알린다 */
       move(x, y, d = 0, run = 0) { const p = [Math.round(x * 2) / 2, Math.round(y * 2) / 2, d, run, R.zone].join(); if (p === my.p) return; const gap = many() > 8 ? 300 : many() > 3 ? 190 : 120; if (Date.now() - sent < gap) { R.late ||= setTimeout(() => { R.late = 0; if (open && R.next) { const n = R.next; R.next = null; R.move(...n); } }, gap); R.next = [x, y, d, run]; return; } R.next = null; my.p = p; save({ p }); },
@@ -16243,7 +16479,7 @@ const Live = (() => {
       put: (key, v) => send({ [`${base}/o/${key}`]: { v: typeof v === 'string' ? v : JSON.stringify(v), by: id, t: NOW } }, 'o.' + key), drop: key => send({ [`${base}/o/${key}`]: null }),
       /* 살아 있다고 알리고, 소식이 끊긴 사람을 내보낸다 */
       sweep() { if (up && Date.now() - sent > pace) save({}); for (const [k, v] of R.m) if (!fresh(v, old)) { R.m.delete(k); gone.set(k, v); on.gone && on.gone(k); } for (const [k, v] of gone) if (time() - v.t > 95000) { gone.delete(k); if (up && Math.random() < 0.5) send({ [`${base}/m/${k}`]: null }); } },
-      leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); if (!many()) for (const k of R.trash) send({ [k]: null }); }
+      leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); for (const k of new Set(R.own)) if ((R.o.get(k.split('/').pop()) || {}).by === id) send({ [k]: null }); if (!many()) for (const k of R.trash) send({ [k]: null }); }
     };
     const seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id || hidden(s.key)) return; if (!fresh(v, old)) { if (Number(v.t)) gone.set(s.key, v); return; } gone.delete(s.key); const was = R.m.get(s.key), [x, y, d, run, z] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, z: num(z, 0, 1e9), has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; R.m.set(s.key, o); on.come && on.come(o, !was); };
     const lost = () => { if (open) { open = false; clearInterval(pulse); offs.forEach(f => f()); if (room === R) room = null; on.lost && on.lost(); } }, M = S.ref(db, base + '/m'), O = S.ref(db, base + '/o'), thing = s => { const v = s.val(); if (!v || typeof v !== 'object') return; const o = { v: String(v.v ?? ''), by: String(v.by || ''), t: Number(v.t) || 0 }; R.o.set(s.key, o); on.thing && on.thing(s.key, o.v, o.by, o.t); };
@@ -17185,7 +17421,7 @@ function arcadeView(k) {
     fish: (q, g, t) => { q.r(0, 0, 96, 44, '#5fb0de'); q.r(0, 0, 30, 44, '#a9693f'); for (let i = 0; i < 5; i++) q.r(i * 6, 0, 1, 44, '#7f4a2b'); Folk.draw(g, 'penguin', 18, 30, { dir: 3 }); q.line(24, 20, 50, 10, '#7f4a2b'); q.line(50, 10, 62, 28 + (t >> 2) % 2, '#fffdf6'); q.r(61, 28 + (t >> 2) % 2, 3, 3, '#e5533f'); q.icon('물고기', 72 - (t >> 1) % 12, 30); },
     mine: (q, g, t) => { q.r(0, 0, 96, 44, '#1c2760'); for (let i = 0; i < 12; i++) q.r((i * 29) % 96, (i * 17) % 30, 1, 1, '#fff'); q.icon('별', 44, 10 + [0, 2, 3, 2][t % 4]); q.r(0, 36, 96, 8, '#35386d'); }
   }, M0 = PlazaMap, cards = [['tag', 'arcade-tag'], ['rain', 'arcade-rain'], ['bug', 'arcade-bug'], ['match', 'arcade-match'], ['maze', 'maze', '코드 미로', '코드로 길을 알려 줘서 빠져나와요.', () => `${Math.min(12, b('maze'))} / 12단계`], ['duel', 'duel', '코드 대결', '내가 짠 코드로 버그와 이웃을 이겨요.', () => `${Duel.MONSTERS.filter(m => ((Store.d.duel || {}).win || {})[m.id]).length} / 10마리`], ['fish', 'plaza', '낚시', '광장 부두에서 찌를 보고 낚아채요.', () => `도감 ${Object.keys(Store.d.best || {}).filter(x => x.startsWith('fish.')).length} / 8`], ...(Store.floor('f30') ? [['mine', 'game', '내가 만든 게임', '30층에서 직접 만든 게임이에요.', () => '']] : [])];
-  const el = h('div', { class: 'page arcade-hall' }, h('div', {}, h('h1', {}, '오락실'), h('p', { class: 'lead' }, '놀면서 배운 걸 써먹어 보세요. 최고 기록은 저절로 저장돼요.'), (() => { const [c, draw] = pic(96, 44, (q, g, t) => Object.values(Party.GAMES)[(t >> 5) % 4].art(q, g, t)); draws.push(draw); return h('section', { class: 'party-invite' }, c, h('div', {}, h('b', {}, '친구와 같이 놀기'), h('span', {}, Object.values(Party.GAMES).map(G => G.name).join(', '))), h('button', { class: 'btn px', type: 'button', onclick: () => go('play') }, '방 보러 가기')); })(), h('div', { class: 'games' }, cards.map(([id, to, name, say, rec]) => { const G = Arcade.GAMES[id] || { name, say }, [c, draw] = pic(96, 44, art[id]); draws.push(draw); const r = rec ? rec() : b(id) ? `최고 ${b(id)}${G.unit}` : '첫 도전'; return h('button', { type: 'button', class: 'game-card', onclick: () => { if (id === 'fish') P.at = [180, 302]; go(to); } }, c, h('b', {}, G.name), h('span', {}, G.say), h('em', {}, r)); })), h('button', { class: 'btn plain px', type: 'button', style: 'margin-top:24px', onclick: () => go('plaza') }, '광장으로 나가기')));
+  const el = h('div', { class: 'page arcade-hall' }, h('div', {}, h('h1', {}, '오락실'), h('p', { class: 'lead' }, '놀면서 배운 걸 써먹어 보세요. 최고 기록은 저절로 저장돼요.'), (() => { const [c, draw] = pic(96, 44, (q, g, t) => { const a = Object.values(Party.GAMES); a[(t >> 5) % a.length].art(q, g, t); }); draws.push(draw); return h('section', { class: 'party-invite' }, c, h('div', {}, h('b', {}, '친구와 같이 놀기'), h('span', {}, Object.values(Party.GAMES).map(G => G.name).join(', '))), h('button', { class: 'btn px', type: 'button', onclick: () => go('play') }, '방 보러 가기')); })(), h('div', { class: 'games' }, cards.map(([id, to, name, say, rec]) => { const G = Arcade.GAMES[id] || { name, say }, [c, draw] = pic(96, 44, art[id]); draws.push(draw); const r = rec ? rec() : b(id) ? `최고 ${b(id)}${G.unit}` : '첫 도전'; return h('button', { type: 'button', class: 'game-card', onclick: () => { if (id === 'fish') P.at = [180, 302]; go(to); } }, c, h('b', {}, G.name), h('span', {}, G.say), h('em', {}, r)); })), h('button', { class: 'btn plain px', type: 'button', style: 'margin-top:24px', onclick: () => go('plaza') }, '광장으로 나가기')));
   const off = Ticker.add(t => draws.forEach(f => f(t))); return { el, leave: off };
 }
 </script>
@@ -17209,7 +17445,7 @@ const Party = (() => {
   function watch(f) { ears.add(f); if (!off) { off = () => {}; Live.ready().then(ok => { if (ok && ears.size) { all = {}; const stop = Live.each('lobby', (k, v) => { if (v) all[k] = v; else delete all[k]; tell(); }), beat = setInterval(tell, 15000); off = () => { stop(); clearInterval(beat); }; tell(); } else off = null; }); } return () => { ears.delete(f); if (!ears.size && off) { off(); off = null; } }; }
 
   /* ── 혼자 쓰는 방 ── 실시간 방과 모양이 같다 */
-  const alone = on => { const R = { code: 'solo', my: { g: '' }, zone: 0, trash: [], m: new Map(), o: new Map(), open: true, size: 1, enter() {}, move() {}, act() {}, dress() {}, sweep() {}, game(v) { R.my.g = typeof v === 'string' ? v : JSON.stringify(v); }, put(k, v) { const t = typeof v === 'string' ? v : JSON.stringify(v); R.o.set(k, { v: t, by: Live.me().id, t: Live.time() }); on.thing(k, t, Live.me().id, Live.time()); return Promise.resolve(true); }, drop(k) { R.o.delete(k); return Promise.resolve(true); }, leave() { R.open = false; } }; return R; };
+  const alone = on => { const R = { code: 'solo', my: { g: '' }, zone: 0, trash: [], own: [], m: new Map(), o: new Map(), open: true, size: 1, enter() {}, move() {}, act() {}, dress() {}, sweep() {}, game(v) { R.my.g = typeof v === 'string' ? v : JSON.stringify(v); }, put(k, v) { const t = typeof v === 'string' ? v : JSON.stringify(v); R.o.set(k, { v: t, by: Live.me().id, t: Live.time() }); on.thing(k, t, Live.me().id, Live.time()); return Promise.resolve(true); }, drop(k) { R.o.delete(k); return Promise.resolve(true); }, leave() { R.open = false; } }; return R; };
 
   /* ── 방 하나에 앉기 ── 화면(hooks)이 바뀌어도 자리는 그대로다 */
   function sit(code, { g = 'tag', open = true, made = false } = {}) {
@@ -17367,6 +17603,216 @@ function playRoom(X, st0, back) {
   }
   return { el, play, ui, w: play.w, tick, state(s) { st = s; if (play.state) play.state(s); tick(X.list(), X.isHost); }, come(v, first) { if (play.come) play.come(v, first); }, gone(id) { if (play.gone) play.gone(id); }, thing(k, v, by, t) { if (play.thing) play.thing(k, v, by, t); }, enter() { play.enter(); tick(X.list(), X.isHost); }, leave() { left = true; play.leave(); } };
 }
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   5-19. 코딩 달리기: 같은 문제를 동시에 풀고, 끝나면 서로의 코드를 본다
+   st.qs = [[문제 번호, 씨앗], …]  문제는 저마다의 화면에서 똑같이 만들어진다 (race-bank.js)
+   내 상태 g = { no, d 푼 문제 수, f 지금 문제를 얼마나 썼는지(0~9), l 줄 수, s 지금 하는 일, pts, t 다 푼 때까지 걸린 초 }
+   live/{방}/o/k{번호 앞 11자} = 지금까지 푼 코드 { n 몇 판째, c 코드들, s 걸린 초, h 도움 }   끝난 뒤 비교할 때 쓴다
+   live/{방}/o/c{번호 앞 11자} = 지금 쓰고 있는 코드 { n, q 몇 번째 문제, t }                 먼저 끝난 사람이 볼 때만 보낸다
+   둘 다 나갈 때 스스로 지운다 (live.js의 own)
+   ═══════════════════════════════════════════════════════════ */
+const RaceKit = (() => {
+  const K = '#2b2a3d', H = 46, CHEER = ['화이팅!', '어렵다…', '우와!', '잠깐만!', '재밌다!'], HELP = ['괄호를 세어 봐요', '따옴표를 확인해요', '예시를 다시 읽어 봐요', '이름을 똑같이 썼나요?', '거의 다 왔어요!', '천천히 해도 돼요'], STICK = [['별', '깔끔해요'], ['느낌표', '배웠어요'], ['하트', '좋아해요']];
+  const HOW = { easy: '쉽게', mid: '알맞게', hard: '어렵게' }, UPTO = [[0, '자동'], [6, '1구역'], [11, '2구역'], [17, '3구역'], [21, '4구역'], [27, '5구역']], LIMIT = 120;
+  /* 층이 가장 낮은 사람에게 맞춘다. 방장이 정해 두면 그 층까지 */
+  const pick = (opt = {}) => ({ n: [3, 5, 7].includes(opt.rn) ? opt.rn : 5, how: HOW[opt.rh] ? opt.rh : 'mid', top: UPTO.some(u => u[0] === opt.rt) ? opt.rt : 0 }), level = (list, opt) => pick(opt).top || Math.max(1, Math.min(Race.TOP, ...list.map(v => v.f || 0)));
+  const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, took = s => s < 60 ? `${Math.round(s)}초` : Math.round(s % 60) ? `${Math.floor(s / 60)}분 ${Math.round(s % 60)}초` : `${Math.round(s / 60)}분`;
+  /* 한 문제의 점수: 빨리 풀면 최대 150점, 힌트를 보면 조금 줄고, 정답을 보고 따라 쓰면 30점 */
+  const worth = (sec, hints, peek) => peek ? 30 : Math.max(40, 100 + clamp(Math.round(50 - sec / 4), 0, 50) - hints * 15), rows = t => String(t).split('\n').filter(x => x.trim()).length;
+  const ko = a => a.map(x => typeof x === 'string' ? `"${x}"` : Engine.fmt(x, true)).join(', '), same = s => s.replace(/\s+/g, ' ').trim();
+
+  /* 주민은 문제마다 걸릴 시간을 미리 정해 두고 달린다. 누구의 화면에서나 똑같이 움직인다 */
+  const runner = ([n, a, look], i, st, qs) => { const d = Race.roll(st.qs[0][1] + i * 977), slow = d.int(85, 175) / 100; let sum = 0; const secs = qs.map(q => Math.round((20 + q.answer.length * 0.5 + q.f * 0.8) * slow * d.int(75, 130) / 100)), at = secs.map(s => sum += s); return { id: 'b' + i, n, a, l: look ? Look.read(look) : null, bot: true, secs, at, pts: secs.map(s => worth(s, 0)) }; };
+  const pace = (B, t) => { const d = B.at.filter(x => x <= t).length, was = d ? B.at[d - 1] : 0; return { d, f: d < B.at.length ? (t - was) / (B.at[d] - was) : 0, pts: B.pts.slice(0, d).reduce((a, v) => a + v, 0), t: d >= B.at.length ? B.at[B.at.length - 1] : 0 }; };
+  /* 한 번에 보낼 수 있는 크기를 넘으면 긴 코드부터 줄인다 */
+  const fit = (v, max = 7600) => { let cut = 900, o; do { o = { ...v, c: v.c.map(c => c.slice(0, cut)) }; cut -= 100; } while (JSON.stringify(o).length > max && cut > 100); return o; };
+
+  /* ── 달리는 길 ── run = [{ a 동물, x, lane 몇째 줄, go 달리는 중, up 뛴 높이, l 차림새 }] */
+  const X0 = 18, END = 34, place = (W, k) => X0 + (W - X0 - END) * k;
+  function track(g, W, t, run, N, mine) {
+    const b = Art.brush(g, t), r = b.r; r(0, 0, W, H, '#bfe3f5'); for (let i = 0; i < W / 70 + 1; i++) { const x = ((i * 74 + t * 0.25) % (W + 60)) - 40, y = 4 + (i * 7) % 11; r(x, y + 2, 22, 4, '#fff'); r(x + 5, y, 11, 2, '#fff'); }
+    for (let i = 0; i < W / 46 + 1; i++) b.disc(i * 46 + 10, 40, 17, i % 2 ? '#9fd6a0' : '#8ccb94');
+    r(0, 33, W, H - 33, '#d9966a'); r(0, 33, W, 1, '#f0b98e'); for (let y = 37; y < H; y += 5) { r(0, y, W, 1, '#bf7c52'); for (let x = (y % 2) * 7; x < W; x += 14) r(x, y - 4, 1, 4, '#bf7c52'); }
+    r(X0 - 5, 33, 2, H - 33, '#fffdf6');
+    /* 문제 하나마다 깃발 하나 */
+    for (let k = 1; k < N; k++) { const x = Math.round(place(W, k / N)), on = mine >= k; r(x, 19, 1, 15, K); r(x + 1, 19, 8, 5, on ? '#ffd400' : '#f4ead7'); r(x + 1, 23, 8, 1, on ? '#dba400' : '#d8cdb4'); }
+    /* 벽돌로 쌓은 결승선 */
+    const x = Math.round(place(W, 1)) + 8; for (let y = 31, j = 0; y >= 15; y -= 4, j++) for (let i = 0; i < 3; i++) r(x + i * 7 - (j % 2) * 2, y, 6, 3, ['#e5733f', '#d2553a', '#f0a15a'][(i + j) % 3]); r(x + 8, 5, 1, 10, K); r(x + 9, 5 + (t >> 2) % 2, 9, 5, '#ffd400');
+    for (const v of [...run].sort((p, q) => p.lane - q.lane)) Folk.draw(g, v.a, v.x, 39 + v.lane * 3, { dir: v.done ? 0 : 3, step: v.go ? 1 + (t >> 1) % 2 : 0, up: v.up, look: v.l, t, b });
+  }
+  return { K, H, CHEER, HELP, STICK, HOW, UPTO, LIMIT, pick, level, mmss, took, worth, rows, ko, same, runner, pace, fit, place, track };
+})();
+
+Party.add('race', {
+  name: '코딩 달리기', say: '같은 문제를 동시에 풀어요. 빨리 풀수록 점수가 높아요.', how: '문제는 층이 가장 낮은 사람에게 맞춰요. 끝나면 서로의 코드를 볼 수 있어요.', fill: 3, need: 1, ready: 4200,
+  art(q, g, t) { const run = [['fox', 13, 1], ['rabbit', 31, 0], ['chick', 49, 2]].map(([a, x, lane], i) => ({ a, lane, x: x + Math.sin((t + i * 9) / 8) * 4, go: true, up: 0 })); g.save(); g.translate(0, -2); RaceKit.track(g, 96, t, run, 3, 1); g.restore(); },
+  opts(X, st, host) {
+    const o = RaceKit.pick(st.opt), seg = (label, list, now, key) => h('div', { class: 'opt-row' }, h('span', {}, label), h('div', { class: 'seg small', role: 'group', 'aria-label': label }, list.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === now), disabled: !host && v !== now, onclick: () => { if (host && v !== now) { Sound.tap(); X.set({ opt: { ...st.opt, [key]: v } }); } } }, t))));
+    return h('div', { class: 'race-opts' }, seg('문제', [[3, '3개'], [5, '5개'], [7, '7개']], o.n, 'rn'), seg('난이도', Object.entries(RaceKit.HOW), o.how, 'rh'), seg('범위', RaceKit.UPTO, o.top, 'rt'), h('p', { class: 'small-print' }, `${RaceKit.level(X.list(), st.opt)}층까지 배운 것으로 풀 수 있는 문제가 나와요.`));
+  },
+  open({ at, list, opt }) { const o = RaceKit.pick(opt), lv = RaceKit.level(list, opt); return { qs: Race.choose(lv, o.n, o.how), lv, rush: 0, end: at + o.n * RaceKit.LIMIT * 1000 }; },
+  play(X, st, ui) {
+    const R = RaceKit, N = st.qs.length, qs = st.qs.map(([k, s]) => Race.get(k, s)), bots = st.bots.map((b, i) => R.runner(b, i, st, qs)), my11 = X.id.slice(0, 11), KEEP = 'chagok.race';
+    let now = st, ended = false, left = false, endAt = 0, at = 0, pts = 0, secs = [], codes = [], how = [], began = st.at, hints = 0, peek = false, fails = 0, state = 'w', text = '', doneAt = 0, ed = null, busy = false, pushAt = 0, later = 0, codeAt = 0, sentCode = '', dlg = null, stuck = () => {};
+    const names = new Map(), heard = new Map(), sheets = new Map(), drafts = new Map(), last = new Map(), lanes = new Map(), pos = new Map(), stick = new Map(), hops = new Map(), talk = new Map(), gone = new Map();
+    const since = () => Math.max(0, ((endAt || X.time()) - st.at) / 1000), mySec = () => Math.max(1, (X.time() - began) / 1000), q = () => qs[at], code = () => ed ? ed.value : text, lines = () => at < N ? R.rows(code()) : 0;
+    /* 지금 문제를 얼마나 썼는지 글자 수로 어림한다. 고치는 문제는 손을 대면 반쯤 온 것으로 본다 */
+    const part = () => { if (at >= N) return 0; const a = q().answer.length, s = (q().start || '').length, v = code(); if (v.trim() === (q().start || '').trim()) return 0; return clamp(Math.abs(a - s) < 14 ? 0.5 : (v.length - s) / (a - s), 0.08, 0.92); };
+    /* 모두: 나, 다른 사람, 주민 */
+    const everyone = () => [...X.list().map(v => { names.set(v.id, { n: v.n, a: v.a, l: v.l }); if (v.me) return { id: v.id, n: v.n, a: v.a, l: v.l, me: true, d: at, f: part(), pts, t: doneAt, s: state, r: lines() }; const g = v.g.no === st.no ? v.g : {}; return { id: v.id, n: v.n, a: v.a, l: v.l, d: clamp(g.d | 0, 0, N), f: clamp((g.f | 0) / 10, 0, 0.95), pts: clamp(Math.round(g.pts) || 0, 0, 2000), t: clamp(Math.round(g.t) || 0, 0, 9e4), s: g.s || '', r: clamp(g.l | 0, 0, 99) }; }), ...bots.map(b => ({ ...b, ...R.pace(b, since()), s: 'w', r: 0 }))];
+
+    /* ── 화면 뼈대 ── */
+    const road = canvas(320, R.H), tags = h('div', { class: 'race-tags' }), lane = h('div', { class: 'race-track', 'aria-hidden': 'true' }, road, tags), ask = h('section', { class: 'race-ask' }), work = h('section', { class: 'race-work' }), crowd = h('ul', { class: 'race-who', 'aria-label': '함께 달리는 사람' });
+    const shout = h('div', { class: 'race-say', role: 'group', 'aria-label': '한마디' }, R.CHEER.map(t => h('button', { type: 'button', onpointerdown: e => e.preventDefault(), onclick: () => { Sound.tap(); bubble(X.id, t); X.R.act({ s: t }); } }, t))), folks = h('section', { class: 'race-folks' }, crowd, shout), main = h('div', { class: 'race-main' }, ask, work, folks), el = h('div', { class: 'race-game' }, lane, main);
+    const hold = on => { main.classList.toggle('hold', on); work.inert = on; };
+
+    /* ── 알리기 ── 1초에 한 번쯤만 */
+    function push(soon) { const wait = 950 - (Date.now() - pushAt); if (!soon && wait > 0) { later ||= setTimeout(() => { later = 0; if (!left) push(true); }, wait); return; } pushAt = Date.now(); X.mine({ no: st.no, d: at, f: Math.round(part() * 10), l: lines(), s: state, pts, t: doneAt }); keep(); }
+    /* 새로 고침을 해도 이어서 풀 수 있게 이 창에 적어 둔다 */
+    const keep = () => { try { sessionStorage.setItem(KEEP, JSON.stringify({ room: X.code, no: st.no, go: st.at, at, pts, secs, codes, how, began, hints, peek, text: code(), doneAt })); } catch { /* 막힌 곳 */ } };
+    function back() { try { const s = JSON.parse(sessionStorage.getItem(KEEP)); if (!s || s.room !== X.code || s.no !== st.no || s.go !== st.at) return false; at = clamp(s.at | 0, 0, N); pts = s.pts | 0; secs = s.secs || []; codes = s.codes || []; how = s.how || []; began = s.began || st.at; hints = s.hints | 0; peek = !!s.peek; text = String(s.text || ''); doneAt = s.doneAt | 0; return true; } catch { return false; } }
+    const sheet = () => { const v = R.fit({ n: st.no, c: codes, s: secs, h: how }); sheets.set(X.id, v); if (!X.solo && codes.length) X.R.put('k' + my11, v); };
+    /* 먼저 끝나서 구경하는 사람이 있을 때만 쓰고 있는 코드를 보낸다 */
+    const watched = () => X.list().some(v => !v.me && v.g.no === st.no && v.g.d >= N), stream = () => { if (X.solo || at >= N || ended || Date.now() - codeAt < 1500 || !watched()) return; const v = code(); if (v + at === sentCode) return; sentCode = v + at; codeAt = Date.now(); X.R.put('c' + my11, { n: st.no, q: at, t: v.slice(0, 1500) }); };
+    const bubble = (id, t) => talk.set(id, { t, until: Date.now() + 3600 });
+
+    /* ── 문제 풀기 ── */
+    const shot = list => h('div', { class: 'console px' }, list.length ? list.map(t => h('p', {}, h('i', {}), h('span', {}, t === '' ? '(빈 글자)' : t))) : h('p', { class: 'empty' }, '아무것도 안 나와요.'));
+    const sample = p => p.calls ? h('div', { class: 'console px calls' }, p.calls.slice(0, 2).map(([n, a, v]) => p.prints ? [h('p', {}, h('i', {}, '›'), h('span', { class: 'call' }, `${n}(${R.ko(a)});`)), ...v.map(t => h('p', {}, h('i', {}), h('span', {}, t)))] : h('p', {}, h('i', {}, '›'), h('span', {}, h('span', { class: 'call' }, `${n}(${R.ko(a)})`), ' → ', Engine.fmt(v, true))))) : shot(p.show);
+    function problem() {
+      if (at >= N) { arrived(); return; }
+      const p = q(), note = h('div', { class: 'race-note', 'aria-live': 'polite' }), cons = h('div', { class: 'race-out' }), help = h('button', { class: 'btn small plain px', type: 'button', onclick: () => hint() }, '힌트'), show = h('button', { class: 'btn small plain px', type: 'button', hidden: true, onclick: () => reveal() }, '정답 보기'), skip = h('button', { class: 'btn small plain px', type: 'button', hidden: true, onclick: () => next() }, '건너뛰기'); let fake = null;
+      fails = 0; state = 'w'; busy = false;
+      ask.replaceChildren(h('header', {}, h('span', { class: 'race-no' }, `${at + 1}번째 문제`), h('h2', {}, p.title)), ...p.text.map(t => h('p', {}, rich(t))), h('p', { class: 'label' }, p.sample ? '이런 모양으로 나와요. 할 때마다 달라요' : p.calls ? '이렇게 움직여야 해요' : '이렇게 나와야 해요'), sample(p), note);
+      const chips = (FLOORS[p.f - 1] || {}).chips; ed = makeEditor({ value: text || p.start || '', min: 6, label: `${at + 1}번째 문제 코드`, onRun: run, onInput: () => { ed.clear(); state = 'w'; push(); } }); text = '';
+      work.replaceChildren(ed.el, chips ? chipRow(chips, ed) : '', h('div', { class: 'runbar' }, h('button', { class: 'btn px', type: 'button', onclick: () => run() }, svg('play'), '실행'), help, show, skip), cons);
+      const put = (...kids) => note.replaceChildren(h('div', { class: 'note px' }, ...kids));
+      /* 오래 걸리거나 여러 번 틀리면 정답 보기와 건너뛰기가 생긴다 */
+      stuck = () => { const s = mySec(); show.hidden = peek || !(s > 50 || fails > 2); skip.hidden = !(s > 100 || fails > 5 || peek); }; stuck();
+      function hint() { if (!hints) { hints = 1; state = 'h'; push(true); } put(h('h2', {}, '힌트'), h('p', {}, rich(p.hint))); help.disabled = true; Sound.pop(); reach(); }
+      function reveal() { peek = true; stuck(); help.disabled = true; note.replaceChildren(h('div', { class: 'note px' }, h('h2', {}, '이렇게 쓸 수 있어요'), h('p', {}, '보면서 따라 써 보세요. 점수는 30점이에요.')), paper(p.answer)); push(true); reach(); }
+      /* 좁은 화면에서는 안내가 편집기 위에 있으니 보이게 올려 준다 */
+      const reach = () => { if (innerWidth < 861) note.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); }, miss = () => { fails++; state = 'x'; push(true); stuck(); Sound.oops(); };
+      function run() {
+        if (busy || ended || !ui.started) return; ed.clear(); if (fake) fake.stop(); fake = World.fakeClock(); const out = World.exec(p, ed.value, { maxTrace: 0, clock: fake }); out.src ??= ed.value; if (!out.error) fake.tick(5000); Store.d.stats.runs++;
+        cons.replaceChildren(h('p', { class: 'label' }, '지금 나온 것'), shot(out.outs.slice(0, 30).map(o => o.text)));
+        if (out.error) { miss(); ed.mark(out.error.line, '', 'err'); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, `${out.error.line}번째 줄에서 멈췄어요`), h('p', {}, rich(out.error.ko)), out.error.tip ? h('p', {}, rich(out.error.tip)) : '')); reach(); return; }
+        const { goals, pass } = World.judgeAll(p, out); if (pass) { solved(); return; }
+        miss(); const bad = goals.find(x => !x.ok); put(h('h2', {}, '아직이에요'), bad && bad.why ? h('p', {}, rich(bad.why)) : ''); reach();
+      }
+      function solved() {
+        busy = true; const s = mySec(), add = R.worth(s, hints, peek); pts += add; secs.push(Math.round(s)); codes.push(ed.value.trim()); how.push(peek ? 'p' : hints ? 'h' : ''); if (!peek) { Store.d.stats.lines += R.rows(ed.value); Plaza.plus('race.q'); checkBadges(); }
+        Sound.brick(); Sound.met(at + 2); hops.set(X.id, Date.now()); ui.call(peek ? `따라 썼어요. +${add}` : `맞았어요! +${add}`, true, 1500); Fx.burst(ed.el, 14, ['별', '하트']); note.replaceChildren(); step();
+      }
+      function next() { if (busy || ended) return; busy = true; secs.push(Math.round(mySec())); codes.push(ed.value.trim()); how.push('s'); Sound.tap(); step(); }
+      function step() {
+        at++; began = X.time(); hints = 0; peek = false; text = ''; if (at >= N) { doneAt = Math.max(1, Math.round((X.time() - st.at) / 1000)); state = 'z'; if (how.every(x => x !== 'p' && x !== 's')) award('race'); }
+        ed.ta.blur(); work.inert = true; sheet(); push(true); draw(); setTimeout(() => { if (!left && !ended) { work.inert = false; problem(); } }, calm.matches ? 300 : 850);
+      }
+      if (hints) hint(); if (peek) reveal(); main.scrollTop = 0; focus(); push(true);
+    }
+    const focus = () => { if (!Touch.on && ui.started && ed && !document.querySelector('dialog[open]')) ed.ta.focus({ preventScroll: true }); };
+
+    /* ── 다 풀고 나서: 아직 달리는 사람을 응원한다 ── */
+    let seen = '', whoSig = '', textSig = null; const view = h('div', { class: 'race-watch' }), wSeg = h('div', { class: 'seg small', role: 'group', 'aria-label': '누구를 볼까요' }), wInfo = h('p', { class: 'small-print' }), wCode = h('div', {}), wHelp = h('div', { class: 'race-say', role: 'group', 'aria-label': '귀띔하기' });
+    function arrived() {
+      ed = null; stuck = () => {}; const clean = how.every(x => x === ''); ask.replaceChildren(h('header', {}, h('span', { class: 'race-no' }, '도착'), h('h2', {}, `다 풀었어요! ${R.took(doneAt)}`)), h('p', {}, clean ? '도움 없이 모두 풀었어요.' : '끝까지 달렸어요.', ' 다른 사람이 도착할 때까지 응원해 주세요.')); work.replaceChildren(view); main.scrollTop = 0; draw(true); push(true);
+    }
+    function watch(list) {
+      const run = list.filter(v => !v.me && v.d < N); if (!run.length) { view.replaceChildren(h('p', { class: 'lead' }, '모두 도착했어요!')); return; } if (!run.some(v => v.id === seen)) seen = run[0].id;
+      const v = run.find(x => x.id === seen), B = bots.find(b => b.id === v.id), d = drafts.get(v.id), t = B ? qs[v.d].answer.slice(0, Math.floor(qs[v.d].answer.length * v.f)) : d && d.n === st.no && d.q === v.d ? Say.code(d.t) : ''; if (!wSeg.isConnected) view.replaceChildren(h('h3', {}, '지금 쓰고 있는 코드'), wSeg, wInfo, wCode, wHelp);
+      /* 누르는 사이에 단추가 바뀌지 않도록, 달라졌을 때만 새로 만든다 */
+      const s = JSON.stringify([seen, run.map(x => [x.id, x.n])]); if (s !== whoSig) { whoSig = s; wSeg.replaceChildren(...run.map(x => h('button', { type: 'button', 'aria-pressed': String(x.id === seen), onclick: () => { seen = x.id; Sound.tap(); draw(true); } }, x.n))); wHelp.hidden = !!B; wHelp.replaceChildren(...R.HELP.map((x, k) => h('button', { type: 'button', onclick: () => { Sound.tap(); X.R.act({ e: `hp:${k},${v.id.slice(0, 11)}` }); ui.call(`${v.n}님에게 귀띔했어요`, true, 1200); } }, x))); }
+      wInfo.textContent = `${v.d + 1}번째 문제, ${qs[v.d].title}`; if (t !== textSig) { textSig = t; wCode.replaceChildren(t.trim() ? paper(t) : h('p', { class: 'note px' }, '아직 쓰기 시작하지 않았어요.')); }
+    }
+
+    /* ── 다른 사람 소식 ── */
+    const DOING = { x: '고치는 중', h: '힌트 보는 중' };
+    function hear(v, e) {
+      const m = /^hp:(\d),([a-z0-9]{11})$/.exec(e), s = /^st:(\d),(\d),([a-z0-9]{11})$/.exec(e);
+      if (m && R.HELP[m[1]]) { if (m[2] === my11) { if (at < N && !ended) { ui.call(`${v.n}: ${R.HELP[m[1]]}`, true, 4200); Sound.met(3); } } else bubble(v.id, R.HELP[m[1]]); }
+      else if (s && R.STICK[s[2]] && +s[1] < N) { const k = `${s[1]},${s[3]}`, o = stick.get(k) || { by: new Set() }; if (o.by.has(v.id)) return; o.by.add(v.id); o[s[2]] = (o[s[2]] || 0) + 1; stick.set(k, o); if (s[3] === my11) { Sound.met(5); toast(h('b', {}, `${v.n}님이 ‘${R.STICK[s[2]][1]}’를 붙였어요`), h('span', {}, `내 ${+s[1] + 1}번째 코드에요`)); } if (dlg) dlg.draw(); }
+    }
+    function come(v, first) {
+      gone.delete(v.id); const was = heard.get(v.id); heard.set(v.id, v.k); if (first || was === undefined || v.k <= was) { draw(); return; }
+      for (const tok of String(v.e || '').split(';')) { const [n, e] = tok.split('|'); if (+n <= was || !e) continue; if (e === 's') { if (v.s && !Store.d.set.mute) bubble(v.id, v.s); } else hear(v, e); } draw();
+    }
+
+    /* ── 그리기 ── */
+    let drawn = ''; function draw(force) {
+      const list = everyone().sort((a, b) => b.d - a.d || b.pts - a.pts), sig = JSON.stringify([at, list.map(v => [v.id, v.n, v.d, v.s, v.r, v.t, Math.round(v.f * (v.bot ? 20 : 10))]), at >= N ? [seen, Math.floor(since() * 1.4), [...drafts].map(([k, d]) => [k, d.q, d.t])] : 0]); if (sig === drawn && !force) return; drawn = sig;
+      crowd.replaceChildren(...list.map(v => h('li', { class: (v.me ? 'me' : '') + (v.d >= N ? ' in' : '') }, Folk.bust(v.a, v.l), h('b', {}, v.n), h('span', { class: 'go-bar' }, h('i', { style: `width:${Math.round(Math.min(1, (v.d + v.f * 0.9) / N) * 100)}%` })), h('em', {}, `${v.d} / ${N}`), h('small', {}, v.d >= N ? (v.t ? `${R.mmss(v.t)}에 도착` : '도착') : v.bot ? '쓰는 중' : DOING[v.s] || (v.s !== 'w' ? '들어오는 중' : v.r ? `${v.r}줄 쓰는 중` : '읽는 중')))));
+      for (const v of list) { const was = last.get(v.id); last.set(v.id, v.d); if (was === undefined || v.d <= was || v.me || ended) continue; hops.set(v.id, Date.now()); if (v.d >= N) { Sound.met(4); ui.call(list.filter(x => x.d >= N).length === 1 ? `${v.n}님이 가장 먼저 도착했어요!` : `${v.n}님 도착!`, true, 2200); } else Sound.tap(); }
+      if (at >= N && !ended && view.isConnected) watch(list);
+    }
+    /* 길 위의 모습은 매끄럽게 따로 움직인다 */
+    let W = 320, raf = 0, prev = 0; const tagOf = new Map();
+    function frame(ms) {
+      if (left) return; raf = requestAnimationFrame(frame); if (ms - prev < 45 || !lane.clientWidth) return; const dt = Math.min(200, ms - prev); prev = ms; const w = Math.max(160, Math.ceil(lane.clientWidth / 2)); if (w !== road.width) road.width = W = w;
+      const t = Math.floor(ms / 125), all = everyone(), gap = Math.min(15, W * 0.32 / all.length), run = all.map(v => {
+        if (!lanes.has(v.id)) lanes.set(v.id, lanes.size); const no = lanes.get(v.id), goal = v.d >= N ? 1 : (v.d + v.f * 0.86) / N, was = pos.get(v.id) ?? 0, p = was + (goal - was) * (1 - Math.exp(-dt / 420)); pos.set(v.id, p); const hop = Date.now() - (hops.get(v.id) || 0), home = v.d >= N && p > 0.985;
+        /* 출발선과 결승선에서는 겹치지 않게 옆으로 늘어선다 */
+        return { id: v.id, n: v.n, me: v.me, a: v.a, l: v.l, lane: no % 3, x: R.place(W, p) + no % all.length * gap * (1 - 2 * p), go: Math.abs(goal - p) > 0.004, done: home, up: hop < 700 ? Math.sin(hop / 700 * Math.PI) * 9 : home ? Math.max(0, Math.sin(ms / 130 + no) * 3) : 0 };
+      });
+      R.track(road.getContext('2d'), W, t, run, N, at); const used = new Set(), put = [];
+      for (const v of run.sort((p, q) => !!q.me - !!p.me || p.x - q.x)) {
+        let e = tagOf.get(v.id); if (!e) { e = h('div', { class: 'race-tag' + (v.me ? ' me' : '') }, h('span', { hidden: true }), h('b', {}, v.n)); tagOf.set(v.id, e); tags.append(e); } used.add(v.id); const s = talk.get(v.id), on = !!s && s.until > Date.now(), sp = e.firstChild; if (sp.hidden === on) sp.hidden = !on; if (on && sp.textContent !== s.t) sp.textContent = s.t;
+        /* 이름표가 겹치면 위로 한 칸씩 비켜 준다 */
+        const k = road.clientHeight / R.H, half = e.offsetWidth / 2, tall = e.offsetHeight, x = Math.round(clamp(v.x * 2, half + 2, Math.max(half + 2, W * 2 - half - 2))); let y = Math.round((23 + v.lane * 3 - (v.l && v.l.hat ? 6 : 0) - (v.go ? 0 : v.up)) * k); for (let i = 0, hit; i < 8 && (hit = put.find(o => Math.abs(o.x - x) < o.half + half + 2 && y > o.y - o.tall && y - tall < o.y)); i++) y = hit.y - hit.tall - 2;
+        put.push({ x, y, half, tall }); e.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; e.style.zIndex = v.me ? 9 : on ? 8 : v.lane;
+      }
+      for (const [id, e] of tagOf) if (!used.has(id)) { e.remove(); tagOf.delete(id); }
+    }
+
+    /* ── 서로의 코드 보기 ── */
+    const people = () => { const T = since(), out = []; for (const [id, v] of sheets) { if (v.n !== st.no) continue; const who = id === X.id ? { ...Live.card(), l: Look.mine() } : names.get(id); if (who) out.push({ id, n: who.n, a: who.a, l: who.l, c: v.c, s: v.s, h: v.h, me: id === X.id }); } for (const b of bots) { const d = R.pace(b, T).d; out.push({ id: b.id, n: b.n, a: b.a, l: b.l, c: qs.slice(0, d).map(x => x.answer), s: b.secs.slice(0, d), h: [], bot: true }); } return out; };
+    function compare() {
+      let k = 0; const MARK = { p: '정답을 보고 씀', h: '힌트를 봄' }, tabs = h('div', { class: 'seg small', role: 'tablist', 'aria-label': '문제 고르기' }), body = h('div', { class: 'race-sheets' }), d = dialog(h('h2', {}, '서로의 코드'), tabs, body, h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기'))); d.classList.add('wide-dlg'); d.off = () => { dlg = null; };
+      const icon = n => { const c = canvas(9, 9, { class: 'ico' }); Art.emote(c, n); return c; };
+      /* 한 사람의 코드 아래에 붙이는 칭찬 */
+      const praise = (v, many) => { const key = `${k},${v.id.slice(0, 11)}`, o = stick.get(key) || { by: new Set() }, did = o.did; return h('div', {}, many ? h('small', {}, v.me ? '나' : v.n) : '', R.STICK.map(([pic, t], j) => v.me && !o[j] ? '' : h('button', { type: 'button', disabled: !!v.me || did !== undefined, 'aria-pressed': String(did === j), onclick: () => { if (v.me || did !== undefined) return; o.did = j; o[j] = (o[j] || 0) + 1; stick.set(key, o); Sound.met(4); X.R.act({ e: `st:${k},${j},${v.id.slice(0, 11)}` }); show(); } }, icon(pic), t, o[j] ? h('b', {}, String(o[j])) : ''))); };
+      function show() {
+        const p = qs[k], all = people().filter(v => v.c[k] !== undefined && v.h[k] !== 's'), group = new Map(); for (const v of all) { const key = R.same(v.c[k]); if (!group.has(key)) group.set(key, { c: v.c[k], by: [] }); group.get(key).by.push(v); }
+        const list = [...group.values()], least = Math.min(...list.map(x => R.rows(x.c))), own = all.filter(v => !v.h[k]), fast = Math.min(...own.map(v => v.s[k] || 1e9));
+        tabs.replaceChildren(...qs.map((x, i) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(i === k), 'aria-pressed': String(i === k), onclick: () => { k = i; Sound.tap(); show(); body.scrollTop = 0; } }, `${i + 1}번`)));
+        body.replaceChildren(h('div', { class: 'race-q' }, h('h3', {}, p.title), ...p.text.map(t => h('p', {}, rich(t)))), ...list.map(x => {
+          const mine = x.by.some(v => v.me), to = x.by.filter(v => !v.bot), time = x.by.map(v => `${R.took(v.s[k] || 1)}${MARK[v.h[k]] ? `, ${MARK[v.h[k]]}` : ''}`);
+          return h('article', { class: 'px' + (mine ? ' mine' : '') }, h('header', {}, h('div', { class: 'faces' }, x.by.slice(0, 4).map(v => Folk.bust(v.a, v.l))), h('div', {}, h('b', {}, x.by.map(v => v.me ? '나' : v.n).join(', ')), h('small', {}, time.join(' / '))), h('div', { class: 'marks' }, list.length > 1 && R.rows(x.c) === least ? h('em', {}, '가장 짧아요') : '', own.length > 1 && x.by.some(v => v.s[k] === fast && !v.h[k]) ? h('em', {}, '가장 빨라요') : '')), paper(mine ? x.c : Say.code(x.c)), to.length ? h('div', { class: 'sticks' }, to.map(v => praise(v, to.length > 1))) : '');
+        }), list.some(x => R.same(x.c) === R.same(p.answer)) ? '' : h('article', { class: 'px' }, h('header', {}, h('div', { class: 'faces' }, Folk.bust('beaver', null)), h('div', {}, h('b', {}, '비버가 쓴 답'), h('small', {}, '이렇게도 쓸 수 있어요'))), paper(p.answer)));
+      }
+      dlg = { draw: show, d }; show();
+    }
+
+    const pulse = setInterval(() => { if (left) return; if (!ended) { if (ui.started && main.classList.contains('hold')) { hold(false); focus(); } if (at < N) stuck(); stream(); } draw(); }, 500);
+    return {
+      nodes: [el], ownClock: true, people, compare, everyone, get at() { return at; }, get qs() { return qs; }, get editor() { return ed; },
+      tick(host) {
+        const all = Math.round((now.end - st.at) / 1000), s = Math.max(0, Math.ceil((now.end - X.time()) / 1000)); ui.clock(R.mmss(Math.min(s, all))); ui.side(at < N ? `${at + 1} / ${N}번째` : '도착');
+        /* 한 사람이 다 풀면 남은 시간을 줄인다 */
+        if (host && !now.rush && now.ph === 'play' && ui.started && X.list().length > 1 && everyone().some(v => !v.bot && v.d >= N) && now.end - X.time() > 90000) X.set({ rush: 1, end: X.time() + 90000 });
+      },
+      state(s) { const was = now; now = s; if (s.rush && !was.rush && s.ph === 'play' && at < N) { ui.call('이제 90초 남았어요!', true, 2600); Sound.met(1); } },
+      come, /* 새로 고치거나 잠깐 끊긴 것일 수 있으니, 다 못 풀고 나간 사람은 조금 기다려 준다 */ gone(id) { if ((last.get(id) ?? N) < N) gone.set(id, Date.now() + 12000); draw(); },
+      thing(k, v, by) {
+        if (!v || by === X.id || !/^[kc][a-z0-9]{11}$/.test(k) || !by.startsWith(k.slice(1))) return; const o = Party.safe(v), list = a => Array.isArray(a) ? a.slice(0, N) : []; if (o.n !== st.no) return;
+        if (k[0] === 'c') { drafts.set(by, { n: o.n, q: o.q | 0, t: String(o.t || '').slice(0, 1500) }); draw(); return; }
+        sheets.set(by, { n: o.n, c: list(o.c).map(c => String(c).slice(0, 900)), s: list(o.s).map(x => clamp(Math.round(x) || 1, 1, 9e4)), h: list(o.h).map(x => /^[phs]$/.test(x) ? x : '') }); if (dlg) dlg.draw();
+      },
+      enter() {
+        if (!back()) began = Math.max(st.at, X.time()); if (!X.solo) X.R.own.push(`live/${X.code}/o/k${my11}`, `live/${X.code}/o/c${my11}`); X.mine({ no: st.no, d: at, pts, t: doneAt }, true); for (const [, v] of X.R.m) heard.set(v.id, v.k); for (const [k, o] of X.R.o) this.thing(k, o.v, o.by); if (codes.length) sheet();
+        hold(!ui.started); if (at >= N) state = 'z'; problem(); draw(true); raf = requestAnimationFrame(frame);
+      },
+      leave() { left = true; clearInterval(pulse); clearTimeout(later); cancelAnimationFrame(raf); if (dlg) dlg.d.close(); },
+      end() { ended = true; endAt = Math.min(X.time(), now.over || X.time()); if (ed) ed.ta.blur(); hold(true); sheet(); if (!X.solo && sentCode) X.R.drop('c' + my11); try { sessionStorage.removeItem(KEEP); } catch { /* 막힌 곳 */ } },
+      /* 사람이 모두 도착하면 주민을 기다리지 않고 끝낸다 */
+      done: () => X.time() > now.end || (everyone().filter(v => !v.bot).every(v => v.d >= N) && ![...gone.values()].some(t => t > Date.now())),
+      board: () => everyone().map(v => ({ id: v.id, n: v.n, a: v.a, me: v.me, v: v.pts, sub: `${v.d}문제${v.t ? `, ${R.took(v.t)}` : ''}` })),
+      after: () => h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: compare }, '서로의 코드 보기'))
+    };
+  }
+});
 </script>
 <script>
 /* ═══════════════════════════════════════════════════════════
@@ -18021,7 +18467,7 @@ function gardenView(id = '') {
 
     /* 남의 정원 코드를 읽어 본다. 마음에 들면 베껴 가서 고쳐 쓴다 */
     function showCode() {
-      const text = D.c.replace(/\/\/.*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`/g, x => Say.mask(x)).trim(); /* 설명 글과 따옴표 안의 말만 가린다 */ if (!text) { dialog(h('h2', {}, '아직 정원 코드가 없어요'), h('p', {}, `${owner}님은 물건만 놓았어요. 내 정원에는 코드를 넣어 볼까요?`), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: e => { e.currentTarget.closest('dialog').close(); go('garden'); } }, '내 정원으로'))); return; }
+      const text = Say.code(D.c).trim(); if (!text) { dialog(h('h2', {}, '아직 정원 코드가 없어요'), h('p', {}, `${owner}님은 물건만 놓았어요. 내 정원에는 코드를 넣어 볼까요?`), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: e => { e.currentTarget.closest('dialog').close(); go('garden'); } }, '내 정원으로'))); return; }
       const ed = makeEditor({ value: text, min: 6, label: `${owner}의 정원 코드`, readOnly: true }), d = dialog(h('h2', {}, `${owner}의 정원 코드`), h('p', {}, '이 정원이 어떻게 움직이는지 읽어 보세요. 가져가서 숫자나 말을 바꾸면 내 것이 돼요.'), ed.el, h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = '복사했어요'; } catch { b.textContent = '길게 눌러서 복사해 주세요'; } Sound.tap(); } }, '복사하기'), h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기'))); d.classList.add('wide-dlg');
     }
 
@@ -18475,6 +18921,8 @@ const BADGES = [
   ['party', '신나는 한 판', '같이 놀기에서 한 판을 마쳤어요', '공'],
   ['together', '여럿이서', '다른 사람과 같은 방에서 놀았어요', '사과'],
   ['partywin', '오늘의 1등', '다른 사람과 놀아서 1등을 했어요', '별'],
+  ['race', '완주', '코딩 달리기에서 모든 문제를 내 힘으로 풀었어요', '우산'],
+  ['race30', '달리기 선수', '코딩 달리기에서 문제를 서른 개 풀었어요', '별', () => [Plaza.best('race.q'), 30]],
   ['garden', '정원사', '내 정원에 물건을 스무 개 넘게 놓았어요', '화분'],
   ['gardencode', '살아 있는 정원', '정원 코드로 물건을 움직였어요', '전구'],
   ['gardenvisit', '정원 나들이', '다른 사람의 정원을 구경했어요', '우산'],

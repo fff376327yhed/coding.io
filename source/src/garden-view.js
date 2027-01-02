@@ -125,7 +125,7 @@ function gardenView(id = '') {
 
     /* 남의 정원 코드를 읽어 본다. 마음에 들면 베껴 가서 고쳐 쓴다 */
     function showCode() {
-      const text = D.c.replace(/\/\/.*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`/g, x => Say.mask(x)).trim(); /* 설명 글과 따옴표 안의 말만 가린다 */ if (!text) { dialog(h('h2', {}, '아직 정원 코드가 없어요'), h('p', {}, `${owner}님은 물건만 놓았어요. 내 정원에는 코드를 넣어 볼까요?`), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: e => { e.currentTarget.closest('dialog').close(); go('garden'); } }, '내 정원으로'))); return; }
+      const text = Say.code(D.c).trim(); if (!text) { dialog(h('h2', {}, '아직 정원 코드가 없어요'), h('p', {}, `${owner}님은 물건만 놓았어요. 내 정원에는 코드를 넣어 볼까요?`), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: e => { e.currentTarget.closest('dialog').close(); go('garden'); } }, '내 정원으로'))); return; }
       const ed = makeEditor({ value: text, min: 6, label: `${owner}의 정원 코드`, readOnly: true }), d = dialog(h('h2', {}, `${owner}의 정원 코드`), h('p', {}, '이 정원이 어떻게 움직이는지 읽어 보세요. 가져가서 숫자나 말을 바꾸면 내 것이 돼요.'), ed.el, h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(text); b.textContent = '복사했어요'; } catch { b.textContent = '길게 눌러서 복사해 주세요'; } Sound.tap(); } }, '복사하기'), h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기'))); d.classList.add('wide-dlg');
     }
 

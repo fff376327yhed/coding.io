@@ -68,8 +68,8 @@ const Live = (() => {
   function farewell() {
     if (!S || state !== 'on') return; const m = me(), text = JSON.stringify({ ['keys/' + m.id]: { s: m.key, t: NOW }, ['online/' + m.id]: null, ...(room ? { [`live/${room.code}/m/${m.id}`]: null } : {}) }), url = `${LIVE_URL}/.json?x-http-method-override=PATCH&print=silent`, mail = t => { try { if (navigator.sendBeacon(url, new Blob([t], { type: 'text/plain' }))) return; } catch { /* 아래로 */ } fetch(url, { method: 'POST', body: t, keepalive: true }).catch(() => {}); };
     mail(text);
-    /* 마지막으로 나가는 사람이 방을 치운다. 하나가 거절돼도 나머지는 지워지도록 내가 둔 것만 하나씩 보낸다 */
-    if (room && room.size <= 1) for (const k of room.trash) { const o = /\/o\/(\w+)$/.exec(k); if (!o || (room.o.get(o[1]) || {}).by === m.id) mail(JSON.stringify({ ['keys/' + m.id]: { s: m.key, t: NOW }, [k]: null })); }
+    /* 나만 쓰던 물건(own)은 늘 치우고, 마지막으로 나가는 사람은 방도 치운다. 하나가 거절돼도 나머지는 지워지도록 내가 둔 것만 하나씩 보낸다 */
+    if (room) for (const k of [...room.own, ...(room.size <= 1 ? room.trash : [])]) { const o = /\/o\/(\w+)$/.exec(k); if (!o || (room.o.get(o[1]) || {}).by === m.id) mail(JSON.stringify({ ['keys/' + m.id]: { s: m.key, t: NOW }, [k]: null })); }
   }
 
   async function start() {
@@ -96,7 +96,7 @@ const Live = (() => {
     if (room) room.leave(); const base = `live/${code}`, id = me().id, seat = `${base}/m/${id}`, offs = [], my = { p: '', s: '', e: '', k: 0, g: '', j: Math.round(time()) }; let sent = 0, again = 0, tries = 0, open = true; const sit = ms => { if (again || !open || !up || other || tries > 5) return; tries++; again = setTimeout(() => { again = 0; R.enter(); }, ms * tries); }, gone = new Map(), pulse = setInterval(() => R.sweep(), Math.min(2500, pace / 3));
     const many = () => [...R.m.values()].filter(v => fresh(v, old)).length, save = o => { sent = Date.now(); send(Object.fromEntries([...Object.entries(o).map(([k, v]) => [`${seat}/${k}`, v]), [seat + '/t', NOW]]), 'seat').then(ok => { if (!ok) sit(700); else tries = 0; }); };
     const R = room = {
-      code, my, zone: 0, said: 0, trash: [], m: new Map(), o: new Map(), get open() { return open; }, get size() { return many() + 1; },
+      code, my, zone: 0, said: 0, trash: [], own: [], m: new Map(), o: new Map(), get open() { return open; }, get size() { return many() + 1; },
       enter() { if (!open || other) return; sent = Date.now(); send({ [seat]: { ...card(), ...my, t: NOW } }, 'seat'); },
       /* 사람이 많으면 조금 천천히 알린다 */
       move(x, y, d = 0, run = 0) { const p = [Math.round(x * 2) / 2, Math.round(y * 2) / 2, d, run, R.zone].join(); if (p === my.p) return; const gap = many() > 8 ? 300 : many() > 3 ? 190 : 120; if (Date.now() - sent < gap) { R.late ||= setTimeout(() => { R.late = 0; if (open && R.next) { const n = R.next; R.next = null; R.move(...n); } }, gap); R.next = [x, y, d, run]; return; } R.next = null; my.p = p; save({ p }); },
@@ -107,7 +107,7 @@ const Live = (() => {
       put: (key, v) => send({ [`${base}/o/${key}`]: { v: typeof v === 'string' ? v : JSON.stringify(v), by: id, t: NOW } }, 'o.' + key), drop: key => send({ [`${base}/o/${key}`]: null }),
       /* 살아 있다고 알리고, 소식이 끊긴 사람을 내보낸다 */
       sweep() { if (up && Date.now() - sent > pace) save({}); for (const [k, v] of R.m) if (!fresh(v, old)) { R.m.delete(k); gone.set(k, v); on.gone && on.gone(k); } for (const [k, v] of gone) if (time() - v.t > 95000) { gone.delete(k); if (up && Math.random() < 0.5) send({ [`${base}/m/${k}`]: null }); } },
-      leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); if (!many()) for (const k of R.trash) send({ [k]: null }); }
+      leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); for (const k of new Set(R.own)) if ((R.o.get(k.split('/').pop()) || {}).by === id) send({ [k]: null }); if (!many()) for (const k of R.trash) send({ [k]: null }); }
     };
     const seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id || hidden(s.key)) return; if (!fresh(v, old)) { if (Number(v.t)) gone.set(s.key, v); return; } gone.delete(s.key); const was = R.m.get(s.key), [x, y, d, run, z] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, z: num(z, 0, 1e9), has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; R.m.set(s.key, o); on.come && on.come(o, !was); };
     const lost = () => { if (open) { open = false; clearInterval(pulse); offs.forEach(f => f()); if (room === R) room = null; on.lost && on.lost(); } }, M = S.ref(db, base + '/m'), O = S.ref(db, base + '/o'), thing = s => { const v = s.val(); if (!v || typeof v !== 'object') return; const o = { v: String(v.v ?? ''), by: String(v.by || ''), t: Number(v.t) || 0 }; R.o.set(s.key, o); on.thing && on.thing(s.key, o.v, o.by, o.t); };

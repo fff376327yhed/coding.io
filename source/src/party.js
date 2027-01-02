@@ -17,7 +17,7 @@ const Party = (() => {
   function watch(f) { ears.add(f); if (!off) { off = () => {}; Live.ready().then(ok => { if (ok && ears.size) { all = {}; const stop = Live.each('lobby', (k, v) => { if (v) all[k] = v; else delete all[k]; tell(); }), beat = setInterval(tell, 15000); off = () => { stop(); clearInterval(beat); }; tell(); } else off = null; }); } return () => { ears.delete(f); if (!ears.size && off) { off(); off = null; } }; }
 
   /* ── 혼자 쓰는 방 ── 실시간 방과 모양이 같다 */
-  const alone = on => { const R = { code: 'solo', my: { g: '' }, zone: 0, trash: [], m: new Map(), o: new Map(), open: true, size: 1, enter() {}, move() {}, act() {}, dress() {}, sweep() {}, game(v) { R.my.g = typeof v === 'string' ? v : JSON.stringify(v); }, put(k, v) { const t = typeof v === 'string' ? v : JSON.stringify(v); R.o.set(k, { v: t, by: Live.me().id, t: Live.time() }); on.thing(k, t, Live.me().id, Live.time()); return Promise.resolve(true); }, drop(k) { R.o.delete(k); return Promise.resolve(true); }, leave() { R.open = false; } }; return R; };
+  const alone = on => { const R = { code: 'solo', my: { g: '' }, zone: 0, trash: [], own: [], m: new Map(), o: new Map(), open: true, size: 1, enter() {}, move() {}, act() {}, dress() {}, sweep() {}, game(v) { R.my.g = typeof v === 'string' ? v : JSON.stringify(v); }, put(k, v) { const t = typeof v === 'string' ? v : JSON.stringify(v); R.o.set(k, { v: t, by: Live.me().id, t: Live.time() }); on.thing(k, t, Live.me().id, Live.time()); return Promise.resolve(true); }, drop(k) { R.o.delete(k); return Promise.resolve(true); }, leave() { R.open = false; } }; return R; };
 
   /* ── 방 하나에 앉기 ── 화면(hooks)이 바뀌어도 자리는 그대로다 */
   function sit(code, { g = 'tag', open = true, made = false } = {}) {

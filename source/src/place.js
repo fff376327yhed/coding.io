@@ -20,6 +20,8 @@ const Say = (() => {
   const EMOTES = ['하트', '별', '음표', '꽃', '느낌표', '점점점', '졸음', '물방울'], NOTES = ['도', '레', '미', '파', '솔', '라', '시', '높은도'];
   /* 남에게 보이는 말은 나쁜 말, 전화번호, 주소를 가린다 */
   const mask = t => Town.soft(t).replace(/(https?:\/\/|www\.)[^\s"'`]+/gi, '(주소)').replace(/[\d０-９][\d０-９\s.\-]{6,}[\d０-９]/g, '(번호)').replace(/[^\s"'`]+@[^\s"'`]+/g, '(주소)'), clean = (t, n = 40) => mask(String(t ?? '').replace(/\s+/g, ' ').trim()).slice(0, n);
+  /* 남의 코드를 보여 줄 때는 설명 글과 따옴표 안의 말을 가린다. 계산식은 그대로 둔다 */
+  const code = t => Town.soft(String(t ?? '').replace(/\/\/.*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`/g, x => mask(x)));
   const WHEN = { 만나면: '누가 가까이 오면. 이름을 받아요', 말하면: '둘레의 누가 말하면. 이름과 말을 받아요', 맞으면: '던진 것에 맞으면. 던진 사람을 받아요', 점프하면: '내가 점프하면', 걸으면: '내가 걷기 시작하면', 멈추면: '내가 걷다가 서면', 인사하면: '누가 손을 흔들면. 이름을 받아요' };
   /* 내가 만든 명령: 어느 코드 칸에서든 불러 쓸 수 있다 */
   const Spell = { get src() { return (Store.d.spell || {}).c || ''; }, set(c) { Store.d.spell = { c: String(c).slice(0, 6000), t: Date.now() }; Store.save(); }, names(src = Spell.src) { try { return window.acorn.parse(src, { ecmaVersion: 2022 }).body.flatMap(n => n.type === 'FunctionDeclaration' ? [[n.id.name, n.params.map(p => p.name || '')]] : n.type === 'VariableDeclaration' ? n.declarations.filter(d => d.init && /Function/.test(d.init.type)).map(d => [d.id.name, d.init.params.map(p => p.name || '')]) : []); } catch { return []; } } };
@@ -61,7 +63,7 @@ const Say = (() => {
     ['알아보기', [['near("나비")', '가까이 있으면 true. 괄호를 비우면 가장 가까운 이름'], ['people()', '둘레에 있는 이름들 (배열)'], ['distance("곰보")', '몇 걸음 떨어져 있는지'], ['x()', '지금 자리의 가로. 세로는 y()'], ['hour()', '지금 몇 시인지'], ['random(1, 6)', '1부터 6까지 아무 숫자'], ['pick("빵", "떡")', '아무거나 하나']]],
     ['계속 돌아가게 하기', [['when("만나면", (name) => {\n  say(name + " 안녕!");\n});', Object.entries(WHEN).map(([k, v]) => `${k}: ${v}`).join(' / ')], ['every(3, () => {\n  jump();\n});', '3초마다 하기'], ['button("춤", () => {\n  dance();\n});', '화면에 내 단추 만들기'], ['key("g", () => {\n  emote("별");\n});', '글쇠에 할 일 넣기'], ['stop();', '돌아가던 것을 모두 멈추기']]]
   ];
-  return { EMOTES, NOTES, WHEN, HELP, Spell, mask, clean, program };
+  return { EMOTES, NOTES, WHEN, HELP, Spell, mask, clean, code, program };
 })();
 
 /* 배열로 그린 작은 그림을 사람 머리 위에 띄운다 */
