@@ -15,7 +15,7 @@ const FIREBASE = { apiKey: 'AIzaSyCKmW-F7JJdaJiTBm1MOFRrgUAzZ7Vtds0', authDomain
 
 const Live = (() => {
   const NO = 'chagok.nolive', NOW = { '.sv': 'timestamp' }, GAP = 110, BEAT = 25000, STALE = 70000, NAP = 180000, KINDS = new Set(Town.ANIMALS.map(a => a[0]));
-  let S = null, app = null, db = null, state = 'off', up = false, skew = 0, all = {}, spot = { w: '', r: '' }, room = null, beat = 0, nap = 0, soon = 0, hailed = 0, ears = new Set(), waits = [], post0 = null, offMail = null, away = false, other = false;
+  let S = null, app = null, db = null, state = 'off', up = false, skew = 0, all = {}, spot = { w: '', r: '' }, room = null, beat = 0, nap = 0, soon = 0, hailed = 0, ears = new Set(), waits = [], post0 = null, offMail = null, away = false, other = false, barred = false;
   const tell = k => ears.forEach(f => f(k)), num = (v, a, b) => clamp(Math.round(Number(v)) || 0, a, b), time = () => Date.now() + skew;
 
   /* ── 나 ── 이름을 정하지 않은 사람에게는 귀여운 이름을 붙여 준다 */
@@ -25,8 +25,8 @@ const Live = (() => {
     if (!m.name && !m.guest) { const [k, t] = dice.pick(Town.ANIMALS); m.animal ||= k; m.guest = `${dice.pick(MOOD)} ${(Town.ANIMALS.find(a => a[0] === m.animal) || [k, t])[1]}`.slice(0, 10); Store.keep(); } return m;
   }
   const nameOf = m => m.name || m.guest || '새 이웃', card = () => { const m = me(); return { n: nameOf(m), a: m.animal || 'beaver', f: Store.count(), l: Look.code() }; };
-  const neat = (id, v) => ({ id, n: Town.soft(String(v.n ?? '').slice(0, 10)).trim() || '이웃', a: KINDS.has(v.a) ? v.a : 'cat', f: num(v.f, 0, FLOORS.length), l: Look.read(v.l), t: Number(v.t) || 0 });
-  const fresh = (v, old = STALE) => v && typeof v === 'object' && time() - (Number(v.t) || 0) < old, hidden = id => !!(Store.d.hide || {})[id];
+  const neat = (id, v) => ({ id, n: Guard.name(id, v.n), a: KINDS.has(v.a) ? v.a : 'cat', f: num(v.f, 0, FLOORS.length), l: Look.read(v.l), t: Number(v.t) || 0 });
+  const fresh = (v, old = STALE) => v && typeof v === 'object' && time() - (Number(v.t) || 0) < old, hidden = id => !!(Store.d.hide || {})[id] || Guard.has(id, 'w');
 
   /* ── 보내기: 모아 두었다가 한 번에. 같은 slot은 나중 것만 보낸다 ── */
   let queue = [], flying = 0, sentAt = 0, timer = 0;
@@ -54,13 +54,18 @@ const Live = (() => {
   /* ── 접속 알리기 ── */
   const quiet = () => !!Store.d.set.hush;
   async function announce() {
-    clearTimeout(soon); soon = 0; if (!up || other) return; hailed = Date.now(); const id = me().id;
+    clearTimeout(soon); soon = 0; if (!up || other || barred) return; hailed = Date.now(); const id = me().id;
     try { await post({ ['online/' + id]: quiet() ? null : { ...card(), w: away ? 'away' : spot.w, r: spot.r, s: String(Store.d.me.word || '').slice(0, 24), t: NOW } }, 'online'); if (state !== 'on') { state = 'on'; try { localStorage.removeItem(NO); } catch { /* 막힌 곳 */ } waits.splice(0).forEach(f => f(true)); tell('state'); } }
-    catch (e) { if (/PERMISSION/i.test(e.code || e.message || '') && state !== 'on') deny(); }
+    catch (e) { if (/PERMISSION/i.test(e.code || e.message || '') && state !== 'on') { /* 관리자가 막은 것인지, 규칙이 옛것인지 가린다 */ await Guard.ready(); if (!barred && state !== 'on') deny(); } }
   }
   const change = () => { if (!S || state === 'no') return; clearTimeout(soon); soon = setTimeout(announce, 350); };
   /* 데이터베이스 규칙이 아직 옛것: 10분 뒤에 들어올 때 다시 해 본다 */
   function deny() { state = 'no'; try { localStorage.setItem(NO, String(Date.now())); } catch { /* 막힌 곳 */ } if (S) S.goOffline(db); queue = []; waits.splice(0).forEach(f => f(false)); tell('state'); }
+  /* 관리자가 함께하기를 막은 사람은 잇지 않는다. 구글 로그인은 그대로 쓸 수 있게 준비만 해 둔다 */
+  function bar(v) {
+    if (v === barred) return; barred = v; if (v) { if (state === 'off') return; if (room) room.cut(); if (S) S.goOffline(db); state = 'no'; queue = []; waits.splice(0).forEach(f => f(false)); tell('state'); }
+    else if (!S) { state = 'off'; start(); } else location.reload();
+  }
   function onUp(v) {
     const was = up; up = !!v; if (!up) { if (was) tell('state'); return; } announce(); if (room) room.enter(); pump();
   }
@@ -75,6 +80,7 @@ const Live = (() => {
   async function start() {
     if (!Town.on || S || state !== 'off') return; try { if (Date.now() - Number(localStorage.getItem(NO) || 0) < 600000) { state = 'no'; tell('state'); return; } } catch { /* 막힌 곳 */ } state = 'wait';
     try { const [A, D] = await Promise.all([import(LIVE_SDK + 'firebase-app.js'), import(LIVE_SDK + 'firebase-database.js')]); app = A.initializeApp({ ...FIREBASE, apiKey: FIREBASE.apiKey || undefined, databaseURL: LIVE_URL }); db = D.getDatabase(app); S = D; if (wire) wire.postMessage('me'); } catch { state = 'no'; waits.splice(0).forEach(f => f(false)); tell('state'); return; }
+    if (barred) { S.goOffline(db); state = 'no'; waits.splice(0).forEach(f => f(false)); tell('state'); return; }
     S.onValue(S.ref(db, '.info/serverTimeOffset'), s => { skew = Number(s.val()) || 0; }); S.onValue(S.ref(db, '.info/connected'), s => onUp(s.val()));
     const set = s => { all[s.key] = s.val(); tell('online'); }, bad = () => deny(); S.onChildAdded(S.ref(db, 'online'), set, bad); S.onChildChanged(S.ref(db, 'online'), set, () => {}); S.onChildRemoved(S.ref(db, 'online'), s => { delete all[s.key]; tell('online'); /* 다른 창이 나가면서 내 것까지 지웠으면 다시 알린다 */ if (s.key === me().id && up && state === 'on' && !other && !quiet() && !document.hidden && Date.now() - hailed > 4000) change(); }, () => {});
     const box = S.ref(db, 'mail/' + me().id), got = s => { const v = s.val(); if (v && typeof v === 'object') People.receive(s.key, v); }; S.onChildAdded(box, got, () => {}); S.onChildChanged(box, got, () => {});
@@ -109,8 +115,10 @@ const Live = (() => {
       sweep() { if (up && Date.now() - sent > pace) save({}); for (const [k, v] of R.m) if (!fresh(v, old)) { R.m.delete(k); gone.set(k, v); on.gone && on.gone(k); } for (const [k, v] of gone) if (time() - v.t > 95000) { gone.delete(k); if (up && Math.random() < 0.5) send({ [`${base}/m/${k}`]: null }); } },
       leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); for (const k of new Set(R.own)) if ((R.o.get(k.split('/').pop()) || {}).by === id) send({ [k]: null }); if (!many()) for (const k of R.trash) send({ [k]: null }); }
     };
-    const seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id || hidden(s.key)) return; if (!fresh(v, old)) { if (Number(v.t)) gone.set(s.key, v); return; } gone.delete(s.key); const was = R.m.get(s.key), [x, y, d, run, z] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, z: num(z, 0, 1e9), has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; R.m.set(s.key, o); on.come && on.come(o, !was); };
+    /* 놀이방에서는 가린 이웃도 자리는 보여야 한다. 빼 버리면 누가 방장인지 사람마다 달라진다. 이름과 차림새와 말만 가린다 */
+    const last = new Map(), game = /^t/.test(code), seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id) return; const mute = hidden(s.key); if (mute && (!game || Guard.has(s.key, 'w'))) return; last.set(s.key, v); if (!fresh(v, old)) { if (Number(v.t)) gone.set(s.key, v); return; } gone.delete(s.key); const was = R.m.get(s.key), [x, y, d, run, z] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, z: num(z, 0, 1e9), has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; if (mute) Object.assign(o, { n: '가린 이웃', l: null, s: '', e: '' }); R.m.set(s.key, o); on.come && on.come(o, !was); };
     const lost = () => { if (open) { open = false; clearInterval(pulse); offs.forEach(f => f()); if (room === R) room = null; on.lost && on.lost(); } }, M = S.ref(db, base + '/m'), O = S.ref(db, base + '/o'), thing = s => { const v = s.val(); if (!v || typeof v !== 'object') return; const o = { v: String(v.v ?? ''), by: String(v.by || ''), t: Number(v.t) || 0 }; R.o.set(s.key, o); on.thing && on.thing(s.key, o.v, o.by, o.t); };
+    R.cut = lost; R.out = k => { if (game && !Guard.has(k, 'w')) { R.renew(k); return; } if (R.m.delete(k)) on.gone && on.gone(k); }; /* 이름이 가려지거나 풀리면 움직이지 않는 사람의 이름표도 바로 바뀌게 */ R.renew = k => { if (R.m.has(k) && last.has(k)) seatOf({ key: k, val: () => last.get(k) }); };
     offs.push(S.onChildAdded(M, seatOf, lost), S.onChildChanged(M, seatOf, () => {}), S.onChildRemoved(M, s => { if (s.key === id) { /* 다른 창이 내 자리를 치웠으면 다시 앉는다 */ sit(500); return; } gone.delete(s.key); if (R.m.delete(s.key)) on.gone && on.gone(s.key); }, () => {}), S.onChildAdded(O, thing, () => {}), S.onChildChanged(O, thing, () => {}), S.onChildRemoved(O, s => { R.o.delete(s.key); on.thing && on.thing(s.key, '', '', 0); }, () => {}));
     spot.r = code; change(); if (up) R.enter(); return R;
   }
@@ -125,8 +133,10 @@ const Live = (() => {
     ready() { start(); return state === 'on' ? Promise.resolve(up) : state === 'no' ? Promise.resolve(false) : new Promise(f => { waits.push(f); setTimeout(() => f(false), 9000); }); },
     where(w) { if (spot.w === w) return; spot.w = w; change(); },
     /* 지금 사이트에 있는 다른 사람들. 친구가 먼저, 그다음은 이름 차례 */
-    people: () => Object.entries(all).filter(([id, v]) => fresh(v) && id !== me().id && !hidden(id)).map(([id, v]) => ({ ...neat(id, v), w: String(v.w || '').slice(0, 20), r: String(v.r || '').slice(0, 24), s: Plaza.clean(v.s).slice(0, 24) })).sort((a, b) => People.isPal(b.id) - People.isPal(a.id) || a.n.localeCompare(b.n, 'ko')),
-    find: id => Live.people().find(p => p.id === id) || null,
+    people: () => Object.entries(all).filter(([id, v]) => fresh(v) && id !== me().id && !hidden(id)).map(([id, v]) => ({ ...neat(id, v), w: String(v.w || '').slice(0, 20), r: String(v.r || '').slice(0, 24), s: Guard.word(id, v.s) })).sort((a, b) => People.isPal(b.id) - People.isPal(a.id) || a.n.localeCompare(b.n, 'ko')),
+    find: id => Live.people().find(p => p.id === id) || null, raw: id => fresh(all[id]) ? all[id] : null, bar,
+    /* 이제 안 볼 사람을 지금 있는 방에서 바로 지운다 */
+    forget: id => { if (room && room.out) room.out(id); }, renew: id => { if (room && room.renew) room.renew(id); },
     get: path => S ? S.get(S.ref(db, path)).then(s => s.val()) : Town.call(path + '.json'),
     /* 어떤 자리를 계속 지켜본다 */
     watch(path, f) { if (!S) return () => {}; return S.onValue(S.ref(db, path), s => f(s.val()), () => f(undefined)); },

@@ -8,8 +8,8 @@ const Net = (() => {
   const ROOMS = 6, FULL = 14, STALE = 50000, BEAT = 20000, GAP = 480, NO = 'chagok.noplaza', DO = ['jump', 'dance', 'spin', 'wave', 'sit', ...Plaza.EMOTES];
   let es = null, room = '', all = {}, cb = null, my = null, sent = '', sentAt = 0, timer = 0, beat = 0, skew = 0, busy = false, opening = false;
   const NOW = { '.sv': 'timestamp' }, who = () => Plaza.who(), num = (v, a, b) => clamp(Math.round(Number(v)) || 0, a, b), KINDS = new Set(Town.ANIMALS.map(a => a[0]));
-  const neat = (id, v) => ({ id, n: Town.soft(String(v.n ?? '').slice(0, 10)).trim() || '이웃', a: KINDS.has(v.a) ? v.a : 'cat', f: num(v.f, 0, FLOORS.length), x: num(v.x, 0, PlazaMap.W), y: num(v.y, 0, PlazaMap.H), d: num(v.d, 0, 3), s: Plaza.clean(v.s), e: DO.includes(v.e) ? v.e : '', k: num(v.k, 0, 1e9), t: Number(v.t) || 0 });
-  const fresh = v => v && typeof v === 'object' && Date.now() + skew - (Number(v.t) || 0) < STALE, others = () => Object.entries(all).filter(([id, v]) => who() && id !== who().id && fresh(v) && !(Store.d.hide || {})[id]);
+  const neat = (id, v) => ({ id, n: Guard.name(id, v.n), a: KINDS.has(v.a) ? v.a : 'cat', f: num(v.f, 0, FLOORS.length), x: num(v.x, 0, PlazaMap.W), y: num(v.y, 0, PlazaMap.H), d: num(v.d, 0, 3), s: Plaza.clean(v.s), e: DO.includes(v.e) ? v.e : '', k: num(v.k, 0, 1e9), t: Number(v.t) || 0 });
+  const fresh = v => v && typeof v === 'object' && Date.now() + skew - (Number(v.t) || 0) < STALE, others = () => Object.entries(all).filter(([id, v]) => who() && id !== who().id && fresh(v) && !(Store.d.hide || {})[id] && !Guard.has(id, 'w'));
   const tell = () => { if (cb) cb(others().map(([id, v]) => neat(id, v))); };
   function apply({ path, data }) {
     const k = path.split('/').filter(Boolean); if (!k.length) all = data && typeof data === 'object' ? data : {}; else if (k.length === 1) { if (data === null) delete all[k[0]]; else all[k[0]] = data; } else { const o = all[k[0]] ||= {}; if (data === null) delete o[k[1]]; else o[k[1]] = data; }

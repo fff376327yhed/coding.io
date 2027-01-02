@@ -1868,3 +1868,42 @@ pre.sample { overflow-x: auto; margin: 0; padding: 12px 16px; font: 400 15px/1.5
   .pixel-pad .easel { grid-row: auto; }
   .garden-board { right: 8px; top: 112px; }
 }
+
+/* ── 신고하기와 관리자 화면 ── */
+.quiet { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: auto; }
+.why { display: grid; gap: 2px; }
+.why .check { width: 100%; }
+.why .did { color: var(--soft); cursor: default; }
+.why input[type=radio] { border-radius: 50%; }
+.why input[type=radio]:checked { background: var(--panel); border-color: var(--ink); }
+.why input[type=radio]:checked::after { left: 4px; top: 4px; width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--ink); rotate: none; }
+.why-dlg textarea { width: 100%; padding: 10px 14px; font-size: 16px; line-height: 1.5; background: var(--inset); border: 2px solid var(--line); resize: vertical; }
+.far-name { flex: 1; min-width: 0; }
+.page > .admin { max-width: 720px; display: grid; gap: 18px; }
+.admin .go { justify-content: flex-start; }
+.admin .go > .btn { flex: 0 1 auto; }
+.admin section { display: grid; gap: 8px; margin-top: 14px; }
+.admin h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 22px; }
+.admin h2 em { padding: 0 8px; font: 700 13px/22px var(--sans); color: #fff; background: #c9372c; }
+.admin input[type=search] { height: 48px; padding: 0 16px; font-size: 17px; width: 100%; background: var(--panel); border: 2px solid var(--line); }
+.wall-case { display: grid; gap: 12px; }
+.wall-case canvas { width: 100%; image-rendering: pixelated; }
+.steps3 { display: grid; gap: 18px; padding: 0; margin: 0; list-style: none; counter-reset: s; }
+.steps3 li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px 12px; align-items: start; justify-items: start; }
+.steps3 li::before { content: counter(s); width: 34px; font: 700 18px/34px var(--sans); text-align: center; color: var(--panel); background: var(--ink); }
+.steps3 li > * { grid-column: 2; }
+.steps3 li > p { margin: 0; padding-top: 3px; }
+.steps3 textarea { width: 100%; font: 400 13px/1.5 var(--mono); padding: 10px; background: var(--inset); border: 2px solid var(--line); }
+.case { display: grid; gap: 16px; }
+.case .small-print { margin: 6px 0 0; }
+.told { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; }
+.told li { display: grid; gap: 2px; padding: 10px 14px; background: var(--inset); }
+.told small { font-size: 14px; color: var(--soft); }
+.flags { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ban { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px; background: var(--inset); }
+.ban p { margin: 0; }
+.ban b, .ban span { display: block; }
+.ban span { font-size: 15px; color: var(--soft); }
+.ban.on { box-shadow: inset 4px 0 0 var(--bad); }
+@media (max-width: 560px) { .ban { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
+.admin > .link { justify-self: start; }

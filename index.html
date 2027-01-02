@@ -1883,6 +1883,45 @@ pre.sample { overflow-x: auto; margin: 0; padding: 12px 16px; font: 400 15px/1.5
   .pixel-pad .easel { grid-row: auto; }
   .garden-board { right: 8px; top: 112px; }
 }
+
+/* ── 신고하기와 관리자 화면 ── */
+.quiet { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: auto; }
+.why { display: grid; gap: 2px; }
+.why .check { width: 100%; }
+.why .did { color: var(--soft); cursor: default; }
+.why input[type=radio] { border-radius: 50%; }
+.why input[type=radio]:checked { background: var(--panel); border-color: var(--ink); }
+.why input[type=radio]:checked::after { left: 4px; top: 4px; width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--ink); rotate: none; }
+.why-dlg textarea { width: 100%; padding: 10px 14px; font-size: 16px; line-height: 1.5; background: var(--inset); border: 2px solid var(--line); resize: vertical; }
+.far-name { flex: 1; min-width: 0; }
+.page > .admin { max-width: 720px; display: grid; gap: 18px; }
+.admin .go { justify-content: flex-start; }
+.admin .go > .btn { flex: 0 1 auto; }
+.admin section { display: grid; gap: 8px; margin-top: 14px; }
+.admin h2 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 22px; }
+.admin h2 em { padding: 0 8px; font: 700 13px/22px var(--sans); color: #fff; background: #c9372c; }
+.admin input[type=search] { height: 48px; padding: 0 16px; font-size: 17px; width: 100%; background: var(--panel); border: 2px solid var(--line); }
+.wall-case { display: grid; gap: 12px; }
+.wall-case canvas { width: 100%; image-rendering: pixelated; }
+.steps3 { display: grid; gap: 18px; padding: 0; margin: 0; list-style: none; counter-reset: s; }
+.steps3 li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px 12px; align-items: start; justify-items: start; }
+.steps3 li::before { content: counter(s); width: 34px; font: 700 18px/34px var(--sans); text-align: center; color: var(--panel); background: var(--ink); }
+.steps3 li > * { grid-column: 2; }
+.steps3 li > p { margin: 0; padding-top: 3px; }
+.steps3 textarea { width: 100%; font: 400 13px/1.5 var(--mono); padding: 10px; background: var(--inset); border: 2px solid var(--line); }
+.case { display: grid; gap: 16px; }
+.case .small-print { margin: 6px 0 0; }
+.told { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; }
+.told li { display: grid; gap: 2px; padding: 10px 14px; background: var(--inset); }
+.told small { font-size: 14px; color: var(--soft); }
+.flags { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ban { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px; background: var(--inset); }
+.ban p { margin: 0; }
+.ban b, .ban span { display: block; }
+.ban span { font-size: 15px; color: var(--soft); }
+.ban.on { box-shadow: inset 4px 0 0 var(--bad); }
+@media (max-width: 560px) { .ban { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
+.admin > .link { justify-self: start; }
 </style>
 </head>
 <body>
@@ -14704,7 +14743,8 @@ const Town = (() => {
   }
 
   /* ── 받은 것 다듬기: 남이 쓴 값이므로 크기와 종류를 믿지 않는다 ── */
-  const neat = (id, v) => ({ id, n: soft(String(v.n ?? '').slice(0, 10)).trim() || '이름 없는 이웃', a: KINDS.has(v.a) ? v.a : 'cat', f: int(v.f, FLOORS.length), q: int(v.q, 999), g: int(v.g, 99), d: int(v.d, 9999), p: int(v.p, MISSIONS), t: Number(v.t) || 0, l: Look.read(v.l), y: int(v.y, 999) });
+  const NONE = '이름 없는 이웃', gone = id => !!(Store.d.hide || {})[id] || (Guard.has(id, 'w') && !(me() && me().id === id));
+  const neat = (id, v) => ({ id, raw: v.n, n: Guard.name(id, v.n, NONE), a: KINDS.has(v.a) ? v.a : 'cat', f: int(v.f, FLOORS.length), q: int(v.q, 999), g: int(v.g, 99), d: int(v.d, 9999), p: int(v.p, MISSIONS), t: Number(v.t) || 0, l: Look.read(v.l), y: int(v.y, 999) });
   const CAP = { n: 24, h: 9, count: 8, water: 24 }, flat = v => typeof v === 'string' || typeof v === 'number' ? soft(String(v).slice(0, 80)) : '';
   const SHAPE = { num: 'n h count water total price coin temp sum rings', rows: 'lines rows cs did fish outs notes items line a b', dots: 'hs hits', flags: 'on', bool: 'rain umb fan zzz open card finger alarm rare lit go fire done' }, shapeOf = {};
   for (const [k, names] of Object.entries(SHAPE)) names.split(' ').forEach(n => { shapeOf[n] = k; });
@@ -14719,6 +14759,7 @@ const Town = (() => {
     const rec = FLOORS.map((F, i) => s && s[F.id] && typeof s[F.id] === 'object' ? { s: F.web ? { shot: pixels(s[F.id].shot) } : tidy(s[F.id]), gold: gold.has(i + 1), lit: (REQUESTS[F.id] || []).map((x, k) => k < int((q || {})[F.id], 9)), d: Deco.tidy((d || {})[F.id]) } : null);
     return { rec, out: Deco.tidy(y, true) };
   }
+  const bare = f => ({ rec: FLOORS.map((F, i) => i < f ? { s: {}, gold: false, lit: [], d: null } : null), out: null });
   /* ── 보낼 것 싸기 ── */
   const passed = () => FLOORS.reduce((a, F) => a + (Store.floor(F.id) ? F.steps.length : Math.min(Store.d.at[F.id] || 0, F.steps.length)), 0);
   const mine = () => ({ n: Store.d.me.name, a: Store.d.me.animal, f: Store.count(), q: Store.solved(), g: FLOORS.filter(F => (Store.floor(F.id) || {}).gold).length, d: Store.d.days.length, p: passed(), /* 차림새와 정원 물건 수는 새 규칙을 켠 서버만 받는다 */ ...(Live.on ? { l: Look.code().slice(0, 400), y: (Store.d.garden || {}).hide ? 0 : Math.min(999, (((Store.d.garden || {}).v || {}).i || []).length) } : {}) });
@@ -14742,10 +14783,10 @@ const Town = (() => {
   const send = more => keyed(more);
   /* 내 탑을 마을에 올린다 */
   async function push(force) {
-    const m = me(); if (!on || !m || busy) return; clearTimeout(timer); timer = 0;
+    const m = me(); if (!on || !m || busy || (Guard.barred && !force)) return; clearTimeout(timer); timer = 0;
     const sum = mine(), rooms = pack(), a = print(JSON.stringify(sum)), b = print(rooms); if (!force && m.sent === a + b) return;
     busy = true;
-    try { await send({ ['towers/' + m.id]: { ...sum, t: NOW }, ...(force || roomSent !== b ? { ['rooms/' + m.id]: rooms } : {}) }); roomSent = b; m.sent = a + b; fails = 0; Store.save(); const x = list.find(v => v.id === m.id); if (x) Object.assign(x, sum, { t: Date.now() }); }
+    try { await send({ ['towers/' + m.id]: { ...sum, t: NOW }, ...(force || roomSent !== b ? { ['rooms/' + m.id]: rooms } : {}) }); roomSent = b; m.sent = a + b; fails = 0; Store.save(); const x = list.find(v => v.id === m.id); if (x) Object.assign(x, sum, { raw: sum.n, t: Date.now() }); }
     catch (e) { fails++; if (force) throw e; if (fails < 5) timer = setTimeout(push, 30000 * fails); }
     finally { busy = false; }
   }
@@ -14756,13 +14797,17 @@ const Town = (() => {
     later() { if (!on || !me() || busy) return; clearTimeout(timer); timer = setTimeout(push, 5000); },
     async list(force) {
       if (!force && Date.now() - listAt < 20000) return list;
-      const o = await call('towers.json?orderBy=%22t%22&limitToLast=100'); list = Object.entries(o || {}).filter(([id, v]) => v && typeof v === 'object' && !(Store.d.hide || {})[id]).map(([id, v]) => neat(id, v)); listAt = Date.now(); return list;
+      const [o] = await Promise.all([call('towers.json?orderBy=%22t%22&limitToLast=100'), Guard.ready()]); list = Object.entries(o || {}).filter(([id, v]) => v && typeof v === 'object' && !gone(id)).map(([id, v]) => neat(id, v)); listAt = Date.now(); return list;
     },
-    async visit(id) { const [t, rooms, fl] = await Promise.all([call(`towers/${id}.json`), call(`rooms/${id}.json`), call(`flowers/${id}.json`)]); return t ? { info: neat(id, t), ...unpack(rooms), flowers: Object.fromEntries(Object.entries(fl || {}).map(([k, v]) => [k, int(v, 9) || 1])) } : null; },
+    /* 관리자가 가린 방은 층수만 남기고 빈 방으로 보여 준다. 본인과 관리자에게는 그대로 보인다 */
+    async visit(id) { const [t, rooms, fl] = await Promise.all([call(`towers/${id}.json`), call(`rooms/${id}.json`), call(`flowers/${id}.json`), Guard.ready()]), self = (Store.d.me || {}).id === id, hid = Guard.has(id, 'h') || Guard.has(id, 'w'); return t && (self || Guard.boss || !Guard.has(id, 'w')) ? { info: neat(id, t), hid, ...(hid && !self && !Guard.boss ? bare(int(t.f, FLOORS.length)) : unpack(rooms)), flowers: Object.fromEntries(Object.entries(fl || {}).map(([k, v]) => [k, int(v, 9) || 1])) } : null; },
     async join(name, animal) { const old = Store.d.me; Store.d.me = { ...(old || { id: code(16), key: code(32) }), name, animal, on: true }; try { await push(true); listAt = 0; } catch (e) { Store.d.me = old; throw e; } Store.save(); },
     async leave() { const m = me(); await send({ ['towers/' + m.id]: null, ['rooms/' + m.id]: null }); m.on = false; m.sent = ''; roomSent = ''; list = list.filter(x => x.id !== m.id); listAt = 0; Store.save(); },
     async give(id, k) { await send({ [`flowers/${id}/${me().id}`]: k }); },
-    hide(id) { (Store.d.hide ||= {})[id] = 1; list = list.filter(x => x.id !== id); Store.save(); },
+    /* 가린 것이 바뀌면 받아 둔 목록의 이름도 다시 본다 */
+    review() { list = list.filter(x => !gone(x.id)); for (const x of list) x.n = Guard.name(x.id, x.raw, NONE); },
+    /* 이름을 함께 적어 두면 나중에 다시 볼 사람을 고를 수 있다 */
+    hide(id, n = '') { (Store.d.hide ||= {})[id] = n || 1; list = list.filter(x => x.id !== id); Store.save(); }, show(id) { if (Store.d.hide) Store.d.hide[id] = 0; listAt = 0; Store.save(); },
     /* 이웃이 내 탑 앞에 놓고 간 꽃 */
     async myBed(show, fresh) {
       const m = me(); if (!on || !m) return; const had = m.bed || []; if (had.length) show(had);
@@ -14777,7 +14822,7 @@ const Town = (() => {
 
 const agoOf = t => { const m = Math.max(0, (Date.now() - t) / 60000); return m < 10 ? '방금' : m < 60 ? `${Math.floor(m)}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : m < 2880 ? '어제' : `${Math.floor(m / 1440)}일 전`; };
 const animalCanvas = (kind, mood = 'idle') => { if (kind === 'beaver') { const c = canvas(24, 26, { class: 'pet boss' }); Art.face(c, 9, mood); return c; } const c = canvas(14, 16, { class: 'pet' }); Art.resident(c, kind, 9, mood); return c; };
-const townError = e => h('div', { class: 'note err px' }, h('h2', {}, '마을에 가는 길이 막혔어요'), h('p', {}, e && e.status === 401 ? '마을에서 이 일을 허락하지 않았어요. 잠시 뒤에 다시 해 주세요.' : '인터넷 연결을 확인하고 다시 눌러 주세요.'));
+const townError = e => h('div', { class: 'note err px' }, h('h2', {}, '마을에 가는 길이 막혔어요'), h('p', {}, Guard.barred ? '지금은 다른 사람과 함께하는 기능을 쓸 수 없어요. 내 진도는 그대로예요.' : e && e.status === 401 ? '마을에서 이 일을 허락하지 않았어요. 잠시 뒤에 다시 해 주세요.' : '인터넷 연결을 확인하고 다시 눌러 주세요.'));
 
 /* ── 마을: 길가에 늘어선 작은 탑들과 이웃 목록 ── */
 function townView() {
@@ -14853,12 +14898,12 @@ function visitView(id) {
       catch { say.textContent = '꽃을 놓지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } busy = false;
     }
     const all = [...Town.cached()].sort((x, y) => y.f - x.f || y.p - x.p), at = all.findIndex(x => x.id === id), to = all.length > 1 ? all[(at + 1) % all.length] : null;
-    const side = h('aside', { class: 'side visit' }, h('div', { class: 'host' }, animalCanvas(info.a, 'happy'), h('div', {}, h('h1', {}, info.n), h('p', {}, self ? '이웃에게는 내 탑이 이렇게 보여요.' : `마지막으로 쌓은 때: ${agoOf(info.t)}`))),
+    const side = h('aside', { class: 'side visit' }, h('div', { class: 'host' }, animalCanvas(info.a, 'happy'), h('div', {}, h('h1', {}, info.n), h('p', {}, self ? '이웃에게는 내 탑이 이렇게 보여요.' : `마지막으로 쌓은 때: ${agoOf(info.t)}`))), v.hid ? h('p', { class: 'note px' }, self ? '지금은 꾸민 방이 이웃에게 보이지 않아요.' : Guard.boss ? '가려 둔 방이에요. 관리자에게만 이렇게 보여요.' : '관리자가 이 탑의 꾸민 방을 가렸어요.') : '',
       h('div', { class: 'way' }, h('p', {}, h('b', {}, done >= N ? `${N}층 완공` : `${done}층까지 올렸어요`), done < N ? h('span', {}, `${next}층 ${FLOORS[next - 1].name} 짓는 중`) : ''), h('progress', { max: MISSIONS, value: info.p, 'aria-label': `미션 ${MISSIONS}개 중 ${info.p}개` }), h('p', { class: 'small' }, `미션 ${MISSIONS}개 중 ${info.p}개 통과 (${Math.round(info.p / MISSIONS * 100)}%)`)),
       h('dl', { class: 'nums more' }, [['푼 의뢰', `${info.q}개`], ['금별 층', `${info.g}개`], ['출근한 날', `${info.d}일`], ['받은 꽃', `${Object.keys(flowers).length}송이`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
       self ? h('div', { class: 'go' }, shareButton(id), h('button', { class: 'btn plain small px', onclick: () => joinDialog(() => go('town')) }, '이름과 동물 바꾸기')) : h('div', { class: 'gift' }, h('p', { class: 'label' }, '꽃 놓고 가기'), pots, say),
       h('div', { class: 'go' }, to && to.id !== id ? h('button', { class: 'btn px', onclick: () => go('visit-' + to.id) }, `다음 집, ${to.n}`) : '', h('button', { class: 'btn plain px', onclick: () => go(self ? 'garden' : 'garden-' + id) }, self ? '내 정원' : '정원 구경'), h('button', { class: 'btn plain px', onclick: () => go('town') }, '마을로')),
-      self ? '' : h('button', { class: 'link more', type: 'button', onclick: () => { Town.hide(id); go('town'); toast(h('b', {}, '이 이웃을 가렸어요'), h('span', {}, '내 화면의 마을에는 더 나오지 않아요')); } }, '이 이웃 안 보기'));
+      self ? '' : h('div', { class: 'quiet' }, h('button', { class: 'link', type: 'button', onclick: () => { People.hide(info); go('town'); } }, '이 이웃 안 보기'), Guard.on ? h('button', { class: 'link', type: 'button', onclick: () => Guard.report(info, { kinds: ['room', 'name', 'yard', 'act'], then: () => go('town') }) }, '신고하기') : '', Guard.boss ? h('button', { class: 'link', type: 'button', onclick: () => adminCard(id) }, '관리하기') : ''));
     box.replaceChildren(T.view, side); T.toGround(); bed(); if (!self) award('visit');
     /* 잠깐 마당을 보여 준 다음 꼭대기까지 올라가며 구경시켜 준다 */
     const stay = () => { clearTimeout(tour); tour = 0; }; for (const k of ['wheel', 'pointerdown', 'keydown', 'touchstart']) box.addEventListener(k, stay, { passive: true, once: true });
@@ -14881,7 +14926,7 @@ function roomDialog(no, r, info) {
    Backup  이 브라우저 안의 복사본. 사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사한다
    Vault   원하는 사람만 서버에도 보관한다. saves/{되찾기 코드}에 들어가고, 코드를 모르면 찾을 수도 읽을 수도 없다
    ═══════════════════════════════════════════════════════════ */
-const BUILD = 'b5ed031b3c', UA = navigator.userAgent;
+const BUILD = '0dce62f5d4', UA = navigator.userAgent;
 /* 사파리는 한동안 안 들어온 사이트의 저장 공간을 통째로 비우기도 한다. 홈 화면에 추가해서 쓰면 괜찮다 */
 const WIPES = /Version\/[\d.]+.*Safari\//.test(UA) && !/Android|Chrom/.test(UA) && !navigator.standalone;
 const Backup = (() => {
@@ -16800,8 +16845,8 @@ const Net = (() => {
   const ROOMS = 6, FULL = 14, STALE = 50000, BEAT = 20000, GAP = 480, NO = 'chagok.noplaza', DO = ['jump', 'dance', 'spin', 'wave', 'sit', ...Plaza.EMOTES];
   let es = null, room = '', all = {}, cb = null, my = null, sent = '', sentAt = 0, timer = 0, beat = 0, skew = 0, busy = false, opening = false;
   const NOW = { '.sv': 'timestamp' }, who = () => Plaza.who(), num = (v, a, b) => clamp(Math.round(Number(v)) || 0, a, b), KINDS = new Set(Town.ANIMALS.map(a => a[0]));
-  const neat = (id, v) => ({ id, n: Town.soft(String(v.n ?? '').slice(0, 10)).trim() || '이웃', a: KINDS.has(v.a) ? v.a : 'cat', f: num(v.f, 0, FLOORS.length), x: num(v.x, 0, PlazaMap.W), y: num(v.y, 0, PlazaMap.H), d: num(v.d, 0, 3), s: Plaza.clean(v.s), e: DO.includes(v.e) ? v.e : '', k: num(v.k, 0, 1e9), t: Number(v.t) || 0 });
-  const fresh = v => v && typeof v === 'object' && Date.now() + skew - (Number(v.t) || 0) < STALE, others = () => Object.entries(all).filter(([id, v]) => who() && id !== who().id && fresh(v) && !(Store.d.hide || {})[id]);
+  const neat = (id, v) => ({ id, n: Guard.name(id, v.n), a: KINDS.has(v.a) ? v.a : 'cat', f: num(v.f, 0, FLOORS.length), x: num(v.x, 0, PlazaMap.W), y: num(v.y, 0, PlazaMap.H), d: num(v.d, 0, 3), s: Plaza.clean(v.s), e: DO.includes(v.e) ? v.e : '', k: num(v.k, 0, 1e9), t: Number(v.t) || 0 });
+  const fresh = v => v && typeof v === 'object' && Date.now() + skew - (Number(v.t) || 0) < STALE, others = () => Object.entries(all).filter(([id, v]) => who() && id !== who().id && fresh(v) && !(Store.d.hide || {})[id] && !Guard.has(id, 'w'));
   const tell = () => { if (cb) cb(others().map(([id, v]) => neat(id, v))); };
   function apply({ path, data }) {
     const k = path.split('/').filter(Boolean); if (!k.length) all = data && typeof data === 'object' ? data : {}; else if (k.length === 1) { if (data === null) delete all[k[0]]; else all[k[0]] = data; } else { const o = all[k[0]] ||= {}; if (data === null) delete o[k[1]]; else o[k[1]] = data; }
@@ -16856,7 +16901,7 @@ const FIREBASE = { apiKey: 'AIzaSyCKmW-F7JJdaJiTBm1MOFRrgUAzZ7Vtds0', authDomain
 
 const Live = (() => {
   const NO = 'chagok.nolive', NOW = { '.sv': 'timestamp' }, GAP = 110, BEAT = 25000, STALE = 70000, NAP = 180000, KINDS = new Set(Town.ANIMALS.map(a => a[0]));
-  let S = null, app = null, db = null, state = 'off', up = false, skew = 0, all = {}, spot = { w: '', r: '' }, room = null, beat = 0, nap = 0, soon = 0, hailed = 0, ears = new Set(), waits = [], post0 = null, offMail = null, away = false, other = false;
+  let S = null, app = null, db = null, state = 'off', up = false, skew = 0, all = {}, spot = { w: '', r: '' }, room = null, beat = 0, nap = 0, soon = 0, hailed = 0, ears = new Set(), waits = [], post0 = null, offMail = null, away = false, other = false, barred = false;
   const tell = k => ears.forEach(f => f(k)), num = (v, a, b) => clamp(Math.round(Number(v)) || 0, a, b), time = () => Date.now() + skew;
 
   /* ── 나 ── 이름을 정하지 않은 사람에게는 귀여운 이름을 붙여 준다 */
@@ -16866,8 +16911,8 @@ const Live = (() => {
     if (!m.name && !m.guest) { const [k, t] = dice.pick(Town.ANIMALS); m.animal ||= k; m.guest = `${dice.pick(MOOD)} ${(Town.ANIMALS.find(a => a[0] === m.animal) || [k, t])[1]}`.slice(0, 10); Store.keep(); } return m;
   }
   const nameOf = m => m.name || m.guest || '새 이웃', card = () => { const m = me(); return { n: nameOf(m), a: m.animal || 'beaver', f: Store.count(), l: Look.code() }; };
-  const neat = (id, v) => ({ id, n: Town.soft(String(v.n ?? '').slice(0, 10)).trim() || '이웃', a: KINDS.has(v.a) ? v.a : 'cat', f: num(v.f, 0, FLOORS.length), l: Look.read(v.l), t: Number(v.t) || 0 });
-  const fresh = (v, old = STALE) => v && typeof v === 'object' && time() - (Number(v.t) || 0) < old, hidden = id => !!(Store.d.hide || {})[id];
+  const neat = (id, v) => ({ id, n: Guard.name(id, v.n), a: KINDS.has(v.a) ? v.a : 'cat', f: num(v.f, 0, FLOORS.length), l: Look.read(v.l), t: Number(v.t) || 0 });
+  const fresh = (v, old = STALE) => v && typeof v === 'object' && time() - (Number(v.t) || 0) < old, hidden = id => !!(Store.d.hide || {})[id] || Guard.has(id, 'w');
 
   /* ── 보내기: 모아 두었다가 한 번에. 같은 slot은 나중 것만 보낸다 ── */
   let queue = [], flying = 0, sentAt = 0, timer = 0;
@@ -16895,13 +16940,18 @@ const Live = (() => {
   /* ── 접속 알리기 ── */
   const quiet = () => !!Store.d.set.hush;
   async function announce() {
-    clearTimeout(soon); soon = 0; if (!up || other) return; hailed = Date.now(); const id = me().id;
+    clearTimeout(soon); soon = 0; if (!up || other || barred) return; hailed = Date.now(); const id = me().id;
     try { await post({ ['online/' + id]: quiet() ? null : { ...card(), w: away ? 'away' : spot.w, r: spot.r, s: String(Store.d.me.word || '').slice(0, 24), t: NOW } }, 'online'); if (state !== 'on') { state = 'on'; try { localStorage.removeItem(NO); } catch { /* 막힌 곳 */ } waits.splice(0).forEach(f => f(true)); tell('state'); } }
-    catch (e) { if (/PERMISSION/i.test(e.code || e.message || '') && state !== 'on') deny(); }
+    catch (e) { if (/PERMISSION/i.test(e.code || e.message || '') && state !== 'on') { /* 관리자가 막은 것인지, 규칙이 옛것인지 가린다 */ await Guard.ready(); if (!barred && state !== 'on') deny(); } }
   }
   const change = () => { if (!S || state === 'no') return; clearTimeout(soon); soon = setTimeout(announce, 350); };
   /* 데이터베이스 규칙이 아직 옛것: 10분 뒤에 들어올 때 다시 해 본다 */
   function deny() { state = 'no'; try { localStorage.setItem(NO, String(Date.now())); } catch { /* 막힌 곳 */ } if (S) S.goOffline(db); queue = []; waits.splice(0).forEach(f => f(false)); tell('state'); }
+  /* 관리자가 함께하기를 막은 사람은 잇지 않는다. 구글 로그인은 그대로 쓸 수 있게 준비만 해 둔다 */
+  function bar(v) {
+    if (v === barred) return; barred = v; if (v) { if (state === 'off') return; if (room) room.cut(); if (S) S.goOffline(db); state = 'no'; queue = []; waits.splice(0).forEach(f => f(false)); tell('state'); }
+    else if (!S) { state = 'off'; start(); } else location.reload();
+  }
   function onUp(v) {
     const was = up; up = !!v; if (!up) { if (was) tell('state'); return; } announce(); if (room) room.enter(); pump();
   }
@@ -16916,6 +16966,7 @@ const Live = (() => {
   async function start() {
     if (!Town.on || S || state !== 'off') return; try { if (Date.now() - Number(localStorage.getItem(NO) || 0) < 600000) { state = 'no'; tell('state'); return; } } catch { /* 막힌 곳 */ } state = 'wait';
     try { const [A, D] = await Promise.all([import(LIVE_SDK + 'firebase-app.js'), import(LIVE_SDK + 'firebase-database.js')]); app = A.initializeApp({ ...FIREBASE, apiKey: FIREBASE.apiKey || undefined, databaseURL: LIVE_URL }); db = D.getDatabase(app); S = D; if (wire) wire.postMessage('me'); } catch { state = 'no'; waits.splice(0).forEach(f => f(false)); tell('state'); return; }
+    if (barred) { S.goOffline(db); state = 'no'; waits.splice(0).forEach(f => f(false)); tell('state'); return; }
     S.onValue(S.ref(db, '.info/serverTimeOffset'), s => { skew = Number(s.val()) || 0; }); S.onValue(S.ref(db, '.info/connected'), s => onUp(s.val()));
     const set = s => { all[s.key] = s.val(); tell('online'); }, bad = () => deny(); S.onChildAdded(S.ref(db, 'online'), set, bad); S.onChildChanged(S.ref(db, 'online'), set, () => {}); S.onChildRemoved(S.ref(db, 'online'), s => { delete all[s.key]; tell('online'); /* 다른 창이 나가면서 내 것까지 지웠으면 다시 알린다 */ if (s.key === me().id && up && state === 'on' && !other && !quiet() && !document.hidden && Date.now() - hailed > 4000) change(); }, () => {});
     const box = S.ref(db, 'mail/' + me().id), got = s => { const v = s.val(); if (v && typeof v === 'object') People.receive(s.key, v); }; S.onChildAdded(box, got, () => {}); S.onChildChanged(box, got, () => {});
@@ -16950,8 +17001,10 @@ const Live = (() => {
       sweep() { if (up && Date.now() - sent > pace) save({}); for (const [k, v] of R.m) if (!fresh(v, old)) { R.m.delete(k); gone.set(k, v); on.gone && on.gone(k); } for (const [k, v] of gone) if (time() - v.t > 95000) { gone.delete(k); if (up && Math.random() < 0.5) send({ [`${base}/m/${k}`]: null }); } },
       leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); for (const k of new Set(R.own)) if ((R.o.get(k.split('/').pop()) || {}).by === id) send({ [k]: null }); if (!many()) for (const k of R.trash) send({ [k]: null }); }
     };
-    const seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id || hidden(s.key)) return; if (!fresh(v, old)) { if (Number(v.t)) gone.set(s.key, v); return; } gone.delete(s.key); const was = R.m.get(s.key), [x, y, d, run, z] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, z: num(z, 0, 1e9), has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; R.m.set(s.key, o); on.come && on.come(o, !was); };
+    /* 놀이방에서는 가린 이웃도 자리는 보여야 한다. 빼 버리면 누가 방장인지 사람마다 달라진다. 이름과 차림새와 말만 가린다 */
+    const last = new Map(), game = /^t/.test(code), seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id) return; const mute = hidden(s.key); if (mute && (!game || Guard.has(s.key, 'w'))) return; last.set(s.key, v); if (!fresh(v, old)) { if (Number(v.t)) gone.set(s.key, v); return; } gone.delete(s.key); const was = R.m.get(s.key), [x, y, d, run, z] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, z: num(z, 0, 1e9), has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; if (mute) Object.assign(o, { n: '가린 이웃', l: null, s: '', e: '' }); R.m.set(s.key, o); on.come && on.come(o, !was); };
     const lost = () => { if (open) { open = false; clearInterval(pulse); offs.forEach(f => f()); if (room === R) room = null; on.lost && on.lost(); } }, M = S.ref(db, base + '/m'), O = S.ref(db, base + '/o'), thing = s => { const v = s.val(); if (!v || typeof v !== 'object') return; const o = { v: String(v.v ?? ''), by: String(v.by || ''), t: Number(v.t) || 0 }; R.o.set(s.key, o); on.thing && on.thing(s.key, o.v, o.by, o.t); };
+    R.cut = lost; R.out = k => { if (game && !Guard.has(k, 'w')) { R.renew(k); return; } if (R.m.delete(k)) on.gone && on.gone(k); }; /* 이름이 가려지거나 풀리면 움직이지 않는 사람의 이름표도 바로 바뀌게 */ R.renew = k => { if (R.m.has(k) && last.has(k)) seatOf({ key: k, val: () => last.get(k) }); };
     offs.push(S.onChildAdded(M, seatOf, lost), S.onChildChanged(M, seatOf, () => {}), S.onChildRemoved(M, s => { if (s.key === id) { /* 다른 창이 내 자리를 치웠으면 다시 앉는다 */ sit(500); return; } gone.delete(s.key); if (R.m.delete(s.key)) on.gone && on.gone(s.key); }, () => {}), S.onChildAdded(O, thing, () => {}), S.onChildChanged(O, thing, () => {}), S.onChildRemoved(O, s => { R.o.delete(s.key); on.thing && on.thing(s.key, '', '', 0); }, () => {}));
     spot.r = code; change(); if (up) R.enter(); return R;
   }
@@ -16966,8 +17019,10 @@ const Live = (() => {
     ready() { start(); return state === 'on' ? Promise.resolve(up) : state === 'no' ? Promise.resolve(false) : new Promise(f => { waits.push(f); setTimeout(() => f(false), 9000); }); },
     where(w) { if (spot.w === w) return; spot.w = w; change(); },
     /* 지금 사이트에 있는 다른 사람들. 친구가 먼저, 그다음은 이름 차례 */
-    people: () => Object.entries(all).filter(([id, v]) => fresh(v) && id !== me().id && !hidden(id)).map(([id, v]) => ({ ...neat(id, v), w: String(v.w || '').slice(0, 20), r: String(v.r || '').slice(0, 24), s: Plaza.clean(v.s).slice(0, 24) })).sort((a, b) => People.isPal(b.id) - People.isPal(a.id) || a.n.localeCompare(b.n, 'ko')),
-    find: id => Live.people().find(p => p.id === id) || null,
+    people: () => Object.entries(all).filter(([id, v]) => fresh(v) && id !== me().id && !hidden(id)).map(([id, v]) => ({ ...neat(id, v), w: String(v.w || '').slice(0, 20), r: String(v.r || '').slice(0, 24), s: Guard.word(id, v.s) })).sort((a, b) => People.isPal(b.id) - People.isPal(a.id) || a.n.localeCompare(b.n, 'ko')),
+    find: id => Live.people().find(p => p.id === id) || null, raw: id => fresh(all[id]) ? all[id] : null, bar,
+    /* 이제 안 볼 사람을 지금 있는 방에서 바로 지운다 */
+    forget: id => { if (room && room.out) room.out(id); }, renew: id => { if (room && room.renew) room.renew(id); },
     get: path => S ? S.get(S.ref(db, path)).then(s => s.val()) : Town.call(path + '.json'),
     /* 어떤 자리를 계속 지켜본다 */
     watch(path, f) { if (!S) return () => {}; return S.onValue(S.ref(db, path), s => f(s.val()), () => f(undefined)); },
@@ -17002,11 +17057,17 @@ const People = (() => {
   function accept(id) { const v = asks[id]; if (!v) return; delete asks[id]; put(id, { n: v.n, a: v.a, s: 1 }); Live.mail(id, 'yes'); Live.unmail(id); cheer(v); draw(); }
   function cheer(v) { Sound.fanfare(); Fx.burst([innerWidth / 2, innerHeight / 3], 24, ['하트', '별', '꽃']); toast(Folk.still(v.a, 0), h('b', {}, `${v.n}님과 친구가 됐어요`), h('span', {}, '온라인이면 목록 맨 위에 보여요')); award('friend'); }
   function drop(id) { put(id, { s: 0 }); Live.mail(id, 'bye'); }
+  /* 이 사람 안 보기: 목록과 방에서 바로 사라진다 */
+  function hide(p) { const n = p.n || p.name || ''; if (isPal(p.id)) drop(p.id); Town.hide(p.id, n); Live.forget(p.id); draw(); toast(h('b', {}, '이 이웃을 가렸어요'), h('span', {}, '내 화면에는 더 나오지 않아요')); }
+  function hiddenList() {
+    const box = h('ul', { class: 'mates' }), d = dialog(h('h2', {}, '가린 이웃'), h('p', {}, '다시 보기를 누르면 마을과 광장에 다시 나와요.'), box, h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기')));
+    const show = () => { const list = Object.entries(Store.d.hide || {}).filter(([, v]) => v); box.replaceChildren(...(list.length ? list.map(([id, v]) => h('li', { class: 'mate' }, h('b', { class: 'far-name' }, typeof v === 'string' ? Guard.name(id, v) : `이웃 ${id.slice(0, 3)}`), h('button', { class: 'btn small plain px', type: 'button', onclick: () => { Town.show(id); show(); draw(true); } }, '다시 보기'))) : [h('li', {}, h('p', { class: 'lead' }, '가린 이웃이 없어요.'))])); }; show(); return d;
+  }
 
   /* ── 우체통에 온 것 ── */
   const KIND = new Set(Town.ANIMALS.map(a => a[0]));
   function receive(id, raw) {
-    if (!/^[a-z0-9]{16}$/.test(id) || (Store.d.hide || {})[id]) { Live.unmail(id); return; } const v = { id, m: String(raw.m), n: Town.soft(String(raw.n || '이웃').slice(0, 10)), a: KIND.has(raw.a) ? raw.a : 'cat', v: String(raw.v || '').slice(0, 80), t: Number(raw.t) || 0 }, old = pals()[id], key = id + v.t;
+    if (!/^[a-z0-9]{16}$/.test(id) || (Store.d.hide || {})[id]) { Live.unmail(id); return; } const v = { id, m: String(raw.m), n: Guard.name(id, raw.n), a: KIND.has(raw.a) ? raw.a : 'cat', v: String(raw.v || '').slice(0, 80), t: Number(raw.t) || 0 }, old = pals()[id], key = id + v.t;
     /* 신청해 둔 사람에게서 무엇이든 오면 받아 준 것이다 */
     if (old && old.s === 2 && /^(yes|hi|gift|call|ask)$/.test(v.m)) { put(id, { n: v.n, a: v.a, s: 1 }); cheer(v); if (/^(yes|ask)$/.test(v.m)) { Live.unmail(id); if (v.m === 'ask') Live.mail(id, 'yes'); return; } }
     if (v.m === 'ask') { if (isPal(id)) { Live.mail(id, 'yes'); Live.unmail(id); return; } const first = !asks[id]; asks[id] = v; draw(); if (first) notice({ pic: face(v), title: `${v.n}님이 친구가 되고 싶대요`, acts: [['받기', () => accept(id)], ['나중에', null]], ms: 14000 }); return; }
@@ -17022,10 +17083,11 @@ const People = (() => {
   async function call(p) { const at = here() || 'plaza:' + Live.plaza(), ok = await Live.mail(p.id, 'call', at); toast(Folk.still(p.a), h('b', {}, ok ? `${p.n}님을 불렀어요` : '부르지 못했어요'), h('span', {}, ok ? (here() ? '곧 올지도 몰라요' : '광장에서 기다려 보세요') : '잠시 뒤에 다시 눌러 주세요')); if (ok && !here()) go('plaza'); }
 
   /* ── 한 사람 카드 ── */
-  function card(p, tower = Town.cached().some(c => c.id === p.id)) {
+  /* first: 신고할 때 미리 골라 둘 까닭, then: 이 사람을 가렸을 때 할 일 */
+  function card(p, { tower = Town.cached().some(c => c.id === p.id), first = '', then = null } = {}) {
     const on = Live.find(p.id), me = p.id === (Store.d.me || {}).id, d = dialog(h('div', { class: 'mate-card' }, Folk.bust(p.a, on ? on.l : p.l), h('div', {}, h('h2', {}, p.n, me ? h('small', {}, ' 나') : ''), h('p', { class: 'state' }, dot(!!on), on ? whereOf(on.w) : '지금은 사이트에 없어요'), on && on.s ? h('p', { class: 'word' }, `“${on.s}”`) : '', h('p', { class: 'small-print' }, `${(on || p).f || 0}층까지 지었어요`))),
       h('div', { class: 'go wrap' }, me ? '' : act('p', p, () => d.close()), on && /^p[1-6]$/.test(on.r) && !me ? h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); near(on); } }, '옆으로 가기') : '', on && isPal(p.id) && /^t[a-z0-9]{5}$/.test(on.r) && !(Live.room && Live.room.code === on.r) ? h('button', { class: 'btn px', type: 'button', onclick: () => { d.close(); go('play-' + on.r); } }, '놀이방에 들어가기') : '', isPal(p.id) ? [on ? h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); call(p); } }, '부르기') : '', h('button', { class: 'btn plain px', type: 'button', onclick: () => { Live.mail(p.id, 'hi', dice.pick(['하트', '별', '꽃', '음표'])); toast(Folk.still(p.a), h('b', {}, '인사를 보냈어요'), h('span', {}, on ? '' : '들어오면 볼 수 있어요')); d.close(); } }, '인사 보내기'), typeof Folks !== 'undefined' && Folks.sendGift ? h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); Folks.sendGift(p); } }, '선물 보내기') : ''] : '', typeof Garden !== 'undefined' && (on || tower || isPal(p.id)) ? h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); go('garden-' + p.id); } }, '정원 놀러 가기') : '', tower ? h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); go('visit-' + p.id); } }, '탑 구경 가기') : '', h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기')),
-      me ? '' : h('div', { class: 'go' }, isPal(p.id) ? h('button', { class: 'link', type: 'button', onclick: () => { d.close(); const g = dialog(h('h2', {}, `${p.n}님과 친구를 끊을까요?`), h('p', {}, '상대방의 친구 목록에서도 내가 사라져요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: () => g.close() }, '그대로 두기'), h('button', { class: 'btn plain px', type: 'button', onclick: () => { drop(p.id); g.close(); } }, '친구 끊기'))); } }, '친구 끊기') : '', h('button', { class: 'link', type: 'button', onclick: () => { Town.hide(p.id); if (isPal(p.id)) drop(p.id); d.close(); draw(); toast(h('b', {}, '이 이웃을 가렸어요'), h('span', {}, '내 화면에는 더 나오지 않아요')); } }, '이 이웃 안 보기'))); return d;
+      me ? '' : h('div', { class: 'go wrap' }, isPal(p.id) ? h('button', { class: 'link', type: 'button', onclick: () => { d.close(); const g = dialog(h('h2', {}, `${p.n}님과 친구를 끊을까요?`), h('p', {}, '상대방의 친구 목록에서도 내가 사라져요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: () => g.close() }, '그대로 두기'), h('button', { class: 'btn plain px', type: 'button', onclick: () => { drop(p.id); g.close(); } }, '친구 끊기'))); } }, '친구 끊기') : '', h('button', { class: 'link', type: 'button', onclick: () => { d.close(); hide(p); if (then) then(); } }, '이 이웃 안 보기'), Guard.on ? h('button', { class: 'link', type: 'button', onclick: () => { d.close(); Guard.report(p, { first, then }); } }, '신고하기') : '', Guard.boss ? h('button', { class: 'link', type: 'button', onclick: () => { d.close(); adminCard(p.id); } }, '관리하기') : '')); return d;
   }
   const near = on => { Plaza.want = on.r; Plaza.seek = on.id; if (Plaza.now && Live.room && Live.room.code === on.r) { const p = Plaza.now.people.find(q => q.id === on.id); if (p) { Plaza.now.walkTo(p.x, p.y + 14); Plaza.seek = ''; return; } } go('plaza'); };
   /* 친구 신청 단추. 상태에 따라 글자가 바뀐다 */
@@ -17036,14 +17098,14 @@ const People = (() => {
   const agoText = t => t ? `마지막으로 본 때: ${agoOf(t)}` : '아직 만난 적 없어요';
   function onlineTab() {
     const list = Live.people(), m = me(), hush = h('input', { type: 'checkbox', onchange: e => { Store.d.set.hush = e.target.checked; Store.save(); Live.change(); } }); hush.checked = !!Store.d.set.hush; const word = h('input', { id: 'my-word', type: 'text', maxlength: 24, value: Store.d.me.word || '', placeholder: '예: 오늘은 10층까지!', autocomplete: 'off', onchange: () => { Store.d.me.word = Say.clean(word.value, 24); word.value = Store.d.me.word; Store.save(); Live.change(); Sound.tap(); }, onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) word.blur(); } });
-    return [Live.on ? '' : h('p', { class: 'note px' }, Live.state === 'no' ? '지금은 다른 사람과 이어지지 않아요. 잠시 뒤에 다시 들어와 보세요.' : Live.other ? '다른 창에서 접속 중이에요. 이 창을 누르면 여기로 옮겨 와요.' : '연결하는 중이에요…'),
+    return [...Guard.says().map(t => h('p', { class: 'note px' }, t)), Live.on || Guard.barred ? '' : h('p', { class: 'note px' }, Live.state === 'no' ? '지금은 다른 사람과 이어지지 않아요. 잠시 뒤에 다시 들어와 보세요.' : Live.other ? '다른 창에서 접속 중이에요. 이 창을 누르면 여기로 옮겨 와요.' : '연결하는 중이에요…'),
       h('ul', { class: 'mates' }, h('li', { class: 'mate me' }, h('button', { type: 'button', class: 'face', onclick: () => go('closet') }, face(m), h('span', {}, h('b', {}, dot(Live.on && !Store.d.set.hush), m.n, h('em', {}, '나')), h('small', {}, Store.d.set.hush ? '다른 사람에게는 안 보여요' : `${m.f}층까지 지었어요`))), h('button', { class: 'btn small plain px', type: 'button', onclick: () => nameDialog(() => { Live.change(); draw(); render(); }) }, '이름 바꾸기')), h('li', { class: 'word-row' }, h('label', { for: 'my-word' }, '한마디'), word),
         list.map(p => row({ ...p, sub: p.s ? `${whereOf(p.w)} · “${p.s}”` : whereOf(p.w) }, dot(true), act('s', p, draw)))), list.length || !Live.on ? '' : h('p', { class: 'lead' }, '지금은 나 혼자예요. 친구에게 사이트 주소를 보내서 불러 보세요.'), h('label', { class: 'check' }, hush, '온라인 목록에 나를 보이지 않기')];
   }
   function palTab() {
-    const list = Object.entries(pals()).filter(([, v]) => v.s === 1).map(([id, v]) => { const on = Live.find(id); return { id, n: on ? on.n : v.n, a: on ? on.a : v.a, l: on ? on.l : null, f: on ? on.f : 0, on, sub: on ? whereOf(on.w) : agoText(v.seen) }; }).sort((a, b) => !!b.on - !!a.on || a.n.localeCompare(b.n, 'ko')), wait = Object.entries(pals()).filter(([, v]) => v.s === 2), link = `${location.protocol === 'https:' ? location.href.split('#')[0] : SITE_URL}#friend-${Live.me().id}`;
+    const list = Object.entries(pals()).filter(([, v]) => v.s === 1).map(([id, v]) => { const on = Live.find(id); return { id, n: on ? on.n : Guard.name(id, v.n), a: on ? on.a : v.a, l: on ? on.l : null, f: on ? on.f : 0, on, sub: on ? whereOf(on.w) : agoText(v.seen) }; }).sort((a, b) => !!b.on - !!a.on || a.n.localeCompare(b.n, 'ko')), wait = Object.entries(pals()).filter(([, v]) => v.s === 2), link = `${location.protocol === 'https:' ? location.href.split('#')[0] : SITE_URL}#friend-${Live.me().id}`;
     return [list.length ? h('ul', { class: 'mates' }, list.map(p => row(p, dot(!!p.on), p.on ? h('button', { class: 'btn small px', type: 'button', onclick: () => call(p) }, '부르기') : h('button', { class: 'btn small plain px', type: 'button', onclick: e => { Live.mail(p.id, 'hi', dice.pick(['하트', '별', '꽃'])); e.currentTarget.textContent = '보냈어요'; e.currentTarget.disabled = true; } }, '인사')))) : h('p', { class: 'lead' }, '아직 친구가 없어요. 온라인 목록에서 친구 신청을 하거나, 아래 링크를 친구에게 보내 보세요.'),
-      wait.length ? h('p', { class: 'small-print' }, `기다리는 중: ${wait.map(([, v]) => v.n).join(', ')}`) : '', h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(link); b.textContent = '복사했어요'; } catch { dialog(h('h2', {}, '내 친구 링크'), h('p', { style: 'overflow-wrap:anywhere;user-select:all' }, link)); } setTimeout(() => { b.textContent = '내 친구 링크 복사'; }, 2200); } }, '내 친구 링크 복사'), navigator.share ? h('button', { class: 'btn plain px', type: 'button', onclick: () => navigator.share({ title: '차곡차곡에서 친구 해요', url: link }).catch(() => {}) }, '보내기') : '')];
+      wait.length ? h('p', { class: 'small-print' }, `기다리는 중: ${wait.map(([id, v]) => Guard.name(id, v.n)).join(', ')}`) : '', h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(link); b.textContent = '복사했어요'; } catch { dialog(h('h2', {}, '내 친구 링크'), h('p', { style: 'overflow-wrap:anywhere;user-select:all' }, link)); } setTimeout(() => { b.textContent = '내 친구 링크 복사'; }, 2200); } }, '내 친구 링크 복사'), navigator.share ? h('button', { class: 'btn plain px', type: 'button', onclick: () => navigator.share({ title: '차곡차곡에서 친구 해요', url: link }).catch(() => {}) }, '보내기') : ''), Object.values(Store.d.hide || {}).some(Boolean) ? h('button', { class: 'link', type: 'button', onclick: hiddenList }, '가린 이웃 보기') : ''];
   }
   function noteTab() {
     const list = Object.values(asks); Store.d.set.unread = 0; Store.keep(); return [list.length ? h('ul', { class: 'mates' }, list.map(v => row({ ...v, sub: '친구가 되고 싶대요' }, '', h('button', { class: 'btn small px', type: 'button', onclick: () => accept(v.id) }, '받기'), h('button', { class: 'btn small plain px', type: 'button', onclick: () => { delete asks[v.id]; Live.unmail(v.id); draw(); } }, '거절')))) : '', NOTE().length ? h('ul', { class: 'mates' }, NOTE().map(v => row({ ...v, sub: `${v.text}, ${agoOf(v.t)}` }, ''))) : list.length ? '' : h('p', { class: 'lead' }, '새 소식이 없어요.')];
@@ -17052,7 +17114,7 @@ const People = (() => {
   let drawn = '';
   function draw(force) {
     const n = Live.people().length; if (btn) { btn.replaceChildren(dot(Live.on), h('b', {}, Live.on ? String(n + (Store.d.set.hush ? 0 : 1)) : '–'), h('span', {}, '온라인'), news() ? h('u', {}, String(news())) : ''); btn.setAttribute('aria-label', `지금 온라인 ${n + 1}명${news() ? `, 새 알림 ${news()}개` : ''}`); btn.title = '지금 온라인'; }
-    if (corner) corner(); if (!panel) return; const sig = JSON.stringify([tab, Live.state, Live.on, Live.other, Live.people().map(p => [p.id, p.n, p.a, p.w, p.s, p.f]), pals(), Object.keys(asks), NOTE().length, Store.d.set.hush, Store.d.me && [Store.d.me.name, Store.d.me.animal], Look.code()]); if (sig === drawn && !force) return; drawn = sig; const keep = panel.querySelector('.body').scrollTop, typing = panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text'; if (typing) return;
+    if (corner) corner(); if (!panel) return; const sig = JSON.stringify([tab, Live.state, Live.on, Live.other, Live.people().map(p => [p.id, p.n, p.a, p.w, p.s, p.f]), pals(), Object.keys(asks), NOTE().length, Store.d.set.hush, Store.d.me && [Store.d.me.name, Store.d.me.animal], Look.code(), Guard.says(), Object.values(Store.d.hide || {}).filter(Boolean).length]); if (sig === drawn && !force) return; drawn = sig; const keep = panel.querySelector('.body').scrollTop, typing = panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text'; if (typing) return;
     const seg = h('div', { class: 'seg', role: 'tablist' }, [['on', `온라인 ${n + 1}`], ['pal', `친구 ${count() || ''}`], ['note', `알림 ${news() || ''}`]].map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), 'aria-pressed': String(tab === k), onclick: () => { tab = k; Sound.tap(); draw(true); } }, t.trim())));
     const body = h('div', { class: 'body' }, (tab === 'pal' ? palTab : tab === 'note' ? noteTab : onlineTab)(), Login.box()); panel.replaceChildren(h('header', {}, h('h2', {}, '사람들'), h('button', { class: 'icon', type: 'button', 'aria-label': '닫기', onclick: shut }, '×')), seg, body); body.scrollTop = keep;
   }
@@ -17063,7 +17125,7 @@ const People = (() => {
   let lazy = 0; Live.hear(k => { if (lazy) return; lazy = setTimeout(() => { lazy = 0; if (Live.on) greet(); draw(); }, k === 'state' ? 30 : 400); });
 
   return {
-    isPal, pals, ask, accept, receive, card, open, shut, draw, call, whereOf, count, routeOf, act, get asks() { return asks; }, get panel() { return panel; },
+    isPal, pals, ask, accept, receive, card, hide, open, shut, draw, call, whereOf, count, routeOf, act, get asks() { return asks; }, get panel() { return panel; },
     button() { btn = h('button', { class: 'online', type: 'button', onclick: () => panel ? shut() : open() }); draw(); return btn; },
     askButton: (p, done) => act('s', { id: p.id, n: p.name, a: p.kind }, done),
     /* 광장 한쪽에 늘 보이는 온라인 목록 */
@@ -17074,7 +17136,7 @@ const People = (() => {
     },
     /* 친구 링크로 들어왔을 때 */
     async link(id) {
-      if (id === Live.me().id) { toast(h('b', {}, '내 친구 링크예요'), h('span', {}, '친구에게 보내면 그 친구가 나를 추가할 수 있어요')); return; } if (isPal(id)) { const v = pals()[id]; card({ id, n: v.n, a: v.a }); return; } await Live.ready(); let v = Live.find(id); if (!v) try { const t = await Town.call(`towers/${id}.json`); if (t) v = { id, n: Town.soft(String(t.n).slice(0, 10)), a: KIND.has(t.a) ? t.a : 'cat', f: t.f }; } catch { /* 아래에서 기본 이름으로 */ }
+      if (id === Live.me().id) { toast(h('b', {}, '내 친구 링크예요'), h('span', {}, '친구에게 보내면 그 친구가 나를 추가할 수 있어요')); return; } if (isPal(id)) { const v = pals()[id]; card({ id, n: v.n, a: v.a }); return; } await Live.ready(); let v = Live.find(id); if (!v) try { const t = await Town.call(`towers/${id}.json`); if (t) v = { id, n: Guard.name(id, t.n), a: KIND.has(t.a) ? t.a : 'cat', f: t.f }; } catch { /* 아래에서 기본 이름으로 */ }
       v ||= { id, n: '친구', a: 'cat', f: 0 }; const d = dialog(h('div', { class: 'mate-card' }, Folk.bust(v.a, v.l), h('div', {}, h('h2', {}, `${v.n}님과 친구 할까요?`), h('p', {}, '친구가 되면 서로 온라인인지 보이고, 광장이나 게임으로 부를 수 있어요.'))), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: async () => { d.close(); if (!Plaza.who()) { nameDialog(() => ask(v)); return; } ask(v); } }, '친구 신청'), h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '다음에')));
     }
   };
@@ -17108,13 +17170,109 @@ const Login = (() => {
   }
   const KEY = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="8" cy="8" r="4.6"/><path d="M11.5 11.5 20 20M16 16l2.5-2.5M19 19l1.5-1.5"/></svg>';
   /* 로그인 칸 */
-  function box() {
+  /* again: 이 기기의 기록은 이어져 있지만 로그인 표가 없을 때 다시 로그인하는 단추를 보여 준다 */
+  function box(again = false) {
     if (!on()) return ''; const el = h('section', { class: 'login-box' }); el.fresh = () => {
-      if (linked()) { el.replaceChildren(h('p', {}, h('b', {}, '구글 계정과 이어져 있어요'), h('span', {}, '다른 기기에서도 구글로 로그인하면 이어서 할 수 있어요.')), h('button', { class: 'link', type: 'button', onclick: out }, '로그아웃')); return; }
+      if (linked() && !again) { el.replaceChildren(h('p', {}, h('b', {}, '구글 계정과 이어져 있어요'), h('span', {}, '다른 기기에서도 구글로 로그인하면 이어서 할 수 있어요.')), h('button', { class: 'link', type: 'button', onclick: out }, '로그아웃')); return; }
       const t = document.createElement('template'); t.innerHTML = KEY; el.replaceChildren(h('p', {}, h('b', {}, '구글로 로그인'), h('span', {}, '기기를 바꿔도 내 탑, 친구, 차림새가 그대로 따라와요. 로그인하지 않아도 모두 쓸 수 있어요.')), INAPP ? h('p', { class: 'small-print' }, '앱 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 ‘다른 브라우저로 열기’를 눌러 주세요.') : h('button', { class: 'btn plain px google', type: 'button', disabled: !A || busy, onclick: enter }, t.content.firstChild, A ? '구글로 로그인' : '준비하는 중…'), say ? h('p', { class: 'small-print', role: 'status' }, say) : '');
     }; el.fresh(); return el;
   }
-  return { on, warm, box, linked, WHY };
+  /* 지금 로그인해 있는 구글 계정. 새로 고친 뒤에도 남아 있는지 기다려 본다 */
+  const user = async () => { await warm(); if (!auth) return null; try { if (auth.authStateReady) await auth.authStateReady(); } catch { /* 아래에서 본다 */ } return auth.currentUser || null; };
+  return { on, warm, box, linked, user, tries, WHY };
+})();
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   5-13-1. 지킴이: 신고하기와 모두에게서 가리기
+     mods/{번호}                     관리자가 가린 것. 누구나 읽고 관리자만 쓴다
+                                     { n 가린 이름의 지문, s 가린 한마디의 지문, h 방, g 정원, d 대결 코드, w 함께하기까지 막음, t 때 }
+     reports/{무엇}_{번호}/{보낸 이}  신고. 누구나 보내고 관리자만 읽는다 { n 그때 보인 이름, s 덧붙인 말, t 때 }
+     admins/{구글 번호}              관리자. 아직 아무도 없을 때 주인 탑(OWNER)의 열쇠를 가진 사람이 스스로 적는다
+   이름과 한마디는 지문만 적어 두므로 주인이 다른 것으로 바꾸면 저절로 다시 보인다.
+   데이터베이스 규칙이 옛것이면 mods를 읽을 수 없다. 그러면 on이 false이고 신고 단추도 나오지 않는다
+   ═══════════════════════════════════════════════════════════ */
+const Guard = (() => {
+  const OWNER = 'd5asxs3385jxnirg', NOW = { '.sv': 'timestamp' }, DAY = 864e5, FLAGS = ['n', 's', 'h', 'g', 'd', 'w'];
+  let all = {}, on = null, wait = null, failed = 0, off = null, barred = false; const ears = new Set();
+  const tell = () => { Town.review(); mine(); ears.forEach(f => f()); People.draw(); }, hear = f => { ears.add(f); return () => ears.delete(f); };
+
+  /* ── 가린 것 ── */
+  const mark = t => { let x = 2166136261; for (const c of String(t)) x = Math.imul(x ^ c.codePointAt(0), 16777619) >>> 0; return x || 1; };
+  const tidy = v => { const o = {}; for (const k of [...FLAGS, 't']) if (v && Number(v[k]) > 0) o[k] = Number(v[k]); return o; }, has = (id, k) => !!(all[id] && all[id][k]);
+  const plain = (raw, none = '') => Town.soft(String(raw ?? '').slice(0, 10)).trim() || none, wordOf = raw => Plaza.clean(raw).slice(0, 24), cover = id => `이웃 ${String(id).slice(0, 3)}`;
+  /* 남의 이름과 한마디는 모두 여기를 거쳐서 나온다 */
+  const name = (id, raw, none = '이웃') => { const t = plain(raw, none); return has(id, 'n') && all[id].n === mark(t) ? cover(id) : t; }, word = (id, raw) => { const t = wordOf(raw); return t && has(id, 's') && all[id].s === mark(t) ? '' : t; };
+  /* 처음 한 번은 글로 받아 오고, 실시간으로 이어지면 바뀔 때마다 받는다 */
+  function load() {
+    if (!Town.on || on === false) return Promise.resolve(); if (wait) return wait; if (Date.now() - failed < 20000) return Promise.resolve();
+    return wait = Town.call('mods.json').then(o => { on = true; all = {}; for (const [id, v] of Object.entries(o || {})) all[id] = tidy(v); tell(); }, e => { if (e && e.status === 401) { on = false; tell(); } else { wait = null; failed = Date.now(); } });
+  }
+  const ready = () => Promise.race([load(), new Promise(r => setTimeout(r, 2500))]), again = () => { on = null; wait = null; failed = 0; return load(); };
+  Live.hear(async k => { if (k !== 'state' || !Live.on || off) return; await load(); if (on && !off && Live.on) off = Live.each('mods', (id, v) => { if (v) all[id] = tidy(v); else delete all[id]; if (v && v.w) Live.forget(id); else Live.renew(id); tell(); }); });
+
+  /* ── 내 것이 가려졌으면 나에게도 알려 준다 ── */
+  const named = () => { const me = Store.d.me || {}; return !!me.id && has(me.id, 'n') && all[me.id].n === mark(plain(Live.nameOf(me))); };
+  function says() {
+    const me = Store.d.me || {}, m = me.id && all[me.id]; if (!m) return [];
+    if (m.w) return ['지금은 광장, 마을, 친구처럼 다른 사람과 함께하는 기능을 쓸 수 없어요. 미션과 의뢰, 내 방 꾸미기는 그대로 할 수 있어요.'];
+    const out = [], hid = [m.h && '방', m.g && '정원', m.d && '대결 코드'].filter(Boolean).join(', ');
+    if (named()) out.push(`내 이름이 다른 사람에게는 ‘${cover(me.id)}’로 보여요. 이름을 바꾸면 다시 보여요.`);
+    if (m.s && m.s === mark(wordOf(me.word))) out.push('내 한마디가 다른 사람에게는 보이지 않아요. 다른 말로 바꾸면 다시 보여요.');
+    if (hid) out.push(`내 ${World.josa(hid, hid + '이', hid + '가')} 다른 사람에게 보이지 않아요. 나쁜 말이나 그림이 있으면 고쳐 주세요. 관리자가 보고 다시 열어 줘요.`);
+    return out;
+  }
+  function mine() {
+    barred = !!(Store.d.me && has(Store.d.me.id, 'w')); Live.bar(barred); const list = says(), key = list.length ? String(mark(list.join())) : ''; if ((Store.d.set.modSeen || '') === key) return;
+    Store.d.set.modSeen = key; Store.keep(); if (list.length) notice({ title: '관리자가 알려요', text: list.join(' '), acts: !barred && named() ? [['이름 바꾸기', () => nameDialog(() => { Live.change(); Town.later(); People.draw(); })], ['나중에', null]] : [['알겠어요', null]], ms: 40000 });
+  }
+
+  /* ── 신고하기 ── */
+  const WHY = { name: '이름이 나빠요', word: '한마디가 나빠요', talk: '나쁜 말이나 그림을 보여 줘요', act: '놀이를 일부러 망쳐요', room: '꾸민 방이 나빠요', yard: '정원이 나빠요', duel: '대결 코드가 나빠요', wall: '벽화에 나쁜 그림이 있어요' };
+  async function send(kind, id, n, s) {
+    const m = Live.me(), body = { [`reports/${kind}_${id}/${m.id}`]: { n: String(n || '').slice(0, 10), s: String(s || '').slice(0, 160), t: NOW } };
+    if (Live.on && await Live.send(body)) return true; try { await Town.keyed(body, 320); return true; } catch { return false; }
+  }
+  const sent = () => { const T = Store.d.told ||= {}; for (const [k, t] of Object.entries(T)) if (Date.now() - t > DAY) delete T[k]; return T; };
+  /* p: { id, n } 또는 벽화 { id: 'w2957', wall: true }.  first: 미리 골라 둘 까닭, then: 내 화면에서도 가렸을 때 할 일 */
+  function report(p, { first = '', kinds = null, then = null } = {}) {
+    if (!on || !p || !p.id) return null; const live = p.wall ? null : Live.find(p.id), seat = !p.wall && Live.room && Live.room.m.get(p.id), said = (seat && seat.s) || '', says2 = (live && live.s) || '', did = k => !!sent()[`${k}_${p.id}`];
+    const list = p.wall ? ['wall'] : (kinds || ['name', says2 && 'word', 'talk', 'act', 'room', 'yard']).filter(Boolean); let pick = (first || p.wall) && !did(first || 'wall') ? first || 'wall' : '', busy = false;
+    const more = h('textarea', { id: 'why-more', maxlength: 80, rows: 2, placeholder: p.wall ? '예: 오른쪽 아래에 욕이 적혀 있어요' : '예: 문패에 욕이 적혀 있어요' }), hide = h('input', { type: 'checkbox', id: 'why-hide' }), say = h('p', { class: 'small-print', role: 'status' }), ok = h('button', { class: 'btn px', type: 'button', disabled: !pick, onclick: go2 }, '보내기'); hide.checked = true;
+    const choices = h('div', { class: 'why', role: 'radiogroup', 'aria-label': '무엇이 문제인가요?' }, list.map(k => { const r = h('input', { type: 'radio', name: 'why', value: k, disabled: did(k), onchange: () => { pick = k; ok.disabled = false; Sound.tap(); } }); r.checked = pick === k; return h('label', { class: 'check' + (did(k) ? ' did' : '') }, r, WHY[k] + (did(k) ? ' (이미 알렸어요)' : '')); }));
+    async function go2() {
+      if (!pick || busy) return; busy = true; ok.disabled = true; say.textContent = '보내는 중이에요…'; const extra = pick === 'talk' ? said && `방금 한 말: ${said}` : pick === 'word' ? says2 && `한마디: ${says2}` : '';
+      if (!await send(pick, p.id, p.n, [more.value.trim(), extra].filter(Boolean).join(' / '))) { busy = false; ok.disabled = false; say.textContent = '보내지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; Sound.oops(); return; }
+      sent()[`${pick}_${p.id}`] = Date.now(); const gone = !p.wall && hide.checked; if (gone) People.hide(p); Store.save(); Sound.met(4);
+      d.firstChild.replaceChildren(h('h2', {}, '알려 줘서 고마워요'), h('p', {}, '관리자가 보고 정리할게요.'), gone ? h('p', {}, '이 이웃은 이제 내 화면에 나오지 않아요.') : '', h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: () => d.close() }, '닫기'))); if (gone && then) d.addEventListener('close', () => then(), { once: true });
+    }
+    const d = dialog(h('h2', {}, p.wall ? '벽화 신고하기' : `${p.n || '이웃'}님 신고하기`), h('p', {}, p.wall ? '관리자에게 이번 주 벽화를 봐 달라고 알려요. 보기 싫은 그림은 덮어 칠해도 돼요.' : '무엇이 문제인지 하나를 골라 주세요. 관리자만 볼 수 있고, 상대방에게는 알려지지 않아요.'), p.wall ? '' : choices, h('label', { class: 'label', for: 'why-more' }, '더 알려 줄 것 (안 적어도 돼요)'), more, p.wall ? '' : h('label', { class: 'check' }, hide, '내 화면에서도 이 이웃 가리기'), say, h('div', { class: 'go' }, ok, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '그만두기')));
+    if (p.wall && did('wall')) { ok.disabled = true; say.textContent = '이 벽화는 이미 알렸어요.'; } d.classList.add('why-dlg'); return d;
+  }
+
+  /* ── 관리자 ── */
+  let boss = false, uid = '', offR = null, reports = {}, fresh = 0;
+  const keyOf = k => { const [what, ...id] = k.split('_'); return { what, id: id.join('_') }; };
+  /* 로그인한 구글 계정이 관리자인지 본다. 답: 'out' 로그인 전, 'no' 아님, 'yes' 맞음, 'fail' 물어보지 못함 */
+  async function check() {
+    const u = await Login.user(); uid = u ? u.uid : ''; if (!u) { boss = false; return Live.S ? 'out' : 'fail'; }
+    try { if (!Live.on) Live.S.goOnline(Live.db); const v = await Login.tries(() => Live.get('admins/' + uid)); boss = !!v; Store.d.set.boss = boss ? 1 : 0; Store.keep(); if (boss) listen(); ears.forEach(f => f()); return boss ? 'yes' : 'no'; } catch { return 'fail'; }
+  }
+  const newest = () => Math.max(0, ...Object.values(reports).flatMap(o => Object.values(o || {}).map(v => Number(v && v.t) || 0)));
+  function listen() {
+    if (offR) return; offR = Live.each('reports', (k, v) => { if (v && typeof v === 'object') reports[k] = v; else delete reports[k]; ears.forEach(f => f()); clearTimeout(fresh); fresh = setTimeout(() => { const t = newest(); if (t > (Store.d.set.bossSeen || 0) && !/^#admin/.test(location.hash) && !document.querySelector('dialog[open]')) notice({ title: '새 신고가 있어요', text: `신고 ${Object.keys(reports).length}건이 기다려요.`, acts: [['보러 가기', () => go('admin')], ['나중에', null]], ms: 15000 }); }, 900); });
+  }
+  const seen = () => { const t = newest(); if (t > (Store.d.set.bossSeen || 0)) { Store.d.set.bossSeen = t; Store.keep(); } };
+  /* 주인 탑이 있는 기기에서 로그인한 계정을 관리자로 적는다. 내 열쇠는 Live.post가 함께 보낸다 */
+  const claim = async () => { await Login.tries(() => Live.post({ ['admins/' + uid]: { t: NOW } })); return check(); }, resign = async () => { await Live.post({ ['admins/' + uid]: null }); boss = false; Store.d.set.boss = 0; Store.keep(); if (offR) offR(); offR = null; reports = {}; ears.forEach(f => f()); };
+  const put = (id, v) => { const o = {}; for (const k of FLAGS) if (v[k]) o[k] = v[k]; return Live.post({ ['mods/' + id]: Object.keys(o).length ? { ...o, t: NOW } : null }); };
+  /* 지금 들어와 있는 자리도 함께 치운다 */
+  const seatOf = id => { const r = (Live.raw(id) || {}).r; return { ['online/' + id]: null, ...(/^[a-z0-9]{2,17}$/.test(r || '') ? { [`live/${r}/m/${id}`]: null } : {}) }; };
+  const kick = id => Live.send(seatOf(id)), close = id => { const list = Object.keys(reports).filter(k => keyOf(k).id === id); return list.length ? Live.post(Object.fromEntries(list.map(k => ['reports/' + k, null]))) : Promise.resolve(); };
+  const erase = id => Live.post({ ...seatOf(id), ...Object.fromEntries(['towers', 'rooms', 'gardens', 'duels', ...Object.keys(Arcade.GAMES).map(g => 'scores/' + g)].map(p => [`${p}/${id}`, null])) });
+  const start = () => { load(); if (Store.d.set.boss) setTimeout(() => check().catch(() => {}), 3500); };
+
+  return { OWNER, WHY, FLAGS, mark, plain, wordOf, cover, name, word, has, load, ready, again, hear, says, report, send, check, claim, resign, put, kick, close, erase, seen, start, keyOf, get on() { return on; }, get barred() { return barred; }, get boss() { return boss; }, get uid() { return uid; }, get reports() { return reports; }, get all() { return all; }, of: id => all[id] || {} };
 })();
 </script>
 <script>
@@ -17212,13 +17370,13 @@ const Toys = (() => {
     const ed = makeEditor({ value: Store.draft('wall') ?? '// 가로는 0부터 47, 세로는 0부터 19까지예요\nfor (let i = 0; i < 8; i++) {\n  paint(20 + i, 5 + i % 2, "빨강");\n}\n\nstamp(30, 8, [\n  ".r.r.",\n  "rrrrr",\n  ".rrr.",\n  "..r.."\n]);', min: 8, label: '벽화를 그리는 코드', onRun: () => run(), onInput: v => { Store.draft('wall', v); ed.clear(); note.replaceChildren(); } });
     function run() { if (busy) return; const R = Say.program(ed.value, { extra: k => ({ paint: words(k).paint, stamp: words(k).stamp }), w }); if (R.error) { ed.mark(R.error.line, '', 'err'); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, `${R.error.line}번째 줄에서 멈췄어요`), h('p', {}, rich(R.error.ko)), h('p', {}, rich(R.error.tip || '')))); Sound.oops(); return; } const list = R.acts.filter(a => a.do === 'paint').flatMap(a => a.args[0]); if (!list.length) return; past.push(list.map(([i]) => [i, Wall.cells[i]])); back.disabled = false; Wall.paint(list); Sound.fanfare(); Plaza.did('paint'); }
     const off = Wall.hear(() => { clearTimeout(off.t); off.t = setTimeout(draw, 16); }); draw();
-    const d = dialog(h('h2', {}, '모두의 벽화'), h('p', {}, Live.on ? '지금 사이트에 있는 사람이 다 같이 그리는 벽이에요. 월요일마다 새 벽이 돼요.' : '지금은 연결이 안 돼서 나에게만 보여요.'), c, h('div', { class: 'wall-bar' }, pens, back, xy), h('details', { class: 'fold' }, h('summary', {}, h('b', {}, '코드로 칠하기')), ed.el, h('div', { class: 'runbar' }, h('button', { class: 'btn px', type: 'button', onclick: run }, svg('play'), '실행')), note), h('p', { class: 'small-print' }, '남을 놀리는 그림이나 개인 정보는 그리지 말아요. 보기 싫은 그림은 누구나 덮어 칠할 수 있어요.'), h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기'))); d.classList.add('wide-dlg'); d.off = off;
+    const d = dialog(h('h2', {}, '모두의 벽화'), h('p', {}, Live.on ? '지금 사이트에 있는 사람이 다 같이 그리는 벽이에요. 월요일마다 새 벽이 돼요.' : '지금은 연결이 안 돼서 나에게만 보여요.'), c, h('div', { class: 'wall-bar' }, pens, back, xy), h('details', { class: 'fold' }, h('summary', {}, h('b', {}, '코드로 칠하기')), ed.el, h('div', { class: 'runbar' }, h('button', { class: 'btn px', type: 'button', onclick: run }, svg('play'), '실행')), note), h('p', { class: 'small-print' }, '남을 놀리는 그림이나 개인 정보는 그리지 말아요. 보기 싫은 그림은 누구나 덮어 칠할 수 있어요. ', Guard.on ? h('button', { class: 'link', type: 'button', onclick: () => Guard.report({ id: week(), wall: true }) }, '벽화 신고하기') : ''), h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기'))); d.classList.add('wide-dlg'); d.off = off;
   }
 
   /* ── 모두의 꽃밭 ── 심은 지 하루쯤 지나면 활짝 핀다. 물을 준 사람이 많으면 더 빨리 핀다 */
   const SLOTS = Array.from({ length: 30 }, (_, i) => { const b = Math.floor(i / 15), k = i % 15; return [(b ? 916 : 762) + 10 + (k % 5) * 20, 188 + Math.floor(k / 5) * 23]; }), STAGE = ['씨앗', '새싹', '자라는 중', '꽃봉오리', '활짝 핀 꽃'];
   const grow = v => { const age = (Live.time() - v.t) / 3600000 + Object.keys(v.w || {}).length * 3; return age < 1 ? 0 : age < 6 ? 1 : age < 14 ? 2 : age < 24 ? 3 : 4; };
-  const Beds = (() => { const slots = {}; let off = null; return { slots, watch() { if (off || !Live.on) return; off = Live.each('beds', (k, v) => { const i = Number(k); if (!(i >= 0 && i < 30)) return; if (v && typeof v === 'object') slots[i] = { ...v, n: Town.soft(String(v.n || '이웃').slice(0, 10)), k: clamp(Math.round(v.k) || 1, 1, 6), t: Number(v.t) || 0 }; else delete slots[i]; }); }, stop() { if (off) off(); off = null; } }; })();
+  const Beds = (() => { const slots = {}; let off = null; return { slots, watch() { if (off || !Live.on) return; off = Live.each('beds', (k, v) => { const i = Number(k); if (!(i >= 0 && i < 30)) return; if (v && typeof v === 'object') slots[i] = { ...v, n: Guard.name(String(v.by || ''), v.n), k: clamp(Math.round(v.k) || 1, 1, 6), t: Number(v.t) || 0 }; else delete slots[i]; }); }, stop() { if (off) off(); off = null; } }; })();
   const pots = [1, 2, 3, 4, 5, 6].map(k => { let c = null; return () => { if (!c) { c = canvas(9, 11); Art.flower(c, k); } return c; }; });
   function plot(b, g, i, t) {
     const v = Beds.slots[i], [x, y] = SLOTS[i]; if (!v) { b.r(x - 2, y - 1, 5, 1, '#5b3a22'); return; } const s = grow(v), wet = Object.values(v.w || {}).some(q => Live.time() - q < 1800000); if (wet) { b.r(x - 5, y - 1, 11, 2, '#4b2f1c'); } b.r(x - 4, y, 9, 2, '#8f5a38'); b.r(x - 3, y - 1, 7, 1, '#a9693f'); const sw = (t >> 3) % 4 === 1 ? 1 : 0;
@@ -17610,7 +17768,7 @@ function duelView(id = '') {
     card(); drawList();
   }
   /* 상대 소개 */
-  function card() { const f = foe, won = rec.win[f.id]; about.replaceChildren(f.mon ? Foe.still(f.id) : Folk.still(f.animal), h('div', {}, h('p', { class: 'label' }, f.name, won ? h('span', { class: 'rate' }, '★'.repeat(won), h('i', {}, '★'.repeat(3 - won))) : ''), h('p', {}, f.tip), h('details', { class: 'fold' }, h('summary', {}, h('b', {}, '상대 코드 보기')), paper(f.code)))); }
+  function card() { const f = foe, won = rec.win[f.id]; about.replaceChildren(f.mon ? Foe.still(f.id) : Folk.still(f.animal), h('div', {}, h('p', { class: 'label' }, f.name, won ? h('span', { class: 'rate' }, '★'.repeat(won), h('i', {}, '★'.repeat(3 - won))) : ''), h('p', {}, f.tip), h('details', { class: 'fold' }, h('summary', {}, h('b', {}, '상대 코드 보기')), paper(f.code), f.own && Guard.on ? h('button', { class: 'link', type: 'button', onclick: () => Guard.report({ id: f.id, n: f.name }, { kinds: ['duel', 'name'], first: 'duel', then: () => render() }) }, '이 코드 신고하기') : ''))); }
   const mon = m => ({ ...m, mon: true });
   function drawList() {
     if (tab === 'bug') { list.replaceChildren(...MON.map((m, i) => { const on = opened(m), won = rec.win[m.id] || 0; return h('button', { type: 'button', class: 'foe' + (foe && foe.id === m.id ? ' now' : ''), disabled: !on, onclick: () => { Sound.tap(); pick(mon(m)); }, 'aria-label': `${i + 1}번 ${m.name}${on ? won ? `, 별 ${won}개` : '' : ', 앞의 상대를 먼저 이겨야 해요'}` }, Foe.still(m.id), h('b', {}, on ? m.name : '???'), h('span', { class: 'rate' }, '★'.repeat(won), h('i', {}, '★'.repeat(3 - won)))); })); return; }
@@ -17620,7 +17778,7 @@ function duelView(id = '') {
   async function findFolk() {
     let codes = {}; try { codes = await Town.call('duels.json?orderBy=%22t%22&limitToLast=30') || {}; pub.hidden = false; } catch { /* 아직 대결 코드 자리가 없다 */ } let towers = []; try { towers = await Town.list(); } catch { /* 마을에 못 감 */ } if (left) return;
     const mine = (Store.d.me || {}).id, hide = Store.d.hide || {}, all = new Map(), ok = a => Town.ANIMALS.some(x => x[0] === a) ? a : 'cat';
-    for (const [k, v] of Object.entries(codes)) if (v && typeof v.c === 'string' && k !== mine && !hide[k]) all.set(k, { id: k, name: Town.soft(String(v.n || '이웃').slice(0, 10)), animal: ok(v.a), f: clamp(Math.floor(v.f) || 0, 0, 45), code: v.c.slice(0, 3000), own: true, t: v.t, tip: '이웃이 직접 쓴 코드예요. 코드를 읽어 보면 빈틈이 보일 거예요.' });
+    for (const [k, v] of Object.entries(codes)) if (v && typeof v.c === 'string' && k !== mine && !hide[k] && !Guard.has(k, 'd') && !Guard.has(k, 'w')) all.set(k, { id: k, name: Guard.name(k, v.n), animal: ok(v.a), f: clamp(Math.floor(v.f) || 0, 0, 45), code: v.c.slice(0, 3000), own: true, t: v.t, tip: '이웃이 직접 쓴 코드예요. 코드를 읽어 보면 빈틈이 보일 거예요.' });
     for (const v of towers) if (v.id !== mine && !all.has(v.id)) all.set(v.id, { id: v.id, name: v.n, animal: v.a, f: v.f, code: D.practice(v.f), own: false, t: v.t, tip: '아직 대결 코드를 올리지 않은 이웃이에요. 지은 층에 맞는 연습 코드로 싸워요.' });
     near = [...all.values()].sort((x, y) => (y.own - x.own) || y.t - x.t).slice(0, 40); if (tab === 'folk') { const f = near.find(x => x.id === id) || (foe && !foe.mon ? null : near[0]); if (f) pick(f); else drawList(); }
   }
@@ -17778,7 +17936,7 @@ const Arcade = (() => {
   /* 점수판 */
   const board = {
     async put(k, v) { const m = P.who(); if (!Town.on || !m) return; try { await Town.keyed({ [`scores/${k}/${m.id}`]: { n: m.name, a: m.animal, v, t: { '.sv': 'timestamp' } } }); } catch { /* 점수판이 아직 없음 */ } },
-    async get(k) { try { const o = await Town.call(`scores/${k}.json?orderBy=%22v%22&limitToLast=10`); return Object.entries(o || {}).filter(([id, v]) => v && !(Store.d.hide || {})[id]).map(([id, v]) => ({ id, n: Town.soft(String(v.n || '이웃').slice(0, 10)), a: Town.ANIMALS.some(x => x[0] === v.a) ? v.a : 'cat', v: clamp(Math.floor(v.v) || 0, 0, 1e6) })).sort((a, b) => b.v - a.v); } catch { return null; } }
+    async get(k) { try { const o = await Town.call(`scores/${k}.json?orderBy=%22v%22&limitToLast=10`); return Object.entries(o || {}).filter(([id, v]) => v && !(Store.d.hide || {})[id] && !Guard.has(id, 'w')).map(([id, v]) => ({ id, n: Guard.name(id, v.n), a: Town.ANIMALS.some(x => x[0] === v.a) ? v.a : 'cat', v: clamp(Math.floor(v.v) || 0, 0, 1e6) })).sort((a, b) => b.v - a.v); } catch { return null; } }
   };
   /* 한 판이 끝났을 때 */
   function over(k, v) { const was = P.best(k), fresh = v > was; P.best(k, v); P.did('game'); Store.attend(); Store.save(); if (fresh && v > 0) board.put(k, v); award('arcade'); if (k === 'tag' && v >= 60 && was < 60) toast(h('b', {}, '60초를 버텼어요'), h('span', {}, '꾸미기 물건 유령이 열렸어요')); return fresh; }
@@ -17911,7 +18069,7 @@ const Party = (() => {
   const safe = s => { try { const o = JSON.parse(s); return o && typeof o === 'object' ? o : {}; } catch { return {}; } }, kindOf2 = a => Town.ANIMALS.some(x => x[0] === a) ? a : 'cat';
 
   /* ── 열려 있는 방 ── */
-  const rooms = () => Object.entries(all).filter(([c, v]) => v && /^t[a-z0-9]{5}$/.test(c) && GAMES[v.g] && Live.time() - (Number(v.t) || 0) < LATE).map(([code, v]) => ({ code, g: v.g, n: Town.soft(String(v.n || '이웃').slice(0, 10)), a: kindOf2(v.a), c: clamp(Math.round(v.c) || 1, 1, 20), m: clamp(Math.round(v.m) || MAX, 1, 20), s: v.s === 'play' ? 'play' : 'wait' })).sort((a, b) => (a.s === 'play') - (b.s === 'play') || b.c - a.c);
+  const rooms = () => Object.entries(all).filter(([c, v]) => v && /^t[a-z0-9]{5}$/.test(c) && GAMES[v.g] && Live.time() - (Number(v.t) || 0) < LATE).map(([code, v]) => ({ code, g: v.g, n: Guard.name(String(v.by || ''), v.n), a: kindOf2(v.a), c: clamp(Math.round(v.c) || 1, 1, 20), m: clamp(Math.round(v.m) || MAX, 1, 20), s: v.s === 'play' ? 'play' : 'wait' })).sort((a, b) => (a.s === 'play') - (b.s === 'play') || b.c - a.c);
   const tell = () => ears.forEach(f => f());
   /* 보고 있는 화면이 있을 때만 목록을 받는다 */
   function watch(f) { ears.add(f); if (!off) { off = () => {}; Live.ready().then(ok => { if (ok && ears.size) { all = {}; const stop = Live.each('lobby', (k, v) => { if (v) all[k] = v; else delete all[k]; tell(); }), beat = setInterval(tell, 15000); off = () => { stop(); clearInterval(beat); }; tell(); } else off = null; }); } return () => { ears.delete(f); if (!ears.size && off) { off(); off = null; } }; }
@@ -18843,12 +19001,12 @@ function gardenView(id = '') {
   const my = Live.me(), own = !id || id === my.id, who = own ? my.id : id, Q = Garden, { W, H, T, TW, TH } = Q, el = h('div', { class: 'plaza garden' }); let P = null, left = false;
   async function enter() {
     if (own) { const first = !(Store.d.garden || {}).v; P = build(Q.mine(), Live.nameOf(my), first, Pets.cur() && !Pets.follows() ? Pets.lookOf() : null); return; } el.replaceChildren(h('div', { class: 'party-note' }, h('div', { class: 'px' }, h('p', {}, '정원으로 가는 중이에요…')))); await Live.ready(); if (left) return; let D = null, n = '', look = null, bad = false;
-    try { D = await Q.fetch(id); } catch { bad = true; } const on = Live.find(id), pal = People.pals()[id], tower = Town.cached().find(v => v.id === id); n = (on && on.n) || (pal && pal.n) || (tower && tower.n) || ''; look = (on && on.l) || (tower && tower.l) || null; if (!n && !bad) try { const t = await Live.get('towers/' + id); if (t) { n = Town.soft(String(t.n || '').slice(0, 10)); look ||= Look.read(t.l); } } catch { /* 이름 없이 */ } if (left) return;
-    if (bad || !D) { el.replaceChildren(h('div', { class: 'party-note' }, h('div', { class: 'px' }, h('h2', {}, bad ? '정원에 가지 못했어요' : `${n || '이웃'}님의 정원은 아직 볼 수 없어요`), h('p', {}, bad ? '인터넷을 확인하고 다시 눌러 주세요.' : '아직 꾸미지 않았거나 혼자 보려고 닫아 두었어요. 대신 내 정원으로 불러 보세요.'), h('div', { class: 'go' }, bad ? h('button', { class: 'btn px', type: 'button', onclick: () => render() }, '다시 가 보기') : h('button', { class: 'btn px', type: 'button', onclick: () => go('garden') }, '내 정원으로'), h('button', { class: 'btn plain px', type: 'button', onclick: () => go('plaza') }, '광장으로'))))); return; }
-    P = build(D, n || '이웃', false, look); award('gardenvisit');
+    try { [D] = await Promise.all([Q.fetch(id), Guard.ready()]); } catch { bad = true; } const hid = Guard.has(id, 'g') || Guard.has(id, 'w'); if (hid && !Guard.boss) D = null; const on = Live.find(id), pal = People.pals()[id], tower = Town.cached().find(v => v.id === id); n = (on && on.n) || (pal && Guard.name(id, pal.n)) || (tower && tower.n) || ''; look = (on && on.l) || (tower && tower.l) || null; if (!n && !bad) try { const t = await Live.get('towers/' + id); if (t) { n = Guard.name(id, t.n, ''); look ||= Look.read(t.l); } } catch { /* 이름 없이 */ } if (left) return;
+    if (bad || !D) { el.replaceChildren(h('div', { class: 'party-note' }, h('div', { class: 'px' }, h('h2', {}, bad ? '정원에 가지 못했어요' : `${n || '이웃'}님의 정원은 ${hid ? '지금 볼 수 없어요' : '아직 볼 수 없어요'}`), h('p', {}, bad ? '인터넷을 확인하고 다시 눌러 주세요.' : hid ? '관리자가 이 정원을 잠시 가려 두었어요. 대신 내 정원으로 불러 보세요.' : '아직 꾸미지 않았거나 혼자 보려고 닫아 두었어요. 대신 내 정원으로 불러 보세요.'), h('div', { class: 'go' }, bad ? h('button', { class: 'btn px', type: 'button', onclick: () => render() }, '다시 가 보기') : h('button', { class: 'btn px', type: 'button', onclick: () => go('garden') }, '내 정원으로'), h('button', { class: 'btn plain px', type: 'button', onclick: () => go('plaza') }, '광장으로'))))); return; }
+    P = build(D, n || '이웃', false, look, hid); award('gardenvisit');
   }
 
-  function build(D, owner, first, look = null) {
+  function build(D, owner, first, look = null, hid = false) {
     let L = [...Q.unpack(D.g)], things = [], land = null, run = null, sky = D.s.h, wt = D.s.w, edit = null, code = null, calmDown = () => {}; const bg = canvas(W, H), bubbles = new Map(), voice = h('p', { class: 'fest px garden-voice', hidden: true, role: 'status' }), oops = h('div', { class: 'garden-oops', hidden: true }), places = {}, labels = new Map(), hopAt = new WeakMap(), score = new Map(), hud = h('dl', { class: 'garden-board px', hidden: true, 'aria-live': 'polite' }); let hush = 0, last = 0;
     Q.paintAll(bg, L); const relay = { W, H, free: (...a) => land.free(...a), slide: (...a) => land.slide(...a), near: (...a) => land.near(...a), path: (...a) => land.path(...a) }, newLand = () => { land = Q.ground(L, things); /* 막힌 물건이 내 위에 생기면 옆으로 비켜 선다 */ if (run && !land.free(w.me.x, w.me.y)) { const [x, y] = land.near(w.me.x, w.me.y); w.me.x = x; w.me.y = y; } }, fill = () => { things = D.i.map(v => Q.thing(D, v)).filter(Boolean); newLand(); }; fill();
     const HOUR = { 낮: 12, 노을: 18.3, 밤: 23 }, icon = s => { const q = document.createElement('template'); q.innerHTML = s; return q.content.firstChild; }, SNOW = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M8 6h8v2h2v8h-2v2H8v-2H6V8h2zM2 16h3v3H2zM19 3h3v3h-3zM3 5h2v2H3z"/></svg>';
@@ -18953,11 +19111,11 @@ function gardenView(id = '') {
     }
 
     /* ── 겉모습 ── */
-    const name = D.s.n || `${owner}의 정원`, title = h('h1', {}, name), tools = own ? [h('button', { class: 'btn small px', type: 'button', onclick: () => startEdit() }, '꾸미기'), h('button', { class: 'btn small plain px', type: 'button', onclick: () => openCode() }, '정원 코드'), h('button', { class: 'btn small plain px', type: 'button', onclick: () => gardenList() }, '이웃 정원')] : [h('button', { class: 'btn small px', type: 'button', onclick: () => People.card({ id: who, n: owner, a: (Live.find(who) || People.pals()[who] || {}).a || 'cat', f: 0 }) }, `${owner}님 보기`), h('button', { class: 'btn small plain px', type: 'button', onclick: () => showCode() }, '코드 보기'), h('button', { class: 'btn small plain px', type: 'button', onclick: () => go('garden') }, '내 정원')];
+    const name = D.s.n || `${owner}의 정원`, title = h('h1', {}, name), tools = own ? [h('button', { class: 'btn small px', type: 'button', onclick: () => startEdit() }, '꾸미기'), h('button', { class: 'btn small plain px', type: 'button', onclick: () => openCode() }, '정원 코드'), h('button', { class: 'btn small plain px', type: 'button', onclick: () => gardenList() }, '이웃 정원')] : [h('button', { class: 'btn small px', type: 'button', onclick: () => People.card({ id: who, n: owner, a: (Live.find(who) || People.pals()[who] || {}).a || 'cat', f: 0 }, { first: 'yard', then: () => go('plaza') }) }, `${owner}님 보기`), h('button', { class: 'btn small plain px', type: 'button', onclick: () => showCode() }, '코드 보기'), h('button', { class: 'btn small plain px', type: 'button', onclick: () => go('garden') }, '내 정원')];
     const top = h('div', { class: 'plaza-top' }, h('button', { class: 'icon', type: 'button', 'aria-label': '광장으로', title: '광장으로', onclick: () => go('plaza') }, svg('back')), title, many, h('div', { class: 'garden-acts' }, tools)); w.bar.el.classList.add('garden-bar'); const kit = h('div', { class: 'garden-kit', hidden: true }); el.replaceChildren(S.box, top, voice, oops, hud, w.pad.stick, w.pad.more, w.pad.act, w.tray, w.bar.el, kit);
     function startEdit() { if (edit) return; w.halt(); stopCode(); const arts = {}; for (const [k, v] of Object.entries(D.a)) if (!/^코드\d+$/.test(k)) arts[k] = v; D.a = arts; L = [...Q.unpack(D.g)]; Q.paintAll(bg, L); things.length = 0; things.push(...D.i.map(v => Q.thing(D, v)).filter(Boolean)); spots.length = 0; me.path = []; w.stand(); w.busy = 'edit'; el.classList.add('editing'); edit = gardenEdit({ D, w, el, kit, things, hist, bg, get L() { return L; }, set L(v) { L = v; }, snap, title, owner, setSky: () => { sky = D.s.h; wt = D.s.w; }, openCode, end: stopEdit }); }
     function stopEdit() { if (!edit) return; edit.close(); edit = null; el.classList.remove('editing'); kit.hidden = true; w.busy = ''; title.textContent = D.s.n || `${owner}의 정원`; Q.keep(D, true); restart(); if (D.i.length >= 20) award('garden'); S.box.focus({ preventScroll: true }); }
-    many.hidden = true; startCode(); w.enter(); calmDown = weatherOn(S.box, () => 0, () => wt === '없음' ? '없음' : wt); if (first) setTimeout(() => { if (!w.left) say2('내 정원이에요. 꾸미기를 누르면 마음대로 바꿀 수 있어요'); }, 900); else if (!own) setTimeout(() => { if (!w.left && voice.hidden) say2(`${name}에 어서 오세요`); }, 600);
+    many.hidden = true; startCode(); w.enter(); calmDown = weatherOn(S.box, () => 0, () => wt === '없음' ? '없음' : wt); if (first) setTimeout(() => { if (!w.left) say2('내 정원이에요. 꾸미기를 누르면 마음대로 바꿀 수 있어요'); }, 900); else if (!own) setTimeout(() => { if (!w.left && voice.hidden) say2(hid ? '가려 둔 정원이에요. 관리자에게만 보여요' : `${name}에 어서 오세요`); }, 600);
     const api = { w, el, get D() { return D; }, get things() { return things; }, get run() { return run; }, get L() { return L; }, get edit() { return edit; }, get sky() { return sky; }, get weather() { return wt; }, startEdit, stopEdit, openCode, poke, restart, bubbles, voice, leave() { clearTimeout(soon); if (edit) { edit.close(); Q.keep(D, true); } stopCode(); w.leave(); calmDown(); if (own) Q.push(); } }; Q.now = api; return api;
   }
   return { el, keep: true, enter, leave() { left = true; if (P) P.leave(); Garden.now = null; } };
@@ -18967,8 +19125,8 @@ function gardenView(id = '') {
 function gardenList() {
   const box = h('ul', { class: 'mates garden-mates' }), d = dialog(h('h2', {}, '이웃 정원'), h('p', {}, '누르면 그 정원으로 걸어 들어가요. 놀러 온 사람에게는 내 코드도 똑같이 움직여요.'), box, h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); People.open('pal'); } }, '친구를 내 정원으로 부르기'), h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기')));
   function draw() {
-    const all = new Map(), my = Live.me().id, put = (id, v) => { if (id !== my && /^[a-z0-9]{16}$/.test(id) && !(Store.d.hide || {})[id]) all.set(id, { ...(all.get(id) || { n: '이웃', a: 'cat', y: 0, on: false, pal: false }), ...v }); };
-    Town.cached().filter(v => v.y > 0).forEach(v => put(v.id, { n: v.n, a: v.a, l: v.l, y: v.y, t: v.t })); Object.entries(People.pals()).filter(([id]) => People.isPal(id)).forEach(([id, p]) => put(id, { n: p.n, a: p.a, pal: true })); Live.people().forEach(p => put(p.id, { n: p.n, a: p.a, l: p.l, on: true }));
+    const all = new Map(), my = Live.me().id, put = (id, v) => { if (id !== my && /^[a-z0-9]{16}$/.test(id) && !(Store.d.hide || {})[id] && !Guard.has(id, 'g') && !Guard.has(id, 'w')) all.set(id, { ...(all.get(id) || { n: '이웃', a: 'cat', y: 0, on: false, pal: false }), ...v }); };
+    Town.cached().filter(v => v.y > 0).forEach(v => put(v.id, { n: v.n, a: v.a, l: v.l, y: v.y, t: v.t })); Object.entries(People.pals()).filter(([id]) => People.isPal(id)).forEach(([id, p]) => put(id, { n: Guard.name(id, p.n), a: p.a, pal: true })); Live.people().forEach(p => put(p.id, { n: p.n, a: p.a, l: p.l, on: true }));
     const list = [...all].sort(([, a], [, b]) => b.on - a.on || b.pal - a.pal || b.y - a.y || (b.t || 0) - (a.t || 0)).slice(0, 60);
     box.replaceChildren(...(list.length ? list.map(([id, v]) => h('li', { class: 'mate' + (v.pal ? ' pal' : '') }, h('button', { type: 'button', class: 'face', onclick: () => { d.close(); go('garden-' + id); } }, Folk.bust(v.a, v.l), h('span', {}, h('b', {}, h('i', { class: 'dot' + (v.on ? '' : ' off') }), v.n, v.pal ? h('em', {}, '친구') : ''), h('small', {}, v.y ? `놓은 물건 ${v.y}개` : v.on ? '지금 들어와 있어요' : '정원 보러 가기'))))) : [h('li', { class: 'none' }, '아직 정원을 꾸민 이웃이 없어요. 내 정원을 먼저 꾸며 볼까요?')]));
   }
@@ -19050,6 +19208,90 @@ function gardenEdit(E) {
     },
     close() { off = true; void off; S.box.removeEventListener('pointerdown', down, true); S.box.removeEventListener('pointermove', move, true); for (const k of ['pointerup', 'pointercancel']) S.box.removeEventListener(k, up, true); S.box.removeEventListener('contextmenu', menu); removeEventListener('keydown', keys); bar.remove(); tool.remove(); }
   };
+}
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   5-13-2. 관리자 화면 (#admin)
+   규칙이 옛것이면 새 규칙을 붙여 넣는 방법을, 로그인 전이면 로그인 단추를, 주인 탑이면 관리자가 되는 단추를 차례로 보여 준다
+   ═══════════════════════════════════════════════════════════ */
+/* 데이터베이스 규칙 전체. 묶을 때 town-rules.json에서 가져온다 (build.js) */
+const RULES = "{\n  \"rules\": {\n    \"towers\": {\n      \".read\": true,\n      \".indexOn\": [\n        \"t\",\n        \"f\"\n      ],\n      \"$id\": {\n        \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || ((newData.parent().parent().child('keys').child($id).child('t').val() === now) && (!newData.exists() || !root.child('mods').child($id).child('w').exists()))\",\n        \".validate\": \"newData.hasChildren(['n', 'a', 'f', 'q', 't'])\",\n        \"n\": {\n          \".validate\": \"newData.isString() && newData.val().length > 0 && newData.val().length \u003c= 10\"\n        },\n        \"a\": {\n          \".validate\": \"newData.isString() && newData.val().length \u003c= 10\"\n        },\n        \"f\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 99\"\n        },\n        \"q\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 999\"\n        },\n        \"g\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 99\"\n        },\n        \"d\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 9999\"\n        },\n        \"p\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 999\"\n        },\n        \"t\": {\n          \".validate\": \"newData.val() === now\"\n        },\n        \"$other\": {\n          \".validate\": false\n        },\n        \"l\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 400\"\n        },\n        \"y\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 9999\"\n        }\n      }\n    },\n    \"rooms\": {\n      \"$id\": {\n        \".read\": true,\n        \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || ((newData.parent().parent().child('keys').child($id).child('t').val() === now) && (!newData.exists() || !root.child('mods').child($id).child('w').exists()))\",\n        \".validate\": \"newData.isString() && newData.val().length \u003c= 40000\"\n      }\n    },\n    \"flowers\": {\n      \"$id\": {\n        \".read\": true,\n        \"$from\": {\n          \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || (($from !== $id && newData.parent().parent().parent().child('keys').child($from).child('t').val() === now) && (!newData.exists() || !root.child('mods').child($from).child('w').exists()))\",\n          \".validate\": \"newData.isNumber() && newData.val() >= 1 && newData.val() \u003c= 9\"\n        }\n      }\n    },\n    \"keys\": {\n      \"$id\": {\n        \".write\": \"$id.matches(/^[a-z0-9]{16}$/) && newData.exists() && (!data.exists() || data.child('s').val() === newData.child('s').val())\",\n        \".validate\": \"newData.hasChildren(['s', 't'])\",\n        \"s\": {\n          \".validate\": \"newData.isString() && newData.val().length === 32\"\n        },\n        \"t\": {\n          \".validate\": \"newData.val() === now\"\n        },\n        \"$other\": {\n          \".validate\": false\n        }\n      }\n    },\n    \"plaza\": {\n      \"$room\": {\n        \".read\": \"$room.matches(/^r[1-6]$/)\",\n        \"$id\": {\n          \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || (($room.matches(/^r[1-6]$/) && (newData.parent().parent().parent().child('keys').child($id).child('t').val() === now || (!newData.exists() && data.child('t').val() \u003c now - 90000))) && (!newData.exists() || !root.child('mods').child($id).child('w').exists()))\",\n          \".validate\": \"newData.hasChildren(['n', 'a', 'x', 'y', 't'])\",\n          \"n\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n          },\n          \"a\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n          },\n          \"f\": {\n            \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 99\"\n          },\n          \"x\": {\n            \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 2000\"\n          },\n          \"y\": {\n            \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 2000\"\n          },\n          \"d\": {\n            \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 3\"\n          },\n          \"s\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 40\"\n          },\n          \"e\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 10\"\n          },\n          \"k\": {\n            \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 1000000000\"\n          },\n          \"t\": {\n            \".validate\": \"newData.val() === now\"\n          },\n          \"$other\": {\n            \".validate\": false\n          }\n        }\n      }\n    },\n    \"online\": {\n      \".read\": true,\n      \"$id\": {\n        \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || ((newData.parent().parent().child('keys').child($id).child('t').val() === now || (!newData.exists() && data.child('t').val() \u003c now - 90000)) && (!newData.exists() || !root.child('mods').child($id).child('w').exists()))\",\n        \".validate\": \"newData.hasChildren(['n', 'a', 't'])\",\n        \"n\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n        },\n        \"a\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n        },\n        \"f\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 99\"\n        },\n        \"w\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 20\"\n        },\n        \"r\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 24\"\n        },\n        \"l\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 400\"\n        },\n        \"t\": {\n          \".validate\": \"newData.val() === now\"\n        },\n        \"$other\": {\n          \".validate\": false\n        },\n        \"s\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 24\"\n        }\n      }\n    },\n    \"live\": {\n      \"$room\": {\n        \".read\": \"$room.matches(/^(p[1-6]|g[a-z0-9]{16}|t[a-z0-9]{5})$/)\",\n        \"m\": {\n          \"$id\": {\n            \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || ((newData.parent().parent().parent().parent().child('keys').child($id).child('t').val() === now || (!newData.exists() && data.child('t').val() \u003c now - 90000)) && (!newData.exists() || !root.child('mods').child($id).child('w').exists()))\",\n            \".validate\": \"newData.hasChildren(['n', 'a', 't'])\",\n            \"n\": {\n              \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n            },\n            \"a\": {\n              \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n            },\n            \"f\": {\n              \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 99\"\n            },\n            \"l\": {\n              \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 400\"\n            },\n            \"p\": {\n              \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 60\"\n            },\n            \"s\": {\n              \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 60\"\n            },\n            \"e\": {\n              \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 200\"\n            },\n            \"k\": {\n              \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 1000000000\"\n            },\n            \"g\": {\n              \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 2000\"\n            },\n            \"j\": {\n              \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 99999999999999\"\n            },\n            \"t\": {\n              \".validate\": \"newData.val() === now\"\n            },\n            \"$other\": {\n              \".validate\": false\n            }\n          }\n        },\n        \"o\": {\n          \"$key\": {\n            \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || (($key.matches(/^[a-z0-9]{1,12}$/) && ((newData.exists() && newData.parent().parent().parent().parent().child('keys').child(newData.child('by').val()).child('t').val() === now) || (!newData.exists() && (newData.parent().parent().parent().parent().child('keys').child(data.child('by').val()).child('t').val() === now || data.child('t').val() \u003c now - 1800000)))) && (!newData.exists() || !root.child('mods').child(newData.child('by').val()).child('w').exists()))\",\n            \".validate\": \"newData.hasChildren(['v', 'by', 't'])\",\n            \"v\": {\n              \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 8000\"\n            },\n            \"by\": {\n              \".validate\": \"newData.isString() && newData.val().length >= 16 && newData.val().length \u003c= 16\"\n            },\n            \"t\": {\n              \".validate\": \"newData.val() === now\"\n            },\n            \"$other\": {\n              \".validate\": false\n            }\n          }\n        }\n      }\n    },\n    \"lobby\": {\n      \".read\": true,\n      \"$code\": {\n        \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || (($code.matches(/^t[a-z0-9]{5}$/) && ((newData.exists() && newData.parent().parent().child('keys').child(newData.child('by').val()).child('t').val() === now && (!data.exists() || data.child('by').val() === newData.child('by').val() || data.child('t').val() \u003c now - 60000 || !root.child('live').child($code).child('m').child(data.child('by').val()).exists())) || (!newData.exists() && (data.child('t').val() \u003c now - 60000 || newData.parent().parent().child('keys').child(data.child('by').val()).child('t').val() === now)))) && (!newData.exists() || !root.child('mods').child(newData.child('by').val()).child('w').exists()))\",\n        \".validate\": \"newData.hasChildren(['g', 'n', 'by', 't'])\",\n        \"g\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 8\"\n        },\n        \"n\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n        },\n        \"a\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n        },\n        \"c\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 20\"\n        },\n        \"m\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 1 && newData.val() \u003c= 20\"\n        },\n        \"s\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 6\"\n        },\n        \"by\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 16 && newData.val().length \u003c= 16\"\n        },\n        \"t\": {\n          \".validate\": \"newData.val() === now\"\n        },\n        \"$other\": {\n          \".validate\": false\n        }\n      }\n    },\n    \"mail\": {\n      \"$to\": {\n        \".read\": true,\n        \"$from\": {\n          \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || (($from !== $to && (newData.parent().parent().parent().child('keys').child($from).child('t').val() === now || (!newData.exists() && newData.parent().parent().parent().child('keys').child($to).child('t').val() === now))) && (!newData.exists() || !root.child('mods').child($from).child('w').exists()))\",\n          \".validate\": \"newData.hasChildren(['m', 'n', 'a', 't'])\",\n          \"m\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 6\"\n          },\n          \"n\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n          },\n          \"a\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n          },\n          \"v\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 80\"\n          },\n          \"t\": {\n            \".validate\": \"newData.val() === now\"\n          },\n          \"$other\": {\n            \".validate\": false\n          }\n        }\n      }\n    },\n    \"wall\": {\n      \"$week\": {\n        \".read\": \"$week.matches(/^w[0-9]{1,5}$/)\",\n        \".write\": \"(auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()\",\n        \"$cell\": {\n          \".write\": \"$week.matches(/^w[0-9]{1,5}$/) && $cell.matches(/^[0-9]{1,4}$/)\",\n          \".validate\": \"newData.isString() && newData.val().matches(/^[a-z]$/)\"\n        }\n      }\n    },\n    \"beds\": {\n      \".read\": true,\n      \"$slot\": {\n        \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || (($slot.matches(/^[0-9]{1,2}$/) && newData.exists() && newData.parent().parent().child('keys').child(newData.child('by').val()).child('t').val() === now && (!data.exists() || data.child('by').val() === newData.child('by').val() || data.child('t').val() \u003c now - 604800000)) && (!newData.exists() || !root.child('mods').child(newData.child('by').val()).child('w').exists()))\",\n        \".validate\": \"newData.hasChildren(['n', 'a', 'k', 'by', 't'])\",\n        \"n\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n        },\n        \"a\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n        },\n        \"k\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 1 && newData.val() \u003c= 9\"\n        },\n        \"by\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 16 && newData.val().length \u003c= 16\"\n        },\n        \"t\": {\n          \".validate\": \"newData.val() === now || newData.val() === data.val()\"\n        },\n        \"w\": {\n          \"$id\": {\n            \".write\": \"newData.parent().parent().parent().parent().child('keys').child($id).child('t').val() === now && data.parent().parent().exists()\",\n            \".validate\": \"newData.val() === now\"\n          }\n        },\n        \"$other\": {\n          \".validate\": false\n        }\n      }\n    },\n    \"gardens\": {\n      \"$id\": {\n        \".read\": true,\n        \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || ((newData.parent().parent().child('keys').child($id).child('t').val() === now) && (!newData.exists() || !root.child('mods').child($id).child('w').exists()))\",\n        \".validate\": \"newData.isString() && newData.val().length \u003c= 40000\"\n      }\n    },\n    \"duels\": {\n      \".read\": true,\n      \".indexOn\": [\n        \"t\"\n      ],\n      \"$id\": {\n        \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || ((newData.parent().parent().child('keys').child($id).child('t').val() === now) && (!newData.exists() || !root.child('mods').child($id).child('w').exists()))\",\n        \".validate\": \"newData.hasChildren(['c', 'n', 'a', 't'])\",\n        \"c\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 3000\"\n        },\n        \"n\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n        },\n        \"a\": {\n          \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n        },\n        \"f\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 99\"\n        },\n        \"w\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 9999\"\n        },\n        \"t\": {\n          \".validate\": \"newData.val() === now\"\n        },\n        \"$other\": {\n          \".validate\": false\n        }\n      }\n    },\n    \"scores\": {\n      \"$game\": {\n        \".read\": \"$game.matches(/^[a-z]{2,8}$/)\",\n        \".indexOn\": [\n          \"v\"\n        ],\n        \"$id\": {\n          \".write\": \"((auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()) || (($game.matches(/^[a-z]{2,8}$/) && newData.parent().parent().parent().child('keys').child($id).child('t').val() === now) && (!newData.exists() || !root.child('mods').child($id).child('w').exists()))\",\n          \".validate\": \"newData.hasChildren(['n', 'a', 'v', 't'])\",\n          \"n\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n          },\n          \"a\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 1 && newData.val().length \u003c= 10\"\n          },\n          \"v\": {\n            \".validate\": \"newData.isNumber() && newData.val() >= 0 && newData.val() \u003c= 1000000\"\n          },\n          \"t\": {\n            \".validate\": \"newData.val() === now\"\n          },\n          \"$other\": {\n            \".validate\": false\n          }\n        }\n      }\n    },\n    \"saves\": {\n      \"$key\": {\n        \".read\": \"$key.length === 40\",\n        \".write\": \"$key.matches(/^[a-z0-9]{40}$/)\",\n        \".validate\": \"newData.isString() && newData.val().length \u003c= 300000\"\n      }\n    },\n    \"accounts\": {\n      \"$uid\": {\n        \".read\": \"auth != null && auth.uid === $uid\",\n        \".write\": \"auth != null && auth.uid === $uid\",\n        \".validate\": \"newData.hasChildren(['k', 't'])\",\n        \"k\": {\n          \".validate\": \"newData.isString() && newData.val().matches(/^[a-z0-9]{40}$/)\"\n        },\n        \"t\": {\n          \".validate\": \"newData.val() === now\"\n        },\n        \"$other\": {\n          \".validate\": false\n        }\n      }\n    },\n    \"mods\": {\n      \".read\": true,\n      \"$id\": {\n        \".write\": \"$id.matches(/^[a-z0-9]{16}$/) && (auth != null && root.child('admins').child(auth.uid).exists())\",\n        \".validate\": \"newData.hasChildren(['t'])\",\n        \"n\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 1 && newData.val() \u003c= 4294967295\"\n        },\n        \"s\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 1 && newData.val() \u003c= 4294967295\"\n        },\n        \"h\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 1 && newData.val() \u003c= 1\"\n        },\n        \"g\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 1 && newData.val() \u003c= 1\"\n        },\n        \"d\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 1 && newData.val() \u003c= 1\"\n        },\n        \"w\": {\n          \".validate\": \"newData.isNumber() && newData.val() >= 1 && newData.val() \u003c= 1\"\n        },\n        \"t\": {\n          \".validate\": \"newData.val() === now\"\n        },\n        \"$other\": {\n          \".validate\": false\n        }\n      }\n    },\n    \"reports\": {\n      \".read\": \"(auth != null && root.child('admins').child(auth.uid).exists())\",\n      \"$what\": {\n        \".write\": \"(auth != null && root.child('admins').child(auth.uid).exists()) && !newData.exists()\",\n        \"$from\": {\n          \".write\": \"$what.matches(/^[a-z]{2,5}_[a-z0-9]{2,16}$/) && newData.exists() && newData.parent().parent().parent().child('keys').child($from).child('t').val() === now && !root.child('mods').child($from).child('w').exists()\",\n          \".validate\": \"newData.hasChildren(['n', 't'])\",\n          \"n\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 10\"\n          },\n          \"s\": {\n            \".validate\": \"newData.isString() && newData.val().length >= 0 && newData.val().length \u003c= 160\"\n          },\n          \"t\": {\n            \".validate\": \"newData.val() === now\"\n          },\n          \"$other\": {\n            \".validate\": false\n          }\n        }\n      }\n    },\n    \"admins\": {\n      \"$uid\": {\n        \".read\": \"auth != null && auth.uid === $uid\",\n        \".write\": \"auth != null && auth.uid === $uid && (root.child('admins').child($uid).exists() || (!root.child('admins').exists() && newData.exists() && newData.parent().parent().child('keys').child('d5asxs3385jxnirg').child('t').val() === now && root.child('keys').child('d5asxs3385jxnirg').child('t').val() !== now))\",\n        \".validate\": \"newData.hasChildren(['t'])\",\n        \"t\": {\n          \".validate\": \"newData.val() === now\"\n        },\n        \"$other\": {\n          \".validate\": false\n        }\n      }\n    }\n  }\n}\n", RULES_URL = `https://console.firebase.google.com/project/${FIREBASE.projectId}/database/${FIREBASE.projectId}-default-rtdb/rules`;
+const countBy = list => { const m = new Map(); for (const k of list) m.set(k, (m.get(k) || 0) + 1); return [...m]; };
+
+/* 한 사람에게 들어온 신고를 새것부터 */
+const reportsOf = id => Object.entries(Guard.reports).filter(([k]) => Guard.keyOf(k).id === id).flatMap(([k, o]) => Object.entries(o || {}).filter(([, v]) => v && typeof v === 'object').map(([from, v]) => ({ what: Guard.keyOf(k).what, from, n: String(v.n || ''), s: Say.clean(String(v.s || ''), 160), t: Number(v.t) || 0 }))).sort((a, b) => b.t - a.t);
+
+/* ── 한 사람 다루기 ── 어디에서든 부를 수 있다 */
+function adminCard(id) {
+  const box = h('div', { class: 'case' }), d = dialog(box), mine = id === (Store.d.me || {}).id; let T = null, got = false, busy = false, say = ''; d.classList.add('wide-dlg');
+  const draw = () => {
+    if (!d.open) return; const o = Live.raw(id), F = Guard.of(id), R = reportsOf(id), raw = (o && o.n) || (T && T.n) || (R[0] && R[0].n) || '', n = Guard.plain(raw, '이름 없는 이웃'), w = Guard.wordOf(o && o.s), nameOn = !!F.n && F.n === Guard.mark(n), wordOn = !!F.s && F.s === Guard.mark(w), a = (o || T || {}).a, at = o ? People.whereOf(String(o.w || '')) : T ? `마지막으로 쌓은 때: ${agoOf(Number(T.t) || 0)}` : got ? '마을에 탑이 없어요' : '찾는 중이에요…';
+    async function set(f, more) { if (busy) return; busy = true; say = ''; draw(); const v = { ...Guard.of(id) }; /* 이름이나 한마디를 이미 바꾼 사람의 옛 지문은 버린다 */ if (!nameOn) delete v.n; if (!wordOn) delete v.s; f(v); try { await Guard.put(id, v); if (more) await more(); Sound.met(3); } catch { say = '바꾸지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; Sound.oops(); } busy = false; draw(); }
+    const flip = (k, label, on, val = 1) => h('button', { type: 'button', disabled: busy, 'aria-pressed': String(on), onclick: () => set(v => { if (on) delete v[k]; else v[k] = val; }) }, on ? `${label} 가렸어요` : label), go3 = to => { d.close(); go(to); };
+    const wipe = () => { const g = dialog(h('h2', {}, `${n}님의 것을 서버에서 지울까요?`), h('p', {}, '탑, 꾸민 방, 정원, 대결 코드, 점수가 사라지고 되돌릴 수 없어요.'), h('p', {}, '이 사람이 다시 들어오면 새로 올라올 수 있어요. 못 올리게 하려면 ‘함께하기 막기’도 눌러 주세요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: () => g.close() }, '그대로 두기'), h('button', { class: 'btn plain px', type: 'button', onclick: async () => { g.close(); busy = true; draw(); try { await Guard.erase(id); T = null; say = '서버에서 지웠어요.'; } catch { say = '지우지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } busy = false; draw(); } }, '지우기'))); };
+    box.replaceChildren(h('div', { class: 'mate-card' }, Folk.bust(Town.ANIMALS.some(x => x[0] === a) ? a : 'cat', Look.read((o || T || {}).l)), h('div', {}, h('h2', {}, n, mine ? h('small', {}, ' 나') : ''), h('p', { class: 'state' }, h('i', { class: 'dot' + (o ? '' : ' off') }), at), w ? h('p', { class: 'word' }, `“${w}”`) : '', h('p', { class: 'small-print' }, [T ? `${clamp(Math.floor(T.f) || 0, 0, FLOORS.length)}층까지 지었어요` : '', nameOn ? `다른 사람에게는 ‘${Guard.cover(id)}’로 보여요` : ''].filter(Boolean).join('. ')))),
+      R.length ? h('div', {}, h('p', { class: 'label' }, `신고 ${R.length}건`), h('ul', { class: 'told' }, R.slice(0, 12).map(v => h('li', {}, h('b', {}, Guard.WHY[v.what] || '그 밖의 신고'), v.s ? h('span', {}, v.s) : '', h('small', {}, `${agoOf(v.t)}${v.n && Guard.plain(v.n) !== n ? `, 그때 이름은 ‘${Guard.plain(v.n)}’` : ''}, 보낸 사람 ${Guard.cover(v.from)}`))), R.length > 12 ? h('li', {}, h('small', {}, `그 밖에 ${R.length - 12}건`)) : '')) : '',
+      h('div', { class: 'go wrap' }, T ? h('button', { class: 'btn plain small px', type: 'button', onclick: () => go3('visit-' + id) }, '탑 보기') : '', h('button', { class: 'btn plain small px', type: 'button', onclick: () => go3('garden-' + id) }, '정원 보기')),
+      mine ? h('p', { class: 'small-print' }, '내 탑이라서 가리거나 막을 수 없어요.') : h('div', {}, h('p', { class: 'label' }, '모두에게서 가리기'), h('div', { class: 'seg flags' }, flip('n', '이름', nameOn, Guard.mark(n)), w || wordOn ? flip('s', '한마디', wordOn, Guard.mark(w)) : '', flip('h', '꾸민 방', !!F.h), flip('g', '정원', !!F.g), flip('d', '대결 코드', !!F.d)), h('p', { class: 'small-print' }, '이름과 한마디는 본인이 다른 것으로 바꾸면 저절로 다시 보여요. 나머지는 다시 누르면 보여요.')),
+      mine ? '' : h('div', { class: 'ban' + (F.w ? ' on' : '') }, h('p', {}, h('b', {}, F.w ? '함께하기를 막은 사람이에요' : '함께하기 막기'), h('span', {}, '막으면 탑과 정원이 모두에게서 사라지고, 광장이나 마을에 들어올 수 없어요. 미션은 그대로 할 수 있어요.')), h('button', { class: 'btn plain small px', type: 'button', disabled: busy, onclick: () => set(v => { if (F.w) delete v.w; else v.w = 1; }, F.w ? null : () => Guard.kick(id)) }, F.w ? '풀어 주기' : '막기')),
+      h('p', { class: 'small-print', role: 'status' }, say), h('div', { class: 'go wrap' }, R.length ? h('button', { class: 'btn px', type: 'button', disabled: busy, onclick: async () => { busy = true; draw(); try { await Guard.close(id); d.close(); toast(h('b', {}, '신고를 정리했어요'), h('span', {}, '목록에서 사라졌어요')); return; } catch { say = '정리하지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } busy = false; draw(); } }, '다 봤어요, 신고 정리하기') : '', h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기'), mine ? '' : h('button', { class: 'link', type: 'button', disabled: busy, onclick: wipe }, '서버에서 지우기')));
+  };
+  const off = Guard.hear(draw); d.off = off; draw(); Town.call(`towers/${id}.json`).then(t => { T = t && typeof t === 'object' ? t : null; }, () => {}).then(() => { got = true; draw(); }); return d;
+}
+
+function adminView() {
+  const box = h('div', { class: 'admin' }); let gone = false, off = null, towers = null, find = '', wallOn = false;
+  const page = (...kids) => box.replaceChildren(h('h1', {}, '관리자 화면'), ...kids), lead = t => h('p', { class: 'lead', role: 'status' }, t), btn = (t, f, plain) => h('button', { class: 'btn px' + (plain ? ' plain' : ''), type: 'button', onclick: f }, t), mineId = () => (Store.d.me || {}).id, owner = () => mineId() === Guard.OWNER;
+  const no = () => page(lead('관리자만 들어올 수 있는 화면이에요.'), h('div', { class: 'go' }, btn('탑으로 돌아가기', () => go(''))), h('p', { class: 'small-print' }, `이 기기의 탑 번호: ${mineId() || '아직 없어요'}`));
+
+  async function open() {
+    if (off) { off(); off = null; } page(lead('확인하는 중이에요…')); if (!Town.on) { no(); return; } await Guard.load(); if (gone) return;
+    if (Guard.on === false) { if (owner() || Store.d.set.boss) setup(); else no(); return; } if (Guard.on !== true) { lost(); return; }
+    const s = await Guard.check(); if (gone) return; if (s === 'fail') { lost(); return; } if (s === 'out') { const el = Login.box(true); page(lead('관리자 구글 계정으로 로그인해 주세요.'), el, owner() ? h('p', { class: 'small-print' }, '이 기기에는 주인 탑이 있어요. 로그인하면 이 화면이 다시 열리고, 그때 관리자로 등록할 수 있어요.') : ''); return; }
+    if (s === 'no') { if (owner()) enroll(); else { no(); box.append(h('p', { class: 'small-print' }, `로그인한 계정 번호: ${Guard.uid}`)); } return; }
+    page(lead('들어가는 중이에요…')); await Live.ready(); if (gone) return; main();
+  }
+  const lost = () => page(lead('서버에 물어보지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'), h('div', { class: 'go' }, btn('다시 해 보기', () => { Guard.again().then(() => { if (!gone) open(); }); })));
+
+  /* ── 처음 준비 ── */
+  function setup() {
+    const say = h('p', { class: 'small-print', role: 'status' });
+    page(lead('신고와 가리기를 쓰려면 데이터베이스 규칙을 새것으로 바꿔야 해요. 한 번만 하면 돼요.'), h('ol', { class: 'steps3' },
+      h('li', {}, h('p', {}, '새 규칙을 복사해요.'), btn('새 규칙 복사하기', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(RULES); b.textContent = '복사했어요'; } catch { const t = h('textarea', { readOnly: true, rows: 6, 'aria-label': '새 규칙' }); t.value = RULES; b.replaceWith(t); t.select(); say.textContent = '칸 안의 글을 모두 골라서 복사해 주세요.'; } })),
+      h('li', {}, h('p', {}, 'Firebase의 규칙 화면에서 있던 글을 모두 지우고, 복사한 것을 붙여 넣어요. 위쪽에 나타나는 파란 단추를 누르면 저장돼요.'), h('a', { class: 'btn plain px', href: RULES_URL, target: '_blank', rel: 'noopener' }, 'Firebase 규칙 화면 열기')),
+      h('li', {}, h('p', {}, '저장했으면 여기로 돌아와서 확인해요.'), btn('바꿨어요, 확인하기', async () => { say.textContent = '확인하는 중이에요…'; await Guard.again(); if (gone) return; if (Guard.on) open(); else say.textContent = '아직 옛 규칙이에요. 저장했는지 보고 몇 초 뒤에 다시 눌러 주세요.'; }, true))), say);
+  }
+  function enroll() {
+    const say = h('p', { class: 'small-print', role: 'status' });
+    page(lead('이 기기에 주인 탑이 있어요. 지금 로그인한 구글 계정을 관리자로 등록할까요?'), h('p', {}, '등록하면 이 계정으로 로그인한 어느 기기에서든 관리자 화면을 쓸 수 있어요. 관리자는 한 사람만 될 수 있어요.'), h('div', { class: 'go' }, btn('이 계정을 관리자로 등록하기', async e => { const b = e.currentTarget; b.disabled = true; say.textContent = '등록하는 중이에요…'; await Live.ready(); let s = ''; try { s = await Guard.claim(); } catch { /* 아래에서 알려 준다 */ } if (gone) return; if (s === 'yes') { Sound.fanfare(); open(); return; } b.disabled = false; say.textContent = '등록하지 못했어요. 이미 다른 계정이 관리자일 수 있어요. 그 계정으로 로그인하거나, Firebase 데이터 화면에서 admins를 지우고 다시 눌러 주세요.'; Sound.oops(); })), say);
+  }
+
+  /* ── 관리자 일 ── */
+  function main() {
+    const list = h('ul', { class: 'mates' }), kept = h('ul', { class: 'mates' }), found = h('ul', { class: 'mates' }), head = h('h2', {}, '신고'), head2 = h('h2', {}, '가린 이웃'), wallBox = h('div', { class: 'wall-case' }), pic = canvas(Toys.WW * 6, Toys.WH * 6, { class: 'wall-pic' }), say = h('p', { class: 'small-print', role: 'status' });
+    const q = h('input', { id: 'admin-find', type: 'search', placeholder: '이름이나 탑 번호', 'aria-label': '이웃 찾기', autocomplete: 'off', oninput: () => { find = q.value.trim(); drawFound(); } });
+    const person = id => { const o = Live.raw(id), t = (towers || {})[id], r = reportsOf(id)[0]; return { id, o, t, n: Guard.plain((o && o.n) || (t && t.n) || (r && r.n), '이름 없는 이웃'), a: (o || t || {}).a, l: (o || t || {}).l }; };
+    const row = (id, sub, n) => { const p = person(id), kind = Town.ANIMALS.some(x => x[0] === p.a) ? p.a : 'cat'; return h('li', { class: 'mate' }, h('button', { type: 'button', class: 'face', onclick: () => adminCard(id) }, Folk.bust(kind, Look.read(p.l)), h('span', {}, h('b', {}, h('i', { class: 'dot' + (p.o ? '' : ' off') }), p.n, n ? h('em', {}, `신고 ${n}`) : ''), h('small', {}, sub)))); };
+    const hidOf = F => [F.w && '함께하기 막음', F.n && '이름', F.s && '한마디', F.h && '꾸민 방', F.g && '정원', F.d && '대결 코드'].filter(Boolean).join(', ');
+    function drawFound() {
+      const t = find.toLowerCase(), all = new Set([...Object.keys(towers || {}), ...Live.people().map(p => p.id)]), hit = [...all].map(person).filter(p => t && (p.n.toLowerCase().includes(t) || p.id.startsWith(t))).slice(0, 30);
+      found.replaceChildren(...(t ? hit.length ? hit.map(p => row(p.id, p.t ? `${clamp(Math.floor(p.t.f) || 0, 0, FLOORS.length)}층, ${agoOf(Number(p.t.t) || 0)}` : '지금 들어와 있어요')) : [h('li', {}, h('p', { class: 'lead' }, '찾는 이웃이 없어요.'))] : []));
+    }
+    function drawWall() {
+      const R = Object.keys(Guard.reports).filter(k => Guard.keyOf(k).what === 'wall').flatMap(k => reportsOf(Guard.keyOf(k).id)), g = pic.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(Toys.Wall.pic, 0, 0, pic.width, pic.height);
+      wallBox.replaceChildren(h('h2', {}, '이번 주 벽화', R.length ? h('em', {}, `신고 ${R.length}`) : ''), R.length ? h('ul', { class: 'told' }, R.slice(0, 8).map(v => h('li', {}, h('span', {}, v.s || '덧붙인 말은 없어요.'), h('small', {}, `${agoOf(v.t)}, 보낸 사람 ${Guard.cover(v.from)}`)))) : '', pic, h('div', { class: 'go wrap' }, btn('벽화 모두 지우기', () => { const d = dialog(h('h2', {}, '벽화를 모두 지울까요?'), h('p', {}, '이번 주에 그린 그림이 모두에게서 사라지고, 되돌릴 수 없어요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: () => d.close() }, '그대로 두기'), h('button', { class: 'btn plain px', type: 'button', onclick: async () => { d.close(); try { await Live.post({ ['wall/' + Toys.week()]: null }); say.textContent = '벽화를 지웠어요.'; } catch { say.textContent = '벽화를 지우지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } } }, '모두 지우기'))); }, true), R.length ? btn('벽화 신고 정리하기', async () => { try { await Live.post(Object.fromEntries(Object.keys(Guard.reports).filter(k => Guard.keyOf(k).what === 'wall').map(k => ['reports/' + k, null]))); } catch { say.textContent = '정리하지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } }) : ''));
+    }
+    function draw() {
+      if (gone) return; if (!Guard.boss) { open(); return; } const by = new Map(); for (const k of Object.keys(Guard.reports)) { const { what, id } = Guard.keyOf(k); if (what !== 'wall') by.set(id, reportsOf(id)); } const ids = [...by].filter(([, r]) => r.length).sort(([, x], [, y]) => y[0].t - x[0].t), hid = Object.entries(Guard.all).filter(([, F]) => Guard.FLAGS.some(k => F[k])).sort(([, x], [, y]) => (y.t || 0) - (x.t || 0));
+      head.textContent = ids.length ? `신고 받은 이웃 ${ids.length}명` : '신고'; list.replaceChildren(...(ids.length ? ids.map(([id, r]) => row(id, `${countBy(r.map(v => Guard.WHY[v.what] || '그 밖의 신고')).map(([t, n]) => n > 1 ? `${t} ${n}번` : t).join(', ')}, ${agoOf(r[0].t)}`, r.length)) : [h('li', {}, h('p', { class: 'lead' }, '새 신고가 없어요.'))]));
+      head2.textContent = hid.length ? `가린 이웃 ${hid.length}명` : '가린 이웃'; kept.replaceChildren(...(hid.length ? hid.map(([id, F]) => row(id, hidOf(F), reportsOf(id).length)) : [h('li', {}, h('p', { class: 'lead' }, '가린 이웃이 없어요.'))])); drawFound(); drawWall(); Guard.seen();
+    }
+    page(lead('신고를 보고, 나쁜 이름이나 방, 정원을 모두에게서 가릴 수 있어요. 이웃을 누르면 할 수 있는 일이 나와요.'), h('section', {}, head, list), h('section', {}, head2, kept), h('section', {}, h('h2', {}, '이웃 찾기'), q, found), h('section', {}, wallBox), say, h('button', { class: 'link', type: 'button', onclick: () => { const d = dialog(h('h2', {}, '관리자를 그만둘까요?'), h('p', {}, '이 계정으로는 관리자 화면을 쓸 수 없게 돼요. 주인 탑이 있는 기기에서 다시 등록할 수 있어요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: () => d.close() }, '계속하기'), h('button', { class: 'btn plain px', type: 'button', onclick: async () => { d.close(); try { await Guard.resign(); } catch { say.textContent = '그만두지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } } }, '그만두기'))); } }, '관리자 그만두기'));
+    let soon = 0; const later = () => { clearTimeout(soon); soon = setTimeout(draw, 60); }, stops = [Guard.hear(later), Live.hear(k => { if (k === 'online') later(); }), Toys.Wall.hear(() => { clearTimeout(drawWall.t); drawWall.t = setTimeout(() => { if (!gone) drawWall(); }, 80); })]; off = () => { stops.forEach(f => f()); clearTimeout(soon); if (wallOn) Toys.Wall.stop(); }; if (!Toys.Wall.on) { Toys.Wall.watch(); wallOn = true; } draw();
+    Town.call('towers.json?orderBy=%22t%22&limitToLast=400').then(o => { towers = Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v && typeof v === 'object')); if (!gone) draw(); }, () => {});
+  }
+  return { el: h('div', { class: 'page' }, box), keep: true, enter: open, leave() { gone = true; if (off) off(); } };
 }
 </script>
 <script>
@@ -20139,7 +20381,7 @@ function recordView() {
   const open = h('input', { type: 'checkbox', id: 'open', onchange: e => { d.set.open = e.target.checked; Store.save(); } }); open.checked = d.set.open;
   const wipe = h('button', { class: 'btn plain small px', onclick: () => { const g = dialog(h('h2', {}, '처음부터 다시 할까요?'), h('p', {}, '쌓은 층, 카드, 업적이 모두 사라져요. 지금 기록은 아래 ‘기록 백업’에 복사해 둘게요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', onclick: () => g.close() }, '그대로 두기'), h('button', { class: 'btn plain px', onclick: () => { Store.reset(); g.close(); go(''); } }, '모두 지우기'))); } }, '처음부터 다시');
   return {
-    el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `직급: ${Store.rank()}`), h('p', { class: 'lead' }, '구역을 하나 끝낼 때마다 직급이 올라가요.'), Login.box(),
+    el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `직급: ${Store.rank()}`), h('p', { class: 'lead' }, '구역을 하나 끝낼 때마다 직급이 올라가요.'), Login.box(), Town.on && (d.set.boss || (d.me || {}).id === Guard.OWNER) ? h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => go('admin') }, '관리자 화면')) : '',
       h('dl', { class: 'nums big' }, [['쌓은 층', `${Store.count()}층`], ['내 손으로 쓴 코드', `${s.lines}줄`], ['실행한 횟수', `${s.runs}번`], ['고친 에러', `${s.fixed}번`], ['연속 출근', `${Store.streak()}일`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
       h('h2', {}, '최근 4주 출근부'), h('ol', { class: 'cal' }, days.map(t => { const k = dayKey(t), x = new Date(t); return h('li', { class: 'stamp' + (on.has(k) ? ' on' : ''), title: `${x.getMonth() + 1}월 ${x.getDate()}일${on.has(k) ? ' 출근' : ''}` }, on.has(k) ? '출' : String(x.getDate())); })),
       h('h2', {}, `업적 ${Object.keys(d.badges).length} / ${BADGES.length}`),
@@ -20227,6 +20469,7 @@ function render() {
   else if (/^visit-[a-z0-9]{16}$/.test(key) && Town.on) view = visitView(key.slice(6));
   else if (key === 'cards') view = cardsView();
   else if (key === 'record') view = recordView();
+  else if (key === 'admin') view = adminView();
   else if (key === 'workshop') view = workshopView();
   else if (proj && (view = projectView(proj[1]))) { /* 열었다 */ }
   else if (key === 'studio' || proj) view = studioView();
@@ -20234,7 +20477,7 @@ function render() {
   else if (/^review(-\d+)?$/.test(key)) view = Review.view({ only: +key.slice(7) || 0 });
   else if (key === 'game' && Store.floor('f30')) view = gameView();
   else { view = towerView(); if (no) toast(h('b', {}, '아직 공사 전이에요'), h('span', {}, '아래층부터 차례로 올려 주세요.')); }
-  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : /^(duel|maze|arcade|closet|garden|play)/.test(key) ? 'plaza' : ['asks', 'plaza', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'game' ? null : '', view.bar);
+  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : /^(duel|maze|arcade|closet|garden|play)/.test(key) ? 'plaza' : ['asks', 'plaza', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'admin' ? 'record' : key === 'game' ? null : '', view.bar);
   const song = view.bar ? view.bar.F.zone : FLOORS[Math.min(Store.next(), FLOORS.length) - 1].zone;
   if (view.bar && view.bar.F.music) Music.scene(song, 'off'); // 음악실에서는 학습자의 곡만 들리게
   else if (view.el.classList.contains('arcade') || /^(duel|arcade|play-)/.test(key)) Music.scene(SONGS.length - 1, 'arcade');
@@ -20248,8 +20491,8 @@ function start(saved) {
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   /* 전에 놀던 사람에게 새로 생긴 것을 한 번만 알려 준다 */
-  const NEWS = '2701'; if (!Store.count()) Store.d.set.saw = NEWS; else if (Store.d.set.saw !== NEWS) setTimeout(() => { if (!view || view.bar || document.querySelector('dialog[open]')) return; Store.d.set.saw = NEWS; Store.save(); notice({ pic: Folk.bust('beaver', null), title: '새로 생긴 것이 있어요', text: '내 정원, 친구와 같이 하는 게임 네 가지, 옷장, 온라인 친구', acts: [['광장으로 가기', () => go('plaza')], ['나중에', null]], ms: 18000 }); }, 2600);
-  render(); Touch.show(); Vault.later(1500); Vault.sync(); if (Town.on) setTimeout(Live.start, 1200); if (Store.count()) Backup.stay();
+  const NEWS = '2701b'; if (!Store.count()) Store.d.set.saw = NEWS; else if (Store.d.set.saw !== NEWS) setTimeout(() => { if (!view || view.bar || document.querySelector('dialog[open]')) return; Store.d.set.saw = NEWS; Store.save(); notice({ pic: Folk.bust('beaver', null), title: '새로 생긴 것이 있어요', text: '미션을 풀면 함께 자라는 펫, 친구와 같은 문제를 동시에 푸는 코딩 달리기', acts: [['펫 만나기', () => go('pet')], ['나중에', null]], ms: 18000 }); }, 2600);
+  render(); Touch.show(); Vault.later(1500); Vault.sync(); if (Town.on) { Guard.start(); setTimeout(Live.start, 1200); } if (Store.count()) Backup.stay();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ d: Store.d, drafts: Store.drafts }));

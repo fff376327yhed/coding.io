@@ -9,11 +9,14 @@ const swap = (s, a, b) => { if (!a || s.split(a).length !== 2) throw new Error('
 const inScript = s => s.replace(/<!--/g, '<\\!--').trimEnd();
 
 let page = read('src/index.template.html');
-for (const f of ['style.css', 'engine.js', 'world.js', 'web.js', 'lessons.js', 'web-lessons.js', 'requests.js', 'web-requests.js', 'easy.js', 'reader.js', 'scenes.js', 'pet-art.js', 'looks.js', 'items.js', 'deco.js', 'life.js', 'guide.js', 'town.js', 'backup.js', 'studio.js', 'room.js', 'review.js', 'race-bank.js', 'walk.js', 'plaza-map.js', 'place.js', 'pet.js', 'pet-view.js', 'plaza.js', 'net.js', 'live.js', 'people.js', 'closet.js', 'toys.js', 'folks.js', 'duel.js', 'duel-view.js', 'maze.js', 'arcade.js', 'party.js', 'play-race.js', 'play-arena.js', 'play-quiz.js', 'play-draw.js', 'garden.js', 'garden-view.js', 'app.js']) {
+for (const f of ['style.css', 'engine.js', 'world.js', 'web.js', 'lessons.js', 'web-lessons.js', 'requests.js', 'web-requests.js', 'easy.js', 'reader.js', 'scenes.js', 'pet-art.js', 'looks.js', 'items.js', 'deco.js', 'life.js', 'guide.js', 'town.js', 'backup.js', 'studio.js', 'room.js', 'review.js', 'race-bank.js', 'walk.js', 'plaza-map.js', 'place.js', 'pet.js', 'pet-view.js', 'plaza.js', 'net.js', 'live.js', 'people.js', 'guard.js', 'closet.js', 'toys.js', 'folks.js', 'duel.js', 'duel-view.js', 'maze.js', 'arcade.js', 'party.js', 'play-race.js', 'play-arena.js', 'play-quiz.js', 'play-draw.js', 'garden.js', 'garden-view.js', 'guard-view.js', 'app.js']) {
   const body = read('src/' + f).replace(/^if \(typeof module !== 'undefined'\).*\n?/gm, '');
   if (/<\/script/i.test(body)) throw new Error(f + ' 안에 </script>가 있음');
   page = page.replace(`/*{{${f}}}*/`, () => inScript(body));
 }
+
+/* 관리자 화면에서 복사할 데이터베이스 규칙 */
+page = swap(page, "'__TOWN_RULES__'", JSON.stringify(read('town-rules.json')).replace(/</g, '\\u003c'));
 
 /* 사이트가 바뀌었는지 알아보는 도장: 내용이 같으면 도장도 같다 */
 page = page.replace('__BUILD__', crypto.createHash('sha1').update(page).digest('hex').slice(0, 10));

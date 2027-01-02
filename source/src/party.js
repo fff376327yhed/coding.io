@@ -11,7 +11,7 @@ const Party = (() => {
   const safe = s => { try { const o = JSON.parse(s); return o && typeof o === 'object' ? o : {}; } catch { return {}; } }, kindOf2 = a => Town.ANIMALS.some(x => x[0] === a) ? a : 'cat';
 
   /* ── 열려 있는 방 ── */
-  const rooms = () => Object.entries(all).filter(([c, v]) => v && /^t[a-z0-9]{5}$/.test(c) && GAMES[v.g] && Live.time() - (Number(v.t) || 0) < LATE).map(([code, v]) => ({ code, g: v.g, n: Town.soft(String(v.n || '이웃').slice(0, 10)), a: kindOf2(v.a), c: clamp(Math.round(v.c) || 1, 1, 20), m: clamp(Math.round(v.m) || MAX, 1, 20), s: v.s === 'play' ? 'play' : 'wait' })).sort((a, b) => (a.s === 'play') - (b.s === 'play') || b.c - a.c);
+  const rooms = () => Object.entries(all).filter(([c, v]) => v && /^t[a-z0-9]{5}$/.test(c) && GAMES[v.g] && Live.time() - (Number(v.t) || 0) < LATE).map(([code, v]) => ({ code, g: v.g, n: Guard.name(String(v.by || ''), v.n), a: kindOf2(v.a), c: clamp(Math.round(v.c) || 1, 1, 20), m: clamp(Math.round(v.m) || MAX, 1, 20), s: v.s === 'play' ? 'play' : 'wait' })).sort((a, b) => (a.s === 'play') - (b.s === 'play') || b.c - a.c);
   const tell = () => ears.forEach(f => f());
   /* 보고 있는 화면이 있을 때만 목록을 받는다 */
   function watch(f) { ears.add(f); if (!off) { off = () => {}; Live.ready().then(ok => { if (ok && ears.size) { all = {}; const stop = Live.each('lobby', (k, v) => { if (v) all[k] = v; else delete all[k]; tell(); }), beat = setInterval(tell, 15000); off = () => { stop(); clearInterval(beat); }; tell(); } else off = null; }); } return () => { ears.delete(f); if (!ears.size && off) { off(); off = null; } }; }

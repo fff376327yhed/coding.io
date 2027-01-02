@@ -13,7 +13,7 @@ const Arcade = (() => {
   /* 점수판 */
   const board = {
     async put(k, v) { const m = P.who(); if (!Town.on || !m) return; try { await Town.keyed({ [`scores/${k}/${m.id}`]: { n: m.name, a: m.animal, v, t: { '.sv': 'timestamp' } } }); } catch { /* 점수판이 아직 없음 */ } },
-    async get(k) { try { const o = await Town.call(`scores/${k}.json?orderBy=%22v%22&limitToLast=10`); return Object.entries(o || {}).filter(([id, v]) => v && !(Store.d.hide || {})[id]).map(([id, v]) => ({ id, n: Town.soft(String(v.n || '이웃').slice(0, 10)), a: Town.ANIMALS.some(x => x[0] === v.a) ? v.a : 'cat', v: clamp(Math.floor(v.v) || 0, 0, 1e6) })).sort((a, b) => b.v - a.v); } catch { return null; } }
+    async get(k) { try { const o = await Town.call(`scores/${k}.json?orderBy=%22v%22&limitToLast=10`); return Object.entries(o || {}).filter(([id, v]) => v && !(Store.d.hide || {})[id] && !Guard.has(id, 'w')).map(([id, v]) => ({ id, n: Guard.name(id, v.n), a: Town.ANIMALS.some(x => x[0] === v.a) ? v.a : 'cat', v: clamp(Math.floor(v.v) || 0, 0, 1e6) })).sort((a, b) => b.v - a.v); } catch { return null; } }
   };
   /* 한 판이 끝났을 때 */
   function over(k, v) { const was = P.best(k), fresh = v > was; P.best(k, v); P.did('game'); Store.attend(); Store.save(); if (fresh && v > 0) board.put(k, v); award('arcade'); if (k === 'tag' && v >= 60 && was < 60) toast(h('b', {}, '60초를 버텼어요'), h('span', {}, '꾸미기 물건 유령이 열렸어요')); return fresh; }

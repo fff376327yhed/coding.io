@@ -23,11 +23,17 @@ const People = (() => {
   function accept(id) { const v = asks[id]; if (!v) return; delete asks[id]; put(id, { n: v.n, a: v.a, s: 1 }); Live.mail(id, 'yes'); Live.unmail(id); cheer(v); draw(); }
   function cheer(v) { Sound.fanfare(); Fx.burst([innerWidth / 2, innerHeight / 3], 24, ['하트', '별', '꽃']); toast(Folk.still(v.a, 0), h('b', {}, `${v.n}님과 친구가 됐어요`), h('span', {}, '온라인이면 목록 맨 위에 보여요')); award('friend'); }
   function drop(id) { put(id, { s: 0 }); Live.mail(id, 'bye'); }
+  /* 이 사람 안 보기: 목록과 방에서 바로 사라진다 */
+  function hide(p) { const n = p.n || p.name || ''; if (isPal(p.id)) drop(p.id); Town.hide(p.id, n); Live.forget(p.id); draw(); toast(h('b', {}, '이 이웃을 가렸어요'), h('span', {}, '내 화면에는 더 나오지 않아요')); }
+  function hiddenList() {
+    const box = h('ul', { class: 'mates' }), d = dialog(h('h2', {}, '가린 이웃'), h('p', {}, '다시 보기를 누르면 마을과 광장에 다시 나와요.'), box, h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기')));
+    const show = () => { const list = Object.entries(Store.d.hide || {}).filter(([, v]) => v); box.replaceChildren(...(list.length ? list.map(([id, v]) => h('li', { class: 'mate' }, h('b', { class: 'far-name' }, typeof v === 'string' ? Guard.name(id, v) : `이웃 ${id.slice(0, 3)}`), h('button', { class: 'btn small plain px', type: 'button', onclick: () => { Town.show(id); show(); draw(true); } }, '다시 보기'))) : [h('li', {}, h('p', { class: 'lead' }, '가린 이웃이 없어요.'))])); }; show(); return d;
+  }
 
   /* ── 우체통에 온 것 ── */
   const KIND = new Set(Town.ANIMALS.map(a => a[0]));
   function receive(id, raw) {
-    if (!/^[a-z0-9]{16}$/.test(id) || (Store.d.hide || {})[id]) { Live.unmail(id); return; } const v = { id, m: String(raw.m), n: Town.soft(String(raw.n || '이웃').slice(0, 10)), a: KIND.has(raw.a) ? raw.a : 'cat', v: String(raw.v || '').slice(0, 80), t: Number(raw.t) || 0 }, old = pals()[id], key = id + v.t;
+    if (!/^[a-z0-9]{16}$/.test(id) || (Store.d.hide || {})[id]) { Live.unmail(id); return; } const v = { id, m: String(raw.m), n: Guard.name(id, raw.n), a: KIND.has(raw.a) ? raw.a : 'cat', v: String(raw.v || '').slice(0, 80), t: Number(raw.t) || 0 }, old = pals()[id], key = id + v.t;
     /* 신청해 둔 사람에게서 무엇이든 오면 받아 준 것이다 */
     if (old && old.s === 2 && /^(yes|hi|gift|call|ask)$/.test(v.m)) { put(id, { n: v.n, a: v.a, s: 1 }); cheer(v); if (/^(yes|ask)$/.test(v.m)) { Live.unmail(id); if (v.m === 'ask') Live.mail(id, 'yes'); return; } }
     if (v.m === 'ask') { if (isPal(id)) { Live.mail(id, 'yes'); Live.unmail(id); return; } const first = !asks[id]; asks[id] = v; draw(); if (first) notice({ pic: face(v), title: `${v.n}님이 친구가 되고 싶대요`, acts: [['받기', () => accept(id)], ['나중에', null]], ms: 14000 }); return; }
@@ -43,10 +49,11 @@ const People = (() => {
   async function call(p) { const at = here() || 'plaza:' + Live.plaza(), ok = await Live.mail(p.id, 'call', at); toast(Folk.still(p.a), h('b', {}, ok ? `${p.n}님을 불렀어요` : '부르지 못했어요'), h('span', {}, ok ? (here() ? '곧 올지도 몰라요' : '광장에서 기다려 보세요') : '잠시 뒤에 다시 눌러 주세요')); if (ok && !here()) go('plaza'); }
 
   /* ── 한 사람 카드 ── */
-  function card(p, tower = Town.cached().some(c => c.id === p.id)) {
+  /* first: 신고할 때 미리 골라 둘 까닭, then: 이 사람을 가렸을 때 할 일 */
+  function card(p, { tower = Town.cached().some(c => c.id === p.id), first = '', then = null } = {}) {
     const on = Live.find(p.id), me = p.id === (Store.d.me || {}).id, d = dialog(h('div', { class: 'mate-card' }, Folk.bust(p.a, on ? on.l : p.l), h('div', {}, h('h2', {}, p.n, me ? h('small', {}, ' 나') : ''), h('p', { class: 'state' }, dot(!!on), on ? whereOf(on.w) : '지금은 사이트에 없어요'), on && on.s ? h('p', { class: 'word' }, `“${on.s}”`) : '', h('p', { class: 'small-print' }, `${(on || p).f || 0}층까지 지었어요`))),
       h('div', { class: 'go wrap' }, me ? '' : act('p', p, () => d.close()), on && /^p[1-6]$/.test(on.r) && !me ? h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); near(on); } }, '옆으로 가기') : '', on && isPal(p.id) && /^t[a-z0-9]{5}$/.test(on.r) && !(Live.room && Live.room.code === on.r) ? h('button', { class: 'btn px', type: 'button', onclick: () => { d.close(); go('play-' + on.r); } }, '놀이방에 들어가기') : '', isPal(p.id) ? [on ? h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); call(p); } }, '부르기') : '', h('button', { class: 'btn plain px', type: 'button', onclick: () => { Live.mail(p.id, 'hi', dice.pick(['하트', '별', '꽃', '음표'])); toast(Folk.still(p.a), h('b', {}, '인사를 보냈어요'), h('span', {}, on ? '' : '들어오면 볼 수 있어요')); d.close(); } }, '인사 보내기'), typeof Folks !== 'undefined' && Folks.sendGift ? h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); Folks.sendGift(p); } }, '선물 보내기') : ''] : '', typeof Garden !== 'undefined' && (on || tower || isPal(p.id)) ? h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); go('garden-' + p.id); } }, '정원 놀러 가기') : '', tower ? h('button', { class: 'btn plain px', type: 'button', onclick: () => { d.close(); go('visit-' + p.id); } }, '탑 구경 가기') : '', h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '닫기')),
-      me ? '' : h('div', { class: 'go' }, isPal(p.id) ? h('button', { class: 'link', type: 'button', onclick: () => { d.close(); const g = dialog(h('h2', {}, `${p.n}님과 친구를 끊을까요?`), h('p', {}, '상대방의 친구 목록에서도 내가 사라져요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: () => g.close() }, '그대로 두기'), h('button', { class: 'btn plain px', type: 'button', onclick: () => { drop(p.id); g.close(); } }, '친구 끊기'))); } }, '친구 끊기') : '', h('button', { class: 'link', type: 'button', onclick: () => { Town.hide(p.id); if (isPal(p.id)) drop(p.id); d.close(); draw(); toast(h('b', {}, '이 이웃을 가렸어요'), h('span', {}, '내 화면에는 더 나오지 않아요')); } }, '이 이웃 안 보기'))); return d;
+      me ? '' : h('div', { class: 'go wrap' }, isPal(p.id) ? h('button', { class: 'link', type: 'button', onclick: () => { d.close(); const g = dialog(h('h2', {}, `${p.n}님과 친구를 끊을까요?`), h('p', {}, '상대방의 친구 목록에서도 내가 사라져요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: () => g.close() }, '그대로 두기'), h('button', { class: 'btn plain px', type: 'button', onclick: () => { drop(p.id); g.close(); } }, '친구 끊기'))); } }, '친구 끊기') : '', h('button', { class: 'link', type: 'button', onclick: () => { d.close(); hide(p); if (then) then(); } }, '이 이웃 안 보기'), Guard.on ? h('button', { class: 'link', type: 'button', onclick: () => { d.close(); Guard.report(p, { first, then }); } }, '신고하기') : '', Guard.boss ? h('button', { class: 'link', type: 'button', onclick: () => { d.close(); adminCard(p.id); } }, '관리하기') : '')); return d;
   }
   const near = on => { Plaza.want = on.r; Plaza.seek = on.id; if (Plaza.now && Live.room && Live.room.code === on.r) { const p = Plaza.now.people.find(q => q.id === on.id); if (p) { Plaza.now.walkTo(p.x, p.y + 14); Plaza.seek = ''; return; } } go('plaza'); };
   /* 친구 신청 단추. 상태에 따라 글자가 바뀐다 */
@@ -57,14 +64,14 @@ const People = (() => {
   const agoText = t => t ? `마지막으로 본 때: ${agoOf(t)}` : '아직 만난 적 없어요';
   function onlineTab() {
     const list = Live.people(), m = me(), hush = h('input', { type: 'checkbox', onchange: e => { Store.d.set.hush = e.target.checked; Store.save(); Live.change(); } }); hush.checked = !!Store.d.set.hush; const word = h('input', { id: 'my-word', type: 'text', maxlength: 24, value: Store.d.me.word || '', placeholder: '예: 오늘은 10층까지!', autocomplete: 'off', onchange: () => { Store.d.me.word = Say.clean(word.value, 24); word.value = Store.d.me.word; Store.save(); Live.change(); Sound.tap(); }, onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) word.blur(); } });
-    return [Live.on ? '' : h('p', { class: 'note px' }, Live.state === 'no' ? '지금은 다른 사람과 이어지지 않아요. 잠시 뒤에 다시 들어와 보세요.' : Live.other ? '다른 창에서 접속 중이에요. 이 창을 누르면 여기로 옮겨 와요.' : '연결하는 중이에요…'),
+    return [...Guard.says().map(t => h('p', { class: 'note px' }, t)), Live.on || Guard.barred ? '' : h('p', { class: 'note px' }, Live.state === 'no' ? '지금은 다른 사람과 이어지지 않아요. 잠시 뒤에 다시 들어와 보세요.' : Live.other ? '다른 창에서 접속 중이에요. 이 창을 누르면 여기로 옮겨 와요.' : '연결하는 중이에요…'),
       h('ul', { class: 'mates' }, h('li', { class: 'mate me' }, h('button', { type: 'button', class: 'face', onclick: () => go('closet') }, face(m), h('span', {}, h('b', {}, dot(Live.on && !Store.d.set.hush), m.n, h('em', {}, '나')), h('small', {}, Store.d.set.hush ? '다른 사람에게는 안 보여요' : `${m.f}층까지 지었어요`))), h('button', { class: 'btn small plain px', type: 'button', onclick: () => nameDialog(() => { Live.change(); draw(); render(); }) }, '이름 바꾸기')), h('li', { class: 'word-row' }, h('label', { for: 'my-word' }, '한마디'), word),
         list.map(p => row({ ...p, sub: p.s ? `${whereOf(p.w)} · “${p.s}”` : whereOf(p.w) }, dot(true), act('s', p, draw)))), list.length || !Live.on ? '' : h('p', { class: 'lead' }, '지금은 나 혼자예요. 친구에게 사이트 주소를 보내서 불러 보세요.'), h('label', { class: 'check' }, hush, '온라인 목록에 나를 보이지 않기')];
   }
   function palTab() {
-    const list = Object.entries(pals()).filter(([, v]) => v.s === 1).map(([id, v]) => { const on = Live.find(id); return { id, n: on ? on.n : v.n, a: on ? on.a : v.a, l: on ? on.l : null, f: on ? on.f : 0, on, sub: on ? whereOf(on.w) : agoText(v.seen) }; }).sort((a, b) => !!b.on - !!a.on || a.n.localeCompare(b.n, 'ko')), wait = Object.entries(pals()).filter(([, v]) => v.s === 2), link = `${location.protocol === 'https:' ? location.href.split('#')[0] : SITE_URL}#friend-${Live.me().id}`;
+    const list = Object.entries(pals()).filter(([, v]) => v.s === 1).map(([id, v]) => { const on = Live.find(id); return { id, n: on ? on.n : Guard.name(id, v.n), a: on ? on.a : v.a, l: on ? on.l : null, f: on ? on.f : 0, on, sub: on ? whereOf(on.w) : agoText(v.seen) }; }).sort((a, b) => !!b.on - !!a.on || a.n.localeCompare(b.n, 'ko')), wait = Object.entries(pals()).filter(([, v]) => v.s === 2), link = `${location.protocol === 'https:' ? location.href.split('#')[0] : SITE_URL}#friend-${Live.me().id}`;
     return [list.length ? h('ul', { class: 'mates' }, list.map(p => row(p, dot(!!p.on), p.on ? h('button', { class: 'btn small px', type: 'button', onclick: () => call(p) }, '부르기') : h('button', { class: 'btn small plain px', type: 'button', onclick: e => { Live.mail(p.id, 'hi', dice.pick(['하트', '별', '꽃'])); e.currentTarget.textContent = '보냈어요'; e.currentTarget.disabled = true; } }, '인사')))) : h('p', { class: 'lead' }, '아직 친구가 없어요. 온라인 목록에서 친구 신청을 하거나, 아래 링크를 친구에게 보내 보세요.'),
-      wait.length ? h('p', { class: 'small-print' }, `기다리는 중: ${wait.map(([, v]) => v.n).join(', ')}`) : '', h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(link); b.textContent = '복사했어요'; } catch { dialog(h('h2', {}, '내 친구 링크'), h('p', { style: 'overflow-wrap:anywhere;user-select:all' }, link)); } setTimeout(() => { b.textContent = '내 친구 링크 복사'; }, 2200); } }, '내 친구 링크 복사'), navigator.share ? h('button', { class: 'btn plain px', type: 'button', onclick: () => navigator.share({ title: '차곡차곡에서 친구 해요', url: link }).catch(() => {}) }, '보내기') : '')];
+      wait.length ? h('p', { class: 'small-print' }, `기다리는 중: ${wait.map(([id, v]) => Guard.name(id, v.n)).join(', ')}`) : '', h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(link); b.textContent = '복사했어요'; } catch { dialog(h('h2', {}, '내 친구 링크'), h('p', { style: 'overflow-wrap:anywhere;user-select:all' }, link)); } setTimeout(() => { b.textContent = '내 친구 링크 복사'; }, 2200); } }, '내 친구 링크 복사'), navigator.share ? h('button', { class: 'btn plain px', type: 'button', onclick: () => navigator.share({ title: '차곡차곡에서 친구 해요', url: link }).catch(() => {}) }, '보내기') : ''), Object.values(Store.d.hide || {}).some(Boolean) ? h('button', { class: 'link', type: 'button', onclick: hiddenList }, '가린 이웃 보기') : ''];
   }
   function noteTab() {
     const list = Object.values(asks); Store.d.set.unread = 0; Store.keep(); return [list.length ? h('ul', { class: 'mates' }, list.map(v => row({ ...v, sub: '친구가 되고 싶대요' }, '', h('button', { class: 'btn small px', type: 'button', onclick: () => accept(v.id) }, '받기'), h('button', { class: 'btn small plain px', type: 'button', onclick: () => { delete asks[v.id]; Live.unmail(v.id); draw(); } }, '거절')))) : '', NOTE().length ? h('ul', { class: 'mates' }, NOTE().map(v => row({ ...v, sub: `${v.text}, ${agoOf(v.t)}` }, ''))) : list.length ? '' : h('p', { class: 'lead' }, '새 소식이 없어요.')];
@@ -73,7 +80,7 @@ const People = (() => {
   let drawn = '';
   function draw(force) {
     const n = Live.people().length; if (btn) { btn.replaceChildren(dot(Live.on), h('b', {}, Live.on ? String(n + (Store.d.set.hush ? 0 : 1)) : '–'), h('span', {}, '온라인'), news() ? h('u', {}, String(news())) : ''); btn.setAttribute('aria-label', `지금 온라인 ${n + 1}명${news() ? `, 새 알림 ${news()}개` : ''}`); btn.title = '지금 온라인'; }
-    if (corner) corner(); if (!panel) return; const sig = JSON.stringify([tab, Live.state, Live.on, Live.other, Live.people().map(p => [p.id, p.n, p.a, p.w, p.s, p.f]), pals(), Object.keys(asks), NOTE().length, Store.d.set.hush, Store.d.me && [Store.d.me.name, Store.d.me.animal], Look.code()]); if (sig === drawn && !force) return; drawn = sig; const keep = panel.querySelector('.body').scrollTop, typing = panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text'; if (typing) return;
+    if (corner) corner(); if (!panel) return; const sig = JSON.stringify([tab, Live.state, Live.on, Live.other, Live.people().map(p => [p.id, p.n, p.a, p.w, p.s, p.f]), pals(), Object.keys(asks), NOTE().length, Store.d.set.hush, Store.d.me && [Store.d.me.name, Store.d.me.animal], Look.code(), Guard.says(), Object.values(Store.d.hide || {}).filter(Boolean).length]); if (sig === drawn && !force) return; drawn = sig; const keep = panel.querySelector('.body').scrollTop, typing = panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text'; if (typing) return;
     const seg = h('div', { class: 'seg', role: 'tablist' }, [['on', `온라인 ${n + 1}`], ['pal', `친구 ${count() || ''}`], ['note', `알림 ${news() || ''}`]].map(([k, t]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), 'aria-pressed': String(tab === k), onclick: () => { tab = k; Sound.tap(); draw(true); } }, t.trim())));
     const body = h('div', { class: 'body' }, (tab === 'pal' ? palTab : tab === 'note' ? noteTab : onlineTab)(), Login.box()); panel.replaceChildren(h('header', {}, h('h2', {}, '사람들'), h('button', { class: 'icon', type: 'button', 'aria-label': '닫기', onclick: shut }, '×')), seg, body); body.scrollTop = keep;
   }
@@ -84,7 +91,7 @@ const People = (() => {
   let lazy = 0; Live.hear(k => { if (lazy) return; lazy = setTimeout(() => { lazy = 0; if (Live.on) greet(); draw(); }, k === 'state' ? 30 : 400); });
 
   return {
-    isPal, pals, ask, accept, receive, card, open, shut, draw, call, whereOf, count, routeOf, act, get asks() { return asks; }, get panel() { return panel; },
+    isPal, pals, ask, accept, receive, card, hide, open, shut, draw, call, whereOf, count, routeOf, act, get asks() { return asks; }, get panel() { return panel; },
     button() { btn = h('button', { class: 'online', type: 'button', onclick: () => panel ? shut() : open() }); draw(); return btn; },
     askButton: (p, done) => act('s', { id: p.id, n: p.name, a: p.kind }, done),
     /* 광장 한쪽에 늘 보이는 온라인 목록 */
@@ -95,7 +102,7 @@ const People = (() => {
     },
     /* 친구 링크로 들어왔을 때 */
     async link(id) {
-      if (id === Live.me().id) { toast(h('b', {}, '내 친구 링크예요'), h('span', {}, '친구에게 보내면 그 친구가 나를 추가할 수 있어요')); return; } if (isPal(id)) { const v = pals()[id]; card({ id, n: v.n, a: v.a }); return; } await Live.ready(); let v = Live.find(id); if (!v) try { const t = await Town.call(`towers/${id}.json`); if (t) v = { id, n: Town.soft(String(t.n).slice(0, 10)), a: KIND.has(t.a) ? t.a : 'cat', f: t.f }; } catch { /* 아래에서 기본 이름으로 */ }
+      if (id === Live.me().id) { toast(h('b', {}, '내 친구 링크예요'), h('span', {}, '친구에게 보내면 그 친구가 나를 추가할 수 있어요')); return; } if (isPal(id)) { const v = pals()[id]; card({ id, n: v.n, a: v.a }); return; } await Live.ready(); let v = Live.find(id); if (!v) try { const t = await Town.call(`towers/${id}.json`); if (t) v = { id, n: Guard.name(id, t.n), a: KIND.has(t.a) ? t.a : 'cat', f: t.f }; } catch { /* 아래에서 기본 이름으로 */ }
       v ||= { id, n: '친구', a: 'cat', f: 0 }; const d = dialog(h('div', { class: 'mate-card' }, Folk.bust(v.a, v.l), h('div', {}, h('h2', {}, `${v.n}님과 친구 할까요?`), h('p', {}, '친구가 되면 서로 온라인인지 보이고, 광장이나 게임으로 부를 수 있어요.'))), h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'button', onclick: async () => { d.close(); if (!Plaza.who()) { nameDialog(() => ask(v)); return; } ask(v); } }, '친구 신청'), h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '다음에')));
     }
   };
@@ -129,11 +136,14 @@ const Login = (() => {
   }
   const KEY = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="8" cy="8" r="4.6"/><path d="M11.5 11.5 20 20M16 16l2.5-2.5M19 19l1.5-1.5"/></svg>';
   /* 로그인 칸 */
-  function box() {
+  /* again: 이 기기의 기록은 이어져 있지만 로그인 표가 없을 때 다시 로그인하는 단추를 보여 준다 */
+  function box(again = false) {
     if (!on()) return ''; const el = h('section', { class: 'login-box' }); el.fresh = () => {
-      if (linked()) { el.replaceChildren(h('p', {}, h('b', {}, '구글 계정과 이어져 있어요'), h('span', {}, '다른 기기에서도 구글로 로그인하면 이어서 할 수 있어요.')), h('button', { class: 'link', type: 'button', onclick: out }, '로그아웃')); return; }
+      if (linked() && !again) { el.replaceChildren(h('p', {}, h('b', {}, '구글 계정과 이어져 있어요'), h('span', {}, '다른 기기에서도 구글로 로그인하면 이어서 할 수 있어요.')), h('button', { class: 'link', type: 'button', onclick: out }, '로그아웃')); return; }
       const t = document.createElement('template'); t.innerHTML = KEY; el.replaceChildren(h('p', {}, h('b', {}, '구글로 로그인'), h('span', {}, '기기를 바꿔도 내 탑, 친구, 차림새가 그대로 따라와요. 로그인하지 않아도 모두 쓸 수 있어요.')), INAPP ? h('p', { class: 'small-print' }, '앱 안의 브라우저에서는 구글 로그인이 막혀 있어요. 오른쪽 위 메뉴에서 ‘다른 브라우저로 열기’를 눌러 주세요.') : h('button', { class: 'btn plain px google', type: 'button', disabled: !A || busy, onclick: enter }, t.content.firstChild, A ? '구글로 로그인' : '준비하는 중…'), say ? h('p', { class: 'small-print', role: 'status' }, say) : '');
     }; el.fresh(); return el;
   }
-  return { on, warm, box, linked, WHY };
+  /* 지금 로그인해 있는 구글 계정. 새로 고친 뒤에도 남아 있는지 기다려 본다 */
+  const user = async () => { await warm(); if (!auth) return null; try { if (auth.authStateReady) await auth.authStateReady(); } catch { /* 아래에서 본다 */ } return auth.currentUser || null; };
+  return { on, warm, box, linked, user, tries, WHY };
 })();

@@ -1,5 +1,5 @@
 /* 시험용 가짜 마을: town-rules.json의 규칙을 targaryen으로 그대로 따져서 허락하거나 막는다 */
-const T = require('targaryen'), fs = require('fs'), path = require('path'), rules = JSON.parse(fs.readFileSync(path.join(__dirname, '../town-rules.json'), 'utf8')), { saved } = require('./pw.js');
+const T = require('targaryen'), fs = require('fs'), path = require('path'), /* CHAGOK_RULES=다른 규칙 파일: 서버가 아직 옛 규칙일 때도 나머지가 도는지 본다 */ rules = JSON.parse(fs.readFileSync(process.env.CHAGOK_RULES || path.join(__dirname, '../town-rules.json'), 'utf8')), { saved } = require('./pw.js');
 exports.make = (seed, change = r => r) => {
   let db = T.database(change(JSON.parse(JSON.stringify(rules))), seed, Date.now()); const log = []; let fail = false;
   const at = (v, path) => path.split('/').filter(Boolean).reduce((a, k) => a == null ? null : a[k] ?? null, v);

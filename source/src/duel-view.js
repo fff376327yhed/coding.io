@@ -32,7 +32,7 @@ function duelView(id = '') {
     card(); drawList();
   }
   /* 상대 소개 */
-  function card() { const f = foe, won = rec.win[f.id]; about.replaceChildren(f.mon ? Foe.still(f.id) : Folk.still(f.animal), h('div', {}, h('p', { class: 'label' }, f.name, won ? h('span', { class: 'rate' }, '★'.repeat(won), h('i', {}, '★'.repeat(3 - won))) : ''), h('p', {}, f.tip), h('details', { class: 'fold' }, h('summary', {}, h('b', {}, '상대 코드 보기')), paper(f.code)))); }
+  function card() { const f = foe, won = rec.win[f.id]; about.replaceChildren(f.mon ? Foe.still(f.id) : Folk.still(f.animal), h('div', {}, h('p', { class: 'label' }, f.name, won ? h('span', { class: 'rate' }, '★'.repeat(won), h('i', {}, '★'.repeat(3 - won))) : ''), h('p', {}, f.tip), h('details', { class: 'fold' }, h('summary', {}, h('b', {}, '상대 코드 보기')), paper(f.code), f.own && Guard.on ? h('button', { class: 'link', type: 'button', onclick: () => Guard.report({ id: f.id, n: f.name }, { kinds: ['duel', 'name'], first: 'duel', then: () => render() }) }, '이 코드 신고하기') : ''))); }
   const mon = m => ({ ...m, mon: true });
   function drawList() {
     if (tab === 'bug') { list.replaceChildren(...MON.map((m, i) => { const on = opened(m), won = rec.win[m.id] || 0; return h('button', { type: 'button', class: 'foe' + (foe && foe.id === m.id ? ' now' : ''), disabled: !on, onclick: () => { Sound.tap(); pick(mon(m)); }, 'aria-label': `${i + 1}번 ${m.name}${on ? won ? `, 별 ${won}개` : '' : ', 앞의 상대를 먼저 이겨야 해요'}` }, Foe.still(m.id), h('b', {}, on ? m.name : '???'), h('span', { class: 'rate' }, '★'.repeat(won), h('i', {}, '★'.repeat(3 - won)))); })); return; }
@@ -42,7 +42,7 @@ function duelView(id = '') {
   async function findFolk() {
     let codes = {}; try { codes = await Town.call('duels.json?orderBy=%22t%22&limitToLast=30') || {}; pub.hidden = false; } catch { /* 아직 대결 코드 자리가 없다 */ } let towers = []; try { towers = await Town.list(); } catch { /* 마을에 못 감 */ } if (left) return;
     const mine = (Store.d.me || {}).id, hide = Store.d.hide || {}, all = new Map(), ok = a => Town.ANIMALS.some(x => x[0] === a) ? a : 'cat';
-    for (const [k, v] of Object.entries(codes)) if (v && typeof v.c === 'string' && k !== mine && !hide[k]) all.set(k, { id: k, name: Town.soft(String(v.n || '이웃').slice(0, 10)), animal: ok(v.a), f: clamp(Math.floor(v.f) || 0, 0, 45), code: v.c.slice(0, 3000), own: true, t: v.t, tip: '이웃이 직접 쓴 코드예요. 코드를 읽어 보면 빈틈이 보일 거예요.' });
+    for (const [k, v] of Object.entries(codes)) if (v && typeof v.c === 'string' && k !== mine && !hide[k] && !Guard.has(k, 'd') && !Guard.has(k, 'w')) all.set(k, { id: k, name: Guard.name(k, v.n), animal: ok(v.a), f: clamp(Math.floor(v.f) || 0, 0, 45), code: v.c.slice(0, 3000), own: true, t: v.t, tip: '이웃이 직접 쓴 코드예요. 코드를 읽어 보면 빈틈이 보일 거예요.' });
     for (const v of towers) if (v.id !== mine && !all.has(v.id)) all.set(v.id, { id: v.id, name: v.n, animal: v.a, f: v.f, code: D.practice(v.f), own: false, t: v.t, tip: '아직 대결 코드를 올리지 않은 이웃이에요. 지은 층에 맞는 연습 코드로 싸워요.' });
     near = [...all.values()].sort((x, y) => (y.own - x.own) || y.t - x.t).slice(0, 40); if (tab === 'folk') { const f = near.find(x => x.id === id) || (foe && !foe.mon ? null : near[0]); if (f) pick(f); else drawList(); }
   }

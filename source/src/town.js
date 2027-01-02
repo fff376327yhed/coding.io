@@ -25,7 +25,8 @@ const Town = (() => {
   }
 
   /* ── 받은 것 다듬기: 남이 쓴 값이므로 크기와 종류를 믿지 않는다 ── */
-  const neat = (id, v) => ({ id, n: soft(String(v.n ?? '').slice(0, 10)).trim() || '이름 없는 이웃', a: KINDS.has(v.a) ? v.a : 'cat', f: int(v.f, FLOORS.length), q: int(v.q, 999), g: int(v.g, 99), d: int(v.d, 9999), p: int(v.p, MISSIONS), t: Number(v.t) || 0, l: Look.read(v.l), y: int(v.y, 999) });
+  const NONE = '이름 없는 이웃', gone = id => !!(Store.d.hide || {})[id] || (Guard.has(id, 'w') && !(me() && me().id === id));
+  const neat = (id, v) => ({ id, raw: v.n, n: Guard.name(id, v.n, NONE), a: KINDS.has(v.a) ? v.a : 'cat', f: int(v.f, FLOORS.length), q: int(v.q, 999), g: int(v.g, 99), d: int(v.d, 9999), p: int(v.p, MISSIONS), t: Number(v.t) || 0, l: Look.read(v.l), y: int(v.y, 999) });
   const CAP = { n: 24, h: 9, count: 8, water: 24 }, flat = v => typeof v === 'string' || typeof v === 'number' ? soft(String(v).slice(0, 80)) : '';
   const SHAPE = { num: 'n h count water total price coin temp sum rings', rows: 'lines rows cs did fish outs notes items line a b', dots: 'hs hits', flags: 'on', bool: 'rain umb fan zzz open card finger alarm rare lit go fire done' }, shapeOf = {};
   for (const [k, names] of Object.entries(SHAPE)) names.split(' ').forEach(n => { shapeOf[n] = k; });
@@ -40,6 +41,7 @@ const Town = (() => {
     const rec = FLOORS.map((F, i) => s && s[F.id] && typeof s[F.id] === 'object' ? { s: F.web ? { shot: pixels(s[F.id].shot) } : tidy(s[F.id]), gold: gold.has(i + 1), lit: (REQUESTS[F.id] || []).map((x, k) => k < int((q || {})[F.id], 9)), d: Deco.tidy((d || {})[F.id]) } : null);
     return { rec, out: Deco.tidy(y, true) };
   }
+  const bare = f => ({ rec: FLOORS.map((F, i) => i < f ? { s: {}, gold: false, lit: [], d: null } : null), out: null });
   /* ── 보낼 것 싸기 ── */
   const passed = () => FLOORS.reduce((a, F) => a + (Store.floor(F.id) ? F.steps.length : Math.min(Store.d.at[F.id] || 0, F.steps.length)), 0);
   const mine = () => ({ n: Store.d.me.name, a: Store.d.me.animal, f: Store.count(), q: Store.solved(), g: FLOORS.filter(F => (Store.floor(F.id) || {}).gold).length, d: Store.d.days.length, p: passed(), /* 차림새와 정원 물건 수는 새 규칙을 켠 서버만 받는다 */ ...(Live.on ? { l: Look.code().slice(0, 400), y: (Store.d.garden || {}).hide ? 0 : Math.min(999, (((Store.d.garden || {}).v || {}).i || []).length) } : {}) });
@@ -63,10 +65,10 @@ const Town = (() => {
   const send = more => keyed(more);
   /* 내 탑을 마을에 올린다 */
   async function push(force) {
-    const m = me(); if (!on || !m || busy) return; clearTimeout(timer); timer = 0;
+    const m = me(); if (!on || !m || busy || (Guard.barred && !force)) return; clearTimeout(timer); timer = 0;
     const sum = mine(), rooms = pack(), a = print(JSON.stringify(sum)), b = print(rooms); if (!force && m.sent === a + b) return;
     busy = true;
-    try { await send({ ['towers/' + m.id]: { ...sum, t: NOW }, ...(force || roomSent !== b ? { ['rooms/' + m.id]: rooms } : {}) }); roomSent = b; m.sent = a + b; fails = 0; Store.save(); const x = list.find(v => v.id === m.id); if (x) Object.assign(x, sum, { t: Date.now() }); }
+    try { await send({ ['towers/' + m.id]: { ...sum, t: NOW }, ...(force || roomSent !== b ? { ['rooms/' + m.id]: rooms } : {}) }); roomSent = b; m.sent = a + b; fails = 0; Store.save(); const x = list.find(v => v.id === m.id); if (x) Object.assign(x, sum, { raw: sum.n, t: Date.now() }); }
     catch (e) { fails++; if (force) throw e; if (fails < 5) timer = setTimeout(push, 30000 * fails); }
     finally { busy = false; }
   }
@@ -77,13 +79,17 @@ const Town = (() => {
     later() { if (!on || !me() || busy) return; clearTimeout(timer); timer = setTimeout(push, 5000); },
     async list(force) {
       if (!force && Date.now() - listAt < 20000) return list;
-      const o = await call('towers.json?orderBy=%22t%22&limitToLast=100'); list = Object.entries(o || {}).filter(([id, v]) => v && typeof v === 'object' && !(Store.d.hide || {})[id]).map(([id, v]) => neat(id, v)); listAt = Date.now(); return list;
+      const [o] = await Promise.all([call('towers.json?orderBy=%22t%22&limitToLast=100'), Guard.ready()]); list = Object.entries(o || {}).filter(([id, v]) => v && typeof v === 'object' && !gone(id)).map(([id, v]) => neat(id, v)); listAt = Date.now(); return list;
     },
-    async visit(id) { const [t, rooms, fl] = await Promise.all([call(`towers/${id}.json`), call(`rooms/${id}.json`), call(`flowers/${id}.json`)]); return t ? { info: neat(id, t), ...unpack(rooms), flowers: Object.fromEntries(Object.entries(fl || {}).map(([k, v]) => [k, int(v, 9) || 1])) } : null; },
+    /* 관리자가 가린 방은 층수만 남기고 빈 방으로 보여 준다. 본인과 관리자에게는 그대로 보인다 */
+    async visit(id) { const [t, rooms, fl] = await Promise.all([call(`towers/${id}.json`), call(`rooms/${id}.json`), call(`flowers/${id}.json`), Guard.ready()]), self = (Store.d.me || {}).id === id, hid = Guard.has(id, 'h') || Guard.has(id, 'w'); return t && (self || Guard.boss || !Guard.has(id, 'w')) ? { info: neat(id, t), hid, ...(hid && !self && !Guard.boss ? bare(int(t.f, FLOORS.length)) : unpack(rooms)), flowers: Object.fromEntries(Object.entries(fl || {}).map(([k, v]) => [k, int(v, 9) || 1])) } : null; },
     async join(name, animal) { const old = Store.d.me; Store.d.me = { ...(old || { id: code(16), key: code(32) }), name, animal, on: true }; try { await push(true); listAt = 0; } catch (e) { Store.d.me = old; throw e; } Store.save(); },
     async leave() { const m = me(); await send({ ['towers/' + m.id]: null, ['rooms/' + m.id]: null }); m.on = false; m.sent = ''; roomSent = ''; list = list.filter(x => x.id !== m.id); listAt = 0; Store.save(); },
     async give(id, k) { await send({ [`flowers/${id}/${me().id}`]: k }); },
-    hide(id) { (Store.d.hide ||= {})[id] = 1; list = list.filter(x => x.id !== id); Store.save(); },
+    /* 가린 것이 바뀌면 받아 둔 목록의 이름도 다시 본다 */
+    review() { list = list.filter(x => !gone(x.id)); for (const x of list) x.n = Guard.name(x.id, x.raw, NONE); },
+    /* 이름을 함께 적어 두면 나중에 다시 볼 사람을 고를 수 있다 */
+    hide(id, n = '') { (Store.d.hide ||= {})[id] = n || 1; list = list.filter(x => x.id !== id); Store.save(); }, show(id) { if (Store.d.hide) Store.d.hide[id] = 0; listAt = 0; Store.save(); },
     /* 이웃이 내 탑 앞에 놓고 간 꽃 */
     async myBed(show, fresh) {
       const m = me(); if (!on || !m) return; const had = m.bed || []; if (had.length) show(had);
@@ -98,7 +104,7 @@ const Town = (() => {
 
 const agoOf = t => { const m = Math.max(0, (Date.now() - t) / 60000); return m < 10 ? '방금' : m < 60 ? `${Math.floor(m)}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : m < 2880 ? '어제' : `${Math.floor(m / 1440)}일 전`; };
 const animalCanvas = (kind, mood = 'idle') => { if (kind === 'beaver') { const c = canvas(24, 26, { class: 'pet boss' }); Art.face(c, 9, mood); return c; } const c = canvas(14, 16, { class: 'pet' }); Art.resident(c, kind, 9, mood); return c; };
-const townError = e => h('div', { class: 'note err px' }, h('h2', {}, '마을에 가는 길이 막혔어요'), h('p', {}, e && e.status === 401 ? '마을에서 이 일을 허락하지 않았어요. 잠시 뒤에 다시 해 주세요.' : '인터넷 연결을 확인하고 다시 눌러 주세요.'));
+const townError = e => h('div', { class: 'note err px' }, h('h2', {}, '마을에 가는 길이 막혔어요'), h('p', {}, Guard.barred ? '지금은 다른 사람과 함께하는 기능을 쓸 수 없어요. 내 진도는 그대로예요.' : e && e.status === 401 ? '마을에서 이 일을 허락하지 않았어요. 잠시 뒤에 다시 해 주세요.' : '인터넷 연결을 확인하고 다시 눌러 주세요.'));
 
 /* ── 마을: 길가에 늘어선 작은 탑들과 이웃 목록 ── */
 function townView() {
@@ -174,12 +180,12 @@ function visitView(id) {
       catch { say.textContent = '꽃을 놓지 못했어요. 잠시 뒤에 다시 눌러 주세요.'; } busy = false;
     }
     const all = [...Town.cached()].sort((x, y) => y.f - x.f || y.p - x.p), at = all.findIndex(x => x.id === id), to = all.length > 1 ? all[(at + 1) % all.length] : null;
-    const side = h('aside', { class: 'side visit' }, h('div', { class: 'host' }, animalCanvas(info.a, 'happy'), h('div', {}, h('h1', {}, info.n), h('p', {}, self ? '이웃에게는 내 탑이 이렇게 보여요.' : `마지막으로 쌓은 때: ${agoOf(info.t)}`))),
+    const side = h('aside', { class: 'side visit' }, h('div', { class: 'host' }, animalCanvas(info.a, 'happy'), h('div', {}, h('h1', {}, info.n), h('p', {}, self ? '이웃에게는 내 탑이 이렇게 보여요.' : `마지막으로 쌓은 때: ${agoOf(info.t)}`))), v.hid ? h('p', { class: 'note px' }, self ? '지금은 꾸민 방이 이웃에게 보이지 않아요.' : Guard.boss ? '가려 둔 방이에요. 관리자에게만 이렇게 보여요.' : '관리자가 이 탑의 꾸민 방을 가렸어요.') : '',
       h('div', { class: 'way' }, h('p', {}, h('b', {}, done >= N ? `${N}층 완공` : `${done}층까지 올렸어요`), done < N ? h('span', {}, `${next}층 ${FLOORS[next - 1].name} 짓는 중`) : ''), h('progress', { max: MISSIONS, value: info.p, 'aria-label': `미션 ${MISSIONS}개 중 ${info.p}개` }), h('p', { class: 'small' }, `미션 ${MISSIONS}개 중 ${info.p}개 통과 (${Math.round(info.p / MISSIONS * 100)}%)`)),
       h('dl', { class: 'nums more' }, [['푼 의뢰', `${info.q}개`], ['금별 층', `${info.g}개`], ['출근한 날', `${info.d}일`], ['받은 꽃', `${Object.keys(flowers).length}송이`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
       self ? h('div', { class: 'go' }, shareButton(id), h('button', { class: 'btn plain small px', onclick: () => joinDialog(() => go('town')) }, '이름과 동물 바꾸기')) : h('div', { class: 'gift' }, h('p', { class: 'label' }, '꽃 놓고 가기'), pots, say),
       h('div', { class: 'go' }, to && to.id !== id ? h('button', { class: 'btn px', onclick: () => go('visit-' + to.id) }, `다음 집, ${to.n}`) : '', h('button', { class: 'btn plain px', onclick: () => go(self ? 'garden' : 'garden-' + id) }, self ? '내 정원' : '정원 구경'), h('button', { class: 'btn plain px', onclick: () => go('town') }, '마을로')),
-      self ? '' : h('button', { class: 'link more', type: 'button', onclick: () => { Town.hide(id); go('town'); toast(h('b', {}, '이 이웃을 가렸어요'), h('span', {}, '내 화면의 마을에는 더 나오지 않아요')); } }, '이 이웃 안 보기'));
+      self ? '' : h('div', { class: 'quiet' }, h('button', { class: 'link', type: 'button', onclick: () => { People.hide(info); go('town'); } }, '이 이웃 안 보기'), Guard.on ? h('button', { class: 'link', type: 'button', onclick: () => Guard.report(info, { kinds: ['room', 'name', 'yard', 'act'], then: () => go('town') }) }, '신고하기') : '', Guard.boss ? h('button', { class: 'link', type: 'button', onclick: () => adminCard(id) }, '관리하기') : ''));
     box.replaceChildren(T.view, side); T.toGround(); bed(); if (!self) award('visit');
     /* 잠깐 마당을 보여 준 다음 꼭대기까지 올라가며 구경시켜 준다 */
     const stay = () => { clearTimeout(tour); tour = 0; }; for (const k of ['wheel', 'pointerdown', 'keydown', 'touchstart']) box.addEventListener(k, stay, { passive: true, once: true });

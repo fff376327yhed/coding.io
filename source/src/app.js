@@ -1084,7 +1084,7 @@ function recordView() {
   const open = h('input', { type: 'checkbox', id: 'open', onchange: e => { d.set.open = e.target.checked; Store.save(); } }); open.checked = d.set.open;
   const wipe = h('button', { class: 'btn plain small px', onclick: () => { const g = dialog(h('h2', {}, '처음부터 다시 할까요?'), h('p', {}, '쌓은 층, 카드, 업적이 모두 사라져요. 지금 기록은 아래 ‘기록 백업’에 복사해 둘게요.'), h('div', { class: 'go' }, h('button', { class: 'btn px', onclick: () => g.close() }, '그대로 두기'), h('button', { class: 'btn plain px', onclick: () => { Store.reset(); g.close(); go(''); } }, '모두 지우기'))); } }, '처음부터 다시');
   return {
-    el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `직급: ${Store.rank()}`), h('p', { class: 'lead' }, '구역을 하나 끝낼 때마다 직급이 올라가요.'), Login.box(),
+    el: h('div', { class: 'page' }, h('div', {}, h('h1', {}, `직급: ${Store.rank()}`), h('p', { class: 'lead' }, '구역을 하나 끝낼 때마다 직급이 올라가요.'), Login.box(), Town.on && (d.set.boss || (d.me || {}).id === Guard.OWNER) ? h('div', { class: 'go' }, h('button', { class: 'btn plain px', type: 'button', onclick: () => go('admin') }, '관리자 화면')) : '',
       h('dl', { class: 'nums big' }, [['쌓은 층', `${Store.count()}층`], ['내 손으로 쓴 코드', `${s.lines}줄`], ['실행한 횟수', `${s.runs}번`], ['고친 에러', `${s.fixed}번`], ['연속 출근', `${Store.streak()}일`]].map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))),
       h('h2', {}, '최근 4주 출근부'), h('ol', { class: 'cal' }, days.map(t => { const k = dayKey(t), x = new Date(t); return h('li', { class: 'stamp' + (on.has(k) ? ' on' : ''), title: `${x.getMonth() + 1}월 ${x.getDate()}일${on.has(k) ? ' 출근' : ''}` }, on.has(k) ? '출' : String(x.getDate())); })),
       h('h2', {}, `업적 ${Object.keys(d.badges).length} / ${BADGES.length}`),
@@ -1172,6 +1172,7 @@ function render() {
   else if (/^visit-[a-z0-9]{16}$/.test(key) && Town.on) view = visitView(key.slice(6));
   else if (key === 'cards') view = cardsView();
   else if (key === 'record') view = recordView();
+  else if (key === 'admin') view = adminView();
   else if (key === 'workshop') view = workshopView();
   else if (proj && (view = projectView(proj[1]))) { /* 열었다 */ }
   else if (key === 'studio' || proj) view = studioView();
@@ -1179,7 +1180,7 @@ function render() {
   else if (/^review(-\d+)?$/.test(key)) view = Review.view({ only: +key.slice(7) || 0 });
   else if (key === 'game' && Store.floor('f30')) view = gameView();
   else { view = towerView(); if (no) toast(h('b', {}, '아직 공사 전이에요'), h('span', {}, '아래층부터 차례로 올려 주세요.')); }
-  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : /^(duel|maze|arcade|closet|garden|play)/.test(key) ? 'plaza' : ['asks', 'plaza', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'game' ? null : '', view.bar);
+  drawBar(view.bar ? null : /^studio/.test(key) ? 'workshop' : /^visit-/.test(key) ? 'town' : /^(check|review)/.test(key) ? 'review' : /^(duel|maze|arcade|closet|garden|play)/.test(key) ? 'plaza' : ['asks', 'plaza', 'town', 'cards', 'record', 'workshop'].includes(key) ? key : key === 'admin' ? 'record' : key === 'game' ? null : '', view.bar);
   const song = view.bar ? view.bar.F.zone : FLOORS[Math.min(Store.next(), FLOORS.length) - 1].zone;
   if (view.bar && view.bar.F.music) Music.scene(song, 'off'); // 음악실에서는 학습자의 곡만 들리게
   else if (view.el.classList.contains('arcade') || /^(duel|arcade|play-)/.test(key)) Music.scene(SONGS.length - 1, 'arcade');
@@ -1193,8 +1194,8 @@ function start(saved) {
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   /* 전에 놀던 사람에게 새로 생긴 것을 한 번만 알려 준다 */
-  const NEWS = '2701'; if (!Store.count()) Store.d.set.saw = NEWS; else if (Store.d.set.saw !== NEWS) setTimeout(() => { if (!view || view.bar || document.querySelector('dialog[open]')) return; Store.d.set.saw = NEWS; Store.save(); notice({ pic: Folk.bust('beaver', null), title: '새로 생긴 것이 있어요', text: '내 정원, 친구와 같이 하는 게임 네 가지, 옷장, 온라인 친구', acts: [['광장으로 가기', () => go('plaza')], ['나중에', null]], ms: 18000 }); }, 2600);
-  render(); Touch.show(); Vault.later(1500); Vault.sync(); if (Town.on) setTimeout(Live.start, 1200); if (Store.count()) Backup.stay();
+  const NEWS = '2701b'; if (!Store.count()) Store.d.set.saw = NEWS; else if (Store.d.set.saw !== NEWS) setTimeout(() => { if (!view || view.bar || document.querySelector('dialog[open]')) return; Store.d.set.saw = NEWS; Store.save(); notice({ pic: Folk.bust('beaver', null), title: '새로 생긴 것이 있어요', text: '미션을 풀면 함께 자라는 펫, 친구와 같은 문제를 동시에 푸는 코딩 달리기', acts: [['펫 만나기', () => go('pet')], ['나중에', null]], ms: 18000 }); }, 2600);
+  render(); Touch.show(); Vault.later(1500); Vault.sync(); if (Town.on) { Guard.start(); setTimeout(Live.start, 1200); } if (Store.count()) Backup.stay();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ d: Store.d, drafts: Store.drafts }));

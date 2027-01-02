@@ -2,6 +2,8 @@
    store = { update(경로, 값, uid) → 허락?, read(경로, uid) → 허락?, at(경로) → 값 } */
 const fs = require('fs'), path = require('path'), SDK = path.join(__dirname, '../node_modules/firebase');
 const clean = p => '/' + String(p).split('/').filter(Boolean).join('/'), under = (a, b) => a === b || b === '/' || a.startsWith(b + '/');
+/* 로그인 표에서 누구인지 읽는다 (auth-stub.js가 만든 것) */
+const who = c => { try { return JSON.parse(Buffer.from(String(c).split('.')[1], 'base64url')).sub || null; } catch { return null; } };
 exports.make = store => {
   const all = new Set();
   /* 바뀐 자리를 듣고 있는 모두에게 알린다 */
@@ -15,7 +17,7 @@ exports.make = store => {
     s.hear = text => {
       if (/^\d+$/.test(text) && !parts) { if (text !== '0') parts = +text; return; } if (parts) { buf += text; if (--parts) return; text = buf; buf = ''; } let m; try { m = JSON.parse(text); } catch { return; } if (m.t !== 'd') return; const { r, a, b } = m.d;
       if (a === 'q') { const P = clean(b.p); if (!store.read(P, s.uid)) { no(r); return; } s.data(P); s.listens.add(P); ok(r, {}); } else if (a === 'n') { s.listens.delete(clean(b.p)); ok(r); } else if (a === 'g') { const P = clean(b.p); if (store.read(P, s.uid)) ok(r, store.at(P)); else no(r); }
-      else if (a === 'p' || a === 'm') { if (write(b.p, b.d, a === 'm')) ok(r); else no(r); } /* 진짜 서버는 끊길 때 할 일을 맡길 때 시각(.sv)을 풀지 않고 규칙을 따져서, 우리 규칙으로는 모두 막힌다 (test/real.html로 확인) */ else if (a === 'o' || a === 'om') no(r); else if (a === 'oc') ok(r); else if (a === 'auth') { s.uid = String(b.cred).startsWith('uid:') ? b.cred.slice(4) : null; ok(r, { auth: { uid: s.uid } }); } else ok(r, {});
+      else if (a === 'p' || a === 'm') { if (write(b.p, b.d, a === 'm')) ok(r); else no(r); } /* 진짜 서버는 끊길 때 할 일을 맡길 때 시각(.sv)을 풀지 않고 규칙을 따져서, 우리 규칙으로는 모두 막힌다 (test/real.html로 확인) */ else if (a === 'o' || a === 'om') no(r); else if (a === 'oc') ok(r); else if (a === 'unauth') { s.uid = null; ok(r, {}); } else if (a === 'auth') { s.uid = who(b.cred); ok(r, { auth: { uid: s.uid } }); } else ok(r, {});
     };
     s.close = () => { s.alive = false; all.delete(s); }; return s;
   }
