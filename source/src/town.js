@@ -163,7 +163,7 @@ function visitView(id) {
   Town.visit(id).then(v => {
     if (gone) return; if (!v) { lost(h('p', {}, '이 탑은 이제 마을에 없어요.')); return; }
     const { info, rec, out, flowers } = v, m = Town.me(), self = !!m && m.id === id, done = rec.filter(Boolean).length, i = rec.findIndex(r => !r), next = i < 0 ? FLOORS.length + 1 : i + 1, N = FLOORS.length;
-    T = towerScene({ rec, out, next, label: `${info.n}의 탑`, host: info.a, tap: no => roomDialog(no, rec[no - 1], info), foot: `${info.n}의 마당이에요. 이웃이 놓고 간 꽃 ${Object.keys(flowers).length}송이가 피어 있어요.`, rideText: '1층부터 올라가며 구경하기' });
+    T = towerScene({ rec, out, next, label: `${info.n}의 탑`, host: info.a, pet: info.l && info.l.pet ? { L: info.l } : null, tap: no => roomDialog(no, rec[no - 1], info), foot: `${info.n}의 마당이에요. 이웃이 놓고 간 꽃 ${Object.keys(flowers).length}송이가 피어 있어요.`, rideText: '1층부터 올라가며 구경하기' });
     const foot = T.view.querySelector('.soil'), bed = () => { const l = Object.values(flowers); T.plant(l); foot.textContent = l.length ? `${info.n}의 마당에 이웃이 놓고 간 꽃 ${l.length}송이가 피어 있어요.` : `${info.n}의 마당이에요. 아직 꽃이 없어요.`; };
     const say = h('p', { 'aria-live': 'polite', class: 'gave' }, m && flowers[m.id] ? '내가 놓은 꽃이 피어 있어요. 다른 꽃을 누르면 바뀌고, 같은 꽃을 누르면 거둬요.' : ''); let busy = false;
     const pots = h('div', { class: 'pots', role: 'group', 'aria-label': '꽃 고르기' }, FLOWER_NAME.map((t, k) => { const c = canvas(9, 11); Art.flower(c, k + 1); return h('button', { type: 'button', 'aria-label': t, title: t, 'aria-pressed': String(!!m && flowers[m.id] === k + 1), onclick: e => give(k + 1, e.currentTarget) }, c); }));

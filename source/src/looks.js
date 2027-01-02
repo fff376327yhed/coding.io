@@ -95,20 +95,10 @@ const Look = (() => {
     뼈다귀: { gift: '바둑', draw(b, x, y) { b.r(x - 2, y - 2, 7, 2, '#fffdf6'); for (const a of [-3, 4]) { b.r(x + a, y - 3, 2, 2, '#fffdf6'); b.r(x + a, y - 1, 2, 2, '#fffdf6'); } b.r(x - 1, y - 1, 5, 1, '#d5cbb8'); } }
   };
 
-  /* ── 따라다니는 친구 ── 왼쪽을 보는 그림. 두 장을 번갈아 그린다 */
-  const PETS = {
-    병아리: { gift: '삐약', f: [['..yyy...', '.ykyy...', 'oyyyy..y', '.yyyyyyy', '.yywwyy.', '..yyyy..', '..o..o..'], ['..yyy...', '.ykyy...', 'oyyyy..y', '.yyyyyyy', '.yywwyy.', '..yyyy..', '...oo...']] },
-    꼬마고양이: { f: [['n.n......', 'nnnn....n', 'nknn....n', 'cnnnnnnn.', '.nnnnnnn.', '.ncccnnn.', '.n.n.n.n.'], ['n.n......', 'nnnn...n.', 'nknn....n', 'cnnnnnnn.', '.nnnnnnn.', '.ncccnnn.', '..n.n.n..']] },
-    꼬마강아지: { f: [['.ccn.....', 'cccn....c', 'kccnn..cc', 'cccncccc.', '..cccccc.', '..cccccc.', '..c.c.c.c'], ['.ccn.....', 'cccn...c.', 'kccnn..cc', 'cccncccc.', '..cccccc.', '..cccccc.', '...c.c.c.']] },
-    슬라임: { c: 'l', f: [['........', '..AAAA..', '.ALAAAA.', '.AkAkAA.', 'AAAAAAAA', 'AAAAAAAD', 'DDDDDDDD'], ['..AAAA..', '.ALAAAA.', '.AAAAAA.', '.AkAkAA.', '.AAAAAA.', '.AAAAAD.', '.DDDDDD.']] },
-    유령: { fly: 3, f: [['..wwww..', '.wwwwww.', '.wkwkww.', '.wwwwww.', '.wwwwww.', '.w.ww.w.'], ['..wwww..', '.wwwwww.', '.wkwkww.', '.wwwwww.', '.wwwwww.', '.ww.ww..']] },
-    나비: { c: 's', fly: 10, f: [['AA...AA', 'ALA.ALA', 'AAAkAAA', '.AAkAA.', '.AA.AA.'], ['.......', '..A.A..', '..AkA..', '..AkA..', '..A.A..']] },
-    꼬마로봇: { c: 's', f: [['...k....', '.eeeeee.', '.eAkAke.', '.eeeeee.', '..eAAe..', '..eeee..', '..k..k..'], ['...r....', '.eeeeee.', '.eAkAke.', '.eeeeee.', '..eAAe..', '..eeee..', '...kk...']] },
-    거북이: { f: [['....ggg..', '.l.gmgmg.', 'lkggmgmgg', 'lllgggggg', '..l...l..'], ['....ggg..', '.l.gmgmg.', 'lkggmgmgg', 'lllgggggg', '...l.l...']] },
-    꼬마구름: { fly: 14, f: [['..www....', '.wwwwwww.', 'wwkwkwwww', '.sssssss.', '.........', '..s..s...'], ['..www....', '.wwwwwww.', 'wwkwkwwww', '.sssssss.', '...s..s..', '.........']] },
-    별똥별: { fly: 12, f: [['...y...', '..yyy..', 'yykykyy', '.yyyyy.', '.yy.yy.'], ['...w...', '..yyy..', 'yykykyy', '.yyyyy.', '.yy.yy.']] },
-    고무오리: { gift: '오리온', f: [['..yyy....', 'oykyy...y', '.yyyy.yyy', '..yyyyyy.', '..yywwyy.', '...yyyy..'], ['.........', '..yyy....', 'oykyy...y', '.yyyy.yyy', '..yyyyyy.', '..yyyyyy.']] }
-  };
+  /* ── 따라다니는 펫 ── 그림은 pet-art.js. art[자란 정도] = [첫째 장, 둘째 장]. fly는 떠 있는 높이, leg는 앉을 때 접는 다리 줄 */
+  const PETS = Object.fromEntries(Object.entries({
+    병아리: { gift: '삐약', leg: [1, 2, 3] }, 꼬마고양이: { c: 'n', leg: [1, 2, 3] }, 꼬마강아지: { c: 'c', leg: [1, 2, 3] }, 슬라임: { c: 'l' }, 유령: { fly: 3 }, 나비: { c: 's', fly: 10 }, 꼬마로봇: { c: 's', leg: [1, 2, 2] }, 거북이: { leg: [1, 2, 2] }, 꼬마구름: { fly: 14 }, 별똥별: { fly: 12 }, 고무오리: { gift: '오리온' }, 벽돌이: { c: 'r', leg: [1, 1, 1] }, 알: { c: 'm', leg: [0, 1, 2, 3] }
+  }).map(([k, o]) => [k, { ...o, art: PET_ART[k].map(([a, d]) => { const b = [...a]; for (const [i, r] of d) b[i] = r; return [a, b]; }) }]));
   /* ── 발자국 ── */
   const TRAILS = {
     별: (b, x, y, k) => b.r(x - 1, y - 1 - k * 3, 3, 1, '#ffd44d') || b.r(x, y - 2 - k * 3, 1, 3, '#ffd44d'),
@@ -123,20 +113,21 @@ const Look = (() => {
     단풍잎: (b, x, y, k, i) => { const c = ['#e5533f', '#f79448', '#d9632c'][i % 3]; b.r(x - 2, y, 5, 1, c); b.r(x, y - 2, 1, 4, c); b.r(x - 1, y - 1, 3, 2, c); }
   }, TRAIL_GIFT = { 단풍잎: '단풍' };
 
-  /* ── 차림새 하나 ── { hat hatC face faceC neck neckC hand handC pet petC trail fur art } 를 글자 한 줄로 */
-  const ORDER = ['hat', 'hatC', 'face', 'faceC', 'neck', 'neckC', 'hand', 'handC', 'pet', 'petC', 'trail', 'fur', 'art'], SETS = { hat: HATS, face: FACES, neck: NECKS, hand: HANDS, pet: PETS, trail: TRAILS }, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  /* ── 차림새 하나 ── { hat hatC face faceC neck neckC hand handC pet petC trail fur art } 를 글자 한 줄로. 뒤의 petS petN은 펫이 자란 정도와 이름이고 pet.js가 채운다 */
+  const ORDER = ['hat', 'hatC', 'face', 'faceC', 'neck', 'neckC', 'hand', 'handC', 'pet', 'petC', 'trail', 'fur', 'art', 'petS', 'petN'], SETS = { hat: HATS, face: FACES, neck: NECKS, hand: HANDS, pet: PETS, trail: TRAILS }, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const artOf = v => { const rows = (Array.isArray(v) ? v : String(v || '').split('/')).slice(0, 12).map(r => String(r).slice(0, 14).replace(/[^a-z]/g, '.').replace(/[a-z]/g, c => INK[c] ? c : '.')); return rows.join('').replace(/\./g, '') ? rows.map(r => r.padEnd(Math.max(...rows.map(x => x.length)), '.')).join('/') : ''; };
   const pack = L => L ? ORDER.map(k => /C$|^fur$/.test(k) ? String(L[k] || '').replace('#', '') : L[k] || '').join('~').replace(/~+$/, '') : '';
   const cache = new Map();
   function read(text) {
     const s = typeof text === 'string' ? text.slice(0, 400) : ''; if (!s) return null; if (cache.has(s)) return cache.get(s); const v = s.split('~'), L = {};
-    ORDER.forEach((k, i) => { const x = v[i] || ''; if (!x) return; if (/C$|^fur$/.test(k)) { if (/^[0-9a-f]{6}$/i.test(x)) L[k] = '#' + x.toLowerCase(); } else if (k === 'art') { const a = artOf(x); if (a) L.art = a; } else if (has(SETS[k], x)) L[k] = x; });
+    ORDER.forEach((k, i) => { const x = v[i] || ''; if (!x) return; if (/C$|^fur$/.test(k)) { if (/^[0-9a-f]{6}$/i.test(x)) L[k] = '#' + x.toLowerCase(); } else if (k === 'art') { const a = artOf(x); if (a) L.art = a; } else if (k === 'petS') { if (L.pet && /^[1-3]$/.test(x)) L.petS = Math.min(+x, PETS[L.pet].art.length - 1); } else if (k === 'petN') { if (L.pet) L.petN = Town.soft(x.slice(0, 8)); } else if (has(SETS[k], x)) L[k] = x; });
     const out = Object.keys(L).length ? L : null; if (cache.size > 300) cache.clear(); cache.set(s, out); return out;
   }
-  const mine = () => (Store.d.look || {}).v || null;
+  /* 입고 있는 것. 펫은 얼마나 자랐는지와 이름까지 붙여서 준다 */
+  const mine = () => { const v = (Store.d.look || {}).v || null; return v && v.pet ? Object.fromEntries(Object.entries({ ...v, ...Pets.tag(v.pet) }).filter(([, x]) => x)) : v; };
   /* 선물로 받아야 쓸 수 있는 것 */
   const giver = (slot, name) => slot === 'trail' ? TRAIL_GIFT[name] : (SETS[slot][name] || {}).gift, own = (slot, name) => { const g = giver(slot, name); return !g || Plaza.best('pal.' + g) >= 6 || !!Store.d.set.open; };
-  function wear(L) { const v = Object.fromEntries(ORDER.filter(k => L && L[k]).map(k => [k, L[k]])); Store.d.look = { v: Object.keys(v).length ? v : null, t: Date.now() }; Store.save(); if (Live.room) Live.room.dress(); Live.change(); }
+  function wear(L) { const v = Object.fromEntries(ORDER.filter(k => L && L[k] && !/^pet[SN]$/.test(k)).map(k => [k, L[k]])); Pets.worn(v); Store.d.look = { v: Object.keys(v).length ? v : null, t: Date.now() }; Store.save(); if (Live.room) Live.room.dress(); Live.change(); }
   const tones = c => [c, Paint.dark(c), Paint.light(c)], colorOf = (o, c) => tones(c || INK[o.c || 'w']);
 
   /* ── 몸에 입히기 ── grid[y][x]에 색을 넣는다. 몸 그림의 (0, 0)이 grid의 (6, 16). 옆모습은 오른쪽을 본 그림 */
@@ -155,9 +146,27 @@ const Look = (() => {
   /* ── 움직이는 것들 ── 사람 p 둘레에 그린다. y는 발 */
   function held(b, L, x, y, dir, t, up = 0) { const o = L && L.hand && HANDS[L.hand]; if (!o) return; const s = dir === 2 ? -1 : 1, hx = dir === 1 ? x - 6 : dir === 0 ? x + 6 : x + s * 6; o.draw(b, Math.round(hx), Math.round(y) - 5 - Math.round(up), t, dir === 1 ? -1 : s, colorOf(o, L.handC)); }
   function prop(b, L, kind, x, y, dir, t, up = 0) { if (!L || L.hat !== '프로펠러모자') return; const Y = Math.round(y) - 13 + (HEAD[kind] || HEAD.cat)[0] - 5 - Math.round(up), w = [5, 3, 1, 3][t % 4]; b.r(Math.round(x) - w, Y, w * 2 + 1, 1, '#e5533f'); b.r(Math.round(x), Y, w + 1, 1, '#3f7fd9'); }
-  const petArt = new Map();
-  function petPic(name, c, frame, flip) { const o = PETS[name], key = [name, c, frame, flip].join(); if (petArt.has(key)) return petArt.get(key); const rows = o.f[frame % o.f.length], w = Math.max(...rows.map(r => r.length)), cv = document.createElement('canvas'), g = cv.getContext('2d'), [A, D, K] = colorOf(o, c), at = (i, j) => { const r = rows[j] || '', ch = r[flip ? w - 1 - i : i]; return ch && ch !== '.' ? { A, D, L: K }[ch] || INK[ch] : ''; }; cv.width = w + 2; cv.height = rows.length + 2; for (let j = -1; j <= rows.length; j++) for (let i = -1; i <= w; i++) { const v = at(i, j); if (v) { g.fillStyle = v; g.fillRect(i + 1, j + 1, 1, 1); } else if (at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) { g.fillStyle = 'rgba(43,42,61,0.62)'; g.fillRect(i + 1, j + 1, 1, 1); } } petArt.set(key, cv); return cv; }
-  function pet(g, L, x, y, t, flip, moving) { const o = L && L.pet && PETS[L.pet]; if (!o) return; const c = petPic(L.pet, L.petC, moving || o.fly ? t >> 1 : t >> 3, flip), up = o.fly ? o.fly + Math.round(Math.sin(t / 5) * 2) : 0; g.fillStyle = 'rgba(20,22,46,0.2)'; g.fillRect(Math.round(x) - 3, Math.round(y) - 1, 7, 2); g.drawImage(c, Math.round(x - c.width / 2), Math.round(y) - c.height + 1 - up); }
+  const petArt = new Map(), EYE = /[KEW]/;
+  /* 펫 그림 한 장. shut이면 눈을 감는다: 눈의 아랫줄만 남기고 나머지는 옆의 색으로 덮는다 */
+  function petPic(name, c, frame, flip, stage = 0, shut = false) {
+    const o = PETS[name], set = o.art[clamp(stage, 0, o.art.length - 1)], f = frame & 1, key = [name, c, f, flip, stage, shut].join(); if (petArt.has(key)) return petArt.get(key);
+    const rows = set[f], w = rows[0].length, cv = document.createElement('canvas'), g = cv.getContext('2d'), [A, D, L] = colorOf(o, c), raw = (i, j) => (rows[j] || '')[i] || '.', col = ch => ({ A, D, L, K: INK.k, E: A, W: '#ffffff' })[ch] || INK[ch] || '';
+    const at = (i, j) => { const ch = raw(i, j); if (ch === '.') return ''; if (!shut || !EYE.test(ch)) return col(ch); let n = i; while (EYE.test(raw(n, j))) n--; if (raw(n, j) === '.') { n = i; while (EYE.test(raw(n, j))) n++; } const skin = col(raw(n, j)) || A; if (EYE.test(raw(i, j + 1))) return skin; return EYE.test(raw(i, j - 1)) ? (ch === 'E' ? A : INK.k) : Paint.mix(skin, INK.k, 0.5); };
+    cv.width = w + 2; cv.height = rows.length + 2;
+    for (let j = -1; j <= rows.length; j++) for (let i = -1; i <= w; i++) { const X = flip ? w - i : i + 1, v = at(i, j); if (v) { g.fillStyle = v; g.fillRect(X, j + 1, 1, 1); } else if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => raw(i + a, j + b) !== '.')) { g.fillStyle = 'rgba(43,42,61,0.62)'; g.fillRect(X, j + 1, 1, 1); } }
+    if (petArt.size > 900) petArt.clear(); petArt.set(key, cv); return cv;
+  }
+  /* 펫 한 마리. (x, y)는 발. pose = { up 뛴 높이, turn 90도씩 몇 번 돌았는지, shut 눈 감기, sit 앉기, lean 기우뚱, land 내려앉기 } */
+  function pet(g, L, x, y, t, flip, moving, pose = {}) {
+    const o = L && L.pet && PETS[L.pet]; if (!o) return; const S = L.petS || 0, { up = 0, turn = 0, shut = false, sit = false, lean = 0, land = false } = pose, c = petPic(L.pet, L.petC, moving || (o.fly && !land) ? t >> 1 : t >> 3, flip, S, shut || (!moving && (t + S * 7) % 38 < 2)), air = o.fly && !land ? o.fly + Math.round(Math.sin(t / 5) * 2) : 0, cut = sit && o.leg ? o.leg[S] || 0 : 0, X = Math.round(x - c.width / 2), Y = Math.round(y) - c.height + 1 - air - Math.round(up) + cut;
+    const wide = Math.max(3, Math.round(c.width * 0.3)); g.fillStyle = 'rgba(20,22,46,0.2)'; g.fillRect(Math.round(x) - wide, Math.round(y) - 1, wide * 2 + 1, 2);
+    if (turn) { g.save(); g.translate(Math.round(x), Y + Math.round(c.height / 2)); g.rotate(turn * Math.PI / 2); g.drawImage(c, -Math.round(c.width / 2), -Math.round(c.height / 2)); g.restore(); return; }
+    if (lean) { const m = Math.round(c.height * 0.45); g.drawImage(c, 0, 0, c.width, m, X + lean, Y, c.width, m); g.drawImage(c, 0, m, c.width, c.height - m, X, Y + m, c.width, c.height - m); return; }
+    if (cut) { g.drawImage(c, 0, 0, c.width, c.height - cut - 1, X, Y, c.width, c.height - cut - 1); g.fillStyle = 'rgba(43,42,61,0.62)'; g.fillRect(X + 2, Y + c.height - cut - 1, c.width - 4, 1); return; }
+    g.drawImage(c, X, Y);
+  }
+  /* 머리 꼭대기가 발에서 얼마나 위에 있는지: 말풍선과 표정을 띄울 자리 */
+  const petTall = L => { const o = PETS[L.pet]; return o ? o.art[clamp(L.petS || 0, 0, o.art.length - 1)][0].length + (o.fly || 0) : 8; };
 
   /* ── 코드로 꾸미기 ── */
   const SAY = { hat: ['hat', '모자'], face: ['face', '얼굴'], neck: ['neck', '목에 두르는 것'], hand: ['hold', '손에 드는 것'], pet: ['pet', '따라다니는 친구'], trail: ['trail', '발자국'] };
@@ -179,5 +188,5 @@ const Look = (() => {
     if (!L) return ''; const out = [], q = s => JSON.stringify(s), line = (slot, f) => { if (L[slot]) out.push(`${f}(${q(L[slot])}${L[slot + 'C'] ? ', ' + q(Paint.nameOf(L[slot + 'C'])) : ''});`); };
     if (L.fur) out.push(`color(${q(Paint.nameOf(L.fur))});`); line('hat', 'hat'); if (L.art) out.push('hat([\n' + L.art.split('/').map(r => '  ' + q(r)).join(',\n') + '\n]);'); line('face', 'face'); line('neck', 'neck'); line('hand', 'hold'); line('pet', 'pet'); line('trail', 'trail'); return out.join('\n');
   }
-  return { HATS, FACES, NECKS, HANDS, PETS, TRAILS, SETS, SAY, HEAD, ORDER, read, pack, mine, wear, own, giver, dress, furInk, held, prop, pet, words, program, source, artOf, code: () => pack(mine()), key: L => L ? [L.hat, L.hatC, L.face, L.faceC, L.neck, L.neckC, L.fur, L.art].join('~') : '', light: L => L && L.hand && (HANDS[L.hand] || {}).light || '' };
+  return { HATS, FACES, NECKS, HANDS, PETS, TRAILS, SETS, SAY, HEAD, ORDER, read, pack, mine, wear, own, giver, dress, furInk, held, prop, pet, petPic, petTall, words, program, source, artOf, code: () => pack(mine()), key: L => L ? [L.hat, L.hatC, L.face, L.faceC, L.neck, L.neckC, L.fur, L.art].join('~') : '', light: L => L && L.hand && (HANDS[L.hand] || {}).light || '' };
 })();

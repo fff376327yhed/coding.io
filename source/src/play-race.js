@@ -96,7 +96,7 @@ Party.add('race', {
         miss(); const bad = goals.find(x => !x.ok); put(h('h2', {}, '아직이에요'), bad && bad.why ? h('p', {}, rich(bad.why)) : ''); reach();
       }
       function solved() {
-        busy = true; const s = mySec(), add = R.worth(s, hints, peek); pts += add; secs.push(Math.round(s)); codes.push(ed.value.trim()); how.push(peek ? 'p' : hints ? 'h' : ''); if (!peek) { Store.d.stats.lines += R.rows(ed.value); Plaza.plus('race.q'); checkBadges(); }
+        busy = true; const s = mySec(), add = R.worth(s, hints, peek); pts += add; secs.push(Math.round(s)); codes.push(ed.value.trim()); how.push(peek ? 'p' : hints ? 'h' : ''); if (!peek) { Store.d.stats.lines += R.rows(ed.value); Plaza.plus('race.q'); Pets.gain('race'); checkBadges(); }
         Sound.brick(); Sound.met(at + 2); hops.set(X.id, Date.now()); ui.call(peek ? `따라 썼어요. +${add}` : `맞았어요! +${add}`, true, 1500); Fx.burst(ed.el, 14, ['별', '하트']); note.replaceChildren(); step();
       }
       function next() { if (busy || ended) return; busy = true; secs.push(Math.round(mySec())); codes.push(ed.value.trim()); how.push('s'); Sound.tap(); step(); }

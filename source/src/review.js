@@ -115,7 +115,7 @@ const Review = (() => {
   /* 종류를 고르게 나눈다. 직접 쓰기는 오래 걸리니까 다섯에 하나쯤만, 맨 뒤에 */
   function plan(n, c = conf()) { const list = queue(n, c), easy = c.kinds.filter(k => k !== 'write'), hard = c.kinds.includes('write') ? (easy.length ? Math.max(1, Math.round(n / 5)) : n) : 0; const kinds = []; for (let i = 0; i < n; i++) kinds.push(i >= n - hard ? 'write' : easy[i % easy.length]); const a = kinds.slice(0, n - hard); return list.map((F, i) => ({ F, kind: i < a.length ? a[i] : 'write' })); }
   function mark(F, ok, first) {
-    if (first) { const k = dayKey(), r = Store.d.rev ||= {}, v = r[k] ||= { n: 0, good: 0 }, was = isDone(k, v); v.n++; if (ok) v.good++; v.w = conf().n; const keys = Object.keys(r).sort(); while (keys.length > 200) delete r[keys.shift()]; if (!was && isDone(k, v)) { award('rev1'); if (wins() >= 7) award('rev7'); } if (total() >= 200) award('rev200'); if (!ok) { const m = Store.d.miss ||= {}; m[F.id] = (m[F.id] || 0) + 1; } if (conf().order === 'line') Store.d.set.rev = { ...conf(), at: floorNo(F) }; }
+    if (first) { const k = dayKey(), r = Store.d.rev ||= {}, v = r[k] ||= { n: 0, good: 0 }, was = isDone(k, v); v.n++; if (ok) { v.good++; Pets.gain('review'); } v.w = conf().n; const keys = Object.keys(r).sort(); while (keys.length > 200) delete r[keys.shift()]; if (!was && isDone(k, v)) { award('rev1'); if (wins() >= 7) award('rev7'); } if (total() >= 200) award('rev200'); if (!ok) { const m = Store.d.miss ||= {}; m[F.id] = (m[F.id] || 0) + 1; } if (conf().order === 'line') Store.d.set.rev = { ...conf(), at: floorNo(F) }; }
     const f = Store.floor(F.id); if (f && first && (!ok || (f.due || 0) <= Date.now())) Store.review(F.id, ok); Store.attend(); checkBadges(); Store.save();
   }
 

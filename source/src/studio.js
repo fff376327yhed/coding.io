@@ -139,7 +139,7 @@ function webView(no, ask, pickOne) {
   const face = ask && kind !== 'beaver' ? canvas(14, 16, { class: 'small' }) : canvas(24, 26), mission = h('section', { class: 'mission', 'aria-label': '미션' }), bench = h('section', { class: 'bench', 'aria-label': '코드' }), result = h('section', { class: 'result', 'aria-label': '실행 결과' }), note = h('div', { 'aria-live': 'polite' });
   const more = Guide.extras({ source: () => code ? code.files[code.active] : '', file: () => code ? code.active : 'index.html' });
   const el = h('div', { class: 'lesson web' }, mission, h('div', { class: 'work' }, h('div', { class: 'desk' }, bench, result, more.el)));
-  let code = null, tab = null;
+  let code = null, tab = null; const mate = PetShow.desk(el);
   const pal = petMood(el, () => mood, m => { mood = m; });
   off = Ticker.add(t => { const m = pal(); if (face.width < 20) Art.resident(face, kind, t, m); else Art.face(face, t, m); });
   const cheer = (i, first) => { const from = bench.querySelector('.runbar .btn, .pick .right') || face; Fx.burst(from, 20); if (first) Fx.brick(from, bricks.children[i], ask); };
@@ -174,7 +174,7 @@ function webView(no, ask, pickOne) {
   }
   const nudge = () => { const b = mission.querySelector('.help'); if (b && b.nudge) b.nudge(); };
   const peek = () => { const n = note.firstChild; if (n && n.getBoundingClientRect().bottom > innerHeight - 8) n.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); };
-  const trouble = e => { const x = Web.explain(e); mood = 'hmm'; Sound.oops(); if (!broken) { Store.d.stats.errors++; award('error'); } broken = true; if (x.name === 'LoopError') award('loop'); if (x.line && x.file) code.mark(x.file, x.line); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, x.line ? `${x.file && x.file !== code.active ? x.file + ' ' : ''}${x.line}번째 줄에서 멈췄어요` : '실행하다가 멈췄어요'), h('p', {}, rich(x.ko)), h('p', {}, rich(x.tip)), h('p', { class: 'raw' }, `원래 에러 문구: ${x.name}: ${x.raw}`), tries > 1 ? Guide.calmly(no) : '')); peek(); if (++tries > 1) nudge(); };
+  const trouble = e => { const x = Web.explain(e); mood = 'hmm'; Sound.oops(); mate.tell('틀리면', tries + 1); if (!broken) { Store.d.stats.errors++; award('error'); } broken = true; if (x.name === 'LoopError') award('loop'); if (x.line && x.file) code.mark(x.file, x.line); note.replaceChildren(h('div', { class: 'note err px' }, h('h2', {}, x.line ? `${x.file && x.file !== code.active ? x.file + ' ' : ''}${x.line}번째 줄에서 멈췄어요` : '실행하다가 멈췄어요'), h('p', {}, rich(x.ko)), h('p', {}, rich(x.tip)), h('p', { class: 'raw' }, `원래 에러 문구: ${x.name}: ${x.raw}`), tries > 1 ? Guide.calmly(no) : '')); peek(); if (++tries > 1) nudge(); };
   async function check() {
     if (busy || !window.acorn) return; busy = true; clearTimeout(live); const mine = s, now = code.files; Store.d.stats.runs++; award('first'); code.clear(); note.replaceChildren(); goalEls.forEach((g, i) => { if (!(s.goals[i].act && acts.has(s.goals[i].act))) g.classList.remove('met'); g.classList.remove('unmet'); }); mood = 'work'; Sound.tap();
     const wait = setTimeout(() => { if (busy && s === mine && !note.firstChild) note.replaceChildren(h('p', { class: 'lead' }, '확인하는 중이에요…')); }, 500);
@@ -186,12 +186,12 @@ function webView(no, ask, pickOne) {
     res.forEach((r, i) => { goalEls[i].classList.add(r.ok ? 'met' : 'unmet'); if (r.ok) setTimeout(() => Sound.met(i), i * 120); });
     const bad = res.findIndex(r => !r.ok); if (bad < 0) { if (tries > 1) clean = false; pass(now); return; }
     if (res[bad].error) { trouble(res[bad].error); return; }
-    mood = 'hmm'; Sound.oops(); Store.save(); note.replaceChildren(h('div', { class: 'note px' }, h('h2', {}, tries > 2 ? '아직이에요. 거의 다 왔어요.' : '아직이에요.'), h('p', {}, rich(res[bad].why || s.goals[bad].no || '조건을 다시 읽어 보세요.')), tries > 1 ? Guide.calmly(no) : '')); peek(); if (tries > 1) nudge();
+    mood = 'hmm'; Sound.oops(); mate.tell('틀리면', tries); Store.save(); note.replaceChildren(h('div', { class: 'note px' }, h('h2', {}, tries > 2 ? '아직이에요. 거의 다 왔어요.' : '아직이에요.'), h('p', {}, rich(res[bad].why || s.goals[bad].no || '조건을 다시 읽어 보세요.')), tries > 1 ? Guide.calmly(no) : '')); peek(); if (tries > 1) nudge();
   }
   const countLines = files => { const had = new Set(Object.values(start).join('\n').split('\n').map(x => x.trim())); return Object.values(files).join('\n').split('\n').map(x => x.trim()).filter(x => x && !/^(\/\/|<!--|<\/[\w]+>$|[{}()\];,]+$)/.test(x) && !had.has(x)).length; };
   const reveal = (btn, quiet) => { if (!quiet) btn.focus({ preventScroll: true }); if (btn.getBoundingClientRect().bottom > innerHeight - 8) btn.scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); };
   function pass(files) {
-    s.passed = true; const first = ask ? !lit(k) : k >= at, last = k === total - 1, redo = !!Store.floor(F.id), mine = k; mood = 'happy'; Sound.brick();
+    s.passed = true; const first = ask ? !lit(k) : k >= at, last = k === total - 1, redo = !!Store.floor(F.id), mine = k; mood = 'happy'; Sound.brick(); if (first) Pets.gain(ask ? 'ask' : 'mission'); mate.tell('미션을 풀면', s.title);
     if (files) { if (first) Store.d.stats.lines += countLines(files); (Store.d.code[home] ||= {})[k] = Object.fromEntries(Object.entries(files).filter(([n, v]) => v !== start[n])); Store.d.mod[home] = Date.now(); Store.draft(`${home}.${k}`, null); }
     if (!ask && s.keep && files) Web.shot(files, s.shotStore).then(shot => { if (!shot) return; Store.d.keep[F.id] = { shot }; if (Store.floor(F.id)) Store.floor(F.id).s = { shot }; Store.save(); });
     if (ask) { const m = Store.d.asks[F.id] ||= {}; m[k] = Math.max(m[k] || 0, 3 - help); } else if (first) { at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); }
@@ -206,7 +206,7 @@ function webView(no, ask, pickOne) {
       const b = e.currentTarget, ok = i === q.pick; [...box.children].forEach(x => { x.disabled = true; }); b.classList.add('mine'); mood = 'work'; Sound.tap(); Store.d.stats.runs++;
       await tab.load(q.files); await new Promise(r => setTimeout(r, calm.matches ? 60 : 700)); if (left || s !== q) return;
       const first = k >= at, st = Store.d.stats, last = k === total - 1; [...box.children].forEach((x, j) => { if (mix[j][1] === q.pick) { x.classList.add('right'); x.append(h('em', {}, ok ? '맞았어요' : '이렇게 돼요')); } else if (x === b) { x.classList.add('wrong'); x.append(h('em', {}, '내가 고른 답')); } });
-      if (first) { st.guess = ok ? st.guess + 1 : 0; st.guessBest = Math.max(st.guessBest, st.guess); at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); } mood = ok ? 'happy' : 'idle'; if (ok) Sound.brick(); else Sound.oops(); Store.attend(); checkBadges(); Store.save(); drawBricks(-1); if (ok) cheer(k, first); else if (first) Fx.brick(b, bricks.children[k]);
+      if (first) { st.guess = ok ? st.guess + 1 : 0; st.guessBest = Math.max(st.guessBest, st.guess); at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); Pets.gain('mission'); } if (ok) mate.tell('미션을 풀면', q.title); else mate.tell('틀리면', 1); mood = ok ? 'happy' : 'idle'; if (ok) Sound.brick(); else Sound.oops(); Store.attend(); checkBadges(); Store.save(); drawBricks(-1); if (ok) cheer(k, first); else if (first) Fx.brick(b, bricks.children[k]);
       const btn = h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? `${no}층 완공하기` : '다음 미션'); note.replaceChildren(h('div', { class: 'note px' + (ok ? ' pass' : '') }, h('h2', {}, ok ? '맞았어요.' : '아쉬워요. 그래도 벽돌은 쌓였어요.'), h('p', {}, rich(q.why)), btn)); reveal(btn);
     } }, t))); return box;
   }
@@ -220,12 +220,12 @@ function webView(no, ask, pickOne) {
   }
   function complete() {
     const redo = !!Store.floor(F.id), z = Store.zones(), codes = Object.values(Store.d.code[F.id] || {}).filter(c => c && typeof c === 'object'), lines = codes.flatMap(c => Object.values(c)).join('\n').split('\n').filter(x => x.trim()).length;
-    Store.finish(F, lines); if (clean && !redo && !Store.d.seen[F.id]) award('clean'); const up = Store.zones() > z; if (up) { award('z' + F.zone); if (FLOORS.filter(x => x.zone === F.zone).every(x => Store.floor(x.id).gold)) award('self'); }
+    Store.finish(F, lines); if (!redo) Pets.gain('floor'); if (clean && !redo && !Store.d.seen[F.id]) award('clean'); const up = Store.zones() > z; if (up) { award('z' + F.zone); if (FLOORS.filter(x => x.zone === F.zone).every(x => Store.floor(x.id).gold)) award('self'); }
     finale(no, { redo, up, lines });
   }
   mission.append(h('p', {}, '편집기를 여는 중이에요…'));
   loadCM().then(() => { if (left) return; code = makeCode({ onRun: () => s.kind !== 'predict' && check(), onAct: did, onChange: n => { code.clear(); Store.draft(`${home}.${k}`, code.files); more.later(); if (!n.endsWith('.js')) { clearTimeout(live); live = setTimeout(refresh, 380); } }, onOpen: () => more.later() }); tab = makeBrowser({ onAct: did }); mount(k); });
-  return { el, bar: { no, F, bricks, topic: ask ? '주민 의뢰' : F.topic }, leave() { left = true; clearTimeout(live); off(); if (code) code.close(); if (tab) tab.close(); } };
+  return { el, bar: { no, F, bricks, topic: ask ? '주민 의뢰' : F.topic }, leave() { left = true; clearTimeout(live); off(); mate.stop(); if (code) code.close(); if (tab) tab.close(); } };
 }
 
 /* ── 내 프로젝트 보관함: 이 브라우저 + (가능하면) 계정 ── */

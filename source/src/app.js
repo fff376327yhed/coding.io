@@ -84,6 +84,8 @@ const Store = (() => {
     r.days = [...new Set([...r.days, ...(b.days || [])])].sort().slice(-120);
     /* 차림새, 내 명령, 정원처럼 통째로 바뀌는 것은 나중 것. 친구는 한 사람씩 나중 것 */
     for (const k of ['look', 'outfits', 'spell', 'bag', 'garden', 'find', 'favor']) if (b[k] && (!r[k] || (b[k].t || 0) > (r[k].t || 0))) r[k] = b[k];
+    /* 펫: 많이 자란 쪽을 남기고, 지금 키우는 펫과 간식은 나중 것, 펫 코드는 나중에 고친 것 */
+    if (b.pets) { const x = b.pets, y = r.pets ||= {}, later = !y.on || (x.t || 0) > (y.t || 0); y.list ||= {}; for (const [k, v] of Object.entries(x.list || {})) { const m = y.list[k]; if (v) y.list[k] = !m ? v : { ...(later ? v : m), x: Math.max(m.x || 0, v.x || 0), log: (m.log || []).length >= (v.log || []).length ? m.log : v.log }; } if (x.c != null && (y.c == null || (x.ct || 0) > (y.ct || 0))) { y.c = x.c; y.ct = x.ct; y.memo = x.memo; } if (later) for (const k of ['on', 't', 'food', 'day', 'care', 'met', 'off']) if (x[k] !== undefined) y[k] = x[k]; }
     for (const [id, v] of Object.entries(b.pals || {})) { const m = (r.pals ||= {})[id]; if (v && (!m || (v.t || 0) > (m.t || 0))) r.pals[id] = v; }
     for (const [id, v] of Object.entries(b.know || {})) { const m = (r.know ||= {})[id]; if (v && (!m || (v.t || 0) > (m.t || 0))) r.know[id] = v; }
     if (b.mailbox) { const has = new Map((r.mailbox || []).map(x => [x.id, x])); for (const x of b.mailbox) if (x && x.id) has.set(x.id, { ...x, ...(has.get(x.id) || {}), read: !!(x.read || (has.get(x.id) || {}).read) }); r.mailbox = [...has.values()].sort((x, y) => y.t - x.t).slice(0, 60); }
@@ -148,7 +150,7 @@ const Store = (() => {
       if ((d.mine || {})[F.id]) d.mine[F.id] = { c: null, t: Date.now() }; /* 미션을 다시 깨면 그 코드로 새로 짓는다 */ save();
     },
     review(id, ok) { const f = d.floors[id]; f.box = ok ? Math.min((f.box || 0) + 1, GAPS.length - 1) : Math.max((f.box || 0) - 1, 0); f.due = Date.now() + GAPS[ok ? f.box : 0] * DAY; if (ok) d.stats.repaired++; save(); },
-    reset() { Backup.make('before'); Vault.forget(); const e = d.epoch + 1, { set, me, hide } = d, mine = Object.fromEntries(['pals', 'look', 'outfits', 'spell', 'linked'].filter(k => d[k]).map(k => [k, d[k]])); d = blank(); d.epoch = e; Object.assign(d, mine); if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
+    reset() { Backup.make('before'); Vault.forget(); const e = d.epoch + 1, { set, me, hide } = d, mine = Object.fromEntries(['pals', 'look', 'outfits', 'spell', 'linked', 'pets'].filter(k => d[k]).map(k => [k, d[k]])); d = blank(); d.epoch = e; Object.assign(d, mine); if (me) d.me = me; if (hide) d.hide = hide; d.set = { ...set, open: false }; for (const k in drafts) delete drafts[k]; try { localStorage.removeItem(KEY + '.draft'); } catch { /* 무시 */ } save(); },
     out: () => 'CHAGOK1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))),
     paste(text) { const t = text.trim().replace(/\s+/g, ''); if (!t.startsWith('CHAGOK1.')) return false; try { Backup.make('before'); d = merge(d, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(8)), c => c.charCodeAt(0))))); save(); return true; } catch { return false; } }
   };
@@ -349,6 +351,10 @@ const BADGES = [
   ['partywin', '오늘의 1등', '다른 사람과 놀아서 1등을 했어요', '별'],
   ['race', '완주', '코딩 달리기에서 모든 문제를 내 힘으로 풀었어요', '우산'],
   ['race30', '달리기 선수', '코딩 달리기에서 문제를 서른 개 풀었어요', '별', () => [Plaza.best('race.q'), 30]],
+  ['pet', '첫 펫', '함께 자랄 펫을 데려왔어요', '빵'],
+  ['petgrow', '쑥쑥', '펫이 어른이 됐어요', '별'],
+  ['petcode', '재주 선생님', '펫에게 코드로 재주를 가르쳤어요', '전구'],
+  ['petegg', '알에서 나온 것', '수수께끼 알을 깨웠어요', '선물', null, true],
   ['garden', '정원사', '내 정원에 물건을 스무 개 넘게 놓았어요', '화분'],
   ['gardencode', '살아 있는 정원', '정원 코드로 물건을 움직였어요', '전구'],
   ['gardenvisit', '정원 나들이', '다른 사람의 정원을 구경했어요', '우산'],
@@ -648,7 +654,7 @@ const whoOf = F => F.who || ['beaver', '비버 반장'];
 
 /* 탑 한 채와 그 둘레: 하늘, 마당, 산책하는 주민, 층 눈금. 내 탑과 이웃의 탑이 같이 쓴다
    rec[i] = i + 1층의 { s, gold, lit } 또는 null, next = 공사 중인 층 번호 */
-function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, siteText = '공사 중', cracked = new Set(), host = 'beaver', foot = '', rideText = '1층부터 올라가며 보기', out = null, st = { t: 0 } }) {
+function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, siteText = '공사 중', cracked = new Set(), host = 'beaver', foot = '', rideText = '1층부터 올라가며 보기', out = null, st = { t: 0 }, pet = null }) {
   const brick = no => { const b = out && out.b, c = b && (b[no] || b[0]); return c ? Deco.trio(c) : null; }, bands = [];
   const N = FLOORS.length, draws = [], tower = h('div', { class: 'tower' }), spots = Array(N + 1).fill(null), done = rec.filter(Boolean).length;
   /* 아직 짓지 않은 층은 청사진으로 */
@@ -682,8 +688,9 @@ function towerScene({ rec, next, label, tap, onSite = null, onGhost = null, site
   /* 탑 앞을 산책하는 주민들. 누르면 좋아한다 */
   const kinds = [...new Set([host, ...FLOORS.filter((F, i) => rec[i]).reverse().map(F => whoOf(F)[0])])].slice(0, 7), walk = canvas(440, 32, { class: 'walk' });
   const small = innerWidth <= 560, pals = kinds.slice(0, small ? 4 : 7).map((kind, i, all) => { const a = small ? 132 : 70, w = (small ? 172 : 286) / all.length; return { kind, a: Math.round(a + i * w * 0.72), b: Math.round(a + (i + 1) * w * 1.05) }; }); let walkT = 0;
-  walk.addEventListener('click', e => { const r = walk.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 440, p = pals.find(p => Math.abs(p.x + 7 - x) < 13); if (p) { p.joy = walkT + 12; Sound.met(dice.int(0, 4)); Fx.burst([e.clientX, e.clientY - 20], 6, ['하트']); } });
-  draws.push(t => { walkT = t; Art.stroll(walk, t, pals); });
+  const buddy = pet ? PetShow.yard(pet.L, pet.mine) : null;
+  walk.addEventListener('click', e => { const r = walk.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 440; if (buddy && buddy.hit(x, (e.clientY - r.top) / r.height * 32)) { buddy.poke(e.clientX, e.clientY, walkT); return; } const p = pals.find(p => Math.abs(p.x + 7 - x) < 13); if (p) { p.joy = walkT + 12; Sound.met(dice.int(0, 4)); Fx.burst([e.clientX, e.clientY - 20], 6, ['하트']); } });
+  draws.push(t => { walkT = t; Art.stroll(walk, t, pals); if (buddy) buddy.draw(walk.getContext('2d'), t); });
   /* 이웃이 놓고 간 꽃 */
   const bed = canvas(440, 24, { class: 'bed' }); let flowers = []; draws.push(t => t % 4 === 0 && flowers.length && Art.flowers(bed, flowers, t));
   const sky = h('div', { class: 'heaven' }, h('div', { class: 'stars' }), tower, h('div', { class: 'earth' }, land, props, walk, bed), h('footer', { class: 'soil' }, foot));
@@ -719,7 +726,7 @@ function myTower(more = {}) {
   const next = Store.next(), due = new Set(Store.due().map(F => F.id)), N = FLOORS.length, open = Store.d.set.open;
   return towerScene({
     rec: FLOORS.map(F => { const r = Store.floor(F.id); return r ? { s: r.s, gold: r.gold, d: decoOf(F.id) } : null; }), out: decoOf('out'), next, label: '내가 쌓은 탑', cracked: due, tap: no => go('room-' + no),
-    onSite: () => go('floor-' + next), onGhost: open ? no => go('floor-' + no) : null, siteText: next <= N && Store.d.at[FLOORS[next - 1].id] ? '이어서 짓기' : '공사 시작',
+    pet: Pets.cur() ? { mine: true, L: Pets.lookOf() } : null, onSite: () => go('floor-' + next), onGhost: open ? no => go('floor-' + no) : null, siteText: next <= N && Store.d.at[FLOORS[next - 1].id] ? '이어서 짓기' : '공사 시작',
     foot: `차곡차곡 자바스크립트, ${N}층 미션 ${MISSIONS}개, 의뢰 ${Object.values(REQUESTS).reduce((a, l) => a + l.length, 0)}개. 글꼴은 갈무리와 IBM Plex를 씁니다.`, ...more
   });
 }
@@ -737,6 +744,7 @@ function towerView() {
   else if (F) side.append(h('div', { class: 'hello more' }, h('h1', {}, done ? `${done}층까지 올렸어요` : '첫 층을 짓는 중'), h('p', {}, `지금 직급은 ${Store.rank()}. ${F.zone + 1}구역을 마치면 ${ZONES[F.zone].to} 올라가요.`)),
     h('div', { class: 'next' }, h('h2', {}, `${next}층 ${F.name}`), h('p', {}, at ? `미션 ${F.steps.length}개 중 ${at}개 통과` : `${F.topic}, 미션 ${F.steps.length}개`), h('p', { class: 'aim more' }, h('b', {}, '이 층의 핵심 하나. '), rich(CORE[F.id][0] + '.')), h('button', { class: 'btn px', onclick: () => go('floor-' + next) }, at ? '이어서 짓기' : '공사 시작')));
   else side.append(h('div', { class: 'hello' }, h('h1', {}, `${N}층 완공`), h('p', {}, '탑을 우주까지 올렸어요. 이제 작업실의 주문서를 골라 내 프로젝트를 만들 차례예요.')), h('div', { class: 'next solo' }, h('button', { class: 'btn px', onclick: () => go('studio') }, '작업실에서 새로 만들기'), h('button', { class: 'btn plain px', onclick: () => go('game') }, '내 게임 하러 가기')));
+  const mate = start ? null : PetShow.card(); if (mate) side.append(mate.el);
   if (done) side.append(Review.panel());
   const wait = Store.waiting();
   if (wait.length) { const [W0] = wait[wait.length - 1]; side.append(h('div', { class: 'crack orders px' }, h('div', {}, h('p', { class: 'label' }, `기다리는 의뢰 ${wait.length}개`), h('p', { class: 'more' }, `${josaOf(whoOf(W0)[1])} 부탁할 게 있대요. 빈 화면에서 처음부터 직접 쓰는 문제예요.`)), h('button', { class: 'btn plain small px', onclick: () => go(wait.length > 3 ? 'asks' : 'ask-' + floorNo(W0)) }, '의뢰 보기'))); }
@@ -750,7 +758,7 @@ function towerView() {
   /* 안내판 위에서 굴린 휠도 탑을 움직인다 */
   side.addEventListener('wheel', e => { if (side.scrollHeight <= side.clientHeight + 2) scene.scrollTop += e.deltaY; }, { passive: true });
   let gone = false; Town.myBed(list => { if (!gone) T.plant(list); }, () => { if (!gone) T.cheer(); });
-  return { el: h('div', { class: 'home' }, T.view, side), enter() { if (lastRoom) { T.toFloor(lastRoom); lastRoom = 0; } else T.toSite(); linkCard(side); }, leave() { gone = true; T.stop(); } };
+  return { el: h('div', { class: 'home' }, T.view, side), enter() { if (lastRoom) { T.toFloor(lastRoom); lastRoom = 0; } else T.toSite(); linkCard(side); }, leave() { gone = true; T.stop(); if (mate) mate.off(); } };
 }
 
 const josaOf = name => name + World.josa(name, '이', '가');
@@ -775,7 +783,7 @@ function lessonView(no, ask, pickOne) {
   const note = h('div', { 'aria-live': 'polite' }), more = Guide.extras({ source: () => ed.value });
   let ed = null, board = null, goalEls = [], nodes = {};
   const el = h('div', { class: 'lesson' }, mission, h('div', { class: 'work' }, h('section', { class: 'stage' + (ask ? ' low' : ''), 'aria-label': `${F.name} 방` }, room, screen), h('div', { class: 'desk' }, bench, result, more.el)));
-  const pal = petMood(el, () => mood, m => { mood = m; }); let now = 0, party = 0;
+  const pal = petMood(el, () => mood, m => { mood = m; }), mate = PetShow.desk(el); let now = 0, party = 0;
   const off = Ticker.add(t => { now = t; const m = pal(); if (face.width < 20) Art.resident(face, kind, t, m); else Art.face(face, t, m); Art.room(room, F.room, F.zone, state, t, { seed: no, party: t < party }); if (ask) Art.lamps(room, lampsOf(F), t); });
   const codeAt = i => (Store.d.code[home] || {})[i];
   const starter = (s, i) => s.prev ? codeAt(i - 1) || steps[i - 1].answer : typeof s.code === 'function' ? s.code({ code: codeAt }) : s.code || '';
@@ -869,7 +877,7 @@ function lessonView(no, ask, pickOne) {
     if (left) return;
     if (step.kind === 'predict') { if (step.reveal) { const f = step.reveal; step.reveal = null; setTimeout(() => left || f(), /setTimeout/.test(ed.value) ? 1300 : 120); } return; }
     if (R.drill) { mood = 'happy'; return; }
-    if (R.error) { mood = 'hmm'; Sound.oops(); tries++; note.replaceChildren(errorNote(R.error)); if (tries > 2) note.firstChild.append(Guide.calmly(no)); peekNote(); if (tries > 1) nudge(); return; }
+    if (R.error) { mood = 'hmm'; Sound.oops(); tries++; mate.tell('틀리면', tries); note.replaceChildren(errorNote(R.error)); if (tries > 2) note.firstChild.append(Guide.calmly(no)); peekNote(); if (tries > 1) nudge(); return; }
     if (step.kind === 'run') {
       if (step.live) { mood = 'idle'; note.replaceChildren(h('div', { class: 'note px' }, h('p', {}, step.dom ? '코드가 기다리고 있어요. 위 화면에서 눌러 보세요.' : '잠깐 기다려 보세요.'))); return; }
       if (step.again && runs < step.again) { mood = 'idle'; note.replaceChildren(h('div', { class: 'note px' }, h('p', {}, `${runs}번 실행했어요. ${step.again - runs}번 더 눌러서 숫자가 바뀌는지 보세요.`))); return; }
@@ -881,7 +889,7 @@ function lessonView(no, ask, pickOne) {
     setTimeout(() => {
       if (left || step !== mine) return;
       if (ok) { if (tries > 1) clean = false; pass(R, ed.value); return; }
-      mood = 'hmm'; Sound.oops();
+      mood = 'hmm'; Sound.oops(); mate.tell('틀리면', tries);
       const bad = goals.find(g => !g.ok), tip = Engine.lint(R)[0];
       note.replaceChildren(h('div', { class: 'note px' }, h('h2', {}, tries > 2 ? '아직이에요. 거의 다 왔어요.' : '아직이에요.'), bad.why ? h('p', {}, rich(bad.why)) : '', tip ? h('p', {}, `${tip.line}번째 줄: `, rich(tip.ko)) : '', tries > 1 ? Guide.calmly(no) : '')); peekNote();
       if (tries > 1) nudge();
@@ -895,7 +903,7 @@ function lessonView(no, ask, pickOne) {
   const THANKS = ['고마워요. 바로 쓸게요.', '딱 이거예요.', '맡기길 잘했어요.', '역시 믿을 만해요.'];
   function passAsk(src) {
     const first = !lit(k), mine = Store.d.asks[F.id] ||= {}, next = () => steps.findIndex((s, i) => !lit(i)), to = Store.next();
-    mood = 'happy'; Sound.brick(); if (first) Store.d.stats.lines += countLines(src);
+    mood = 'happy'; Sound.brick(); if (first) { Store.d.stats.lines += countLines(src); Pets.gain('ask'); } mate.tell('미션을 풀면', steps[k].title);
     (Store.d.code[home] ||= {})[k] = src; Store.d.mod[home] = Date.now(); Store.draft(`${home}.${k}`, null);
     mine[k] = Math.max(mine[k] || 0, 3 - help);
     Store.attend(); if (new Date().getHours() < 5) award('owl'); checkBadges(); Store.save(); drawBricks(-1); cheer(k, first);
@@ -915,7 +923,7 @@ function lessonView(no, ask, pickOne) {
       const S = { outs: R.texts, vals: R.outs.map(o => o.vals[0]), events: R.events, v: n => R.vars[n], dom: R.dom ? Object.fromEntries(Object.entries(R.dom.els).map(([id, e]) => [id, e.textContent])) : null };
       Store.d.keep[F.id] = clone(typeof step.keep === 'function' ? step.keep(S, R) : F.see(S)); if (redo) Store.floor(F.id).s = Store.d.keep[F.id];
     }
-    if (first) { at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); }
+    if (first) { at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); Pets.gain('mission'); } mate.tell('미션을 풀면', step.title);
     Store.attend(); if (new Date().getHours() < 5) award('owl'); checkBadges(); Store.save(); drawBricks(-1); cheer(k, first);
     if (step.live) goalEls[0].classList.add('met');
     const btn = h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? (redo ? '새 단장 마치기' : `${no}층 완공하기`) : '다음 미션');
@@ -950,7 +958,7 @@ function lessonView(no, ask, pickOne) {
         if (step !== mine) return;
         const first = k >= at, st = Store.d.stats, last = k === total - 1;
         [...box.children].forEach((x, j) => { if (mix[j][1] === s.pick) { x.classList.add('right'); x.append(h('em', {}, ok ? '맞았어요' : '이게 나와요')); } else if (x === b) { x.classList.add('wrong'); x.append(h('em', {}, '내가 고른 답')); } });
-        if (first) { st.guess = ok ? st.guess + 1 : 0; st.guessBest = Math.max(st.guessBest, st.guess); at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); }
+        if (first) { st.guess = ok ? st.guess + 1 : 0; st.guessBest = Math.max(st.guessBest, st.guess); at = k + 1; Store.d.at[F.id] = Math.max(Store.d.at[F.id] || 0, at); Pets.gain('mission'); } if (ok) mate.tell('미션을 풀면', s.title); else mate.tell('틀리면', 1);
         mood = ok ? 'happy' : 'idle'; if (ok) Sound.brick(); else Sound.oops();
         Store.attend(); checkBadges(); Store.save(); drawBricks(-1); if (ok) cheer(k, first); else if (first) Fx.brick(b, bricks.children[k]);
         const btn = h('button', { class: 'btn px', type: 'button', onclick: () => last ? complete() : mount(k + 1) }, last ? `${no}층 완공하기` : '다음 미션');
@@ -967,12 +975,12 @@ function lessonView(no, ask, pickOne) {
   function complete() {
     const redo = !!Store.floor(F.id), z = Store.zones(), codes = Store.d.code[F.id] || {};
     const lines = Object.values(codes).join('\n').split('\n').filter(x => x.trim() && !x.trim().startsWith('//')).length;
-    Store.finish(F, lines); if (clean && !redo && !Store.d.seen[F.id]) award('clean');
+    Store.finish(F, lines); if (!redo) Pets.gain('floor'); if (clean && !redo && !Store.d.seen[F.id]) award('clean');
     const up = Store.zones() > z; if (up) { award('z' + F.zone); if (FLOORS.filter(x => x.zone === F.zone).every(x => Store.floor(x.id).gold)) award('self'); }
     board.stop(); finale(no, { redo, up, lines });
   }
   mount(k);
-  return { el, bar: { no, F, bricks, topic: ask ? '주민 의뢰' : F.topic }, leave() { left = true; off(); board && board.stop(); } };
+  return { el, bar: { no, F, bricks, topic: ask ? '주민 의뢰' : F.topic }, leave() { left = true; off(); mate.stop(); board && board.stop(); } };
 }
 
 /* 화면 속 비버(주민)의 기분: 글을 쓰면 같이 두드리고, 오래 가만히 있으면 존다 */
@@ -1153,6 +1161,7 @@ function render() {
   else if (key === 'yard') view = yardView();
   else if (key === 'asks') view = asksView();
   else if (key === 'closet') view = closetView();
+  else if (key === 'pet') view = PetShow.view();
   else if (key === 'plaza') view = plazaView();
   else if (/^duel(-\w+)?$/.test(key)) view = duelView(key.slice(5));
   else if (/^maze(-\d+)?$/.test(key)) view = mazeView(+key.slice(5) || 0);
@@ -1179,7 +1188,7 @@ function render() {
 }
 function start(saved) {
   Backup.first(); // 무엇보다 먼저
-  Store.load(saved || {}); Shelf.load();
+  Store.load(saved || {}); Shelf.load(); Pets.start();
   Store.onChange(() => { if (view && !view.bar && !view.keep && !document.querySelector('dialog[open], .fin')) render(); });
   addEventListener('hashchange', render); TouchBar.start();
   new MutationObserver(() => Ticker.poke()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
