@@ -71,7 +71,7 @@ const Pets = (() => {
     };
     const R = Engine.run(src, { globals: api, maxTrace: 0, maxSteps: 30000, maxMs: 300 }); R.src = src; R.on = on; R.every = every; R.tricks = tricks; R.take = () => R.events.splice(0).slice(0, 60).map(e => ({ do: e.name, a: e.args })); R.acts = R.take(); return R;
   }
-  const SAMPLE = '// 여기에 적은 코드가 펫의 머릿속이 돼요.\n// 실행을 누르면 바로 배워요.\nsay("안녕!");\njump();\n\n// 재주에 이름을 붙이면 단추가 생겨요.\nteach("빙글빙글", () => {\n  for (let i = 0; i < 3; i++) {\n    spin();\n  }\n  emote("별");\n});\n\nwhen("쓰다듬으면", () => {\n  say("헤헤, 좋아요");\n  jump();\n});\n';
+  const SAMPLE = '// 여기에 적은 코드가 펫의 머릿속이 돼요.\n// 가르치기를 누르면 바로 배워요.\nsay("안녕!");\njump();\n\n// 재주에 이름을 붙이면 단추가 생겨요.\nteach("빙글빙글", () => {\n  for (let i = 0; i < 3; i++) {\n    spin();\n  }\n  emote("별");\n});\n\nwhen("쓰다듬으면", () => {\n  say("헤헤, 좋아요");\n  jump();\n});\n';
   /* 저장해 둔 코드를 읽어 둔 것. 자라거나 코드가 바뀌면 다시 읽는다 */
   let mind = null; const brain = () => { const c = box().c || '', p = cur(); if (!c || !p || !window.acorn) return null; const key = p.k + p.s + c; if (!mind || mind.key !== key) { const R = program(c); mind = { key, R: R.error ? null : R, bad: R.error || null }; } return mind.R; };
   function learn(src) { const R = program(src); if (R.error) return R; const P = box(); P.c = String(src).slice(0, 6000); P.ct = Date.now(); const p = cur(); mind = p ? { key: p.k + p.s + P.c, R, bad: null } : null; if (R.tricks.length || Object.keys(R.on).length) award('petcode'); Store.save(); tellAll('learn'); return R; }

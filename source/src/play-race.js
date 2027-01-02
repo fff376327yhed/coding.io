@@ -79,7 +79,7 @@ Party.add('race', {
       const p = q(), note = h('div', { class: 'race-note', 'aria-live': 'polite' }), cons = h('div', { class: 'race-out' }), help = h('button', { class: 'btn small plain px', type: 'button', onclick: () => hint() }, '힌트'), show = h('button', { class: 'btn small plain px', type: 'button', hidden: true, onclick: () => reveal() }, '정답 보기'), skip = h('button', { class: 'btn small plain px', type: 'button', hidden: true, onclick: () => next() }, '건너뛰기'); let fake = null;
       fails = 0; state = 'w'; busy = false;
       ask.replaceChildren(h('header', {}, h('span', { class: 'race-no' }, `${at + 1}번째 문제`), h('h2', {}, p.title)), ...p.text.map(t => h('p', {}, rich(t))), h('p', { class: 'label' }, p.sample ? '이런 모양으로 나와요. 할 때마다 달라요' : p.calls ? '이렇게 움직여야 해요' : '이렇게 나와야 해요'), sample(p), note);
-      const chips = (FLOORS[p.f - 1] || {}).chips; ed = makeEditor({ value: text || p.start || '', min: 6, label: `${at + 1}번째 문제 코드`, onRun: run, onInput: () => { ed.clear(); state = 'w'; push(); } }); text = '';
+      const chips = (FLOORS[p.f - 1] || {}).chips; ed = makeEditor({ value: text || p.start || '', min: 6, label: `${at + 1}번째 문제 코드`, onRun: run, onInput: () => { ed.clear(); state = 'w'; push(); } }); /* 채울 빈 줄이 있으면 거기서 시작한다 */ const gap = text ? -1 : (p.start || '').search(/^$/m); if (gap >= 0) ed.ta.setSelectionRange(gap, gap); text = '';
       work.replaceChildren(ed.el, chips ? chipRow(chips, ed) : '', h('div', { class: 'runbar' }, h('button', { class: 'btn px', type: 'button', onclick: () => run() }, svg('play'), '실행'), help, show, skip), cons);
       const put = (...kids) => note.replaceChildren(h('div', { class: 'note px' }, ...kids));
       /* 오래 걸리거나 여러 번 틀리면 정답 보기와 건너뛰기가 생긴다 */

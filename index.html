@@ -14926,7 +14926,7 @@ function roomDialog(no, r, info) {
    Backup  이 브라우저 안의 복사본. 사이트가 바뀐 뒤 처음 열 때와 날마다 한 번, 다른 일보다 먼저 원래 기록을 글자 그대로 복사한다
    Vault   원하는 사람만 서버에도 보관한다. saves/{되찾기 코드}에 들어가고, 코드를 모르면 찾을 수도 읽을 수도 없다
    ═══════════════════════════════════════════════════════════ */
-const BUILD = '0dce62f5d4', UA = navigator.userAgent;
+const BUILD = 'bd8264ce24', UA = navigator.userAgent;
 /* 사파리는 한동안 안 들어온 사이트의 저장 공간을 통째로 비우기도 한다. 홈 화면에 추가해서 쓰면 괜찮다 */
 const WIPES = /Version\/[\d.]+.*Safari\//.test(UA) && !/Android|Chrom/.test(UA) && !navigator.standalone;
 const Backup = (() => {
@@ -16464,7 +16464,7 @@ const Pets = (() => {
     };
     const R = Engine.run(src, { globals: api, maxTrace: 0, maxSteps: 30000, maxMs: 300 }); R.src = src; R.on = on; R.every = every; R.tricks = tricks; R.take = () => R.events.splice(0).slice(0, 60).map(e => ({ do: e.name, a: e.args })); R.acts = R.take(); return R;
   }
-  const SAMPLE = '// 여기에 적은 코드가 펫의 머릿속이 돼요.\n// 실행을 누르면 바로 배워요.\nsay("안녕!");\njump();\n\n// 재주에 이름을 붙이면 단추가 생겨요.\nteach("빙글빙글", () => {\n  for (let i = 0; i < 3; i++) {\n    spin();\n  }\n  emote("별");\n});\n\nwhen("쓰다듬으면", () => {\n  say("헤헤, 좋아요");\n  jump();\n});\n';
+  const SAMPLE = '// 여기에 적은 코드가 펫의 머릿속이 돼요.\n// 가르치기를 누르면 바로 배워요.\nsay("안녕!");\njump();\n\n// 재주에 이름을 붙이면 단추가 생겨요.\nteach("빙글빙글", () => {\n  for (let i = 0; i < 3; i++) {\n    spin();\n  }\n  emote("별");\n});\n\nwhen("쓰다듬으면", () => {\n  say("헤헤, 좋아요");\n  jump();\n});\n';
   /* 저장해 둔 코드를 읽어 둔 것. 자라거나 코드가 바뀌면 다시 읽는다 */
   let mind = null; const brain = () => { const c = box().c || '', p = cur(); if (!c || !p || !window.acorn) return null; const key = p.k + p.s + c; if (!mind || mind.key !== key) { const R = program(c); mind = { key, R: R.error ? null : R, bad: R.error || null }; } return mind.R; };
   function learn(src) { const R = program(src); if (R.error) return R; const P = box(); P.c = String(src).slice(0, 6000); P.ct = Date.now(); const p = cur(); mind = p ? { key: p.k + p.s + P.c, R, bad: null } : null; if (R.tricks.length || Object.keys(R.on).length) award('petcode'); Store.save(); tellAll('learn'); return R; }
@@ -16546,7 +16546,7 @@ const PetShow = (() => {
   /* 처음 데려올 때: 이름 짓기 */
   function welcome(k, done) {
     const I = P.KIND[k], c = canvas(44, 34, { class: 'pet-big' }), off = Ticker.add(t => { const g = c.getContext('2d'); g.clearRect(0, 0, 44, 34); Look.pet(g, P.lookOf(k), 22, 30, t, false, false, { land: true, lean: P.isEgg(k) && t % 24 > 18 ? (t % 2 ? 1 : -1) : 0 }); }), name = h('input', { type: 'text', id: 'pet-name', maxlength: 8, autocomplete: 'off', placeholder: `예: ${I.names[0]}` }), note = h('div', { 'aria-live': 'polite' });
-    const ok = e => { e && e.preventDefault(); const n = name.value.trim(); if (n && Town.soft(n) !== n) { note.replaceChildren(mark('다른 이름을 지어 주세요.', false)); name.focus(); return; } const fresh = !P.box().list[k]; P.pick(k); if (n) P.nameIt(n); d.close(); Sound.fanfare(); P.cry(k, true); const p = P.cur(); if (fresh && p.x > 20) toast(h('b', {}, `${ga(p.name, '을', '를')} 데려왔어요`), h('span', {}, `지금까지 쌓은 층 덕분에 벌써 ${ga(p.word, '이에요', '예요')}`)); done && done(); };
+    const ok = e => { e && e.preventDefault(); const n = name.value.trim(); if (n && Town.soft(n) !== n) { note.replaceChildren(mark('다른 이름을 지어 주세요.', false)); name.focus(); return; } const fresh = !P.box().list[k]; P.pick(k); if (n) P.nameIt(n); d.close(); Sound.fanfare(); P.cry(k, true); const p = P.cur(); if (fresh && p.x > 20) toast(h('b', {}, `${ga(p.name, '을', '를')} 데려왔어요`), h('span', {}, p.s ? `지금까지 쌓은 층 덕분에 벌써 ${ga(p.word, '이에요', '예요')}` : `지금까지 쌓은 층 덕분에 ${p.x}점에서 시작해요`)); done && done(); };
     const d = dialog(h('h2', {}, P.isEgg(k) ? '이 알을 품어 볼까요?' : `${ga(k, '을', '를')} 데려갈까요?`), c, h('p', {}, I.say), h('form', { class: 'pet-name', onsubmit: ok }, h('label', { class: 'label', for: 'pet-name' }, '이름 (나중에 지어도 돼요)'), name, h('div', { class: 'seg small', role: 'group', 'aria-label': '이름 추천' }, I.names.map(n => h('button', { type: 'button', onclick: () => { name.value = n; Sound.tap(); } }, n))), note, h('div', { class: 'go' }, h('button', { class: 'btn px', type: 'submit' }, '데려가기'), h('button', { class: 'btn plain px', type: 'button', onclick: () => d.close() }, '더 둘러보기')))); d.off = off;
   }
   function shop() {
@@ -16999,7 +16999,7 @@ const Live = (() => {
       put: (key, v) => send({ [`${base}/o/${key}`]: { v: typeof v === 'string' ? v : JSON.stringify(v), by: id, t: NOW } }, 'o.' + key), drop: key => send({ [`${base}/o/${key}`]: null }),
       /* 살아 있다고 알리고, 소식이 끊긴 사람을 내보낸다 */
       sweep() { if (up && Date.now() - sent > pace) save({}); for (const [k, v] of R.m) if (!fresh(v, old)) { R.m.delete(k); gone.set(k, v); on.gone && on.gone(k); } for (const [k, v] of gone) if (time() - v.t > 95000) { gone.delete(k); if (up && Math.random() < 0.5) send({ [`${base}/m/${k}`]: null }); } },
-      leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); for (const k of new Set(R.own)) if ((R.o.get(k.split('/').pop()) || {}).by === id) send({ [k]: null }); if (!many()) for (const k of R.trash) send({ [k]: null }); }
+      leave(fast) { if (!open) return; open = false; clearInterval(pulse); offs.forEach(f => f()); clearTimeout(again); clearTimeout(R.late); if (room === R) { room = null; spot.r = ''; /* 온라인 목록에서도 방에서 나온 것으로 보이게 */ if (!fast) change(); } const all = { [seat]: null, ...(fast ? { ['online/' + id]: null } : {}) }; send(all, 'seat'); for (const k of new Set(R.own)) if ((R.o.get(k.split('/').pop()) || {}).by === id) send({ [k]: null }); if (!many()) for (const k of R.trash) send({ [k]: null }); }
     };
     /* 놀이방에서는 가린 이웃도 자리는 보여야 한다. 빼 버리면 누가 방장인지 사람마다 달라진다. 이름과 차림새와 말만 가린다 */
     const last = new Map(), game = /^t/.test(code), seatOf = s => { const v = s.val(); if (!v || typeof v !== 'object' || s.key === id) return; const mute = hidden(s.key); if (mute && (!game || Guard.has(s.key, 'w'))) return; last.set(s.key, v); if (!fresh(v, old)) { if (Number(v.t)) gone.set(s.key, v); return; } gone.delete(s.key); const was = R.m.get(s.key), [x, y, d, run, z] = String(v.p || '').split(',').map(Number), o = { ...neat(s.key, v), x: clamp(x || 0, 0, 4000), y: clamp(y || 0, 0, 4000), d: num(d, 0, 3), run: !!run, z: num(z, 0, 1e9), has: !!v.p, s: Plaza.clean(v.s), e: String(v.e || '').slice(0, 200), k: num(v.k, 0, 1e9), g: String(v.g || ''), j: Number(v.j) || 0 }; if (mute) Object.assign(o, { n: '가린 이웃', l: null, s: '', e: '' }); R.m.set(s.key, o); on.come && on.come(o, !was); };
@@ -18316,7 +18316,7 @@ Party.add('race', {
       const p = q(), note = h('div', { class: 'race-note', 'aria-live': 'polite' }), cons = h('div', { class: 'race-out' }), help = h('button', { class: 'btn small plain px', type: 'button', onclick: () => hint() }, '힌트'), show = h('button', { class: 'btn small plain px', type: 'button', hidden: true, onclick: () => reveal() }, '정답 보기'), skip = h('button', { class: 'btn small plain px', type: 'button', hidden: true, onclick: () => next() }, '건너뛰기'); let fake = null;
       fails = 0; state = 'w'; busy = false;
       ask.replaceChildren(h('header', {}, h('span', { class: 'race-no' }, `${at + 1}번째 문제`), h('h2', {}, p.title)), ...p.text.map(t => h('p', {}, rich(t))), h('p', { class: 'label' }, p.sample ? '이런 모양으로 나와요. 할 때마다 달라요' : p.calls ? '이렇게 움직여야 해요' : '이렇게 나와야 해요'), sample(p), note);
-      const chips = (FLOORS[p.f - 1] || {}).chips; ed = makeEditor({ value: text || p.start || '', min: 6, label: `${at + 1}번째 문제 코드`, onRun: run, onInput: () => { ed.clear(); state = 'w'; push(); } }); text = '';
+      const chips = (FLOORS[p.f - 1] || {}).chips; ed = makeEditor({ value: text || p.start || '', min: 6, label: `${at + 1}번째 문제 코드`, onRun: run, onInput: () => { ed.clear(); state = 'w'; push(); } }); /* 채울 빈 줄이 있으면 거기서 시작한다 */ const gap = text ? -1 : (p.start || '').search(/^$/m); if (gap >= 0) ed.ta.setSelectionRange(gap, gap); text = '';
       work.replaceChildren(ed.el, chips ? chipRow(chips, ed) : '', h('div', { class: 'runbar' }, h('button', { class: 'btn px', type: 'button', onclick: () => run() }, svg('play'), '실행'), help, show, skip), cons);
       const put = (...kids) => note.replaceChildren(h('div', { class: 'note px' }, ...kids));
       /* 오래 걸리거나 여러 번 틀리면 정답 보기와 건너뛰기가 생긴다 */
